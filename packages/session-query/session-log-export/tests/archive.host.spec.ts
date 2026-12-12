@@ -30,8 +30,8 @@ const sid = (id: string): SessionId => id as SessionId
 const exportLogName = SessionLogExport.SESSION_LOG_FILENAME
 const subagentLogName = (id: string): string => `subagents/${id}/${exportLogName}`
 const generationLogName = (version: number): string => version === 0
-  ? 'session.jsonl'
-  : `session.v${version}.jsonl`
+  ? 'orbit-session.jsonl'
+  : `orbit-session.v${version}.jsonl`
 
 function header(id: string, parentSession?: SessionId): SessionHeader {
   return {

@@ -63,7 +63,7 @@ async function fixture() {
     import { mkdir, writeFile } from 'node:fs/promises';
     import { join } from 'node:path';
     export async function downloadOfficeSidecar(packages, destination) {
-      const directory = join(destination, 'node_modules/@orbit/libreoffice-kit/lib');
+      const directory = join(destination, 'node_modules/@orbit/libreoffice-kit/runtime');
       await mkdir(directory, { recursive: true });
       await writeFile(join(directory, 'cli.js'), 'cli');
       if (process.env.ORBIT_HARNESS_FIXTURE_FAIL) throw new Error('fixture download failed');

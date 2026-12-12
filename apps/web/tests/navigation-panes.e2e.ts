@@ -27,7 +27,7 @@ import { expandOwningTurnProcess, newEnglishPage, saveFailureShot } from './supp
 import { expectWrappedTerminalCommand } from './terminal-command-browser.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/navigation-panes', import.meta.url))
-const SEED = join(SNAPSHOT_DIR, 'session.v3.jsonl')
+const SEED = join(SNAPSHOT_DIR, 'orbit-session.v3.jsonl')
 const TRAJECTORY_EXPECTED = join(SNAPSHOT_DIR, 'trajectory.expected.md')
 const TIMING_EXPECTED = join(SNAPSHOT_DIR, 'timing.expected.md')
 const SEARCH_EXPECTED = join(SNAPSHOT_DIR, 'search-results.expected.md')
@@ -42,7 +42,7 @@ const LIVE_RESULT_EXPECTED = join(CODE_CARD_DIR, 'live-result.expected.md')
 const RUNNING_RESULT_EXPECTED = join(CODE_CARD_DIR, 'live-result-running.expected.md')
 const MODE = webSnapshotMode()
 const SEED_ID = 'navigation-panes-web-e2e'
-const EXPORTED_LOG_FILE = `session.v${SESSION_FORMAT_VERSION}.jsonl`
+const EXPORTED_LOG_FILE = `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`
 
 // Turn 1 leads with a distinctive word: the session-title fallback takes the
 // first words of the first message, so the sidebar-search scenario has a
@@ -726,7 +726,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       'live-result-evicted.expected.md', 'live-result.expected.md', 'live-result-running.expected.md',
     ])
     await assertFixtureInventory(SNAPSHOT_DIR, [
-      'session.v3.jsonl', 'search-id-results.expected.md', 'search-results.expected.md', 'trajectory.expected.md',
+      'orbit-session.v3.jsonl', 'search-id-results.expected.md', 'search-results.expected.md', 'trajectory.expected.md',
       'terminal-card.expected.md', 'timing.expected.md',
     ])
   })

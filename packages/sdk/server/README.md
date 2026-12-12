@@ -63,7 +63,7 @@ Creation and edit accept images as reference material before the next round; sho
 
 ### Wiring
 
-The plugin creates one agent per `sessionId` on first use. A registered model adapter wins the route; an unowned `hosted-official` route mounts the Hosted adapter, and any other unowned provider fails initialization. The selected adapter resolves the exact model and optional reasoning effort before initialization succeeds.
+The plugin creates one agent per `sessionId` on first use. Initialization requires a registered provider. Its adapter resolves the selected model and optional reasoning effort.
 
 ### Configuration
 
@@ -237,7 +237,7 @@ These limits define when the plugin needs special operational care. They are cur
 - **The wire has no per-session close or prompt-cancel method** — SDK-created agents remain live until process shutdown.
 - **There is no per-prompt result** — `MessageId` identifies inbox admission only. Clients that own an automation interval must define and observe it themselves. If a turn fails before the claimed prompt's step starts, the prompt returns to the head of the queue and runs on the next prompt. The wire has no queue-management method to remove it.
 - **stdout purity is deployment-enforced** — a surrounding config can still load a stdout logger and corrupt the JSON-RPC channel; this plugin does not inspect or veto sibling loggers.
-- **Automatic adapter mounting is Hosted-specific** — `initialize` can reuse any pre-registered model adapter, but its only fallback mounts the Hosted adapter.
+- **Provider lifetime** — the profile owns each adapter. Closing an SDK server leaves the adapter registered.
 
 <a id="dev-note"></a>
 ### Dev Note

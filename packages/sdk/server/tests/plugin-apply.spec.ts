@@ -13,6 +13,8 @@ import Loader from '@orbit/cordis-plugin-loader'
 import AgentLoop from '@orbit/agent-loop'
 import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
 import { brandString } from '@orbit/brand'
+import HostedAuth from '@orbit/hosted-auth'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
 import { LlmAdapter } from '@orbit/llm'
 import type { GenerateOptions, StreamChunk } from '@orbit/llm'
 import type { SessionId } from '@orbit/session'
@@ -89,6 +91,8 @@ async function mountPlugin(
   await mountAgentLoopTestDependencies(ctx)
   if (options.workingDirectory !== false) await mountWorkingDirectoryFixture(ctx)
   await ctx.plugin(AgentLoop, {})
+  await ctx.plugin(HostedAuth)
+  await ctx.plugin(LlmHosted, { models: [{ id: 'apply-model' }, { id: 'dsagent-model' }] })
   await ctx.plugin(JsonlSessionPersistence, { root: storageDir })
   await new Promise(resolve => setTimeout(resolve, 50))
   await options.beforeServer?.(ctx)

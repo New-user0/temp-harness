@@ -1637,6 +1637,8 @@ function packageAbsent(error, name, resolvePackage) {
 * @throws Error naming the exact WASM package to install when no native engine is usable and WASM is absent.
 */
 async function resolveEngine(resolvePackage = installedEnginePackage, packageExists = resolvePackage === installedEnginePackage ? installedPackageExists : () => false, { platform = process.platform, arch = process.arch, report = hostReport } = {}) {
+	const directory = process.env.ORBIT_HARNESS_OFFICE_ENGINE;
+	if (directory !== void 0 && !isAbsolute(directory)) throw new Error("ORBIT_HARNESS_OFFICE_ENGINE must be an absolute directory.");
 	const details = platform === "linux" ? report() : {};
 	const target = platformTarget(platform, arch, () => details);
 	let reason = `no native engine is built for ${platform}-${arch}${platform === "linux" && ["arm64", "x64"].includes(arch) ? " without glibc" : ""}`;
@@ -1644,20 +1646,23 @@ async function resolveEngine(resolvePackage = installedEnginePackage, packageExi
 		const name = `${ENGINE_PREFIX}-${target}`;
 		let packageFile;
 		try {
-			packageFile = resolvedManifest(resolvePackage(name), name);
+			packageFile = directory === void 0
+				? resolvedManifest(resolvePackage(name), name)
+				: resolvedManifest(join(directory, "package.json"), "ORBIT_HARNESS_OFFICE_ENGINE");
 		} catch (error) {
 			if (!packageAbsent(error, name, resolvePackage)) throw error;
 			if (packageExists(name)) throw new Error(`Installed LibreOfficeKit package is incomplete: ${name}`, { cause: error });
 			reason = `${name} is not installed`;
 		}
 		if (packageFile !== void 0) {
-			const engine = await readEngine(packageFile, "native", target);
+			const engine = await readEngine(packageFile, "native", target, directory !== void 0);
 			const minimum = glibcVersion(engine.glibcMinimum);
 			const host = glibcVersion(details.header?.glibcVersionRuntime);
 			if (!(minimum && host && minimum.some((part, index) => part > (host[index] ?? 0) && minimum.slice(0, index).every((prior, priorIndex) => prior === host[priorIndex])))) return engine;
 			reason = `${name} requires glibc ${engine.glibcMinimum} or newer; this host has glibc ${details.header?.glibcVersionRuntime}`;
 		}
 	}
+	if (directory !== void 0) throw new Error("ORBIT_HARNESS_OFFICE_ENGINE is incompatible: " + reason);
 	const wasm = `${ENGINE_PREFIX}-wasm`;
 	let wasmFile;
 	try {
@@ -1665,7 +1670,7 @@ async function resolveEngine(resolvePackage = installedEnginePackage, packageExi
 	} catch (error) {
 		if (!packageAbsent(error, wasm, resolvePackage)) throw error;
 		if (packageExists(wasm)) throw new Error(`Installed LibreOfficeKit package is incomplete: ${wasm}`, { cause: error });
-		throw new Error(`No usable native LibreOfficeKit engine is available on this host (${reason}), and the portable WASM engine is not installed. Install it with: npm install ${wasm}@${ENGINE_VERSIONS.wasm}`, { cause: error });
+		throw new Error(`No usable native LibreOfficeKit engine is available on this host (${reason}), and the portable WASM engine is not installed. Set ORBIT_HARNESS_OFFICE_ENGINE to a trusted local native engine directory.`, { cause: error });
 	}
 	return readEngine(resolvedManifest(wasmFile, wasm), "wasm", "wasm");
 }
@@ -1676,11 +1681,13 @@ async function engineAsset(root, value, name, kind) {
 	if (name === "executable" && process.platform !== "win32" && !(status.mode & 73)) throw new Error("Installed LibreOfficeKit executable is not executable.");
 	return path;
 }
-async function readEngine(packageFile, backend, target) {
+async function readEngine(packageFile, backend, target, supplied = false) {
 	const root = dirname(packageFile);
 	const [pkg, manifest] = await Promise.all([readFile(packageFile, "utf8").then((text) => JSON.parse(text)), readFile(resolve(root, "prebuilds.json"), "utf8").then((text) => JSON.parse(text))]);
 	const engine = manifest.engine;
-	if (pkg.name !== `${ENGINE_PREFIX}-${target}` || pkg.version !== ENGINE_VERSIONS[target] || manifest.version !== pkg.version || manifest.schemaVersion !== 1 || manifest.status !== "built" || engine === void 0 || engine.kind !== backend || manifest.platform !== target) throw new Error(`Installed LibreOfficeKit ${backend} package has an incompatible or incomplete manifest.`);
+	const expected = ENGINE_PREFIX + "-" + target;
+	const matches = pkg.name === expected || (supplied && typeof pkg.name === "string" && pkg.name.endsWith("/libreoffice-kit-" + target));
+	if (!matches || pkg.version !== ENGINE_VERSIONS[target] || manifest.version !== pkg.version || manifest.schemaVersion !== 1 || manifest.status !== "built" || engine === void 0 || engine.kind !== backend || manifest.platform !== target) throw new Error(`Installed LibreOfficeKit ${backend} package has an incompatible or incomplete manifest.`);
 	const minimum = engine.glibcMinimum;
 	if (minimum !== void 0 && (!target.endsWith("-glibc") || !glibcVersion(minimum))) throw new Error("Installed LibreOfficeKit engine has an invalid glibcMinimum.");
 	const glibcFloor = minimum === void 0 ? {} : { glibcMinimum: minimum };

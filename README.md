@@ -18,6 +18,8 @@ Open [Orbit](http://127.0.0.1:3180) and go to **Settings → Models → Add mode
 
 Use `pnpm orbit-harness web --port 3181` if the default port is busy. Use `pnpm orbit-harness --help` for other profiles.
 
+Office conversion requires a [local engine](packages/document/office-kit/README.md). Set `ORBIT_HARNESS_OFFICE_ENGINE` to its absolute directory before starting Orbit.
+
 ## Local data
 
 Orbit stores credentials, sessions, settings, and plugins under `~/.orbit-harness`. Set `ORBIT_HARNESS_HOME` to use a different directory. Keep each installation in its own directory. Earlier session files are not imported.

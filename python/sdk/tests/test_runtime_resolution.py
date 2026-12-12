@@ -94,9 +94,21 @@ def test_authoring_resources_validate_installed_and_wheel_payloads(tmp_path: Pat
     archive_path = tmp_path / "payload.zip"
     with zipfile.ZipFile(archive_path, "w") as archive:
         for path in root.rglob("*"):
-            archive.write(path, str(path.relative_to(root)).replace("\\", "/"))
+            name = path.relative_to(root).as_posix()
+            if path in (python, node) and target != "win-x64":
+                # Windows cannot represent the executable mode of an unpacked Unix interpreter.
+                entry = zipfile.ZipInfo.from_file(path, name)
+                entry.create_system = 3
+                invalid_mode = "mode" if path == python else "node-mode"
+                entry.external_attr = (0o100644 if invalid == invalid_mode else 0o100755) << 16
+                archive.writestr(entry, path.read_bytes())
+            else:
+                archive.write(path, name)
     with zipfile.ZipFile(archive_path) as archive:
-        for candidate in (root, zipfile.Path(archive)):
+        candidates: list[Path | zipfile.Path] = [zipfile.Path(archive)]
+        if os.name != "nt" or target == "win-x64":
+            candidates.append(root)
+        for candidate in candidates:
             if invalid is None:
                 validate_resources(candidate, target)
             else:
@@ -335,10 +347,11 @@ def test_explicit_download_uses_runtime_without_a_harness_home(
 ) -> None:
     root = tmp_path / "中文缓存"
     root.mkdir()
-    _resource_sidecars(root / "orbit-harness-sdk-runtime-linux-x64")
-    monkeypatch.setattr(runtime, "_current_platform_tag", lambda: "linux-x64")
+    target = "win-x64" if os.name == "nt" else "linux-x64"
+    _resource_sidecars(root / f"orbit-harness-sdk-runtime-{target}")
+    monkeypatch.setattr(runtime, "_current_platform_tag", lambda: target)
     script = tmp_path / "download.py"
-    destination = root / "linux-x64/primary-runtime" if resource == "primary" else root
+    destination = root / target / "primary-runtime" if resource == "primary" else root
     script.write_text("import json,os,sys\n" + f"assert os.environ['ORBIT_HARNESS_RUNTIME_DOWNLOAD'] == {resource!r}\n"
                       + f"sys.stdout.buffer.write(json.dumps({str(destination)!r}, ensure_ascii=False).encode('utf-8'))\n", encoding="utf-8")
     monkeypatch.delenv("ORBIT_HARNESS_HOME", raising=False)
@@ -389,7 +402,7 @@ def test_office_resolution_requires_explicit_download(tmp_path: Path, monkeypatc
         office_launch_args(tmp_path / "linux-x64", "linux-x64")
     office = cache / ("a" * 64) / "office"
     node = office / "node/bin/node"
-    cli = office / "node_modules/@orbit/libreoffice-kit/lib/cli.js"
+    cli = office / "node_modules/@orbit/libreoffice-kit/runtime/cli.js"
     for path in (node, cli):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()

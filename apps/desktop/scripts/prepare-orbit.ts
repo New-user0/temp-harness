@@ -171,7 +171,8 @@ async function main(): Promise<void> {
         throw new Error(`desktop runtime: missing private Host file ${file}`)
       }
     }
-    if (!existsSync(join(ORBIT_HARNESS_OUTPUT_ROOT, 'node_modules', '@orbit', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
+    if (officeEngine !== undefined
+      && !existsSync(join(ORBIT_HARNESS_OUTPUT_ROOT, 'node_modules', '@orbit', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
       throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
     }
     if (target.platform === 'win32') {

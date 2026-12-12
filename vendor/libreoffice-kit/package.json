@@ -108,5 +108,6 @@
     "orbit-office": "./runtime/cli.js"
   },
   "scripts": {},
+  "orbitExternalEngine": true,
   "private": true
 }

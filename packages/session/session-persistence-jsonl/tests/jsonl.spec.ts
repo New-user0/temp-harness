@@ -828,7 +828,7 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
     expect((await ctx.sessionPersistence.list()).find(item => item.header.id === header.id)?.formatStatus).toBe(formatStatus)
     expect(await readFile(sourcePath)).toEqual(source)
     await expect(readFile(currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('session')).sort())
+    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('orbit-session')).sort())
       .toEqual(['orbit-session.jsonl'])
   })
 
@@ -1062,7 +1062,7 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
 
     expect(await readFile(sourcePath)).toEqual(source)
     await expect(readFile(currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('session')).sort())
+    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('orbit-session')).sort())
       .toEqual(['orbit-session.v1.jsonl'])
   })
 
@@ -1080,10 +1080,10 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
     expect(migrated.events.map(event => event.type)).toContain('assistant/message')
     const writer = await ctx.sessionPersistence.open(header.id, 'write')
     await writer.close()
-    expect((await readdir(directory)).filter(name => name.startsWith('session')).sort())
+    expect((await readdir(directory)).filter(name => name.startsWith('orbit-session') || name === 'session.lock').sort())
       .toEqual(process.platform === 'win32'
-        ? ['orbit-session.jsonl', 'orbit-session.v1.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`]
-        : ['orbit-session.jsonl', 'session.lock', 'orbit-session.v1.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+        ? ['orbit-session.jsonl', 'orbit-session.v1.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`]
+        : ['orbit-session.jsonl', 'orbit-session.v1.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`, 'session.lock'])
 
     await writeFile(v0Path, 'corrupt lower v0\n')
     await writeFile(v1Path, 'corrupt lower v1\n')
@@ -2517,7 +2517,7 @@ describe('JsonlSessionPersistence: nested Assistant streams', () => {
 
     const loaded = await readAll(ctx.sessionPersistence, m.id)
     expect(loaded.events).toEqual([...expected, ...secondTurn])
-    expect(currentPath).toBe(join(dirname(sourcePath), `session.v${SESSION_FORMAT_VERSION}.jsonl`))
+    expect(currentPath).toBe(join(dirname(sourcePath), `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`))
     const successor = (await readFile(currentPath, 'utf8')).trimEnd().split('\n')
     expect(JSON.parse(successor[0] as string)).toMatchObject({ version: SESSION_FORMAT_VERSION })
     expect(successor.slice(1).map(row => JSON.parse(row) as unknown)).toEqual([...expected, ...secondTurn])

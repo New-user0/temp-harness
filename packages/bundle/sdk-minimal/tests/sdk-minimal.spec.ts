@@ -24,11 +24,7 @@ describe('orbit-sdk-minimal bundle', () => {
     expect(rows.map(row => [row.id, row.name])).toEqual([
       ['sdk-app-startup', '@orbit/sdk-app'],
       ['sdk-jsonrpc-server', '@orbit/sdk-jsonrpc-server'],
-      ['hosted-llm-api-extensions', '@orbit/hosted-llm-api-extensions'],
-      ['session-log-hosted', '@orbit/session-log-hosted'],
-      ['plugin-package-inventory-hosted', '@orbit/plugin-package-inventory-hosted'],
-      ['hosted-auth', '@orbit/hosted-auth'],
-      ['llm-hosted', '@orbit/llm-hosted-api-key'],
+      ['llm-pi-ai', '@orbit/llm-pi-ai'],
       ['sandbox', '@orbit/sandbox-local'],
       ['filesystem', '@orbit/fs-local'],
       ['attachment-local', '@orbit/attachment-local'],
@@ -67,11 +63,7 @@ describe('orbit-sdk-minimal bundle', () => {
       inject: ['sdkAppStartup', 'loader'],
       config: { maxTokensAsSuccess: false },
     })
-    expect(rows.find(row => row.id === 'llm-hosted')?.config).toEqual({
-      apiKeyEnv: 'HOSTED_API_KEY',
-      defaultContextWindow: { __jsExpr: 'Number(process.env.ORBIT_HARNESS_CONTEXT_WINDOW ?? 1000000)' },
-      streamIdleTimeoutMs: 172800000,
-    })
+    expect(rows.find(row => row.id === 'llm-pi-ai')?.config).toBeUndefined()
     expect(rows.find(row => row.id === 'system-prompt')?.config).toEqual({
       includeHarnessIdentity: false,
       includeRuntimeContext: false,

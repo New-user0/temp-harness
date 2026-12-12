@@ -1163,7 +1163,7 @@ it('hides the inherited effort until a listed model is selected', async () => {
 })
 
 
-it('places account and official models before third-party models', async () => {
+it('keeps model groups in provider directory order', async () => {
   const groups = ['custom', 'hosted-official', 'hosted-account', 'another'].map(id => ({
     id, name: id, models: [1, 2].map(index => ({ id: `${id}-${index}`, name: `${id}-${index}` })),
   }))
@@ -1173,11 +1173,11 @@ it('places account and official models before third-party models', async () => {
   fireEvent.click(screen.getByRole('button', { name: '请选择模型' }))
   const names = screen.getAllByRole('menuitemradio').map(row => row.textContent)
   expect(names).toEqual([
-    'hosted-account-1', 'hosted-account-2', 'hosted-official-1', 'hosted-official-2',
-    'custom-1', 'custom-2', 'another-1', 'another-2',
+    'custom-1', 'custom-2', 'hosted-official-1', 'hosted-official-2',
+    'hosted-account-1', 'hosted-account-2', 'another-1', 'another-2',
   ])
   expect(groups.map(group => group.id)).toEqual(['custom', 'hosted-official', 'hosted-account', 'another'])
-  await expect(`${names.join('\n')}\n`).toMatchFileSnapshot('./expected/account-first.txt')
+  await expect(`${names.join('\n')}\n`).toMatchFileSnapshot('./expected/provider-order.txt')
 })
 
 it.each([en, zh])('localizes the account group while preserving external names', (copy) => {

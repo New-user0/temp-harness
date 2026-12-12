@@ -18,6 +18,8 @@ pnpm orbit-harness web
 
 默认端口被占用时，运行 `pnpm orbit-harness web --port 3181`。使用 `pnpm orbit-harness --help` 查看其他配置。
 
+Office 转换需要[本地引擎](packages/document/office-kit/README.zh.md)。启动 Orbit 前，请将 `ORBIT_HARNESS_OFFICE_ENGINE` 设置为引擎的绝对目录。
+
 ## 本地数据
 
 Orbit 将凭据、会话、设置和插件保存在 `~/.orbit-harness` 下。可用 `ORBIT_HARNESS_HOME` 指定独立目录。每个安装应使用不同的目录。不会导入旧会话。

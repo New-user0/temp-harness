@@ -27,3 +27,7 @@ it('rejects targets without a declared native engine even when WASM is declared'
   expect(() => selectOfficeEngine({}, { platform: 'darwin', arch: 'x64' }))
     .toThrow('Office engine @orbit/libreoffice-kit-darwin-x64 is not declared for darwin/x64.')
 })
+
+it('excludes engines from distributions using an external engine', () => {
+  expect(selectOfficeEngine({ orbitExternalEngine: true }, { platform: 'win32', arch: 'x64' })).toBeUndefined()
+})

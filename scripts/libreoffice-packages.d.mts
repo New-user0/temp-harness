@@ -4,10 +4,13 @@
  * Require the declared native engine for the target. Linux targets select the glibc engine for their CPU.
  * @param manifest - Installed kit manifest.
  * @param target - Distribution platform and CPU.
- * @returns Engine package suffix.
+ * @returns Engine suffix, or undefined when users provide their own engine.
  * @throws {Error} When the kit manifest does not declare a native engine for the target.
  */
-export function selectOfficeEngine(manifest: { optionalDependencies?: Record<string, string> }, target: { platform: string; arch: string }): string
+export function selectOfficeEngine(
+  manifest: { optionalDependencies?: Record<string, string>; orbitExternalEngine?: boolean },
+  target: { platform: string; arch: string },
+): string | undefined
 
 /**
  * Return absolute package directories inside the installed project, rejecting an incomplete closure.

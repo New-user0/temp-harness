@@ -1106,7 +1106,7 @@ describe('ModelsSection', () => {
     const baseURL = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
     // The hosted placeholder is pinned to the public endpoint, not the
     // effective value (which may reflect a launch-environment override).
-    expect(baseURL.placeholder).toBe('https://unconfigured.invalid/anthropic (Default to use HOSTED_BASE_URL)')
+    expect(baseURL.placeholder).toBe('https://api.example.com/anthropic')
     fireEvent.change(baseURL, { target: { value: 'https://next2' } })
     fireEvent.click(screen.getByText(en.apply))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
@@ -1182,7 +1182,7 @@ describe('ModelsSection', () => {
     />)
     fireEvent.click(screen.getByText(en.customized))
     expect(screen.getByLabelText<HTMLInputElement>(en.baseUrl).placeholder)
-      .toBe('https://unconfigured.invalid/anthropic (Default to use HOSTED_BASE_URL)')
+      .toBe('https://api.example.com/anthropic')
     expect(screen.queryByLabelText(en.customApi)).toBeNull()
     expect(screen.getByText(en.hostedEndpointHint)).toBeTruthy()
     fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-messages-test' } })
@@ -1697,7 +1697,7 @@ describe('ModelsSection', () => {
     />)
     fireEvent.click(screen.getByText(en.customized))
     const baseURL = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
-    expect(baseURL.placeholder).toBe('https://unconfigured.invalid/anthropic (Default to use HOSTED_BASE_URL)')
+    expect(baseURL.placeholder).toBe('https://api.example.com/anthropic')
     fireEvent.change(baseURL, { target: { value: 'https://x' } })
     expect(baseURL.value).toBe('https://x')
     fireEvent.change(baseURL, { target: { value: '' } })
@@ -3176,16 +3176,15 @@ it('keeps an inherited profile endpoint ahead of dynamic provider configuration'
   expect(input.getAttribute('aria-describedby')).toBeNull()
 })
 
-it('renders the localized account row as signed in without an edit action', async () => {
+it('does not claim a provider is signed in from legacy account metadata', async () => {
   const scripted = scriptedFace({})
   const { controller } = await mountFace(scripted)
   const row = controller.store.getSnapshot().rows[0]!
   await act(async () => { controller.store.update((state) => {
     state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'hosted-account' } }]
   }) })
-  const item = screen.getByText(en.hostedAccount).closest('li')!
-  expect(within(item).getByText(en.accountSignedIn)).toBeTruthy()
-  expect(within(item).queryByText(en.edit)).toBeNull()
+  expect(screen.queryByText(en.hostedAccount)).toBeNull()
+  expect(screen.queryByText(en.accountSignedIn)).toBeNull()
 })
 
 it.each([es, fr, de, ru, pt])('keeps capacity examples in translated validation messages parseable', (dictionary) => {

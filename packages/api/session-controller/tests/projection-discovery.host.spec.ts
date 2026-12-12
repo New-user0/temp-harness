@@ -90,7 +90,7 @@ async function stored(
     isSeeded: false,
     ...fields,
   }
-  const path = join(fixture.root, 'logs', '_no-cwd', id, `session.v${version}.jsonl`)
+  const path = join(fixture.root, 'logs', '_no-cwd', id, `orbit-session.v${version}.jsonl`)
   const bytes = `${JSON.stringify({ type: 'session', ...header, version })}\n`
   await mkdir(dirname(path), { recursive: true })
   await writeFile(path, bytes)
@@ -179,7 +179,7 @@ describe('Session projection discovery', () => {
     expect(fixture.ctx.sessions.list()).toEqual([])
     for (const source of [parent, child, grandchild, fork, unrelated]) {
       expect(await readFile(source.path, 'utf8')).toBe(source.bytes)
-      expect(await readdir(dirname(source.path))).toEqual(['session.v3.jsonl'])
+      expect(await readdir(dirname(source.path))).toEqual(['orbit-session.v3.jsonl'])
     }
   })
 
@@ -265,7 +265,7 @@ describe('Session projection discovery', () => {
     expect(open).not.toHaveBeenCalled()
     expect(fixture.ctx.sessions.get(parent.header.id)).toBeUndefined()
     expect(await readFile(parent.path, 'utf8')).toBe(parent.bytes)
-    expect(await readdir(dirname(parent.path))).toEqual(['session.v3.jsonl'])
+    expect(await readdir(dirname(parent.path))).toEqual(['orbit-session.v3.jsonl'])
   })
 
   it('reads sequenced projections after write publication replaces the disk format status', async () => {
@@ -293,7 +293,7 @@ describe('Session projection discovery', () => {
     expect(await readFile(parent.path, 'utf8')).toBe(parent.bytes)
     // POSIX retains the write-lock inode after close; Windows uses a semaphore.
     expect((await readdir(dirname(parent.path))).filter(name => name !== 'session.lock').sort())
-      .toEqual(['session.v3.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`].sort())
+      .toEqual(['orbit-session.v3.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`].sort())
   })
 
   it('reports unsupported current-format events instead of deferring migration', async () => {

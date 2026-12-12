@@ -43,7 +43,6 @@
     "@orbit/commands": "workspace:*",
     "@orbit/goal": "workspace:*",
     "@orbit/llm": "workspace:*",
-    "@orbit/llm-hosted-api-key": "workspace:*",
     "@orbit/permission-presets": "workspace:*",
     "@orbit/schedule": "workspace:*",
     "@orbit/scope": "workspace:*",
@@ -54,7 +53,6 @@
     "@orbit/user-questions": "workspace:*",
     "@orbit/util-time": "workspace:*",
     "@orbit/working-directory": "workspace:*",
-    "@orbit/hosted-auth": "workspace:*",
     "@orbit/mcp-manager": "workspace:*",
     "@orbit/agent-preset-registry": "workspace:*"
   },

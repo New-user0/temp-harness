@@ -240,7 +240,7 @@ export async function paidFixture(cleanups: Array<() => Promise<void>>, options:
       await using handle = await ctx.sessionPersistence.create(header)
       await handle.append(events)
       await handle.flush()
-      const artifacts = (await readdir(storedRoot, { recursive: true })).filter(value => value.endsWith(join(id, `session.v${SESSION_FORMAT_VERSION}.jsonl`)))
+      const artifacts = (await readdir(storedRoot, { recursive: true })).filter(value => value.endsWith(join(id, `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`)))
       if (artifacts.length !== 1) throw new Error('Expected one current Session artifact')
       const file = join(storedRoot, artifacts[0]!)
       return { id, header, events, file, bytes: await readFile(file) }

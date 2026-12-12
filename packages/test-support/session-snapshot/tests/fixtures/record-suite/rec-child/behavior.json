@@ -2,7 +2,7 @@
   "prompt": "respond",
   "logs": [
     {
-      "file": "b/parent/session.v3.jsonl",
+      "file": "b/parent/orbit-session.v3.jsonl",
       "lines": [
         {"type":"session","version":3,"id":"{{SID}}","createdAt":700,"cwd":"{{CWD}}","isSeeded":false,"delegationDepth":0},
         {"type":"turn/start","seq":0,"time":2,"data":{"turn":1}},
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "file": "b/child/session.v3.jsonl",
+      "file": "b/child/orbit-session.v3.jsonl",
       "lines": [
         {"type":"session","version":3,"id":"abababab-cdcd-4efe-8ada-badabadabada","createdAt":800,"cwd":"{{CWD}}","parentSession":"{{SID}}","isSeeded":false,"delegationDepth":1},
         {"type":"turn/start","seq":0,"time":1,"data":{"turn":1}},

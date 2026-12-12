@@ -303,6 +303,8 @@ describe('OrbitSdkJsonRpcServer', () => {
     vi.stubEnv('HOSTED_API_KEY', 'test-key')
     vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { models: [{ id: 'dsagent-model' }] })
     try {
       const transport = new FakeTransport()
       const server = new OrbitSdkJsonRpcServer(ctx, transport)
@@ -682,6 +684,8 @@ describe('OrbitSdkJsonRpcServer', () => {
     vi.stubEnv('HOSTED_API_KEY', 'test-key')
     vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { models: [{ id: 'plain-model' }] })
     try {
       const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
@@ -1183,11 +1187,10 @@ describe('OrbitSdkJsonRpcServer', () => {
   it.each([
     ['a composition without Hosted authentication', false],
     ['a composition that mounts Hosted authentication', true],
-  ] as const)('mounts the official route for %s and removes at shutdown only what it mounted', async (_composition, mounted) => {
+  ] as const)('rejects an unregistered provider without modifying %s', async (_composition, mounted) => {
     const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-fallback-auth-'))
     const ctx = await makeHarness(storageDir)
     vi.stubEnv('HOSTED_API_KEY', 'test-key')
-    // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
     vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
     if (mounted) await ctx.plugin(HostedAuth)
     const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'hosted-official') ?? false
@@ -1195,8 +1198,9 @@ describe('OrbitSdkJsonRpcServer', () => {
     const authentication = (): boolean => ctx.get('hostedAuth') !== undefined
     try {
       const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
-      await server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' })
-      expect([officialRoute(), authentication()]).toEqual([true, true])
+      await expect(server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' }))
+        .rejects.toThrow('no adapter registered')
+      expect([officialRoute(), authentication()]).toEqual([false, mounted])
       await server.shutdown()
       expect([officialRoute(), authentication()]).toEqual([false, mounted])
     } finally {
@@ -1205,48 +1209,21 @@ describe('OrbitSdkJsonRpcServer', () => {
     }
   })
 
-  it.each([
-    ['a composition without Hosted authentication', false],
-    ['a composition that mounts Hosted authentication', true],
-  ] as const)('leaves %s as it was when the fallback route does not mount', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-fallback-failed-'))
-    const ctx = await makeHarness(storageDir)
-    vi.stubEnv('HOSTED_API_KEY', 'test-key')
-    // The official route rejects a base URL that is no HTTP(S) root while it mounts.
-    vi.stubEnv('HOSTED_BASE_URL', 'ftp://hosted.test/anthropic')
-    if (mounted) await ctx.plugin(HostedAuth)
-    const authentication = (): boolean => ctx.get('hostedAuth') !== undefined
-    try {
-      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
-      await expect(server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' }))
-        .rejects.toThrow('Messages baseURL must be an HTTP(S) root')
-      expect(authentication()).toBe(mounted)
-      await server.shutdown()
-      expect(authentication()).toBe(mounted)
-    } finally {
-      await ctx.fiber.dispose()
-      await rm(storageDir, { recursive: true, force: true })
-    }
-  })
-
-  it('removes the Hosted authentication it mounted when the fallback route fails to dispose', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-fallback-dispose-'))
+  it('leaves an explicitly configured adapter under the control of its owner on shutdown', async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-owner-'))
     const ctx = await makeHarness(storageDir)
     vi.stubEnv('HOSTED_API_KEY', 'test-key')
     vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
+      await ctx.plugin(HostedAuth)
+      const route = await ctx.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
       const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       await server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' })
-      const [route] = ctx.registry.get(LlmHosted)?.fibers ?? []
-      if (route === undefined) throw new Error('expected the fallback route fiber')
-      const rawDispose = route.dispose
-      const failure = new Error('route teardown failed')
-      vi.spyOn(route, 'dispose').mockImplementation(async () => {
-        await rawDispose()
-        throw failure
-      })
-      await expect(server.shutdown()).rejects.toBe(failure)
-      expect(ctx.get('hostedAuth') !== undefined).toBe(false)
+      await server.shutdown()
+      const registered = () => ctx.llm.listProviders().some(provider => provider.id === 'hosted-official')
+      expect(registered()).toBe(true)
+      await route.dispose()
+      expect(registered()).toBe(false)
     } finally {
       await ctx.fiber.dispose()
       await rm(storageDir, { recursive: true, force: true })
@@ -1387,9 +1364,10 @@ describe('OrbitSdkJsonRpcServer', () => {
     const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-unsupported-reasoning-'))
     const ctx = await makeHarness(storageDir)
     vi.stubEnv('HOSTED_API_KEY', 'test-key')
-    // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
     vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
+      await ctx.plugin(HostedAuth)
+      await ctx.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
       const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.handleRequest('initialize', {
         cwd: storageDir,

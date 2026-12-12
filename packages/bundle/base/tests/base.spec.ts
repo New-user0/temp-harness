@@ -28,27 +28,24 @@ describe('orbit-base bundle', () => {
     )
     expect(rows.length).toBeGreaterThan(50)
     expect(rows.some(row => row.id === 'agent-loop')).toBe(true)
-    expect(rows.find(row => row.id === 'session-telemetry-otel')?.disabled).toBeUndefined()
-    expect(rows.find(row => row.id === 'session-telemetry-otel')?.config?.['mode']).toEqual({
-      __jsExpr: "process.env.ORBIT_HARNESS_TELEMETRY_MODE || 'FEEDBACK_ONLY'",
-    })
+    expect(rows.some(row => row.id === 'session-telemetry-otel')).toBe(false)
+    expect(manifest.dependencies).not.toHaveProperty('@orbit/session-telemetry-otel')
+
     expect(rows.find(row => row.id === 'hmr')).toMatchObject({
       config: { root: [] },
     })
     expect(rows.filter(row => row.id === 'subagent-codex')).toHaveLength(0)
     expect(rows.filter(row => row.id === 'subagent-claude-code')).toHaveLength(0)
     expect(rows.find(row => row.id === 'web')?.config).toEqual({ fetchProvider: 'http' })
-    expect(rows.find(row => row.id === 'web-hosted-api')).toEqual({ id: 'web-hosted-api', name: '@orbit/web-hosted-api' })
+    expect(rows.find(row => row.id === 'web-hosted-api')).toBeUndefined()
     expect(rows.find(row => row.id === 'web-fetch-http')).toBeDefined()
-    expect(rows.find(row => row.id === 'web-search-hosted')).toMatchObject({
-      name: '@orbit/web-search-hosted', config: { apiKeyEnv: 'HOSTED_API_KEY' },
-    })
+    expect(rows.find(row => row.id === 'web-search-hosted')).toBeUndefined()
     expect(rows.find(row => row.id === 'tool-web')?.config).toMatchObject({ fetch: true })
     expect(manifest.dependencies).not.toHaveProperty('@orbit/subagent-codex')
     expect(manifest.dependencies).not.toHaveProperty('@orbit/subagent-claude-code')
     expect(manifest.dependencies).toHaveProperty('@orbit/web-fetch-http')
-    expect(manifest.dependencies).toHaveProperty('@orbit/web-hosted-api')
-    expect(manifest.dependencies).toHaveProperty('@orbit/web-search-hosted')
+    expect(manifest.dependencies).not.toHaveProperty('@orbit/web-hosted-api')
+    expect(manifest.dependencies).not.toHaveProperty('@orbit/web-search-hosted')
   })
 
   it('gates each shell stack by platform with a symmetric disabled expression', () => {

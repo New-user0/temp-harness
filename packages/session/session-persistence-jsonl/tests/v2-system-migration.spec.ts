@@ -163,7 +163,7 @@ describe('V2 system prompts through current Session and JSONL persistence', () =
     }
     expect(await observeFile(sourcePath)).toEqual(original)
     expect((await readdir(directory)).filter(name => name.endsWith('.jsonl')).sort())
-      .toEqual(['orbit-session.v2.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+      .toEqual(['orbit-session.v2.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
     const publishedPath = generationLogPath(root, undefined, id, SESSION_FORMAT_VERSION, 'none')
     const published = (await readFile(publishedPath, 'utf8')).trimEnd().split('\n').map(line => JSON.parse(line) as unknown)
     expect(published[0]).toMatchObject({ type: 'session', version: SESSION_FORMAT_VERSION, id })
