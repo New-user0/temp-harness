@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted クラウド合成",
+    "description": "Hosted アカウントへのサインインまたは Hosted API Key で、Hosted クラウドサービスにより音声を合成します。"
+  }
+}

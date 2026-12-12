@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for cli-help.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cli-help.md
+/:
+  en: d11ca88bdc409249
+  zh: d11ca88bdc409249
+/orbit-cli-help:
+  en: b7174eab3476579d
+  zh: 5ddab967320e3cff
+/orbit-cli-help/contents:
+  en: 77ca1a61c56a8ec6
+  zh: 154198a0fff0272b
+/orbit-cli-help/orbit:
+  en: e0695abcf7d8b521
+  zh: 712c23b3c8a115ca
+/orbit-cli-help/orbit-plugin:
+  en: adad99c125d0ac51
+  zh: f11024971184f737
+/orbit-cli-help/orbit-acp:
+  en: bcb0f84577ce5f03
+  zh: 4382e617006849db
+/orbit-cli-help/orbit-headless:
+  en: 878a1dd78017964d
+  zh: bb43d91b4beb9bda
+/orbit-cli-help/orbit-sdk:
+  en: 701f239c5157dedb
+  zh: ee11be2932b05ce4
+/orbit-cli-help/orbit-sdk-minimal:
+  en: ee007f3fc95d1813
+  zh: 4e42ef72c9df4c44
+/orbit-cli-help/orbit-sdk-preset:
+  en: 7a450daf089fb347
+  zh: 2006ee799307e13d
+/orbit-cli-help/orbit-web:
+  en: 5d073104e8954cc8
+  zh: 91cd28f7c6ac96ac

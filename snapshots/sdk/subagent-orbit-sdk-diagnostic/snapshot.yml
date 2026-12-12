@@ -1,0 +1,8 @@
+version: 1
+scenario: subagent-orbit-sdk-diagnostic
+profile: sdk
+composition: sdk-orbit-sdk-diagnostic
+recording: live
+header:
+  class: sdk-orbit-sdk-diagnostic
+  pin: true

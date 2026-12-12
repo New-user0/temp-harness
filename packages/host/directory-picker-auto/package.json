@@ -1,0 +1,79 @@
+{
+  "name": "@orbit/host-directory-picker-auto",
+  "description": "Adaptive directory picker: resolves the host situation at boot, mounts the native or browse backend, and advertises that choice to its browser half, which fills ui-workspace's directory flows with the matching surface Factory",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/host/directory-picker-auto"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/client-ui-renderer",
+        "@orbit/client-ui-workspace"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/host-webserver": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-directory-picker-browse": "workspace:*",
+    "@orbit/client-ui-directory-picker-native": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-workspace": "workspace:*",
+    "@orbit/host-directory-picker": "workspace:*",
+    "@orbit/host-directory-picker-browse": "workspace:*",
+    "@orbit/host-directory-picker-native": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@orbit/launch-environment": "workspace:*"
+  }
+}

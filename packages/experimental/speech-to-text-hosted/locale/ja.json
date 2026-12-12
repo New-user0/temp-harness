@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted クラウド認識",
+    "description": "Hosted アカウントへのログインまたは Hosted API キーで、Hosted のクラウドサービスを使って録音を文字起こしします。"
+  }
+}

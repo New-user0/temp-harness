@@ -1,0 +1,87 @@
+{
+  "name": "@orbit/client-ui-agent-preset",
+  "description": "Agent-preset surfaces: the default for later sessions, this session's seat, and the composition editor",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-agent-preset"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-session-controller",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-session",
+        "@orbit/client-ui-settings",
+        "@orbit/client-ui-workspace",
+        "@orbit/api-remotes",
+        "@orbit/client-ui-responsive"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-workspace": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "react": "^19.3.1",
+    "@orbit/client-ui-responsive": "workspace:*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "dependencies": {}
+}

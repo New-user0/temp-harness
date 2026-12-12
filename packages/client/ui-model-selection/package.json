@@ -1,0 +1,86 @@
+{
+  "name": "@orbit/client-ui-model-selection",
+  "description": "Model selection over the shared model catalog, Session projection, and session.selectModel",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-model-selection"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-session-controller",
+        "@orbit/client-locale",
+        "@orbit/client-ui-commands",
+        "@orbit/api-remotes",
+        "@orbit/client-ui-responsive"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-settings-controller": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-commands": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-input-trigger": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "clsx": "^2.1.1",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/util-text-search": "workspace:*",
+    "@orbit/client-ui-responsive": "workspace:*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

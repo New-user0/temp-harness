@@ -1,0 +1,4 @@
+- insert:
+    - id: remote-config
+      name: '@orbit/remote-config'
+      disabled: false

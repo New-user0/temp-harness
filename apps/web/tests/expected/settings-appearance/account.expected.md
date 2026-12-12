@@ -1,0 +1,10 @@
+- region "账号与余额":
+  - text: Radius example
+  - status: r***@example.com
+  - link "更多账号信息":
+    - /url: https://unconfigured.invalid/
+  - text: 充值余额 ¥128.50 赠金余额 ¥12.00 更多
+  - link "查询用量":
+    - /url: https://unconfigured.invalid/usage
+  - link "充值":
+    - /url: https://unconfigured.invalid/top_up

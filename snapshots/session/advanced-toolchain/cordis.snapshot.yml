@@ -1,0 +1,57 @@
+# Native inspection, scoped PTC, then native subagents and workflow.
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: agent-default-model
+  name: '@orbit/agent-default-model'
+  config:
+    provider: hosted-official
+    model: hosted-v4-flash
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js orbitHomePath('sessions')
+    compression: none
+
+- id: agent-instructions
+  name: '@orbit/agent-instructions'
+  config:
+    maxBytes: 65536
+
+- id: tool-registry-native
+  disabled: false
+
+- id: tool-registry-ptc
+  disabled: true
+
+- id: system-prompt
+  name: '@orbit/system-prompt'
+  config:
+    personaPrefix: |
+      You are a coding assistant powered by the {{model}} model.
+
+      Verify your work by running the code or tests. Keep answers brief and factual.
+
+- insert:
+    - id: cordis-host-runner
+      name: '@orbit/cordis-host-runner'
+    - id: tool-cordis
+      name: '@orbit/tool-cordis'
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash
+              - id: hosted-v4-pro
+    - id: advanced-toolchain-presentation
+      name: './presentation.mjs'
+
+# Recorded programs are async function bodies, so replay keeps the per-call runtime.
+- id: ptc-runtime
+  config:
+    executionMode: per-call

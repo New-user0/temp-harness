@@ -1,0 +1,111 @@
+{
+  "name": "@orbit/mcp-client",
+  "description": "MCP client bridge: connects to MCP servers and registers their tools on ctx.tools",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/mcp/mcp-client"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/attachment": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/mcp-resources": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/authorization": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/output-retention": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "@modelcontextprotocol/client": "2.2.0",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@modelcontextprotocol/core": "2.2.0",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/attachment-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@modelcontextprotocol/server-everything": "^2026.8.31",
+    "@modelcontextprotocol/server-filesystem": "^2026.8.31",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/http-proxy": "workspace:*",
+    "@modelcontextprotocol/server": "2.2.0",
+    "@modelcontextprotocol/node": "2.0.0",
+    "@orbit/mcp-resources": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/authorization": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/credentials-local": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/output-retention": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/mcp-resources": {
+      "optional": true
+    },
+    "@orbit/system-prompt": {
+      "optional": true
+    },
+    "@orbit/authorization": {
+      "optional": true
+    },
+    "@orbit/host-webserver": {
+      "optional": true
+    }
+  }
+}

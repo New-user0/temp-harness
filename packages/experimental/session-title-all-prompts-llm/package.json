@@ -1,0 +1,50 @@
+{
+  "name": "@orbit/session-title-all-prompts-llm",
+  "description": "All-user-messages LLM provider plugin for Orbit session titles",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/session-title-all-prompts-llm"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["locale/*.json", "lib/index.js", "lib/types/**/*.d.ts", "lib/types/**/*.d.ts.map", "lib/**/*.js.map", "src"],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/session-title-llm": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/session-title-llm": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "name": "@orbit/api-session-controller",
+  "description": "Session Remote commands, cold reads, and live control transport",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/api/session-controller"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./remote-events": {
+      "types": "./lib/types/remote-events.d.ts",
+      "default": "./lib/types/remote-events.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./client/directories": {
+      "types": "./lib/types/client/sessions/directories.d.ts",
+      "default": "./lib/types/client/sessions/directories.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "external": [
+        "@orbit/api-gateway/client"
+      ],
+      "inject": [
+        "@orbit/api-gateway",
+        "@orbit/client-file-upload"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/deque": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "mime-types": "^3.0.2",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-file-upload": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/skill": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/typert-registry": "workspace:*",
+    "@orbit/util-time": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/working-directory": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/session-persistence": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/attachment-local": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-file-upload": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/remote-mock": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-projection-cache": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/skill": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/storage-json": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/typert-registry": "workspace:*",
+    "@orbit/util-crypto": "workspace:*",
+    "@orbit/util-time": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@types/mime-types": "^3.0.1"
+  }
+}

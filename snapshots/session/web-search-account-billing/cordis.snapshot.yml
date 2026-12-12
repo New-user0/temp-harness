@@ -1,0 +1,29 @@
+# Keyless replay counterpart: the account stand-in and Search endpoint remain real; only the model adapter is
+# replaced by replay.
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: llm-hosted-account
+  disabled: true
+
+- id: plugin-package-inventory-hosted
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: snapshot-other
+            name: Other provider
+            models:
+              - id: other-model
+
+    - id: web-search-billing-fixture
+      name: './web-search-billing-fixture.mjs'
+
+- id: web-hosted-api
+  name: '@orbit/web-hosted-api'
+  config:
+    searchBilling: auto

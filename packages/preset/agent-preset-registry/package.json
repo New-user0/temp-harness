@@ -1,0 +1,106 @@
+{
+  "name": "@orbit/agent-preset-registry",
+  "description": "Declarative Agent preset registry and profile-backed editing",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/preset/agent-preset-registry"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./display": {
+      "types": "./lib/types/display.d.ts",
+      "default": "./lib/types/display.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis-plugin-group": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/atomic-write": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/ptc-runtime": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/agent-preset": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*"
+  }
+}

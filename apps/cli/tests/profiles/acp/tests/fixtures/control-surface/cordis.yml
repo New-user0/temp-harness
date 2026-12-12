@@ -1,0 +1,21 @@
+# Keyless generic ACP v1 control-surface patch over `orbit-harness --profile acp`.
+
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: acp
+  name: '@orbit/acp'
+  config:
+    provider: control-fixture
+    model: alpha
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js process.env.ORBIT_HARNESS_CONFORMANCE_PERSISTENCE_ROOT
+    compression: none
+
+- insert:
+    - id: control-surface-llm
+      name: './control-surface-llm.ts'

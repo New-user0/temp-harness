@@ -1,0 +1,102 @@
+{
+  "name": "@orbit/client-ui-tool",
+  "description": "Client Tool call-tree renderer and keyed per-tool presentation slot",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-tool"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-workspace-controller",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-ui-conversation",
+        "@orbit/api-session-controller"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/spill-policy": "workspace:*",
+    "@orbit/fs-patch": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/tool-jobs": "workspace:*",
+    "@orbit/tool-session-query": "workspace:*",
+    "@orbit/tool-terminal": "workspace:*",
+    "@orbit/spill": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/client-ui-chat": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "clsx": "^2.0.0",
+    "@orbit/ptc-runtime": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

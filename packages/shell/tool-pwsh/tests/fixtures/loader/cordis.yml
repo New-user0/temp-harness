@@ -1,0 +1,42 @@
+# Minimal tool-pwsh composition: real app boot path, real pwsh executor, real
+# foreground + background tool calls; driven by the package's loader.spec.ts.
+- id: system-prompt
+  name: '@orbit/system-prompt'
+
+- id: fs
+  name: '@orbit/fs-local'
+
+- id: session-data-persisted
+  name: '@orbit/session-data-persisted'
+
+- id: session-projections
+  name: '@orbit/session-projection'
+
+- id: working-directory
+  name: '@orbit/working-directory'
+
+- id: tools
+  name: '@orbit/tools'
+
+- id: tool-registry-native
+  name: '@orbit/tool-registry-native'
+
+- id: subprocess
+  name: '@orbit/subprocess-local'
+
+- id: bash
+  name: '@orbit/pwsh-local'
+  config:
+    graceMs: 200
+
+- id: shell-env
+  name: '@orbit/shell-env'
+
+- id: tasks
+  name: '@orbit/jobs-local'
+
+- id: tool-jobs
+  name: '@orbit/tool-jobs'
+
+- id: tool-pwsh
+  name: '@orbit/tool-pwsh'

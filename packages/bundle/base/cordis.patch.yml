@@ -1,0 +1,489 @@
+# The orbit-base bundle patch: the shared core of each base-backed profile, applied as
+# ONE insert over the empty profile root. Later bundle patches and the user's
+# profile cordis.patch.yml address these rows by id, with the last write
+# winning per row.
+#
+# A patch replaces the targeted row's whole `config` rather than merging into
+# it, so a row whose value differs by mode does NOT live here: it belongs to
+# each mode bundle, keeping any single row down to one bundle layer plus the
+# user's. Mode-specific rows appear below only with shared plugin identity and
+# neutral defaults; each mode bundle restates its complete configuration.
+#
+# Row order carries no load semantics (activation is service-availability
+# driven); the grouping is for readers.
+
+- insert:
+    - id: tool-plugin-manager
+      name: '@orbit/plugin-manager/tools'
+      disabled: true
+
+    - id: plugin-manager
+      name: '@orbit/plugin-manager'
+      disabled: !!js "!ctx.get('profileContext')"
+
+    - id: timer
+      name: '@orbit/cordis-plugin-timer'
+
+    # Profile configuration reloads by default; module roots are opt-in.
+    - id: hmr
+      name: '@orbit/hmr'
+      disabled: !!js "!ctx.get('profileContext')"
+      config:
+        root: []
+
+    - id: llm
+      name: '@orbit/llm'
+
+    - id: session
+      name: '@orbit/session-store'
+
+    - id: typert
+      name: '@orbit/typert-registry'
+
+    - id: typert-loader
+      name: '@orbit/typert-loader'
+
+    - id: typert-gateway
+      name: '@orbit/api-gateway'
+
+    # Method-level access control for non-owner Peers; the Gateway requires it,
+    # and its Client half publishes the standard access Hooks.
+    - id: remote-access
+      name: '@orbit/api-remote-access'
+
+    - id: session-title
+      name: '@orbit/session-title'
+      config:
+        fallbackMaxWords: 5
+        fallbackMaxBytes: 40
+        maxTitleBytes: 80
+
+    - id: session-title-llm
+      name: '@orbit/session-title-first-prompt-llm'
+      config:
+        targetWords: 5
+        targetCjkCharacters: 10
+        maxInputBytes: 4096
+        # A ceiling against runaway output, not a length target: the prompt
+        # keeps titles short, while reasoning a model cannot switch off also
+        # counts as output. Stays within common model output limits.
+        maxOutputTokens: 4096
+        timeoutMs: 60000
+
+    - id: user-questions
+      name: '@orbit/user-questions'
+
+    - id: agent
+      name: '@orbit/agent'
+
+    # The transport-independent default for Agents created by entry points.
+    # Settings may supply a saved selection; consumers read it at creation time.
+    - id: agent-default-model
+      name: '@orbit/agent-default-model'
+      config:
+        provider: !!js process.env.ORBIT_HARNESS_PROVIDER ?? 'unconfigured'
+        model: !!js process.env.ORBIT_HARNESS_MODEL ?? 'unconfigured'
+
+    - id: jobs
+      name: '@orbit/jobs-local'
+
+    - id: llm-retry
+      name: '@orbit/llm-retry'
+
+    # Live Config forms persist through the active profile patch.
+
+    # Live configuration forms persist through the launcher's profile.
+    - id: config-editor
+      name: '@orbit/config-editor'
+      disabled: !!js "!ctx.get('profileContext')"
+
+    - id: settings
+      name: '@orbit/settings'
+      disabled: !!js "!ctx.get('profileContext')"
+
+    # Credential sources: managed `$ORBIT_HARNESS_HOME/.credentials.yaml`, then inherited
+    # environment, project `.env`, and user `.env` fallbacks.
+    # Adapters resolve references per request; the Models page writes only the
+    # managed document, which is never materialized into the process environment.
+    - id: authorization
+      name: '@orbit/authorization'
+
+    - id: credentials
+      name: '@orbit/credentials-local'
+
+    # The pi-ai multi-provider twin, mounted dormant: zero routes (and no extra
+    # models in the picker) until a `llm-pi-ai:` settings section supplies provider
+    # profiles — then those routes register live, keys resolving per request
+    # through their apiKeyEnv references, and drop again when the section empties.
+    # Supplying those profiles is exactly what the web Models page does. Which
+    # adapters exist is composition; which providers run is the user's settings
+    # document.
+    - id: llm-pi-ai
+      name: '@orbit/llm-pi-ai'
+
+    - id: session-persistence-jsonl
+      name: '@orbit/session-persistence-jsonl'
+      config:
+        root: !!js orbitHomePath('sessions')
+
+    # Session data for the Agent factory: in-memory Session logs stored through
+    # the persistence backend above.
+    - id: session-data-persisted
+      name: '@orbit/session-data-persisted'
+
+    # Durable image bytes live outside the append-only session log. Messages
+    # keep content-addressed references that this shared backend resolves for
+    # provider requests and authorized history reads.
+    - id: attachment-local
+      name: '@orbit/attachment-local'
+
+    # Full-text session search is opt-in. `openAt: never` keeps
+    # ctx.sessionQuery mounted — exact reads, titles, and lineage traces
+    # (session export, subagent-fork Workspace inheritance) stay available —
+    # while search calls fail with SESSION_QUERY_SEARCH_DISABLED and SQLite is
+    # never opened; the Web sidebar search matches titles and workspace names
+    # only. Deployments enabling content search override `openAt` to
+    # `first-search` or `startup` in a later patch layer (profile
+    # cordis.patch.yml or a --patch overlay), typically with a durable `path`.
+    - id: session-query-sqlite
+      name: '@orbit/session-query-sqlite'
+      config:
+        path: ':memory:'
+        openAt: never
+
+    # Shared projection registry: subagent catalog identity (mode/label) folds
+    # through its registered units, so the `list_agents` surface below fails
+    # loud without it; web layers reuse this same mount for list rows.
+    - id: working-directory
+      name: '@orbit/working-directory'
+
+    # Required runtime context naming the Session's working directory.
+    - id: working-directory-context
+      name: '@orbit/working-directory-context'
+
+    - id: session-projection
+      name: '@orbit/session-projection'
+
+    - id: agent-preset-registry
+      name: '@orbit/agent-preset-registry'
+      disabled: true
+
+    # Durable KV storage: the storage hub, the json backend, and the
+    # schema-validated domain form over them. Session-layer persistence (the
+    # projection cache below; workspace in web layers)
+    # routes through this stack, so it belongs to the shared base.
+    - id: storage
+      name: '@orbit/storage'
+
+    - id: storage-json
+      name: '@orbit/storage-json'
+      config:
+        root: !!js orbitHomePath('storages')
+
+    - id: storage-domain
+      name: '@orbit/storage-domain'
+      config:
+        backend: json
+
+    # Persisted projection cache: throttled write-behind over the
+    # session_projcache domain (per-record layout — one version-stamped
+    # checkpoint document per session), serving the session listing's
+    # projection column.
+    - id: session-projection-cache
+      name: '@orbit/session-projection-cache'
+      config:
+        writeEveryEvents: 200
+        writeIntervalMs: 5000
+
+    - id: otel
+      name: '@orbit/otel'
+
+    - id: subprocess
+      name: '@orbit/subprocess-local'
+
+    # CLI app plugins register their vendor CLI and account with this Service,
+    # which adds nothing to a composition until one registers.
+    - id: cli-account
+      name: '@orbit/cli-account'
+
+    # Every shipped CLI mode starts with the same file-effect boundary.
+    # The environment remains an explicit deployment override; otherwise fresh
+    # sessions pin workspace-write + ask through the permission service below.
+    - id: sandbox
+      name: '@orbit/sandbox-local'
+
+    - id: sandbox-policy
+      name: '@orbit/sandbox-policy'
+      config:
+        mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
+        workspaceRoot: !!js process.cwd()
+
+    - id: bash-sandbox
+      name: '@orbit/bash-sandbox'
+      disabled: !!js process.platform === 'win32'
+      config:
+        timeoutMs: 60000
+
+    - id: pwsh-sandbox
+      name: '@orbit/pwsh-sandbox'
+      disabled: !!js process.platform !== 'win32'
+
+    - id: approval
+      name: '@orbit/user-approval'
+      config:
+        policy: !!js "(process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write') === 'danger-full-access' ? 'never' : 'ask'"
+
+    - id: permission
+      name: '@orbit/permission-presets'
+      config:
+        presets:
+          read-only:
+            sandbox: read-only
+            approval: ask
+          workspace-write:
+            sandbox: workspace-write
+            approval: ask
+          danger-full-access:
+            sandbox: danger-full-access
+            approval: never
+
+    - id: shell-env
+      name: '@orbit/shell-env'
+
+    - id: tool-bash
+      name: '@orbit/tool-bash'
+      disabled: !!js process.platform === 'win32'
+
+    - id: tool-pwsh
+      name: '@orbit/tool-pwsh'
+      disabled: !!js process.platform !== 'win32'
+
+    - id: tool-jobs
+      name: '@orbit/tool-jobs'
+
+    - id: fs-observation-policy
+      name: '@orbit/fs-observation-policy'
+      disabled: true
+
+    - id: tool-fs
+      name: '@orbit/tool-fs'
+
+    - id: tool-fs-search
+      name: '@orbit/tool-fs-search'
+      config:
+        sampleOverCapGlobResults: false
+
+    - id: agent-instructions
+      name: '@orbit/agent-instructions'
+      config:
+        maxBytes: 65536
+
+    - id: skill
+      name: '@orbit/skill'
+
+    - id: skill-filesystem
+      name: '@orbit/skill-filesystem'
+
+    - id: tool-skill
+      name: '@orbit/tool-skill'
+
+    # CLI app plugins register their entry skill and its pinned upstream files
+    # with this Service, which downloads nothing until one registers.
+    - id: upstream-skills
+      name: '@orbit/upstream-skills'
+
+    - id: commands
+      name: '@orbit/commands'
+
+    - id: command-feedback
+      name: '@orbit/command-feedback'
+
+    - id: goal
+      name: '@orbit/goal'
+
+    - id: goal-round-driver
+      name: '@orbit/goal-round-driver'
+
+    - id: command-goal
+      name: '@orbit/command-goal'
+
+    - id: plan-mode
+      name: '@orbit/plan-mode'
+      config:
+        section: |
+              You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+              Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+              The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+              Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+              Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+              When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+
+    - id: token-meter
+      name: '@orbit/token-meter'
+
+    - id: compaction-basic
+      name: '@orbit/compaction-basic'
+
+    # Human `/compact`: one useful reduction below the automatic threshold. Backend
+    # independent, so it follows whichever compaction service this leaf mounts.
+    - id: command-compact
+      name: '@orbit/command-compact'
+
+    - id: subagent
+      name: '@orbit/subagent'
+
+    - id: agent-team
+      name: '@orbit/agent-team'
+      config:
+        maxTasks: 256
+
+    - id: tool-agent-team
+      name: '@orbit/tool-agent-team'
+
+    - id: subagent-spawn-in-process
+      name: '@orbit/subagent-spawn-in-process'
+      config:
+        providerName: spawn
+
+    - id: subagent-fork-in-process
+      name: '@orbit/subagent-fork-in-process'
+      config:
+        providerName: fork
+
+    # Continuable background children are selected per delegation tool. The
+    # separately loaded follow-up tool registers the one global `send_message`.
+    - id: tool-subagent-control
+      name: '@orbit/tool-subagent-control'
+      config:
+        interrupt: false
+
+    - id: tool-subagent
+      name: '@orbit/tool-subagent'
+      config:
+        provider: spawn
+        toolName: subagent
+
+    # Fork omits model-selection arguments for KV Cache reuse. Parent and child
+    # share the messaging tools; return guidance follows the inherited history.
+    # See packages/subagent/tool-subagent/README.md
+    # and .agents/notes/implemented/architecture/2026-08-10-fork-children-stay-one-shot.md.
+    - id: tool-subagent-fork
+      name: '@orbit/tool-subagent'
+      config:
+        provider: fork
+        toolName: subagent_fork
+
+    - id: ptc-runtime
+      name: '@orbit/ptc-runtime-node'
+
+    - id: workflow-ptc
+      name: '@orbit/workflow-ptc'
+      config:
+        provider: spawn
+
+    - id: tool-workflow
+      name: '@orbit/tool-workflow'
+
+    - id: timeout-policy
+      name: '@orbit/tool-call-timeout-policy'
+
+    - id: spill-local
+      name: '@orbit/spill-local'
+
+    - id: spill-policy
+      name: '@orbit/spill-policy'
+      config:
+        maxInlineTokens: 12500
+
+    # Durability checkpoints before each model request and top-level dispatch.
+    - id: session-checkpoint-policy
+      name: '@orbit/session-checkpoint-policy'
+
+    # Compacts oversized tool results before the broader conversation compactor
+    # runs, preserving the model-visible result within the configured budget.
+    - id: tool-result-pruner
+      name: '@orbit/compaction-tool-result-pruner'
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024
+
+    # When an image-capable route rejects a request as over its image budget,
+    # replace the oldest images with placeholders on the surface and retry.
+    - id: image-offload
+      name: '@orbit/compaction-image-offload'
+
+    - id: tool-todo
+      name: '@orbit/tool-todo'
+      config:
+        allowParallelInProgress: true
+
+    # Persisted same-session goals reach the model and the slash menu here; the
+    # domain, driver, and `/goal` command are above.
+    - id: tool-goal
+      name: '@orbit/tool-goal'
+
+    # Consecutive-repeat reminders on the tool chain.
+    - id: repeat-tool-reminder
+      name: '@orbit/repeat-tool-reminder'
+      config:
+        thresholds: [3, 5, 8]
+        # Bookkeeping updates between repeated calls must not hide a loop.
+        exclude: [todo_write, team_task_update, update_goal]
+        # Waiting for a subagent, a background job, or a user answer changes
+        # state, so a repeat after one is not a loop.
+        restartCountAfter: [wait_agent, job_output, ask_user_question]
+        argumentsPreviewChars: 500
+
+    # Fetch public HTTP pages locally. Search requires an installed provider.
+    - id: web
+      name: '@orbit/web'
+      config:
+        fetchProvider: http
+
+    - id: web-fetch-http
+      name: '@orbit/web-fetch-http'
+
+    - id: tool-web
+      name: '@orbit/tool-web'
+      config:
+        fetch: true
+        searchTimeoutMs: 60000
+
+    - id: mcp-resources
+      name: '@orbit/mcp-resources'
+
+    # ── rows every mode mounts, whose values each overlay may state ──────────────
+
+    # Shared tool definitions and the deployment’s native executor.
+    - id: tools
+      name: '@orbit/tools'
+
+    - id: tool-registry-native
+      name: '@orbit/tool-registry-native'
+
+    - id: tool-registry-ptc
+      name: '@orbit/tool-registry-ptc'
+      disabled: true
+
+    # The deployment persona is a deployment choice; plan-mode and tool plugins own
+    # their own prompt sections.
+    - id: system-prompt
+      name: '@orbit/system-prompt'
+      config:
+        personaPrefix: ''
+
+    # Registers the Agent factory; application plugins and clients create Agents
+    # through ctx.agents.
+    - id: agent-loop
+      name: '@orbit/agent-loop'
+
+    # The sandboxed filesystem provider. `cwd` defaults to `process.cwd()`; an
+    # overlay can pin another workspace.
+    - id: fs-sandbox
+      name: '@orbit/fs-sandbox'

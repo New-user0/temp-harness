@@ -1,0 +1,51 @@
+{
+  "name": "@orbit/fs-local",
+  "description": "Local-filesystem implementation of the Orbit filesystem seam (ctx.fs)",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/fs/fs-local"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/fs": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "chokidar": "5.0.0",
+    "koffi": "3.1.1",
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/fs-patch": "workspace:*",
+    "@orbit/util-file-operations": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  }
+}

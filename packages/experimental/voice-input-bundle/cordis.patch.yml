@@ -1,0 +1,14 @@
+- insert:
+    - id: speech-to-text
+      name: '@orbit/experimental-speech-to-text'
+      config:
+        defaultProvider: auto
+        autoOrder: [sensevoice-local]
+    - id: speech-to-text-sensevoice
+      name: '@orbit/experimental-speech-to-text-sensevoice'
+      config:
+        dataRoot: !!js orbitHomePath('speech-to-text', 'sensevoice')
+    - id: api-speech-to-text
+      name: '@orbit/experimental-api-speech-to-text'
+    - id: ui-voice-input
+      name: '@orbit/experimental-client-ui-voice-input'

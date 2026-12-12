@@ -1,0 +1,78 @@
+{
+  "name": "@orbit/acp",
+  "description": "Automation-only Agent Client Protocol server for driving Orbit agents over JSON-RPC stdio",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/acp/acp"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.4.0",
+    "@orbit/brand": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/mcp-client": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/user-approval": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/token-meter": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/mcp-client": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
+  }
+}

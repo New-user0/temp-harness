@@ -1,0 +1,88 @@
+{
+  "name": "@orbit/experimental-worktree",
+  "description": "Creates a named Git worktree and changes the calling Session working directory",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/worktree"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/sandbox-policy-git": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/error": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-projection-cache": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/workspace": "workspace:*"
+  }
+}

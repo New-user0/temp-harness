@@ -1,0 +1,203 @@
+{
+  "name": "@orbit/cua",
+  "description": "Shared Computer Use application objects, authorization, and logged tool execution",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/cua"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./api": {
+      "types": "./lib/types/api.d.ts",
+      "default": "./lib/api.js"
+    },
+    "./bridge": {
+      "types": "./lib/types/bridge.d.ts",
+      "default": "./lib/bridge.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./types": {
+      "types": "./lib/types/remote-types.d.ts",
+      "default": "./lib/remote-types.js"
+    },
+    "./native-client": {
+      "types": "./lib/types/native-client.d.ts",
+      "default": "./lib/native-client.js"
+    },
+    "./protocol": {
+      "types": "./lib/types/protocol.d.ts",
+      "default": "./lib/protocol.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./config": {
+      "types": "./lib/types/config.d.ts",
+      "default": "./lib/config.js"
+    },
+    "./native-schema": {
+      "types": "./lib/types/native-schema.d.ts",
+      "default": "./lib/native-schema.js"
+    },
+    "./native-build": {
+      "types": "./lib/types/native-build.d.ts",
+      "default": "./lib/native-build.js"
+    },
+    "./guidance": {
+      "types": "./lib/types/guidance.d.ts",
+      "default": "./lib/guidance.js"
+    }
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/remote-types.js",
+    "lib/api.js",
+    "lib/bridge.js",
+    "lib/native-client.js",
+    "lib/protocol.js",
+    "lib/config.js",
+    "lib/native-schema.js",
+    "lib/native-build.js",
+    "lib/guidance.js",
+    "assets",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/ptc-runtime-node": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/agent": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6",
+    "@orbit/atomic-write": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/llm": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/computer-use": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/attachment-local": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/llm-hosted": "workspace:*",
+    "@orbit/ptc-runtime-node": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "sharp": "^0.35.3",
+    "@orbit/ptc-runtime": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/config-editor": "workspace:*",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/cordis-plugin-timer": "workspace:~",
+    "@orbit/scope": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@testing-library/react": "^16.1.0",
+    "@orbit/loader-smoke": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-json": "workspace:*",
+    "@orbit/client-ui-user-questions": "workspace:*",
+    "@orbit/client-ui-approval": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-tool": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/skill": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/client-ui-session-panel": "workspace:*",
+    "@orbit/client-resources": "workspace:*"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-remotes",
+        "@orbit/client-locale",
+        "@orbit/client-resources",
+        "@orbit/client-ui-plugin-manager",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-settings",
+        "@orbit/client-ui-user-questions",
+        "@orbit/client-ui-approval",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-tool",
+        "@orbit/client-ui-session-panel"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  }
+}

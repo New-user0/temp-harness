@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write README.md
+/orbit:
+  en: 67145b18524a583a
+  zh: f74a456f503652c8
+/orbit/run:
+  en: 1ce0f78ca21f7a17
+  zh: f470646be80d2b39
+/orbit/local-data:
+  en: 2e649613a69c5ab8
+  zh: 70b34dab83af2cbe
+/orbit/development:
+  en: 84a388166152ffff
+  zh: b8cb093027943ef0

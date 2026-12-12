@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted API 拡張",
+    "description": "他のプラグインが Hosted モデルのリクエストに拡張フィールドを追加できます。"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "license": "MIT",
+  "name": "@orbit/client-ui-creation-recommendations",
+  "description": "Body of the personalized page card: location choice, creation progress, Undo and Restore",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-creation-recommendations"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@orbit/client-locale",
+        "@orbit/client-ui-action-cards"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "react": "^19.3.1",
+    "@orbit/creation-recommendations": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-ui-action-cards": "workspace:*",
+    "@orbit/action-cards": "workspace:*",
+    "zod": "4.6.6",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/session": "workspace:*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

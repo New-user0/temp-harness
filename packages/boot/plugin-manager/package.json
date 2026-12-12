@@ -1,0 +1,144 @@
+{
+  "name": "@orbit/plugin-manager",
+  "description": "Current-profile plugin and bundle management shared by orbit CLI, Web and agent tools",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/boot/plugin-manager"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./catalog": {
+      "types": "./lib/types/catalog.d.ts",
+      "default": "./lib/types/catalog.js"
+    },
+    "./grammar": {
+      "types": "./lib/types/grammar.d.ts",
+      "default": "./lib/types/grammar.js"
+    },
+    "./registry": {
+      "types": "./lib/types/registry.d.ts",
+      "default": "./lib/types/registry.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./operations": {
+      "types": "./lib/types/operations.d.ts",
+      "default": "./lib/types/operations.js"
+    },
+    "./tools": {
+      "types": "./lib/types/tools.d.ts",
+      "default": "./lib/types/tools.js"
+    },
+    "./tools/locale/*.json": "./locale/tools/*.json",
+    "./locale/*.json": "./locale/*.json",
+    "./diagnostic": {
+      "types": "./lib/types/diagnostic.d.ts",
+      "default": "./lib/types/diagnostic.js"
+    }
+  },
+  "files": [
+    "locale/*.json",
+    "locale/tools/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/atomic-write": "workspace:*",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "execa": "^10.0.1",
+    "semver": "^7.8.5",
+    "yaml": "^2.9.0",
+    "zod": "4.6.6",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/plugin-detail": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "hosted-git-info": "^9.0.3"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/host-plugin-inventory": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/user-approval": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/hmr": {
+      "optional": true
+    },
+    "@orbit/user-approval": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "chokidar": "^4.0.3",
+    "@types/semver": "^7.8.0",
+    "@orbit/package-manifest": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/host-plugin-inventory": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/cordis-plugin-timer": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@types/hosted-git-info": "^3.0.5",
+    "@orbit/session-data-persisted": "workspace:*"
+  }
+}

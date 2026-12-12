@@ -1,0 +1,25 @@
+- name: '@orbit/llm'
+- name: '@orbit/session-store'
+- name: '@orbit/session-data-persisted'
+- name: '@orbit/session-projection'
+- name: '@orbit/system-prompt'
+- name: '@orbit/tools'
+- name: '@orbit/tool-registry-native'
+- name: '@orbit/agent'
+- name: '@orbit/agent-loop'
+- name: '@orbit/credentials-local'
+  config:
+    path: {{credentials}}
+    watch: false
+- name: '@orbit/hosted-auth'
+- name: '@orbit/llm-hosted-api-key'
+  config:
+    apiKeyEnv: HOSTED_API_KEY
+    baseURL: {{endpoint}}
+    thinking: enabled
+    reasoningEffort: high
+    maxTokens: 256000
+    streamIdleTimeoutMs: 300000
+- name: '@orbit/llm-hosted-account'
+  config:
+    baseURL: {{endpoint}}

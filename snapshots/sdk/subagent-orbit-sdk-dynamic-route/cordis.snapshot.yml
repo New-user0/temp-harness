@@ -1,0 +1,26 @@
+# Keyless replay layer for the ORBIT_HARNESS SDK dynamic-route snapshot.
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: mock-delegate
+          - id: mock
+            name: Mock
+            models:
+              - id: mock-routed
+                reasoningEfforts: [max]
+
+    - id: sdk-jsonrpc-server-dynamic-replay
+      name: '@orbit/sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: true
+
+- id: session-log-hosted
+  config:
+    enabled: false

@@ -1,0 +1,106 @@
+{
+  "name": "@orbit/client-ui-workspace",
+  "description": "Workspace picker plugin: one WorkspacePicker registered into the sidebar and empty-state workspace slots",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-workspace"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-remote-access",
+        "@orbit/api-remotes",
+        "@orbit/api-session-controller",
+        "@orbit/api-workspace-controller",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-shortcuts",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-renderer",
+        "@orbit/client-ui-session",
+        "@orbit/client-ui-session-status",
+        "@orbit/client-ui-sidebar",
+        "@orbit/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/client-config": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-shortcuts": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/client-ui-session-status": "workspace:*",
+    "@orbit/client-ui-sidebar": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/jobs": "workspace:*",
+    "@orbit/schedule": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-text-search": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^19.3.1"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

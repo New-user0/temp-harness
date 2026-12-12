@@ -1,0 +1,3 @@
+- insert:
+    - id: auto-review
+      name: '@orbit/experimental-auto-review'

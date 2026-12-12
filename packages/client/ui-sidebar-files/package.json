@@ -1,0 +1,83 @@
+{
+  "name": "@orbit/client-ui-sidebar-files",
+  "description": "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-sidebar-files"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-workspace-files",
+        "@orbit/client-ui-sidebar-right",
+        "@orbit/client-ui-session",
+        "@orbit/api-remotes",
+        "@orbit/client-shortcuts",
+        "@orbit/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-shortcuts": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*",
+    "@orbit/client-ui-dockkit": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/client-ui-sidebar-right": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "clsx": "^2.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

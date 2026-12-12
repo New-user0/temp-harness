@@ -1,0 +1,56 @@
+{
+  "name": "@orbit/im-connector-lark",
+  "description": "Feishu / Lark bots for the IM connector: the lark platform, QR-code app registration and readiness checks",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/im-connector-lark"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-adapter-lark": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/im-connector": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-adapter-lark": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/authorization": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/im": "workspace:*",
+    "@orbit/im-connector": "workspace:*",
+    "@orbit/storage-domain": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  }
+}

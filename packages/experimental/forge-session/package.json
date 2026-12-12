@@ -1,0 +1,101 @@
+{
+  "name": "@orbit/experimental-forge-session",
+  "description": "Binds change requests to the Session that created, pushed, or tracked them",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/forge-session"
+  },
+  "dependencies": {
+    "@orbit/timeout": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "shell-quote": "^1.12.0",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/llm": "workspace:*",
+    "@orbit/experimental-forge": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/shell": "workspace:*",
+    "@orbit/shell-env": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/bash-local": "workspace:*",
+    "@orbit/experimental-forge": "workspace:*",
+    "@orbit/experimental-forge-github": "workspace:*",
+    "@orbit/forge-gitlab": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/shell-env": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-bash": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/shell": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/ptc-runtime-node": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/shell": {
+      "optional": true
+    },
+    "@orbit/shell-env": {
+      "optional": true
+    },
+    "@orbit/tools": {
+      "optional": true
+    },
+    "@orbit/sandbox-policy": {
+      "optional": true
+    }
+  }
+}

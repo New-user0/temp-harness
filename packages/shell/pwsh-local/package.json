@@ -1,0 +1,50 @@
+{
+  "name": "@orbit/pwsh-local",
+  "description": "Local PowerShell implementation of the Orbit bash executor seam",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/shell/pwsh-local"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/shell": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/shell": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  }
+}

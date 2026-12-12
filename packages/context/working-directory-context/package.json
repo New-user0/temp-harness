@@ -1,0 +1,60 @@
+{
+  "name": "@orbit/working-directory-context",
+  "description": "Required runtime context naming the Session's current working directory",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/context/working-directory-context"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/working-directory": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-exec-host": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/working-directory": "workspace:*"
+  }
+}

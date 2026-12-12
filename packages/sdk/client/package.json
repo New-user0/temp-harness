@@ -1,0 +1,52 @@
+{
+  "name": "@orbit/sdk-client",
+  "description": "TypeScript client SDK for driving a Orbit runtime subprocess over stdio JSON-RPC: the Orbit high-level turns API and the lower-level OrbitClient",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/sdk/client"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cli": "workspace:*"
+  },
+  "peerDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/sdk-protocol": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/sdk-protocol": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/experimental-translator": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*"
+  }
+}

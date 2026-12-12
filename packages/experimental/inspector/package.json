@@ -1,0 +1,96 @@
+{
+  "name": "@orbit/experimental-inspector",
+  "description": "Experimental cross-realm CDP hub for Host debugging and Client Runtime inspection",
+  "version": "0.3.0-rc.1",
+  "icon": "./icon.svg",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/inspector"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/client.*.js",
+    "lib/worker.js",
+    "lib/devtools/**",
+    "skills",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/util-crypto": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "open": "^11.0.2",
+    "serve-static": "^2.2.1",
+    "ws": "^8.21.3",
+    "yaml": "^2.4.2"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
+  },
+  "devDependencies": {
+    "chrome-devtools-frontend": "1.0.1638082",
+    "@types/serve-static": "^2.2.0",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-shortcuts": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "react": "^19.3.1",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cosmokit": "workspace:~",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/cmdline": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@types/ws": "^8.18.1",
+    "playwright": "^1.49.0",
+    "tsx": "^4.23.13",
+    "@orbit/brand": "workspace:*",
+    "@orbit/client-modules": "workspace:*",
+    "@orbit/skill": "workspace:*",
+    "@orbit/error": "workspace:*"
+  }
+}

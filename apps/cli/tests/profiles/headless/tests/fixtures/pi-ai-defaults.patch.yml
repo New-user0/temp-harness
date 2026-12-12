@@ -1,0 +1,43 @@
+# pi-ai route and isolated-path patch over the shipped headless profile.
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- id: llm-hosted
+  disabled: true
+
+- id: llm-pi-ai
+  config:
+    providers:
+      hosted:
+        apiKeyEnv: HOSTED_API_KEY
+        baseURL: !!js process.env.ORBIT_HARNESS_SNAPSHOT_BASE_URL
+        reasoning: low
+        modelOverrides:
+          hosted-flash:
+            maxTokens: 1024
+        streamIdleTimeoutMs: 1000
+
+- id: agent-instructions
+  disabled: true
+
+- id: session-persistence-jsonl
+  config:
+    root: './.sessions'
+    compression: none
+
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+
+- insert:
+    - id: fixture-root-agent
+      name: '../../../../../../../packages/test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'
+      config:
+        provider: hosted
+        model: hosted-flash
+        cwd: !!js process.cwd()

@@ -1,0 +1,62 @@
+{
+  "name": "@orbit/workspace",
+  "description": "Workspace entity registry (ctx.workspaceRegistry): durable workspace records with validated session attachment over the domain data form for the Orbit",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/workspace/workspace"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "p-limit": "7.3.3",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*"
+  }
+}

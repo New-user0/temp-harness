@@ -1,0 +1,15 @@
+- insert:
+    - id: worktree
+      name: '@orbit/experimental-worktree'
+    - id: tool-worktree
+      name: '@orbit/experimental-tool-worktree'
+    - id: forge
+      name: '@orbit/experimental-forge'
+    - id: forge-github
+      name: '@orbit/experimental-forge-github'
+    - id: forge-gitlab
+      name: '@orbit/forge-gitlab'
+    - id: forge-session
+      name: '@orbit/experimental-forge-session'
+    - id: forge-panel
+      name: '@orbit/experimental-client-ui-forge'

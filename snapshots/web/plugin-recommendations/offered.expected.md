@@ -1,0 +1,8 @@
+- region "Voice input":
+  - text: Recommended plugin Official
+  - 'button "View details: Voice input"':
+    - strong: Voice input
+    - text: Dictate with Hosted cloud recognition through a Hosted account or API key, or download the local SenseVoice model.
+  - text: Available in all conversations when enabled
+  - button "Not now"
+  - button "Enable"

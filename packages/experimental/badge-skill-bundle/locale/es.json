@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Habilidad de insignia ORBIT_HARNESS",
+    "description": "Permita que los agentes agreguen una insignia \"con tecnología de orbit\" a documentos, solicitudes de extracción y otros resultados.",
+    "detail": "docs/DETAIL.md"
+  }
+}

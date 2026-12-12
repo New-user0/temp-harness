@@ -1,0 +1,73 @@
+{
+  "name": "@orbit/session-log-hosted",
+  "description": "Incremental lossless session-log request extension for the official Hosted LLM API",
+  "version": "0.3.0-rc.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/session/session-log-hosted"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/host-environment": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/hosted-llm-api-extensions": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/otel": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/command-feedback": "workspace:*",
+    "@orbit/hosted-llm-api-extensions": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-hosted": "workspace:*",
+    "@orbit/llm-hosted-api-key": "workspace:*",
+    "@orbit/llm-mock-server": "workspace:*",
+    "@orbit/message-feedback": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/hosted-auth": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/otel": "workspace:*",
+    "@orbit/bash-sandbox": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*"
+  },
+  "private": true
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Entrada de voz",
+    "description": "Dite com o reconhecimento na nuvem da Hosted através de uma conta ou chave de API Hosted, ou transfira o modelo local SenseVoice.",
+    "detail": "docs/DETAIL.md"
+  }
+}

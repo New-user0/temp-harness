@@ -1,0 +1,65 @@
+# TypeScript SDK snapshot patch for automatic ORBIT_HARNESS SDK failure notices.
+
+- id: skill-filesystem
+  name: '@orbit/skill-filesystem'
+  config:
+    includeDefaultRoots: false
+
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  config:
+    thinking: enabled
+    reasoningEffort: max
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js orbitHomePath('sessions')
+    compression: !!js "process.env.ORBIT_HARNESS_SNAPSHOT === undefined ? 'zstd' : 'none'"
+
+- id: session-log-hosted
+  name: '@orbit/session-log-hosted'
+  config:
+    enabled: true
+
+- insert:
+    - id: subagent-orbit-sdk-diagnostic
+      name: '@orbit/subagent-orbit-sdk'
+      config:
+        providerName: orbit-sdk-diagnostic
+        profile: sdk
+        patches:
+          - !!js process.env.ORBIT_HARNESS_TEST_CHILD_PATCH
+        orbitHome: !!js orbitHomePath('children/first')
+        provider: mock
+        model: mock-echo
+        env:
+          ORBIT_HARNESS_TELEMETRY_DISABLED: '1'
+          ORBIT_HARNESS_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-orbit-sdk-diagnostic
+      name: '@orbit/tool-subagent'
+      config:
+        provider: orbit-sdk-diagnostic
+        toolName: subagent_orbit_sdk
+        maxDepth: provider-managed
+    - id: subagent-orbit-sdk-diagnostic-second
+      name: '@orbit/subagent-orbit-sdk'
+      config:
+        providerName: orbit-sdk-diagnostic-second
+        profile: sdk
+        patches:
+          - !!js process.env.ORBIT_HARNESS_TEST_CHILD_PATCH
+        orbitHome: !!js orbitHomePath('children/second')
+        provider: mock
+        model: mock-echo
+        env:
+          ORBIT_HARNESS_TELEMETRY_DISABLED: '1'
+          ORBIT_HARNESS_TEST_CHILD_FAILURE: '1'
+    - id: tool-subagent-orbit-sdk-diagnostic-second
+      name: '@orbit/tool-subagent'
+      config:
+        provider: orbit-sdk-diagnostic-second
+        toolName: subagent_orbit_sdk_second
+        maxDepth: provider-managed
+    - id: await-external-subagents
+      name: '../../../packages/test-support/session-snapshot/tests/fixtures/subagent-settlement-barrier.ts'

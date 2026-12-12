@@ -1,0 +1,43 @@
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: plugin-package-inventory-hosted
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash
+              - id: hosted-v4-pro
+
+- insert:
+    - id: experimental-subagent-oar-codex
+      name: '@orbit/experimental-subagent-oar'
+      config:
+        runtime: codex
+        providerName: oar-codex
+        launchArgs:
+          - -c
+          - sandbox_mode="workspace-write"
+    - id: experimental-subagent-oar-claude
+      name: '@orbit/experimental-subagent-oar'
+      config:
+        runtime: claude
+        providerName: oar-claude
+        launchArgs:
+          - --permission-mode
+          - dontAsk
+          - --permission-prompts
+          - none
+    - id: tool-subagent-oar
+      name: '@orbit/experimental-tool-subagent-oar'
+      config:
+        providers:
+          codex: oar-codex
+          claude: oar-claude

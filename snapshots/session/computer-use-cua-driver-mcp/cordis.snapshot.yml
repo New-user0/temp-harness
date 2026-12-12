@@ -1,0 +1,57 @@
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: agent-default-model
+  name: '@orbit/agent-default-model'
+  config:
+    provider: hosted-official
+    model: hosted-v4-flash-vision-exp
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js orbitHomePath('sessions')
+    compression: none
+
+- id: agent-instructions
+  name: '@orbit/agent-instructions'
+  config:
+    maxBytes: 65536
+
+- id: system-prompt
+  name: '@orbit/system-prompt'
+  config:
+    personaPrefix: |
+      You are a coding assistant powered by the {{model}} model. Your bash tool runs under a file sandbox — a `[sandbox: file access denied …]` result is policy, not a command bug.
+
+      Verify your work by running the code or tests. Keep answers brief and factual.
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash
+                inputModalities: [text]
+              - id: hosted-v4-pro
+                inputModalities: [text]
+              - id: hosted-v4-flash-vision-exp
+                inputModalities: [text, image]
+
+- id: attachment-local
+  name: '@orbit/attachment-local'
+
+- insert:
+    - id: computer-use
+      name: '@orbit/computer-use'
+    - id: computer-use-cua-driver-mcp
+      name: '@orbit/experimental-computer-use-cua-driver-mcp'
+      config:
+        command: !!js process.execPath
+        args: [driver.mjs, .orbit-harness/computer-use-fixture]
+        reconnect:
+          enabled: false

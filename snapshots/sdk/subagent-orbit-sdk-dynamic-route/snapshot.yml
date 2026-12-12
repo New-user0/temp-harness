@@ -1,0 +1,10 @@
+version: 1
+scenario: subagent-orbit-sdk-dynamic-route
+profile: sdk
+composition: sdk-orbit-sdk-dynamic-route
+recording: authored
+header:
+  class: sdk-orbit-sdk-dynamic-route
+  pin: true
+  childSystemPrompts: [1]
+  childToolSchemas: [1]

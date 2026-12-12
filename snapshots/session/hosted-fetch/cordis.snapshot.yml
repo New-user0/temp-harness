@@ -1,0 +1,36 @@
+# Keyless replay counterpart: deterministic HTTP remains real; only the model
+# adapter is replaced by replay.
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash
+              - id: hosted-v4-pro
+
+    - id: hosted-fetch-fixture
+      name: './hosted-fetch-fixture.mjs'
+
+- id: web
+  name: '@orbit/web'
+  config:
+    searchProvider: hosted-search-api
+    fetchProvider: hosted-fetch-api
+
+- id: web-hosted-api
+  name: '@orbit/web-hosted-api'
+  config:
+    fetchApiKeyEnv: ORBIT_HARNESS_SNAPSHOT_FETCH_KEY
+    fetchBaseURL: http://127.0.0.1:43118/api/v1/tools
+
+- id: tool-web
+  name: '@orbit/tool-web'
+  config:
+    search: false

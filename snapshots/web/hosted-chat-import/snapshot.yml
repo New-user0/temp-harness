@@ -1,0 +1,8 @@
+version: 1
+scenario: hosted-chat-import
+profile: web
+composition: web-hosted-chat-import
+recording: live
+header:
+  class: web-hosted-chat-import
+  pin: true

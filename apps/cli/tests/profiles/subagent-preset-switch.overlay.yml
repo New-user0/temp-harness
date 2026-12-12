@@ -1,0 +1,27 @@
+- insert:
+    - id: preset-delegate-a
+      name: '@orbit/agent-preset'
+      config:
+        id: delegate-a
+        plugins:
+          - name: '@orbit/tool-subagent'
+            config:
+              provider: spawn
+              allowedAgentPresets: [standard, ptc, minimal]
+          - name: '@orbit/tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
+    - id: preset-delegate-b
+      name: '@orbit/agent-preset'
+      config:
+        id: delegate-b
+        plugins:
+          - name: '@orbit/tool-subagent'
+            config:
+              provider: spawn
+              allowedAgentPresets: [standard, ptc, minimal]
+          - name: '@orbit/tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork

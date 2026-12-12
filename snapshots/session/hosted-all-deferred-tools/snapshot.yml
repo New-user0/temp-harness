@@ -1,0 +1,8 @@
+version: 1
+scenario: hosted-all-deferred-tools
+profile: headless
+composition: hosted-all-deferred-tools
+recording: authored
+header:
+  class: hosted-all-deferred-tools
+  pin: true

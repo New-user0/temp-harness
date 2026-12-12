@@ -1,0 +1,114 @@
+{
+  "name": "@orbit/app-cast",
+  "description": "Experimental Agent application casting through Desktop shared textures",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/app-cast"
+  },
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./src/*": "./src/*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "native/macos",
+    "native/windows",
+    "native/build.mjs",
+    "native/bin/win32-*/orbit-app-cast-helper*",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "scripts": {
+    "bundle": "tsdown",
+    "build:native": "node native/build.mjs"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-remotes",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-sidebar-right",
+        "@orbit/client-ui-plugin-manager"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/client-config": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-sidebar-right": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/frame-forwarding": "workspace:*",
+    "@orbit/libreoffice-kit": "workspace:~",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@testing-library/react": "^16.3.3",
+    "@orbit/cua": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/remote-mock": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/util-values": "workspace:*"
+  }
+}

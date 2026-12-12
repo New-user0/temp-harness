@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Saisie vocale",
+    "description": "Dictez avec la reconnaissance cloud Hosted via un compte ou une clé API Hosted, ou téléchargez le modèle local SenseVoice.",
+    "detail": "docs/DETAIL.md"
+  }
+}

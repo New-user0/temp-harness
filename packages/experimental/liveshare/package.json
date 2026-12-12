@@ -1,0 +1,192 @@
+{
+  "name": "@orbit/experimental-liveshare",
+  "description": "Opt-in LiveShare host bundle: share a Session through a separate Relay at the view or bounded-write tier, with forking and attachment uploads as independent switches",
+  "version": "0.3.0-rc.1",
+  "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/experimental/liveshare"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./types": {
+      "types": "./lib/types/share-api-types.d.ts"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "lib/owner-gateway/cli.js",
+    "lib/retry-backoff-*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/atomic-write": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/experimental-liveshare-protocol": "workspace:*",
+    "@orbit/http-proxy": "workspace:*",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "undici": "8.12.4",
+    "ws": "^8.18.3",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/scope": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/error": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-settings-controller": "workspace:*",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-file-upload": "workspace:*",
+    "@orbit/client-hmr": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-modules": "workspace:*",
+    "@orbit/client-resources": "workspace:*",
+    "@orbit/client-shortcuts": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-agent-preset": "workspace:*",
+    "@orbit/client-ui-approval": "workspace:*",
+    "@orbit/client-ui-attachment": "workspace:*",
+    "@orbit/client-ui-brand-official": "workspace:*",
+    "@orbit/client-ui-chat": "workspace:*",
+    "@orbit/client-ui-commands": "workspace:*",
+    "@orbit/client-ui-connectors": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-deliverables": "workspace:*",
+    "@orbit/client-ui-input-trigger": "workspace:*",
+    "@orbit/client-ui-jobs": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-plan": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-reference": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-responsive": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/client-ui-session-status": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-ui-sidebar": "workspace:*",
+    "@orbit/client-ui-sidebar-right": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-subagent": "workspace:*",
+    "@orbit/client-ui-theme": "workspace:*",
+    "@orbit/client-ui-tool": "workspace:*",
+    "@orbit/client-ui-trajectory": "workspace:*",
+    "@orbit/client-ui-user-questions": "workspace:*",
+    "@orbit/client-ui-workflow-run": "workspace:*",
+    "@orbit/client-ui-workspace": "workspace:*",
+    "@orbit/client-web": "workspace:*",
+    "@orbit/cua": "workspace:*",
+    "@orbit/experimental-api-speech-to-text": "workspace:*",
+    "@orbit/read-aloud": "workspace:*",
+    "@orbit/experimental-claude-code-mods": "workspace:*",
+    "@orbit/experimental-client-ui-cot-translation": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/fs-observation-policy": "workspace:*",
+    "@orbit/fs-sandbox": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-fs": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/typert-registry": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-math": "^3.0.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "micromark-extension-math": "^3.1.0",
+    "@types/mdast": "^4.0.4",
+    "@types/ws": "^8.18.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@orbit/error": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
+  },
+  "orbit": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "listedByDefault": false
+    },
+    "client": {
+      "inject": [
+        "@orbit/api-remote-access",
+        "@orbit/api-remotes",
+        "@orbit/client-locale",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-primitives",
+        "@orbit/client-ui-renderer",
+        "@orbit/client-ui-session"
+      ],
+      "platform": "web"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "pi-ai モデルアダプター",
+    "description": "pi-ai を通じて Orbit に Hosted モデルを接続する、orbit-llm-hosted の設計検証用実装です。"
+  }
+}

@@ -1,0 +1,4 @@
+- id: sandbox
+  name: '@orbit/sandbox-local'
+- id: skills
+  name: '@orbit/skill'

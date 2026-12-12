@@ -1,0 +1,4 @@
+- name: '@orbit/session-store'
+- name: '@orbit/session-data-persisted'
+- name: '@orbit/session-projection'
+- name: './legacy-plugin.ts'

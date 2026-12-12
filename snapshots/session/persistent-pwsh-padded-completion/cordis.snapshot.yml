@@ -1,0 +1,96 @@
+# Keyless replay for padded persistent PowerShell completion frames.
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-pro
+
+- insert:
+    - id: terminal
+      name: '@orbit/terminal'
+
+- id: sandbox-policy
+  name: '@orbit/sandbox-policy'
+  config:
+    mode: danger-full-access
+    workspaceRoot: !!js process.cwd()
+
+- id: subprocess
+  name: '@orbit/subprocess-local'
+
+- insert:
+    - id: padded-pwsh-backend
+      name: './pwsh-snapshot-backend.mjs'
+
+- id: agent-default-model
+  name: '@orbit/agent-default-model'
+  config:
+    provider: hosted-official
+    model: hosted-v4-pro
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js orbitHomePath('sessions')
+    compression: none
+
+- id: agent-instructions
+  name: '@orbit/agent-instructions'
+  disabled: true
+
+- id: system-prompt
+  name: '@orbit/system-prompt'
+  config:
+    personaPrefix: You are a concise snapshot agent.
+
+- id: tool-jobs
+  name: '@orbit/tool-jobs'
+  disabled: true
+
+- id: goal
+  name: '@orbit/goal'
+  disabled: true
+
+- id: goal-round-driver
+  name: '@orbit/goal-round-driver'
+  disabled: true
+
+- id: command-goal
+  name: '@orbit/command-goal'
+  disabled: true
+
+- id: tool-goal
+  name: '@orbit/tool-goal'
+  disabled: true
+
+- id: skill
+  name: '@orbit/skill'
+  disabled: true
+
+- id: skill-filesystem
+  name: '@orbit/skill-filesystem'
+  disabled: true
+
+- id: tool-skill
+  name: '@orbit/tool-skill'
+  disabled: true
+
+- id: upstream-skills
+  name: '@orbit/upstream-skills'
+  disabled: true
+
+- id: tool-bash
+  name: '@orbit/tool-bash'
+  disabled: true
+
+- insert:
+    - id: tool-pwsh-persistent
+      name: '@orbit/tool-pwsh-persistent'

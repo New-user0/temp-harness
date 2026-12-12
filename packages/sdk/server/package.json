@@ -1,0 +1,109 @@
+{
+  "name": "@orbit/sdk-jsonrpc-server",
+  "description": "Stdio JSON-RPC server plugin for out-of-process Orbit SDK clients",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/sdk/server"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/timeout": "workspace:*"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/goal": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-hosted-api-key": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/schedule": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/sdk-protocol": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/util-time": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/hosted-auth": "workspace:*",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/mcp-manager": {
+      "optional": true
+    },
+    "@orbit/agent-preset-registry": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/command-compact": "workspace:*",
+    "@orbit/command-goal": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction-basic": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/goal": "workspace:*",
+    "@orbit/goal-round-driver": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-hosted-api-key": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/plan-mode": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/schedule": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/sdk-protocol": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/shell": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/tool-goal": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/util-time": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/hosted-auth": "workspace:*",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*"
+  }
+}

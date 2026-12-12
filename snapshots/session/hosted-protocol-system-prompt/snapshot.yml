@@ -1,0 +1,13 @@
+version: 1
+scenario: hosted-protocol-system-prompt
+profile: headless
+composition: hosted-protocol-system-prompt
+recording: authored
+header:
+  class: hosted-protocol-system-prompt
+  pin: true
+  systemPromptSource: hosted-messages-system-prompt
+  toolSchemasSource: text-turn
+  promptChanges: 1
+replay:
+  override: true

@@ -1,0 +1,114 @@
+{
+  "name": "@orbit/api-remotes",
+  "description": "Remote BFF assembly for application-selected Host capabilities",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/api/remotes"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-gateway"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "dependencies": {
+    "@orbit/deque": "workspace:*",
+    "@orbit/util-values": "workspace:*"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/scope": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/api-job-controller": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-settings-controller": "workspace:*",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-file-upload": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/cordis-host-runner": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/file-reference": "workspace:*",
+    "@orbit/goal": "workspace:*",
+    "@orbit/host-plugin-inventory": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/message-feedback": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/schedule": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-reference": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "zod": "4.6.6",
+    "@orbit/command-feedback": "workspace:*",
+    "@orbit/api-terminal-controller": "workspace:*",
+    "@orbit/plugin-manager": "workspace:*",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/plugin-market": "workspace:*",
+    "@orbit/client-ui-connector-account": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/office-kit": "workspace:*",
+    "@orbit/hosted-account": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-ui-session-status": "workspace:*",
+    "@orbit/agent-team": "workspace:*",
+    "@orbit/client-ui-trajectory": "workspace:*",
+    "@orbit/web": "workspace:*",
+    "@orbit/action-cards": "workspace:*",
+    "@orbit/plugin-recommendations": "workspace:*"
+  }
+}

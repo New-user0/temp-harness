@@ -1,0 +1,118 @@
+{
+  "name": "@orbit/client-ui-chat",
+  "description": "Chat Conversation target, node definitions, renderers, and details surface",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-chat"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./assets/*": "./lib/assets/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-session-controller",
+        "@orbit/api-workspace-controller",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-input-trigger",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-renderer",
+        "@orbit/client-ui-session",
+        "@orbit/client-ui-settings",
+        "@orbit/client-ui-sidebar-right",
+        "@orbit/client-ui-workspace",
+        "@orbit/client-ui-file-drag",
+        "@orbit/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-ui-approval": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-input-trigger": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-session": "workspace:*",
+    "@orbit/client-ui-session-status": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-ui-sidebar-browser": "workspace:*",
+    "@orbit/client-ui-sidebar-documentpreview": "workspace:*",
+    "@orbit/client-ui-sidebar-right": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-workspace": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-retry": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-stats": "workspace:*",
+    "@orbit/session-turn-outline": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@tanstack/react-virtual": "3.14.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@orbit/settings": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-ui-file-drag": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/assets",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ]
+}

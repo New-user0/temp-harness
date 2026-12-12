@@ -1,0 +1,169 @@
+# Standalone minimal SDK application. Unlike the ordinary SDK profile, this
+# bundle does not layer over orbit-base: this insert is the complete Cordis tree.
+# User profile, home, and invocation patches still apply above it.
+
+- insert:
+    - id: sdk-app-startup
+      name: '@orbit/sdk-app'
+      config:
+        profile: sdk-minimal
+
+    - id: sdk-jsonrpc-server
+      name: '@orbit/sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: false
+
+    - id: llm-pi-ai
+      name: '@orbit/llm-pi-ai'
+
+    - id: sandbox
+      name: '@orbit/sandbox-local'
+
+    # Shared projection registry: sandbox-policy and terminal-bash fold
+    # sandbox-mode state through its units and require it as a hard injection.
+    - id: filesystem
+      name: '@orbit/fs-local'
+
+    - id: attachment-local
+      name: '@orbit/attachment-local'
+
+    - id: tool-fs
+      name: '@orbit/tool-fs'
+      config:
+        read: false
+        readImage: true
+        write: false
+        edit: false
+
+    - id: working-directory
+      name: '@orbit/working-directory'
+
+    - id: working-directory-context
+      name: '@orbit/working-directory-context'
+
+    - id: session-projection
+      name: '@orbit/session-projection'
+
+    - id: token-meter
+      name: '@orbit/token-meter'
+
+    - id: compaction-basic
+      name: '@orbit/compaction-basic'
+
+    - id: image-offload
+      name: '@orbit/compaction-image-offload'
+
+    - id: sandbox-policy
+      name: '@orbit/sandbox-policy'
+      config:
+        mode: danger-full-access
+        workspaceRoot: !!js process.cwd()
+
+    - id: subprocess
+      name: '@orbit/subprocess-local'
+
+    - id: pty
+      name: '@orbit/terminal'
+
+    - id: terminal-bash
+      name: '@orbit/terminal-bash'
+      disabled: !!js process.platform === 'win32'
+      config:
+        timeoutMs: 300000
+
+    - id: terminal-pwsh
+      name: '@orbit/terminal-bash'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        shellDialect: pwsh
+        timeoutMs: 300000
+
+    # Keep the minimal agent kernel explicit: unlike orbit-base, this profile
+    # owns each service row and omits every optional producer it does not use.
+    - id: timer
+      name: '@orbit/cordis-plugin-timer'
+
+    - id: llm
+      name: '@orbit/llm'
+
+    - id: session
+      name: '@orbit/session-store'
+
+    - id: session-title
+      name: '@orbit/session-title'
+      config:
+        fallbackMaxWords: 5
+        fallbackMaxBytes: 40
+        maxTitleBytes: 80
+
+    - id: system-prompt
+      name: '@orbit/system-prompt'
+      config:
+        includeHarnessIdentity: false
+        includeRuntimeContext: false
+        personaPrefix: !!js process.env.ORBIT_HARNESS_SYSTEM_PROMPT ?? 'You are a helpful software engineer assistant.'
+
+    - id: tools
+      name: '@orbit/tools'
+
+    - id: tool-registry-native
+      name: '@orbit/tool-registry-native'
+
+    - id: mcp-resources
+      name: '@orbit/mcp-resources'
+
+    - id: agent
+      name: '@orbit/agent'
+
+
+    - id: llm-retry
+      name: '@orbit/llm-retry'
+
+    - id: jobs
+      name: '@orbit/jobs-local'
+
+    - id: agent-loop
+      name: '@orbit/agent-loop'
+
+    - id: persistent-bash
+      name: '@orbit/tool-bash-persistent'
+      disabled: !!js process.platform === 'win32'
+      config:
+        timeoutMs: 300000
+        description: |-
+          Run commands in a bash shell
+          * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+          * Network access depends on the task environment. Prefer configured mirrors/proxies when they are available.
+          * State is persistent across command calls and discussions with the user.
+          * To inspect a particular line range of a file, e.g. lines 10-25, try 'sed -n 10,25p /path/to/the/file'.
+          * Please avoid commands that may produce a very large amount of output.
+          * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.
+
+    - id: persistent-pwsh
+      name: '@orbit/tool-pwsh-persistent'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        timeoutMs: 300000
+        description: |-
+          Run commands in a PowerShell shell
+          * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+          * You don't have access to the internet via this tool.
+          * State is persistent across command calls and discussions with the user.
+          * Use native Windows paths (C:\...) and $env:NAME variables; this is PowerShell, not bash.
+          * Please avoid commands that may produce a very large amount of output.
+          * Please run long lived commands in the background, e.g. 'Start-Job' or start a server with Start-Process.
+
+    - id: sessions
+      name: '@orbit/session-persistence-jsonl'
+      config:
+        root: !!js orbitHomePath('sessions')
+        compression: none
+
+    # Session data for the Agent factory: in-memory Session logs stored through
+    # the persistence backend above.
+    - id: session-data-persisted
+      name: '@orbit/session-data-persisted'
+
+    - id: session-checkpoint-policy
+      name: '@orbit/session-checkpoint-policy'

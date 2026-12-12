@@ -1,0 +1,97 @@
+{
+  "name": "@orbit/headless",
+  "description": "The orbit one-shot bundle: a direct core Agent/Session runner over orbit-base with no Host, HTTP, or browser layer",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/bundle/headless"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./startup": {
+      "types": "./lib/types/startup.d.ts",
+      "default": "./lib/startup.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./src/*": "./src/*",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/startup.js",
+    "cordis.patch.yml",
+    "lib/json-stream-*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "orbit": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/cmdline": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "commander": "^15.0.0"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/user-approval": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/user-approval": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/permission-presets": {
+      "optional": true
+    },
+    "@orbit/sandbox-policy": {
+      "optional": true
+    },
+    "@orbit/subagent": {
+      "optional": true
+    }
+  }
+}

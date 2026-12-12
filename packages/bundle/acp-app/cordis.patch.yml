@@ -1,0 +1,23 @@
+# The automation-only ACP application over orbit-base. Stdout belongs to ACP.
+
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are a coding agent powered by the {{model}} model.
+
+- id: session-title-llm
+  disabled: true
+
+- insert:
+    - id: acp-app-startup
+      name: '@orbit/acp-app'
+
+    - id: acp
+      name: '@orbit/acp'
+      inject: [acpAppStartup]
+      config:
+        provider: !!js process.env.ORBIT_HARNESS_PROVIDER ?? 'unconfigured'
+        model: !!js process.env.ORBIT_HARNESS_MODEL ?? 'unconfigured'
+
+- id: hmr
+  disabled: true

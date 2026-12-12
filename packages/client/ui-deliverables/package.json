@@ -1,0 +1,100 @@
+{
+  "name": "@orbit/client-ui-deliverables",
+  "description": "Changed-files card with per-file comparison tabs, delivery cards, and clickable final-response file references for Web",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/client/ui-deliverables"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "orbit": {
+    "client": {
+      "inject": [
+        "@orbit/api-remotes",
+        "@orbit/client-connection",
+        "@orbit/client-locale",
+        "@orbit/client-ui-chat",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-renderer",
+        "@orbit/client-ui-sidebar-right",
+        "@orbit/client-ui-tool",
+        "@orbit/client-ui-settings",
+        "@orbit/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-chat": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-dockkit": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-sidebar-right": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "react": "^19.3.1",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/session-query": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/client-ui-tool": "workspace:*",
+    "@orbit/tool-present": "workspace:*",
+    "@orbit/workspace-changes": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/util-workspace-path": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/agent": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-ui-context-menu": "workspace:*"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "dependencies": {
+    "@orbit/typert-protocol": "workspace:*"
+  }
+}

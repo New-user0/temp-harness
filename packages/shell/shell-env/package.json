@@ -1,0 +1,56 @@
+{
+  "name": "@orbit/shell-env",
+  "description": "Tool-independent managed ORBIT_HARNESS_* shell environment registry",
+  "version": "0.3.0-rc.1",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/shell/shell-env"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/shell": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/error": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/shell": "workspace:*",
+    "@orbit/tools": "workspace:*"
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: optional-tool-str-replace-editor
+      name: '@orbit/tool-str-replace-editor'

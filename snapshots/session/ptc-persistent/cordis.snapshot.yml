@@ -1,0 +1,59 @@
+# Keyless PTC mode combines the runtime/registry changes with the
+# Hosted-to-replay swap in one profile patch.
+- insert:
+    - id: literal-sdk
+      name: '../../../packages/core/tools/tests/fixtures/literal-sdk.ts'
+
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- id: plugin-package-inventory-hosted
+  disabled: true
+
+- id: agent-default-model
+  name: '@orbit/agent-default-model'
+  config:
+    provider: hosted-official
+    model: hosted-v4-flash
+
+- id: session-persistence-jsonl
+  name: '@orbit/session-persistence-jsonl'
+  config:
+    root: !!js orbitHomePath('sessions')
+    compression: none
+
+- id: agent-instructions
+  name: '@orbit/agent-instructions'
+  config:
+    maxBytes: 65536
+
+- id: tool-registry-native
+  disabled: true
+
+- id: tool-registry-ptc
+  disabled: false
+
+- id: system-prompt
+  name: '@orbit/system-prompt'
+  config:
+    personaPrefix: |
+      You are a coding assistant powered by the {{model}} model.
+
+      Verify your work by running the code or tests. Keep answers brief and factual.
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash
+              - id: hosted-v4-pro
+
+- id: ptc-runtime
+  config:
+    executionMode: persistent-in-memory
+    replScoped: false

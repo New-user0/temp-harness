@@ -1,0 +1,10 @@
+version: 1
+scenario: hosted-messages-input-history
+profile: headless
+composition: hosted-messages-input-history
+recording: authored
+header:
+  class: hosted-messages-input-history
+  pin: true
+  systemPromptSource: text-turn
+  toolSchemasSource: text-turn
