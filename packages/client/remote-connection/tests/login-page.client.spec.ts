@@ -450,7 +450,7 @@ it('renders the Token form and pairing as separate sign-in actions in the same d
   const fixture = authenticationPage({ tokenLoginEnabled: true, pairingEnabled: true })
   enterAuthenticationPage(loginLocales)
   expect(fixture.form.querySelector('orbit-device-pairing')).toBeNull()
-  expect(fixture.form.nextElementSibling?.tagName).toBe('ORBIT_HARNESS-DEVICE-PAIRING')
+  expect(fixture.form.nextElementSibling?.tagName).toBe('ORBIT-DEVICE-PAIRING')
   expect(document.querySelectorAll('script[src]')).toHaveLength(1)
   expect(renderAuthenticationPage({ tokenLoginEnabled: true, pairingEnabled: true }))
     .toContain(`<orbit-device-pairing><noscript><p>${loginLocales.en.pairingScriptRequired}</p></noscript></orbit-device-pairing>`)
