@@ -39,7 +39,7 @@ The defaults suit a typical checkout: `.git` marks the project root, `AGENTS.md`
 
 The harness home holding the user-global `AGENTS.md` is process policy rather than row configuration: the plugin resolves `$ORBIT_HARNESS_HOME`, or `~/.orbit-harness`, through `@orbit/home-paths`, so instruction loading always reads the process home. The shared agents root resolves the same way, from `$ORBIT_HARNESS_AGENTS_HOME` or `~/.agents`. Stray `orbitHome` and `agentsHome` row keys are ignored.
 
-Root discovery climbs only when a marker probe confirms that the marker is absent. A permission or I/O failure stops discovery and surfaces the host or filesystem-provider error instead of selecting an ancestor project. The [historical root-marker metadata decision](../../../.agents/notes/archived/bug-fix/2026-09-03-root-marker-metadata-failures.md) records why discovery fails instead of substituting another root.
+Root discovery climbs only when a marker probe confirms that the marker is absent. A permission or I/O failure stops discovery and surfaces the host or filesystem-provider error instead of selecting an ancestor project. The historical root-marker metadata decision records why discovery fails instead of substituting another root.
 
 ```yaml
 - name: '@orbit/agent-instructions'
@@ -67,7 +67,7 @@ export interface Config {
 | `instructionFileCandidates` | `['AGENTS.md', 'CLAUDE.md']` | Base file names loaded in each project directory |
 | `localInstructionFileCandidates` | `['AGENTS.local.md', 'CLAUDE.local.md']` | Local overlay file names loaded after the base files |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-agent-instructions) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitagent-instructions) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Observing the budget
 
@@ -119,9 +119,9 @@ Every injected message carries a typed source with its change list; a complete b
 Read these pages when the package-level contract is not enough. They move from the instruction-file format to the design decision and the exhaustive configuration.
 
 - [Documentation standard](../../../docs/AGENTS.md) — what `AGENTS.md` instruction files contain and how they are maintained.
-- [Workspace-context decision record](../../../.agents/notes/archived/feature/2026-06-24-workspace-context.md) — per-agent/session isolation and lifecycle rationale.
+- Workspace-context decision record — per-agent/session isolation and lifecycle rationale.
 - [Context group map](../README.md) — sibling request-context packages.
-- [Generated configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-agent-instructions) — every accepted config field and its source declaration.
+- [Generated configuration catalog](../../../docs/config-catalog.md#orbitagent-instructions) — every accepted config field and its source declaration.
 
 -----
 

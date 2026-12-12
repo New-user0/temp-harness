@@ -55,7 +55,7 @@ kind: "package-reference"
 
 如果你限制模型可以调用的工具，请包含 `list_host`，以便模型在切换前查找主机名。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-tool-exec-host)是完整的字段参考。`list_host` 列出本地主机别名和已注册的主机名，不连接或切换主机。仅在启用 `allowHostSwitch` 时提供的 `change_host` 接受已注册的执行主机标识或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，否则使用守护进程的工作目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，否则是该主机的默认目录。本地主机始终使用 Session 的工作目录。执行主机标识与 `localAlias` 相同时，每次 `change_host` 调用都以 `EXEC_HOST_ALIAS_CONFLICT` 失败；`list_host` 和 `prefix` 风格都不包含该主机。一旦 Session 的日志记录了 worktree 插件创建或进入 checkout，每次 `change_host` 调用都会在联系任何主机或更改选择之前以 `HOST_SWITCH_AFTER_WORKTREE` 失败，Session 离开该 checkout 或恢复之后、以及从 `run_code` 程序中调用时同样如此；仅安装 worktree 插件不会阻止切换。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbittool-exec-host)是完整的字段参考。`list_host` 列出本地主机别名和已注册的主机名，不连接或切换主机。仅在启用 `allowHostSwitch` 时提供的 `change_host` 接受已注册的执行主机标识或 `localAlias`。可选的 `cwd` 选择该主机上解析相对路径的目录；相对的 `cwd` 基于该主机上次的目录解析。省略 `cwd` 时，重新选择本 Session 在该主机上次使用的目录，否则使用守护进程的工作目录。每次调用都针对一台主机和一个目录：`switch` 风格下是所选的主机和目录；`parameter` 和 `prefix` 风格下是指定的主机及其上次选中的目录，否则是该主机的默认目录。本地主机始终使用 Session 的工作目录。执行主机标识与 `localAlias` 相同时，每次 `change_host` 调用都以 `EXEC_HOST_ALIAS_CONFLICT` 失败；`list_host` 和 `prefix` 风格都不包含该主机。一旦 Session 的日志记录了 worktree 插件创建或进入 checkout，每次 `change_host` 调用都会在联系任何主机或更改选择之前以 `HOST_SWITCH_AFTER_WORKTREE` 失败，Session 离开该 checkout 或恢复之后、以及从 `run_code` 程序中调用时同样如此；仅安装 worktree 插件不会阻止切换。
 
 -----
 
@@ -102,7 +102,7 @@ kind: "package-reference"
 
 #### 模型可见内容
 
-在启用 `allowHostSwitch` 的 switch 风格下，插件注册 [`list_host` 和 `change_host` 的工具 schema](../../../docs/tool-catalog.zh.md#hosted-aidsh-tool-exec-host)。`list_host` 不接收参数，返回主机名和显示名称，本地主机排在首位。`change_host` 接收 `host` 和可选的 `cwd`，并报告选中的主机和目录。未启用该配置时，插件不注册这两个工具。
+在启用 `allowHostSwitch` 的 switch 风格下，插件注册 [`list_host` 和 `change_host` 的工具 schema](../../../docs/tool-catalog.zh.md#orbittool-exec-host)。`list_host` 不接收参数，返回主机名和显示名称，本地主机排在首位。`change_host` 接收 `host` 和可选的 `cwd`，并报告选中的主机和目录。未启用该配置时，插件不注册这两个工具。
 
 ##### `change_host` 描述的原文
 

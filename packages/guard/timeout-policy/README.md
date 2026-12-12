@@ -39,7 +39,7 @@ Mount the plugin with no configuration:
 - name: '@orbit/tool-call-timeout-policy'
 ```
 
-The limit is set where the tool is configured. For example, `orbit-tool-web`'s `fetchTimeoutMs`/`searchTimeoutMs` settings (default 30,000 ms) put the limit on `web_fetch` and `web_search`. Tools without a limit — the shipped `bash`, `read`, `write`, and `edit` — are never cut off. The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-tool-web) lists the tool settings that produce limits.
+The limit is set where the tool is configured. For example, `orbit-tool-web`'s `fetchTimeoutMs`/`searchTimeoutMs` settings (default 30,000 ms) put the limit on `web_fetch` and `web_search`. Tools without a limit — the shipped `bash`, `read`, `write`, and `edit` — are never cut off. The generated [configuration catalog](../../../docs/config-catalog.md#orbittool-web) lists the tool settings that produce limits.
 
 ### What you get
 
@@ -89,7 +89,7 @@ Read these pages when the package-level contract is not enough. They move from t
 
 - [Tools subsystem reference](../../../docs/subsystems/tools.md) — the `tools/execute` waterfall and decision shapes this wrapper hooks.
 - [Timeout deadline library Agent Note](../../../.agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.md) — the timing/termination split and why the deadline only notifies.
-- [Generated configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-tool-web) — `orbit-tool-web`'s `fetchTimeoutMs`/`searchTimeoutMs` budgets the policy enforces.
+- [Generated configuration catalog](../../../docs/config-catalog.md#orbittool-web) — `orbit-tool-web`'s `fetchTimeoutMs`/`searchTimeoutMs` budgets the policy enforces.
 - [guard group map](../README.md) — the sibling guard packages and the loop-hygiene family.
 
 -----
@@ -129,6 +129,6 @@ These limits define when the policy is a poor fit. They are current package cons
 
 This Dev Note is working context for maintainers: open questions and directions that are not decided. It is explicitly non-authoritative — shipped behavior, limits, and accepted rationale live in the sections above, the package code, and the linked Agent Notes.
 
-The `src/index.ts` FIXME asks to settle a `@orbit/timeout-guard` rename; the [naming ledger](../../../.agents/notes/archived/architecture/2026-08-11-repository-naming-contract-and-rename-ledger.md) already records `@orbit/tool-call-timeout-policy` as the decided name, so the FIXME is stale pending a code cleanup.
+The `src/index.ts` FIXME asks to settle a `@orbit/timeout-guard` rename; the naming ledger already records `@orbit/tool-call-timeout-policy` as the decided name, so the FIXME is stale pending a code cleanup.
 
 </details>

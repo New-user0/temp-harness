@@ -115,7 +115,7 @@ function open(): HTMLDialogElement {
 }
 
 function enlarged(dialog: HTMLElement): HTMLImageElement {
-  return required(dialog.querySelector('.orbit-harness-media-paper')?.shadowRoot?.querySelector('img'))
+  return required(dialog.querySelector('.orbit-media-paper')?.shadowRoot?.querySelector('img'))
 }
 
 describe('documentation image viewer', () => {
@@ -208,7 +208,7 @@ describe('documentation image viewer', () => {
     expect(current.zoom).toHaveBeenCalledWith(1, { animate: false })
     expect(current.pan).toHaveBeenCalledWith(0, 0, { animate: false })
     current.getScale.mockReturnValue(1)
-    required(dialog.querySelector('.orbit-harness-media-paper')).dispatchEvent(new Event('panzoomchange'))
+    required(dialog.querySelector('.orbit-media-paper')).dispatchEvent(new Event('panzoomchange'))
     expect(original.textContent).toBe('100%')
     expect(original.getAttribute('aria-label')).toBe('Original size (100%), currently 100%')
     const controls = ['Zoom out', 'Original size (100%), currently 100%', 'Zoom in', 'Fit view', 'Viewer help', 'Close']

@@ -84,7 +84,7 @@ Host 的 `ctx.desktopFiles.hostDesktop()` 返回桌面名称、文件管理器�
 | `search.timeoutMs` | `30000` | 搜索截止时间（毫秒）；到期拒绝调用 |
 | `search.stderrMaxBytes` | `65536` | 子进程 stderr 诊断保留字节上限 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-api-workspace-files)是每个可接受字段及其 JSDoc 的完备来源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitapi-workspace-files)是每个可接受字段及其 JSDoc 的完备来源。
 
 ### 失败
 

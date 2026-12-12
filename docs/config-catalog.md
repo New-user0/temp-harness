@@ -10,7 +10,7 @@ Both language versions of this file are GENERATED from source (`scripts/gen-conf
 Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `cordis.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
 
 <!-- BEGIN GENERATED config-catalog:@orbit/acp -->
-<a id="hosted-aidsh-acp"></a>
+<a id="orbitacp"></a>
 
 ## `@orbit/acp`
 
@@ -34,7 +34,7 @@ export interface AcpConfig {
 <!-- END GENERATED config-catalog:@orbit/acp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/action-cards -->
-<a id="hosted-aidsh-action-cards"></a>
+<a id="orbitaction-cards"></a>
 
 ## `@orbit/action-cards`
 
@@ -56,7 +56,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/action-cards -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-default-model -->
-<a id="hosted-aidsh-agent-default-model"></a>
+<a id="orbitagent-default-model"></a>
 
 ## `@orbit/agent-default-model`
 
@@ -77,7 +77,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-default-model -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-instructions -->
-<a id="hosted-aidsh-agent-instructions"></a>
+<a id="orbitagent-instructions"></a>
 
 ## `@orbit/agent-instructions`
 
@@ -112,7 +112,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-instructions -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-loop -->
-<a id="hosted-aidsh-agent-loop"></a>
+<a id="orbitagent-loop"></a>
 
 ## `@orbit/agent-loop`
 
@@ -138,7 +138,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-loop -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-preset -->
-<a id="hosted-aidsh-agent-preset"></a>
+<a id="orbitagent-preset"></a>
 
 ## `@orbit/agent-preset`
 
@@ -153,7 +153,7 @@ export type Config = PresetDefinition
 <!-- END GENERATED config-catalog:@orbit/agent-preset -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-preset-registry -->
-<a id="hosted-aidsh-agent-preset-registry"></a>
+<a id="orbitagent-preset-registry"></a>
 
 ## `@orbit/agent-preset-registry`
 
@@ -173,7 +173,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-preset-registry -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-team -->
-<a id="hosted-aidsh-agent-team"></a>
+<a id="orbitagent-team"></a>
 
 ## `@orbit/agent-team`
 
@@ -192,7 +192,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/agent-tool-presentation -->
-<a id="hosted-aidsh-agent-tool-presentation"></a>
+<a id="orbitagent-tool-presentation"></a>
 
 ## `@orbit/agent-tool-presentation`
 
@@ -218,7 +218,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/agent-tool-presentation -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-gateway -->
-<a id="hosted-aidsh-api-gateway"></a>
+<a id="orbitapi-gateway"></a>
 
 ## `@orbit/api-gateway`
 
@@ -244,7 +244,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/api-gateway -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-job-controller -->
-<a id="hosted-aidsh-api-job-controller"></a>
+<a id="orbitapi-job-controller"></a>
 
 ## `@orbit/api-job-controller`
 
@@ -263,7 +263,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/api-job-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-session-controller -->
-<a id="hosted-aidsh-api-session-controller"></a>
+<a id="orbitapi-session-controller"></a>
 
 ## `@orbit/api-session-controller`
 
@@ -282,7 +282,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/api-session-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-settings-controller -->
-<a id="hosted-aidsh-api-settings-controller"></a>
+<a id="orbitapi-settings-controller"></a>
 
 ## `@orbit/api-settings-controller`
 
@@ -298,7 +298,7 @@ export interface SettingsControllerInternals {
 <!-- END GENERATED config-catalog:@orbit/api-settings-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-terminal-controller -->
-<a id="hosted-aidsh-api-terminal-controller"></a>
+<a id="orbitapi-terminal-controller"></a>
 
 ## `@orbit/api-terminal-controller`
 
@@ -349,7 +349,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/api-terminal-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-workspace-controller -->
-<a id="hosted-aidsh-api-workspace-controller"></a>
+<a id="orbitapi-workspace-controller"></a>
 
 ## `@orbit/api-workspace-controller`
 
@@ -368,7 +368,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/api-workspace-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/api-workspace-files -->
-<a id="hosted-aidsh-api-workspace-files"></a>
+<a id="orbitapi-workspace-files"></a>
 
 ## `@orbit/api-workspace-files`
 
@@ -418,7 +418,7 @@ export interface SearchLimits {
 <!-- END GENERATED config-catalog:@orbit/api-workspace-files -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/app-cast -->
-<a id="hosted-aidsh-app-cast"></a>
+<a id="orbitapp-cast"></a>
 
 ## `@orbit/app-cast`
 
@@ -458,7 +458,7 @@ export interface AppCastClientConfig {
 <!-- END GENERATED config-catalog:@orbit/app-cast -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/attachment-local -->
-<a id="hosted-aidsh-attachment-local"></a>
+<a id="orbitattachment-local"></a>
 
 ## `@orbit/attachment-local`
 
@@ -499,7 +499,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/attachment-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/bash-local -->
-<a id="hosted-aidsh-bash-local"></a>
+<a id="orbitbash-local"></a>
 
 ## `@orbit/bash-local`
 
@@ -527,12 +527,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/bash-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/bash-sandbox -->
-<a id="hosted-aidsh-bash-sandbox"></a>
+<a id="orbitbash-sandbox"></a>
 
 ## `@orbit/bash-sandbox`
 
 - `inject`: `subprocess` · `sandbox` · `sandboxPolicy`
-- `refs`: [`LocalConfig`](#hosted-aidsh-bash-local)
+- `refs`: [`LocalConfig`](#orbitbash-local)
 - `source`: [`packages/shell/bash-sandbox/src/index.ts:36`](../packages/shell/bash-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -548,7 +548,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@orbit/bash-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cli-account -->
-<a id="hosted-aidsh-cli-account"></a>
+<a id="orbitcli-account"></a>
 
 ## `@orbit/cli-account`
 
@@ -565,7 +565,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/cli-account -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-connection -->
-<a id="hosted-aidsh-client-connection"></a>
+<a id="orbitclient-connection"></a>
 
 ## `@orbit/client-connection`
 
@@ -614,7 +614,7 @@ export interface ConnectionRecoveryConfig {
 <!-- END GENERATED config-catalog:@orbit/client-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-hmr -->
-<a id="hosted-aidsh-client-hmr"></a>
+<a id="orbitclient-hmr"></a>
 
 ## `@orbit/client-hmr`
 
@@ -631,7 +631,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/client-hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-product-analytics -->
-<a id="hosted-aidsh-client-product-analytics"></a>
+<a id="orbitclient-product-analytics"></a>
 
 ## `@orbit/client-product-analytics`
 
@@ -655,7 +655,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/client-product-analytics -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-remote-connection -->
-<a id="hosted-aidsh-client-remote-connection"></a>
+<a id="orbitclient-remote-connection"></a>
 
 ## `@orbit/client-remote-connection`
 
@@ -700,7 +700,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/client-remote-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-shortcuts -->
-<a id="hosted-aidsh-client-shortcuts"></a>
+<a id="orbitclient-shortcuts"></a>
 
 ## `@orbit/client-shortcuts`
 
@@ -720,7 +720,7 @@ export interface ShortcutsConfig {
 <!-- END GENERATED config-catalog:@orbit/client-shortcuts -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-account-notifications -->
-<a id="hosted-aidsh-client-ui-account-notifications"></a>
+<a id="orbitclient-ui-account-notifications"></a>
 
 ## `@orbit/client-ui-account-notifications`
 
@@ -740,7 +740,7 @@ export interface AccountNotificationsConfig {
 <!-- END GENERATED config-catalog:@orbit/client-ui-account-notifications -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-context-menu -->
-<a id="hosted-aidsh-client-ui-context-menu"></a>
+<a id="orbitclient-ui-context-menu"></a>
 
 ## `@orbit/client-ui-context-menu`
 
@@ -760,7 +760,7 @@ export interface ContextMenuConfig {
 <!-- END GENERATED config-catalog:@orbit/client-ui-context-menu -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-office-frame-forwarding -->
-<a id="hosted-aidsh-client-ui-office-frame-forwarding"></a>
+<a id="orbitclient-ui-office-frame-forwarding"></a>
 
 ## `@orbit/client-ui-office-frame-forwarding`
 
@@ -821,7 +821,7 @@ export type OfficeRenderBackend = 'ganesh' | 'graphite'
 <!-- END GENERATED config-catalog:@orbit/client-ui-office-frame-forwarding -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-plugin-manager -->
-<a id="hosted-aidsh-client-ui-plugin-manager"></a>
+<a id="orbitclient-ui-plugin-manager"></a>
 
 ## `@orbit/client-ui-plugin-manager`
 
@@ -841,7 +841,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/client-ui-plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-settings-account -->
-<a id="hosted-aidsh-client-ui-settings-account"></a>
+<a id="orbitclient-ui-settings-account"></a>
 
 ## `@orbit/client-ui-settings-account`
 
@@ -887,7 +887,7 @@ export type OnboardingProcess = 'compact' | 'standard' | 'detailed'
 <!-- END GENERATED config-catalog:@orbit/client-ui-settings-account -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-settings-models -->
-<a id="hosted-aidsh-client-ui-settings-models"></a>
+<a id="orbitclient-ui-settings-models"></a>
 
 ## `@orbit/client-ui-settings-models`
 
@@ -907,7 +907,7 @@ export interface ModelsConfig {
 <!-- END GENERATED config-catalog:@orbit/client-ui-settings-models -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-sidebar-documentpreview -->
-<a id="hosted-aidsh-client-ui-sidebar-documentpreview"></a>
+<a id="orbitclient-ui-sidebar-documentpreview"></a>
 
 ## `@orbit/client-ui-sidebar-documentpreview`
 
@@ -953,7 +953,7 @@ export interface ExcelLimits {
 <!-- END GENERATED config-catalog:@orbit/client-ui-sidebar-documentpreview -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-theme -->
-<a id="hosted-aidsh-client-ui-theme"></a>
+<a id="orbitclient-ui-theme"></a>
 
 ## `@orbit/client-ui-theme`
 
@@ -985,7 +985,7 @@ export type ThemePreference = typeof THEME_PREFERENCES[number]
 <!-- END GENERATED config-catalog:@orbit/client-ui-theme -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/client-ui-trajectory -->
-<a id="hosted-aidsh-client-ui-trajectory"></a>
+<a id="orbitclient-ui-trajectory"></a>
 
 ## `@orbit/client-ui-trajectory`
 
@@ -1002,7 +1002,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/client-ui-trajectory -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/compaction-basic -->
-<a id="hosted-aidsh-compaction-basic"></a>
+<a id="orbitcompaction-basic"></a>
 
 ## `@orbit/compaction-basic`
 
@@ -1051,7 +1051,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 <!-- END GENERATED config-catalog:@orbit/compaction-basic -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/compaction-tool-result-pruner -->
-<a id="hosted-aidsh-compaction-tool-result-pruner"></a>
+<a id="orbitcompaction-tool-result-pruner"></a>
 
 ## `@orbit/compaction-tool-result-pruner`
 
@@ -1072,7 +1072,7 @@ export interface ToolResultPruneConfig {
 <!-- END GENERATED config-catalog:@orbit/compaction-tool-result-pruner -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cordis-host-runner -->
-<a id="hosted-aidsh-cordis-host-runner"></a>
+<a id="orbitcordis-host-runner"></a>
 
 ## `@orbit/cordis-host-runner`
 
@@ -1091,7 +1091,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/cordis-host-runner -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/credentials-local -->
-<a id="hosted-aidsh-credentials-local"></a>
+<a id="orbitcredentials-local"></a>
 
 ## `@orbit/credentials-local`
 
@@ -1113,7 +1113,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/credentials-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cua -->
-<a id="hosted-aidsh-cua"></a>
+<a id="orbitcua"></a>
 
 ## `@orbit/cua`
 
@@ -1134,7 +1134,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/cua -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cua-animations -->
-<a id="hosted-aidsh-cua-animations"></a>
+<a id="orbitcua-animations"></a>
 
 ## `@orbit/cua-animations`
 
@@ -1154,7 +1154,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/cua-animations -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cua-macos -->
-<a id="hosted-aidsh-cua-macos"></a>
+<a id="orbitcua-macos"></a>
 
 ## `@orbit/cua-macos`
 
@@ -1206,7 +1206,7 @@ export type SourceSigning = 'ad-hoc' | {
 <!-- END GENERATED config-catalog:@orbit/cua-macos -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cua-mcp -->
-<a id="hosted-aidsh-cua-mcp"></a>
+<a id="orbitcua-mcp"></a>
 
 ## `@orbit/cua-mcp`
 
@@ -1235,7 +1235,7 @@ export type ConsentMode = 'allow' | 'elicit'
 <!-- END GENERATED config-catalog:@orbit/cua-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cua-windows -->
-<a id="hosted-aidsh-cua-windows"></a>
+<a id="orbitcua-windows"></a>
 
 ## `@orbit/cua-windows`
 
@@ -1260,85 +1260,8 @@ export interface Config extends CuaConfig {
 ```
 <!-- END GENERATED config-catalog:@orbit/cua-windows -->
 
-<!-- BEGIN GENERATED config-catalog:@orbit/hosted-account -->
-<a id="hosted-aidsh-hosted-account"></a>
-
-## `@orbit/hosted-account`
-
-- `inject`: `credentials` · `authorization`
-- `source`: [`packages/account/hosted-account/src/index.ts:43`](../packages/account/hosted-account/src/index.ts)
-
-```ts config-catalog
-/** Deployment-specific platform and request deadlines. */
-export interface Config {
-  /** Platform origin serving auth-api and browser pages. */
-  platformOrigin?: string
-  /** Harness API origin for account notifications and chat-history export. */
-  harnessOrigin?: string
-  /** Native desktop identity for account and embedded Platform requests; null identifies the client as web. */
-  desktopPlatform?: 'darwin' | 'win32' | 'linux' | null
-  /** Optional frontend deployment selector for embedded Usage and Top-up pages. */
-  embeddedPageDist?: string
-  /** Exact HTTP(S) origin allowed to receive account tokens for inference and files. */
-  inferenceOrigin?: string
-  /** Allow HTTP only on loopback for the development Mock. */
-  allowLoopbackHttp?: boolean
-  /** Map authorization and completion pages to platformOrigin for private development proxies. */
-  rewriteBrowserOrigin?: boolean
-  /** Host-only headers for Platform and notification APIs; account authorization cannot be overridden. */
-  requestHeaders?: Record<string, string>
-  /** Overrides for profile, balance, notification and embedded Platform requests;
-   * Cookie pairs merge by name. Logout retains requestHeaders.
-   */
-  accountRequestHeaders?: Record<string, string>
-  /** Deadline for each platform HTTP request. */
-  requestTimeoutMs?: number
-  /** Deadline for recharge-wallet queries; timeout returns a failed balance outcome. */
-  balanceTimeoutMs?: number
-  /** Additional logout attempts after the first request fails, at most five. */
-  logoutMaxRetries?: number
-  /** Delay before the first logout retry; each later delay doubles. */
-  logoutRetryDelayMs?: number
-  /** Upper bound for the entire local attempt, even if the server advertises a longer TTL. */
-  attemptTimeoutMs?: number
-}
-```
-<!-- END GENERATED config-catalog:@orbit/hosted-account -->
-
-<!-- BEGIN GENERATED config-catalog:@orbit/hosted-chat-import -->
-<a id="hosted-aidsh-hosted-chat-import"></a>
-
-## `@orbit/hosted-chat-import`
-
-- `inject`: `typert` · `connection` · `agents` · `sessionData` · `sessionPersistence` · `workspaceRegistry`
-- `source`: [`packages/account/hosted-chat-import/src/index.ts:44`](../packages/account/hosted-chat-import/src/index.ts)
-
-```ts config-catalog
-/** Deployment limits of the importer. */
-export interface Config {
-  /** Most Sessions one import writes, choosing the conversations the export index lists as most recently updated. */
-  maxSessions: number
-  /** Largest export archive, in bytes, one upload or account download may carry. */
-  maxUploadBytes: number
-  /**
-   * Directory an archive is staged in while it is imported; it needs free space for one archive of `maxUploadBytes`.
-   * The staged file has no name, and its bytes are freed when the import ends or the Host process exits.
-   */
-  stagingDirectory: string
-  /** Largest declared uncompressed size, in bytes, of one archive entry; larger entries are not decompressed. */
-  maxEntryBytes: number
-  /** Largest UTF-8 size, in bytes, of an imported title, matching the session-title service's limit of the composition. */
-  maxTitleBytes: number
-  /** Account import: wait, in milliseconds, between two reads of the server's export task. */
-  exportPollIntervalMs: number
-  /** Account import: longest wait, in milliseconds, for the server to finish the export; the server-side export continues after it. */
-  exportWaitTimeoutMs: number
-}
-```
-<!-- END GENERATED config-catalog:@orbit/hosted-chat-import -->
-
 <!-- BEGIN GENERATED config-catalog:@orbit/device-hub -->
-<a id="hosted-aidsh-device-hub"></a>
+<a id="orbitdevice-hub"></a>
 
 ## `@orbit/device-hub`
 
@@ -1359,7 +1282,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/device-hub -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/dingtalk -->
-<a id="hosted-aidsh-dingtalk"></a>
+<a id="orbitdingtalk"></a>
 
 ## `@orbit/dingtalk`
 
@@ -1382,7 +1305,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/dingtalk -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/exec-host -->
-<a id="hosted-aidsh-exec-host"></a>
+<a id="orbitexec-host"></a>
 
 ## `@orbit/exec-host`
 
@@ -1416,7 +1339,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/exec-host -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/exec-host-local -->
-<a id="hosted-aidsh-exec-host-local"></a>
+<a id="orbitexec-host-local"></a>
 
 ## `@orbit/exec-host-local`
 
@@ -1445,7 +1368,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/exec-host-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/exec-host-ssh -->
-<a id="hosted-aidsh-exec-host-ssh"></a>
+<a id="orbitexec-host-ssh"></a>
 
 ## `@orbit/exec-host-ssh`
 
@@ -1490,7 +1413,7 @@ export interface Config {
   }
   /** `SHA256:` host-key fingerprints trusted without confirmation when the host is not yet in known_hosts. */
   hostKeys: string[]
-  /** Absolute known_hosts file where trusted keys are recorded; read before the user's own files. Omission uses the ORBIT_HARNESS state directory. */
+  /** Absolute known_hosts file for trusted keys. Read before the user's own files. Omission uses the Orbit state directory. */
   knownHostsFile?: string
   /** `ssh` argv prefix; it cannot contain options, so the transport's host-key options always apply. Use ssh_config for options. */
   ssh: string[]
@@ -1520,7 +1443,7 @@ interface BinaryBootstrapConfig {
 <!-- END GENERATED config-catalog:@orbit/exec-host-ssh -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/exec-host-ssh-config -->
-<a id="hosted-aidsh-exec-host-ssh-config"></a>
+<a id="orbitexec-host-ssh-config"></a>
 
 ## `@orbit/exec-host-ssh-config`
 
@@ -1546,7 +1469,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/exec-host-ssh-config -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-api-speech-to-text -->
-<a id="hosted-aidsh-experimental-api-speech-to-text"></a>
+<a id="orbitexperimental-api-speech-to-text"></a>
 
 ## `@orbit/experimental-api-speech-to-text`
 
@@ -1565,7 +1488,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-api-speech-to-text -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-browser-use-chrome-devtools-mcp -->
-<a id="hosted-aidsh-experimental-browser-use-chrome-devtools-mcp"></a>
+<a id="orbitexperimental-browser-use-chrome-devtools-mcp"></a>
 
 ## `@orbit/experimental-browser-use-chrome-devtools-mcp`
 
@@ -1580,7 +1503,7 @@ export type Config = BrowserMcpConfig
 <!-- END GENERATED config-catalog:@orbit/experimental-browser-use-chrome-devtools-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-browser-use-playwright-mcp -->
-<a id="hosted-aidsh-experimental-browser-use-playwright-mcp"></a>
+<a id="orbitexperimental-browser-use-playwright-mcp"></a>
 
 ## `@orbit/experimental-browser-use-playwright-mcp`
 
@@ -1595,7 +1518,7 @@ export type Config = BrowserMcpConfig
 <!-- END GENERATED config-catalog:@orbit/experimental-browser-use-playwright-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-browser-use-stagehand-native -->
-<a id="hosted-aidsh-experimental-browser-use-stagehand-native"></a>
+<a id="orbitexperimental-browser-use-stagehand-native"></a>
 
 ## `@orbit/experimental-browser-use-stagehand-native`
 
@@ -1635,7 +1558,7 @@ export interface StagehandModelConfig {
 <!-- END GENERATED config-catalog:@orbit/experimental-browser-use-stagehand-native -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-claude-code-mods -->
-<a id="hosted-aidsh-experimental-claude-code-mods"></a>
+<a id="orbitexperimental-claude-code-mods"></a>
 
 ## `@orbit/experimental-claude-code-mods`
 
@@ -1662,7 +1585,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-claude-code-mods -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-client-ui-cot-translation -->
-<a id="hosted-aidsh-experimental-client-ui-cot-translation"></a>
+<a id="orbitexperimental-client-ui-cot-translation"></a>
 
 ## `@orbit/experimental-client-ui-cot-translation`
 
@@ -1690,7 +1613,7 @@ export interface CotTranslationPreferences {
 <!-- END GENERATED config-catalog:@orbit/experimental-client-ui-cot-translation -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-client-ui-forge -->
-<a id="hosted-aidsh-experimental-client-ui-forge"></a>
+<a id="orbitexperimental-client-ui-forge"></a>
 
 ## `@orbit/experimental-client-ui-forge`
 
@@ -1775,7 +1698,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-client-ui-forge -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-computer-use-cua-driver-mcp -->
-<a id="hosted-aidsh-experimental-computer-use-cua-driver-mcp"></a>
+<a id="orbitexperimental-computer-use-cua-driver-mcp"></a>
 
 ## `@orbit/experimental-computer-use-cua-driver-mcp`
 
@@ -1799,7 +1722,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-computer-use-cua-driver-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-forge -->
-<a id="hosted-aidsh-experimental-forge"></a>
+<a id="orbitexperimental-forge"></a>
 
 ## `@orbit/experimental-forge`
 
@@ -1821,7 +1744,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-forge -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-forge-github -->
-<a id="hosted-aidsh-experimental-forge-github"></a>
+<a id="orbitexperimental-forge-github"></a>
 
 ## `@orbit/experimental-forge-github`
 
@@ -1866,7 +1789,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-forge-github -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-forge-session -->
-<a id="hosted-aidsh-experimental-forge-session"></a>
+<a id="orbitexperimental-forge-session"></a>
 
 ## `@orbit/experimental-forge-session`
 
@@ -1883,7 +1806,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-forge-session -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-inspector -->
-<a id="hosted-aidsh-experimental-inspector"></a>
+<a id="orbitexperimental-inspector"></a>
 
 ## `@orbit/experimental-inspector`
 
@@ -1997,7 +1920,7 @@ type LiveOption = 'captureFetch' | 'profileStalls' | 'stallThresholdMs' | 'stall
 <!-- END GENERATED config-catalog:@orbit/experimental-inspector -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-speech-to-text -->
-<a id="hosted-aidsh-experimental-speech-to-text"></a>
+<a id="orbitexperimental-speech-to-text"></a>
 
 ## `@orbit/experimental-speech-to-text`
 
@@ -2018,7 +1941,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-speech-to-text -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-speech-to-text-sensevoice -->
-<a id="hosted-aidsh-experimental-speech-to-text-sensevoice"></a>
+<a id="orbitexperimental-speech-to-text-sensevoice"></a>
 
 ## `@orbit/experimental-speech-to-text-sensevoice`
 
@@ -2079,7 +2002,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-speech-to-text-sensevoice -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-subagent-oar -->
-<a id="hosted-aidsh-experimental-subagent-oar"></a>
+<a id="orbitexperimental-subagent-oar"></a>
 
 ## `@orbit/experimental-subagent-oar`
 
@@ -2108,7 +2031,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-subagent-oar -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-tool-subagent-oar -->
-<a id="hosted-aidsh-experimental-tool-subagent-oar"></a>
+<a id="orbitexperimental-tool-subagent-oar"></a>
 
 ## `@orbit/experimental-tool-subagent-oar`
 
@@ -2127,7 +2050,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-tool-subagent-oar -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-translator -->
-<a id="hosted-aidsh-experimental-translator"></a>
+<a id="orbitexperimental-translator"></a>
 
 ## `@orbit/experimental-translator`
 
@@ -2166,7 +2089,7 @@ export type PaidTranslationProvider = 'hosted-account' | 'hosted-official'
 <!-- END GENERATED config-catalog:@orbit/experimental-translator -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/experimental-worktree -->
-<a id="hosted-aidsh-experimental-worktree"></a>
+<a id="orbitexperimental-worktree"></a>
 
 ## `@orbit/experimental-worktree`
 
@@ -2202,7 +2125,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/experimental-worktree -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/feishu -->
-<a id="hosted-aidsh-feishu"></a>
+<a id="orbitfeishu"></a>
 
 ## `@orbit/feishu`
 
@@ -2222,7 +2145,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/feishu -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/file-reference-local -->
-<a id="hosted-aidsh-file-reference-local"></a>
+<a id="orbitfile-reference-local"></a>
 
 ## `@orbit/file-reference-local`
 
@@ -2243,7 +2166,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/file-reference-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/forge-gitlab -->
-<a id="hosted-aidsh-forge-gitlab"></a>
+<a id="orbitforge-gitlab"></a>
 
 ## `@orbit/forge-gitlab`
 
@@ -2285,7 +2208,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/forge-gitlab -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/frame-forwarding -->
-<a id="hosted-aidsh-frame-forwarding"></a>
+<a id="orbitframe-forwarding"></a>
 
 ## `@orbit/frame-forwarding`
 
@@ -2322,7 +2245,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/frame-forwarding -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/fs-local -->
-<a id="hosted-aidsh-fs-local"></a>
+<a id="orbitfs-local"></a>
 
 ## `@orbit/fs-local`
 
@@ -2343,12 +2266,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/fs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/fs-sandbox -->
-<a id="hosted-aidsh-fs-sandbox"></a>
+<a id="orbitfs-sandbox"></a>
 
 ## `@orbit/fs-sandbox`
 
 - `inject`: `sandboxPolicy`
-- `refs`: [`LocalConfig`](#hosted-aidsh-fs-local)
+- `refs`: [`LocalConfig`](#orbitfs-local)
 - `source`: [`packages/fs/fs-sandbox/src/index.ts:45`](../packages/fs/fs-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -2363,7 +2286,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@orbit/fs-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/goal -->
-<a id="hosted-aidsh-goal"></a>
+<a id="orbitgoal"></a>
 
 ## `@orbit/goal`
 
@@ -2380,7 +2303,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/goal -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/headless -->
-<a id="hosted-aidsh-headless"></a>
+<a id="orbitheadless"></a>
 
 ## `@orbit/headless`
 
@@ -2406,7 +2329,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/headless -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/hmr -->
-<a id="hosted-aidsh-hmr"></a>
+<a id="orbithmr"></a>
 
 ## `@orbit/hmr`
 
@@ -2429,7 +2352,7 @@ export interface HmrConfig extends ChokidarOptions {
 <!-- END GENERATED config-catalog:@orbit/hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/hooks-claude-code -->
-<a id="hosted-aidsh-hooks-claude-code"></a>
+<a id="orbithooks-claude-code"></a>
 
 ## `@orbit/hooks-claude-code`
 
@@ -2468,7 +2391,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/hooks-claude-code -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/hooks-codex -->
-<a id="hosted-aidsh-hooks-codex"></a>
+<a id="orbithooks-codex"></a>
 
 ## `@orbit/hooks-codex`
 
@@ -2496,7 +2419,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/hooks-codex -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-authentication-desktop -->
-<a id="hosted-aidsh-host-authentication-desktop"></a>
+<a id="orbithost-authentication-desktop"></a>
 
 ## `@orbit/host-authentication-desktop`
 
@@ -2513,7 +2436,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-authentication-desktop -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-authentication-token -->
-<a id="hosted-aidsh-host-authentication-token"></a>
+<a id="orbithost-authentication-token"></a>
 
 ## `@orbit/host-authentication-token`
 
@@ -2537,7 +2460,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-authentication-token -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-directory-picker-browse -->
-<a id="hosted-aidsh-host-directory-picker-browse"></a>
+<a id="orbithost-directory-picker-browse"></a>
 
 ## `@orbit/host-directory-picker-browse`
 
@@ -2553,7 +2476,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-directory-picker-browse -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-frontend-static -->
-<a id="hosted-aidsh-host-frontend-static"></a>
+<a id="orbithost-frontend-static"></a>
 
 ## `@orbit/host-frontend-static`
 
@@ -2570,7 +2493,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-frontend-static -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-open-in-app -->
-<a id="hosted-aidsh-host-open-in-app"></a>
+<a id="orbithost-open-in-app"></a>
 
 ## `@orbit/host-open-in-app`
 
@@ -2602,7 +2525,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-open-in-app -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-product-telemetry-otel -->
-<a id="hosted-aidsh-host-product-telemetry-otel"></a>
+<a id="orbithost-product-telemetry-otel"></a>
 
 ## `@orbit/host-product-telemetry-otel`
 
@@ -2639,7 +2562,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/host-product-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/host-webserver -->
-<a id="hosted-aidsh-host-webserver"></a>
+<a id="orbithost-webserver"></a>
 
 ## `@orbit/host-webserver`
 
@@ -2691,8 +2614,85 @@ export interface TlsConfig {
 ```
 <!-- END GENERATED config-catalog:@orbit/host-webserver -->
 
+<!-- BEGIN GENERATED config-catalog:@orbit/hosted-account -->
+<a id="orbithosted-account"></a>
+
+## `@orbit/hosted-account`
+
+- `inject`: `credentials` · `authorization`
+- `source`: [`packages/account/hosted-account/src/index.ts:43`](../packages/account/hosted-account/src/index.ts)
+
+```ts config-catalog
+/** Deployment-specific platform and request deadlines. */
+export interface Config {
+  /** Platform origin serving auth-api and browser pages. */
+  platformOrigin?: string
+  /** Harness API origin for account notifications and chat-history export. */
+  harnessOrigin?: string
+  /** Native desktop identity for account and embedded Platform requests; null identifies the client as web. */
+  desktopPlatform?: 'darwin' | 'win32' | 'linux' | null
+  /** Optional frontend deployment selector for embedded Usage and Top-up pages. */
+  embeddedPageDist?: string
+  /** Exact HTTP(S) origin allowed to receive account tokens for inference and files. */
+  inferenceOrigin?: string
+  /** Allow HTTP only on loopback for the development Mock. */
+  allowLoopbackHttp?: boolean
+  /** Map authorization and completion pages to platformOrigin for private development proxies. */
+  rewriteBrowserOrigin?: boolean
+  /** Host-only headers for Platform and notification APIs; account authorization cannot be overridden. */
+  requestHeaders?: Record<string, string>
+  /** Overrides for profile, balance, notification and embedded Platform requests;
+   * Cookie pairs merge by name. Logout retains requestHeaders.
+   */
+  accountRequestHeaders?: Record<string, string>
+  /** Deadline for each platform HTTP request. */
+  requestTimeoutMs?: number
+  /** Deadline for recharge-wallet queries; timeout returns a failed balance outcome. */
+  balanceTimeoutMs?: number
+  /** Additional logout attempts after the first request fails, at most five. */
+  logoutMaxRetries?: number
+  /** Delay before the first logout retry; each later delay doubles. */
+  logoutRetryDelayMs?: number
+  /** Upper bound for the entire local attempt, even if the server advertises a longer TTL. */
+  attemptTimeoutMs?: number
+}
+```
+<!-- END GENERATED config-catalog:@orbit/hosted-account -->
+
+<!-- BEGIN GENERATED config-catalog:@orbit/hosted-chat-import -->
+<a id="orbithosted-chat-import"></a>
+
+## `@orbit/hosted-chat-import`
+
+- `inject`: `typert` · `connection` · `agents` · `sessionData` · `sessionPersistence` · `workspaceRegistry`
+- `source`: [`packages/account/hosted-chat-import/src/index.ts:44`](../packages/account/hosted-chat-import/src/index.ts)
+
+```ts config-catalog
+/** Deployment limits of the importer. */
+export interface Config {
+  /** Most Sessions one import writes, choosing the conversations the export index lists as most recently updated. */
+  maxSessions: number
+  /** Largest export archive, in bytes, one upload or account download may carry. */
+  maxUploadBytes: number
+  /**
+   * Directory an archive is staged in while it is imported; it needs free space for one archive of `maxUploadBytes`.
+   * The staged file has no name, and its bytes are freed when the import ends or the Host process exits.
+   */
+  stagingDirectory: string
+  /** Largest declared uncompressed size, in bytes, of one archive entry; larger entries are not decompressed. */
+  maxEntryBytes: number
+  /** Largest UTF-8 size, in bytes, of an imported title, matching the session-title service's limit of the composition. */
+  maxTitleBytes: number
+  /** Account import: wait, in milliseconds, between two reads of the server's export task. */
+  exportPollIntervalMs: number
+  /** Account import: longest wait, in milliseconds, for the server to finish the export; the server-side export continues after it. */
+  exportWaitTimeoutMs: number
+}
+```
+<!-- END GENERATED config-catalog:@orbit/hosted-chat-import -->
+
 <!-- BEGIN GENERATED config-catalog:@orbit/im -->
-<a id="hosted-aidsh-im"></a>
+<a id="orbitim"></a>
 
 ## `@orbit/im`
 
@@ -2780,7 +2780,7 @@ export interface ImConfig {
 <!-- END GENERATED config-catalog:@orbit/im -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/im-session-commands -->
-<a id="hosted-aidsh-im-session-commands"></a>
+<a id="orbitim-session-commands"></a>
 
 ## `@orbit/im-session-commands`
 
@@ -2820,7 +2820,7 @@ export type SessionCommandsLocale = 'zh' | 'en'
 <!-- END GENERATED config-catalog:@orbit/im-session-commands -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/jobs-local -->
-<a id="hosted-aidsh-jobs-local"></a>
+<a id="orbitjobs-local"></a>
 
 ## `@orbit/jobs-local`
 
@@ -2849,7 +2849,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/jobs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/latest-reminder -->
-<a id="hosted-aidsh-latest-reminder"></a>
+<a id="orbitlatest-reminder"></a>
 
 ## `@orbit/latest-reminder`
 
@@ -2871,7 +2871,7 @@ export type ReminderLanguage = typeof REMINDER_LANGUAGES[number]
 <!-- END GENERATED config-catalog:@orbit/latest-reminder -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/linear -->
-<a id="hosted-aidsh-linear"></a>
+<a id="orbitlinear"></a>
 
 ## `@orbit/linear`
 
@@ -2890,7 +2890,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/linear -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-hosted-account -->
-<a id="hosted-aidsh-llm-hosted-account"></a>
+<a id="orbitllm-hosted-account"></a>
 
 ## `@orbit/llm-hosted-account`
 
@@ -2908,7 +2908,7 @@ export interface Config extends Omit<ProtocolConfig, 'models'>, ModelListingConf
 <!-- END GENERATED config-catalog:@orbit/llm-hosted-account -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-hosted-api-key -->
-<a id="hosted-aidsh-llm-hosted-api-key"></a>
+<a id="orbitllm-hosted-api-key"></a>
 
 ## `@orbit/llm-hosted-api-key`
 
@@ -2926,7 +2926,7 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 <!-- END GENERATED config-catalog:@orbit/llm-hosted-api-key -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-mock -->
-<a id="hosted-aidsh-llm-mock"></a>
+<a id="orbitllm-mock"></a>
 
 ## `@orbit/llm-mock`
 
@@ -2943,7 +2943,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/llm-mock -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-pi-ai -->
-<a id="hosted-aidsh-llm-pi-ai"></a>
+<a id="orbitllm-pi-ai"></a>
 
 ## `@orbit/llm-pi-ai`
 
@@ -3310,7 +3310,7 @@ export type PiAiChatTemplateVar = Extract<ChatTemplateKwargValue, object>['$var'
 <!-- END GENERATED config-catalog:@orbit/llm-pi-ai -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-replay -->
-<a id="hosted-aidsh-llm-replay"></a>
+<a id="orbitllm-replay"></a>
 
 ## `@orbit/llm-replay`
 
@@ -3393,7 +3393,7 @@ export interface ReplayModelConfig {
 <!-- END GENERATED config-catalog:@orbit/llm-replay -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/llm-retry -->
-<a id="hosted-aidsh-llm-retry"></a>
+<a id="orbitllm-retry"></a>
 
 ## `@orbit/llm-retry`
 
@@ -3407,7 +3407,7 @@ export type Config = Readonly<Record<string, never>>
 <!-- END GENERATED config-catalog:@orbit/llm-retry -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/lsp-stdio -->
-<a id="hosted-aidsh-lsp-stdio"></a>
+<a id="orbitlsp-stdio"></a>
 
 ## `@orbit/lsp-stdio`
 
@@ -3450,7 +3450,7 @@ export interface LspLocalServerConfig {
 <!-- END GENERATED config-catalog:@orbit/lsp-stdio -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/mcp-client -->
-<a id="hosted-aidsh-mcp-client"></a>
+<a id="orbitmcp-client"></a>
 
 ## `@orbit/mcp-client`
 
@@ -3564,7 +3564,7 @@ export interface McpOAuthConfig {
 <!-- END GENERATED config-catalog:@orbit/mcp-client -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/mcp-manager -->
-<a id="hosted-aidsh-mcp-manager"></a>
+<a id="orbitmcp-manager"></a>
 
 ## `@orbit/mcp-manager`
 
@@ -3619,7 +3619,7 @@ export interface McpManagedServerEntry {
 <!-- END GENERATED config-catalog:@orbit/mcp-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/message-feedback -->
-<a id="hosted-aidsh-message-feedback"></a>
+<a id="orbitmessage-feedback"></a>
 
 ## `@orbit/message-feedback`
 
@@ -3636,7 +3636,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/message-feedback -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/notion -->
-<a id="hosted-aidsh-notion"></a>
+<a id="orbitnotion"></a>
 
 ## `@orbit/notion`
 
@@ -3655,7 +3655,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/notion -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/office-kit -->
-<a id="hosted-aidsh-office-kit"></a>
+<a id="orbitoffice-kit"></a>
 
 ## `@orbit/office-kit`
 
@@ -3736,7 +3736,7 @@ export type DocumentRenderer = 'libreoffice' | 'poppler'
 <!-- END GENERATED config-catalog:@orbit/office-kit -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/otel -->
-<a id="hosted-aidsh-otel"></a>
+<a id="orbitotel"></a>
 
 ## `@orbit/otel`
 
@@ -3756,7 +3756,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/otel -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/permission-presets -->
-<a id="hosted-aidsh-permission-presets"></a>
+<a id="orbitpermission-presets"></a>
 
 ## `@orbit/permission-presets`
 
@@ -3796,7 +3796,7 @@ export interface PresetSpec {
 <!-- END GENERATED config-catalog:@orbit/permission-presets -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/persona -->
-<a id="hosted-aidsh-persona"></a>
+<a id="orbitpersona"></a>
 
 ## `@orbit/persona`
 
@@ -3826,7 +3826,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/persona -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/plan-mode -->
-<a id="hosted-aidsh-plan-mode"></a>
+<a id="orbitplan-mode"></a>
 
 ## `@orbit/plan-mode`
 
@@ -3843,7 +3843,7 @@ export interface PlanModeConfig {
 <!-- END GENERATED config-catalog:@orbit/plan-mode -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/plugin-manager -->
-<a id="hosted-aidsh-plugin-manager"></a>
+<a id="orbitplugin-manager"></a>
 
 ## `@orbit/plugin-manager`
 
@@ -3893,7 +3893,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/plugin-market -->
-<a id="hosted-aidsh-plugin-market"></a>
+<a id="orbitplugin-market"></a>
 
 ## `@orbit/plugin-market`
 
@@ -3933,7 +3933,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/plugin-market -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/plugin-package-inventory-hosted -->
-<a id="hosted-aidsh-plugin-package-inventory-hosted"></a>
+<a id="orbitplugin-package-inventory-hosted"></a>
 
 ## `@orbit/plugin-package-inventory-hosted`
 
@@ -3950,7 +3950,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/plugin-package-inventory-hosted -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/ptc-runtime-node -->
-<a id="hosted-aidsh-ptc-runtime-node"></a>
+<a id="orbitptc-runtime-node"></a>
 
 ## `@orbit/ptc-runtime-node`
 
@@ -4016,7 +4016,7 @@ export type LaunchConfig = {
 <!-- END GENERATED config-catalog:@orbit/ptc-runtime-node -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/pwsh-local -->
-<a id="hosted-aidsh-pwsh-local"></a>
+<a id="orbitpwsh-local"></a>
 
 ## `@orbit/pwsh-local`
 
@@ -4051,12 +4051,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/pwsh-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/pwsh-sandbox -->
-<a id="hosted-aidsh-pwsh-sandbox"></a>
+<a id="orbitpwsh-sandbox"></a>
 
 ## `@orbit/pwsh-sandbox`
 
 - `inject`: `subprocess` · `sandbox` · `sandboxPolicy`
-- `refs`: [`LocalConfig`](#hosted-aidsh-pwsh-local)
+- `refs`: [`LocalConfig`](#orbitpwsh-local)
 - `source`: [`packages/shell/pwsh-sandbox/src/index.ts:40`](../packages/shell/pwsh-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -4073,7 +4073,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@orbit/pwsh-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/read-aloud -->
-<a id="hosted-aidsh-read-aloud"></a>
+<a id="orbitread-aloud"></a>
 
 ## `@orbit/read-aloud`
 
@@ -4092,7 +4092,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/read-aloud -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/remote-config -->
-<a id="hosted-aidsh-remote-config"></a>
+<a id="orbitremote-config"></a>
 
 ## `@orbit/remote-config`
 
@@ -4119,7 +4119,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/remote-config -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/repeat-tool-reminder -->
-<a id="hosted-aidsh-repeat-tool-reminder"></a>
+<a id="orbitrepeat-tool-reminder"></a>
 
 ## `@orbit/repeat-tool-reminder`
 
@@ -4162,7 +4162,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/repeat-tool-reminder -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/sandbox-local -->
-<a id="hosted-aidsh-sandbox-local"></a>
+<a id="orbitsandbox-local"></a>
 
 ## `@orbit/sandbox-local`
 
@@ -4196,7 +4196,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/sandbox-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/sandbox-policy -->
-<a id="hosted-aidsh-sandbox-policy"></a>
+<a id="orbitsandbox-policy"></a>
 
 ## `@orbit/sandbox-policy`
 
@@ -4235,7 +4235,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/sandbox-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/schedule -->
-<a id="hosted-aidsh-schedule"></a>
+<a id="orbitschedule"></a>
 
 ## `@orbit/schedule`
 
@@ -4265,7 +4265,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/schedule -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/sdk-app -->
-<a id="hosted-aidsh-sdk-app"></a>
+<a id="orbitsdk-app"></a>
 
 ## `@orbit/sdk-app`
 
@@ -4282,7 +4282,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/sdk-app -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/sdk-jsonrpc-server -->
-<a id="hosted-aidsh-sdk-jsonrpc-server"></a>
+<a id="orbitsdk-jsonrpc-server"></a>
 
 ## `@orbit/sdk-jsonrpc-server`
 
@@ -4317,7 +4317,7 @@ export interface RuntimeProcessEvents {
 <!-- END GENERATED config-catalog:@orbit/sdk-jsonrpc-server -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-auto-resume -->
-<a id="hosted-aidsh-session-auto-resume"></a>
+<a id="orbitsession-auto-resume"></a>
 
 ## `@orbit/session-auto-resume`
 
@@ -4344,8 +4344,28 @@ export type SessionAutoResumePolicy = 'resume' | 'ask' | 'off'
 ```
 <!-- END GENERATED config-catalog:@orbit/session-auto-resume -->
 
+<!-- BEGIN GENERATED config-catalog:@orbit/session-log-export -->
+<a id="orbitsession-log-export"></a>
+
+## `@orbit/session-log-export`
+
+- `inject`: `commands` · `connection`
+- `source`: [`packages/session-query/session-log-export/src/index.ts:48`](../packages/session-query/session-log-export/src/index.ts)
+
+```ts config-catalog
+/** Session-log archive policy. */
+export interface Config {
+  /** DEFLATE level for each ZIP entry. @default 6 */
+  readonly compressionLevel?: SessionLogCompressionLevel
+}
+
+/** Valid fflate DEFLATE levels accepted by session-log export. */
+export type SessionLogCompressionLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+```
+<!-- END GENERATED config-catalog:@orbit/session-log-export -->
+
 <!-- BEGIN GENERATED config-catalog:@orbit/session-log-hosted -->
-<a id="hosted-aidsh-session-log-hosted"></a>
+<a id="orbitsession-log-hosted"></a>
 
 ## `@orbit/session-log-hosted`
 
@@ -4372,28 +4392,8 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@orbit/session-log-hosted -->
 
-<!-- BEGIN GENERATED config-catalog:@orbit/session-log-export -->
-<a id="hosted-aidsh-session-log-export"></a>
-
-## `@orbit/session-log-export`
-
-- `inject`: `commands` · `connection`
-- `source`: [`packages/session-query/session-log-export/src/index.ts:48`](../packages/session-query/session-log-export/src/index.ts)
-
-```ts config-catalog
-/** Session-log archive policy. */
-export interface Config {
-  /** DEFLATE level for each ZIP entry. @default 6 */
-  readonly compressionLevel?: SessionLogCompressionLevel
-}
-
-/** Valid fflate DEFLATE levels accepted by session-log export. */
-export type SessionLogCompressionLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
-```
-<!-- END GENERATED config-catalog:@orbit/session-log-export -->
-
 <!-- BEGIN GENERATED config-catalog:@orbit/session-persistence-jsonl -->
-<a id="hosted-aidsh-session-persistence-jsonl"></a>
+<a id="orbitsession-persistence-jsonl"></a>
 
 ## `@orbit/session-persistence-jsonl`
 
@@ -4426,11 +4426,11 @@ export type JsonlCompression = 'zstd' | 'none'
 <!-- END GENERATED config-catalog:@orbit/session-persistence-jsonl -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-persistence-sqlite -->
-<a id="hosted-aidsh-session-persistence-sqlite"></a>
+<a id="orbitsession-persistence-sqlite"></a>
 
 ## `@orbit/session-persistence-sqlite`
 
-- `refs`: [`JsonlConfigOptions`](#hosted-aidsh-session-persistence-jsonl)
+- `refs`: [`JsonlConfigOptions`](#orbitsession-persistence-jsonl)
 - `source`: [`packages/session/session-persistence-sqlite/src/index.ts:13`](../packages/session/session-persistence-sqlite/src/index.ts)
 
 ```ts config-catalog
@@ -4448,7 +4448,7 @@ export type Recovery = 'replace' | 'report'
 <!-- END GENERATED config-catalog:@orbit/session-persistence-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-projection-cache -->
-<a id="hosted-aidsh-session-projection-cache"></a>
+<a id="orbitsession-projection-cache"></a>
 
 ## `@orbit/session-projection-cache`
 
@@ -4473,7 +4473,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/session-projection-cache -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-query-sqlite -->
-<a id="hosted-aidsh-session-query-sqlite"></a>
+<a id="orbitsession-query-sqlite"></a>
 
 ## `@orbit/session-query-sqlite`
 
@@ -4521,7 +4521,7 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 <!-- END GENERATED config-catalog:@orbit/session-query-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-reference -->
-<a id="hosted-aidsh-session-reference"></a>
+<a id="orbitsession-reference"></a>
 
 ## `@orbit/session-reference`
 
@@ -4544,7 +4544,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/session-reference -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-telemetry-otel -->
-<a id="hosted-aidsh-session-telemetry-otel"></a>
+<a id="orbitsession-telemetry-otel"></a>
 
 ## `@orbit/session-telemetry-otel`
 
@@ -4601,7 +4601,7 @@ export enum SessionTelemetryMode {
 <!-- END GENERATED config-catalog:@orbit/session-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-title -->
-<a id="hosted-aidsh-session-title"></a>
+<a id="orbitsession-title"></a>
 
 ## `@orbit/session-title`
 
@@ -4622,7 +4622,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/session-title -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-title-all-prompts-llm -->
-<a id="hosted-aidsh-session-title-all-prompts-llm"></a>
+<a id="orbitsession-title-all-prompts-llm"></a>
 
 ## `@orbit/session-title-all-prompts-llm`
 
@@ -4642,7 +4642,7 @@ export interface Config extends SessionTitleLlmConfig {
 <!-- END GENERATED config-catalog:@orbit/session-title-all-prompts-llm -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/session-title-first-prompt-llm -->
-<a id="hosted-aidsh-session-title-first-prompt-llm"></a>
+<a id="orbitsession-title-first-prompt-llm"></a>
 
 ## `@orbit/session-title-first-prompt-llm`
 
@@ -4662,7 +4662,7 @@ export interface Config extends SessionTitleLlmConfig {
 <!-- END GENERATED config-catalog:@orbit/session-title-first-prompt-llm -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/shell-env -->
-<a id="hosted-aidsh-shell-env"></a>
+<a id="orbitshell-env"></a>
 
 ## `@orbit/shell-env`
 
@@ -4678,7 +4678,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/shell-env -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/skill -->
-<a id="hosted-aidsh-skill"></a>
+<a id="orbitskill"></a>
 
 ## `@orbit/skill`
 
@@ -4694,7 +4694,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/skill -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/skill-filesystem -->
-<a id="hosted-aidsh-skill-filesystem"></a>
+<a id="orbitskill-filesystem"></a>
 
 ## `@orbit/skill-filesystem`
 
@@ -4733,7 +4733,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/skill-filesystem -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/skill-office -->
-<a id="hosted-aidsh-skill-office"></a>
+<a id="orbitskill-office"></a>
 
 ## `@orbit/skill-office`
 
@@ -4764,7 +4764,7 @@ export type PythonEnvironment = 'workspace-dependencies' | 'user'
 <!-- END GENERATED config-catalog:@orbit/skill-office -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/speech-to-text-hosted -->
-<a id="hosted-aidsh-speech-to-text-hosted"></a>
+<a id="orbitspeech-to-text-hosted"></a>
 
 ## `@orbit/speech-to-text-hosted`
 
@@ -4789,7 +4789,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/speech-to-text-hosted -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/spill-local -->
-<a id="hosted-aidsh-spill-local"></a>
+<a id="orbitspill-local"></a>
 
 ## `@orbit/spill-local`
 
@@ -4820,7 +4820,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/spill-local -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/spill-policy -->
-<a id="hosted-aidsh-spill-policy"></a>
+<a id="orbitspill-policy"></a>
 
 ## `@orbit/spill-policy`
 
@@ -4837,7 +4837,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/spill-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/ssh -->
-<a id="hosted-aidsh-ssh"></a>
+<a id="orbitssh"></a>
 
 ## `@orbit/ssh`
 
@@ -4884,7 +4884,7 @@ export type HelperLaunch = {
 <!-- END GENERATED config-catalog:@orbit/ssh -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/storage-domain -->
-<a id="hosted-aidsh-storage-domain"></a>
+<a id="orbitstorage-domain"></a>
 
 ## `@orbit/storage-domain`
 
@@ -4908,7 +4908,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/storage-domain -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/storage-json -->
-<a id="hosted-aidsh-storage-json"></a>
+<a id="orbitstorage-json"></a>
 
 ## `@orbit/storage-json`
 
@@ -4930,7 +4930,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/storage-json -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/storage-sqlite -->
-<a id="hosted-aidsh-storage-sqlite"></a>
+<a id="orbitstorage-sqlite"></a>
 
 ## `@orbit/storage-sqlite`
 
@@ -4971,7 +4971,7 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 <!-- END GENERATED config-catalog:@orbit/storage-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent -->
-<a id="hosted-aidsh-subagent"></a>
+<a id="orbitsubagent"></a>
 
 ## `@orbit/subagent`
 
@@ -4991,7 +4991,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent-acp -->
-<a id="hosted-aidsh-subagent-acp"></a>
+<a id="orbitsubagent-acp"></a>
 
 ## `@orbit/subagent-acp`
 
@@ -5037,7 +5037,7 @@ export type PermissionPolicy = 'allow' | 'reject'
 <!-- END GENERATED config-catalog:@orbit/subagent-acp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent-claude-code -->
-<a id="hosted-aidsh-subagent-claude-code"></a>
+<a id="orbitsubagent-claude-code"></a>
 
 ## `@orbit/subagent-claude-code`
 
@@ -5073,7 +5073,7 @@ export type ClaudeCodePermissionMode = typeof CLAUDE_CODE_PERMISSION_MODES[numbe
 <!-- END GENERATED config-catalog:@orbit/subagent-claude-code -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent-codex -->
-<a id="hosted-aidsh-subagent-codex"></a>
+<a id="orbitsubagent-codex"></a>
 
 ## `@orbit/subagent-codex`
 
@@ -5106,13 +5106,30 @@ export type CodexPermissionMode =
 ```
 <!-- END GENERATED config-catalog:@orbit/subagent-codex -->
 
+<!-- BEGIN GENERATED config-catalog:@orbit/subagent-fork-in-process -->
+<a id="orbitsubagent-fork-in-process"></a>
+
+## `@orbit/subagent-fork-in-process`
+
+- `inject`: `subagents`
+- `source`: [`packages/subagent/subagent-fork-in-process/src/index.ts:20`](../packages/subagent/subagent-fork-in-process/src/index.ts)
+
+```ts config-catalog
+/** Config: the registry name to register the provider under. */
+export interface Config {
+  /** Provider name on `ctx.subagents` (default `fork`). */
+  providerName: string
+}
+```
+<!-- END GENERATED config-catalog:@orbit/subagent-fork-in-process -->
+
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent-orbit-sdk -->
-<a id="hosted-aidsh-subagent-orbit-sdk"></a>
+<a id="orbitsubagent-orbit-sdk"></a>
 
 ## `@orbit/subagent-orbit-sdk`
 
 - `inject`: `subagents`
-- `source`: [`packages/subagent/subagent-orbit-sdk/src/index.ts:34`](../packages/subagent/subagent-orbit-sdk/src/index.ts)
+- `source`: [`packages/subagent/subagent-orbit-sdk/src/index.ts:33`](../packages/subagent/subagent-orbit-sdk/src/index.ts)
 
 ```ts config-catalog
 /** Config: how to spawn and drive the child SDK runtime process. */
@@ -5127,15 +5144,15 @@ export interface Config {
   patches: string[]
   /** Absolute isolated Harness home for every nested child process. */
   orbitHome: string
-  /** Provider route the child runtime initializes with (default `hosted-official`). */
+  /** Provider route the child runtime initializes with (default `unconfigured`). */
   provider: string
-  /** Model the child runtime initializes with (default `hosted-v4-flash`). */
+  /** Model the child runtime initializes with (default `unconfigured`). */
   model: string
   /** Optional per-request output-token cap for the child runtime. */
   maxTokens?: number
   /**
    * Extra environment variables for the child process — e.g. the child
-   * runtime's own `HOSTED_API_KEY`. Forwarded on top of a credential-scrubbed copy of the parent
+   * runtime's own `ORBIT_HARNESS_API_KEY`. Forwarded on top of a credential-scrubbed copy of the parent
    * env, so an explicit key here reaches the child while ambient secrets do
    * not leak implicitly.
    */
@@ -5154,25 +5171,8 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@orbit/subagent-orbit-sdk -->
 
-<!-- BEGIN GENERATED config-catalog:@orbit/subagent-fork-in-process -->
-<a id="hosted-aidsh-subagent-fork-in-process"></a>
-
-## `@orbit/subagent-fork-in-process`
-
-- `inject`: `subagents`
-- `source`: [`packages/subagent/subagent-fork-in-process/src/index.ts:20`](../packages/subagent/subagent-fork-in-process/src/index.ts)
-
-```ts config-catalog
-/** Config: the registry name to register the provider under. */
-export interface Config {
-  /** Provider name on `ctx.subagents` (default `fork`). */
-  providerName: string
-}
-```
-<!-- END GENERATED config-catalog:@orbit/subagent-fork-in-process -->
-
 <!-- BEGIN GENERATED config-catalog:@orbit/subagent-spawn-in-process -->
-<a id="hosted-aidsh-subagent-spawn-in-process"></a>
+<a id="orbitsubagent-spawn-in-process"></a>
 
 ## `@orbit/subagent-spawn-in-process`
 
@@ -5189,7 +5189,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/subagent-spawn-in-process -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/system-prompt -->
-<a id="hosted-aidsh-system-prompt"></a>
+<a id="orbitsystem-prompt"></a>
 
 ## `@orbit/system-prompt`
 
@@ -5230,7 +5230,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/system-prompt -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tencent-docs -->
-<a id="hosted-aidsh-tencent-docs"></a>
+<a id="orbittencent-docs"></a>
 
 ## `@orbit/tencent-docs`
 
@@ -5249,7 +5249,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tencent-docs -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tencent-meeting -->
-<a id="hosted-aidsh-tencent-meeting"></a>
+<a id="orbittencent-meeting"></a>
 
 ## `@orbit/tencent-meeting`
 
@@ -5268,7 +5268,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tencent-meeting -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/terminal-bash -->
-<a id="hosted-aidsh-terminal-bash"></a>
+<a id="orbitterminal-bash"></a>
 
 ## `@orbit/terminal-bash`
 
@@ -5328,7 +5328,7 @@ export type ShellDialect = 'bash' | 'pwsh'
 <!-- END GENERATED config-catalog:@orbit/terminal-bash -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/terminal-panel -->
-<a id="hosted-aidsh-terminal-panel"></a>
+<a id="orbitterminal-panel"></a>
 
 ## `@orbit/terminal-panel`
 
@@ -5369,7 +5369,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/terminal-panel -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/text-to-speech -->
-<a id="hosted-aidsh-text-to-speech"></a>
+<a id="orbittext-to-speech"></a>
 
 ## `@orbit/text-to-speech`
 
@@ -5388,7 +5388,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/text-to-speech -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/text-to-speech-hosted -->
-<a id="hosted-aidsh-text-to-speech-hosted"></a>
+<a id="orbittext-to-speech-hosted"></a>
 
 ## `@orbit/text-to-speech-hosted`
 
@@ -5407,7 +5407,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/text-to-speech-hosted -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/time-context -->
-<a id="hosted-aidsh-time-context"></a>
+<a id="orbittime-context"></a>
 
 ## `@orbit/time-context`
 
@@ -5426,7 +5426,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/time-context -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/timeline -->
-<a id="hosted-aidsh-timeline"></a>
+<a id="orbittimeline"></a>
 
 ## `@orbit/timeline`
 
@@ -5519,7 +5519,7 @@ export type ProgressPrecision = (typeof progressPrecisions)[number]
 <!-- END GENERATED config-catalog:@orbit/timeline -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tmux-context -->
-<a id="hosted-aidsh-tmux-context"></a>
+<a id="orbittmux-context"></a>
 
 ## `@orbit/tmux-context`
 
@@ -5536,7 +5536,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tmux-context -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/token-meter -->
-<a id="hosted-aidsh-token-meter"></a>
+<a id="orbittoken-meter"></a>
 
 ## `@orbit/token-meter`
 
@@ -5550,7 +5550,7 @@ export type TokenMeterConfig = Record<string, never>
 <!-- END GENERATED config-catalog:@orbit/token-meter -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-agent-team -->
-<a id="hosted-aidsh-tool-agent-team"></a>
+<a id="orbittool-agent-team"></a>
 
 ## `@orbit/tool-agent-team`
 
@@ -5564,7 +5564,7 @@ export type Config = Record<never, never>
 <!-- END GENERATED config-catalog:@orbit/tool-agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-ask-user -->
-<a id="hosted-aidsh-tool-ask-user"></a>
+<a id="orbittool-ask-user"></a>
 
 ## `@orbit/tool-ask-user`
 
@@ -5583,7 +5583,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-ask-user -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-bash -->
-<a id="hosted-aidsh-tool-bash"></a>
+<a id="orbittool-bash"></a>
 
 ## `@orbit/tool-bash`
 
@@ -5613,7 +5613,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-bash -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-bash-persistent -->
-<a id="hosted-aidsh-tool-bash-persistent"></a>
+<a id="orbittool-bash-persistent"></a>
 
 ## `@orbit/tool-bash-persistent`
 
@@ -5636,7 +5636,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-bash-persistent -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-document -->
-<a id="hosted-aidsh-tool-document"></a>
+<a id="orbittool-document"></a>
 
 ## `@orbit/tool-document`
 
@@ -5661,7 +5661,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-document -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-exec-host -->
-<a id="hosted-aidsh-tool-exec-host"></a>
+<a id="orbittool-exec-host"></a>
 
 ## `@orbit/tool-exec-host`
 
@@ -5695,7 +5695,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-exec-host -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-fs -->
-<a id="hosted-aidsh-tool-fs"></a>
+<a id="orbittool-fs"></a>
 
 ## `@orbit/tool-fs`
 
@@ -5728,7 +5728,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-fs -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-fs-search -->
-<a id="hosted-aidsh-tool-fs-search"></a>
+<a id="orbittool-fs-search"></a>
 
 ## `@orbit/tool-fs-search`
 
@@ -5767,7 +5767,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-fs-search -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-goal -->
-<a id="hosted-aidsh-tool-goal"></a>
+<a id="orbittool-goal"></a>
 
 ## `@orbit/tool-goal`
 
@@ -5784,7 +5784,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-goal -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-jobs -->
-<a id="hosted-aidsh-tool-jobs"></a>
+<a id="orbittool-jobs"></a>
 
 ## `@orbit/tool-jobs`
 
@@ -5828,7 +5828,7 @@ export type CompletionDelivery = 'quiet' | 'wakeup'
 <!-- END GENERATED config-catalog:@orbit/tool-jobs -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-lsp -->
-<a id="hosted-aidsh-tool-lsp"></a>
+<a id="orbittool-lsp"></a>
 
 ## `@orbit/tool-lsp`
 
@@ -5849,7 +5849,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-lsp -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-present -->
-<a id="hosted-aidsh-tool-present"></a>
+<a id="orbittool-present"></a>
 
 ## `@orbit/tool-present`
 
@@ -5866,7 +5866,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-present -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-pwsh -->
-<a id="hosted-aidsh-tool-pwsh"></a>
+<a id="orbittool-pwsh"></a>
 
 ## `@orbit/tool-pwsh`
 
@@ -5896,7 +5896,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-pwsh -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-pwsh-persistent -->
-<a id="hosted-aidsh-tool-pwsh-persistent"></a>
+<a id="orbittool-pwsh-persistent"></a>
 
 ## `@orbit/tool-pwsh-persistent`
 
@@ -5919,7 +5919,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-pwsh-persistent -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-ralph -->
-<a id="hosted-aidsh-tool-ralph"></a>
+<a id="orbittool-ralph"></a>
 
 ## `@orbit/tool-ralph`
 
@@ -5942,7 +5942,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-ralph -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-registry-ptc -->
-<a id="hosted-aidsh-tool-registry-ptc"></a>
+<a id="orbittool-registry-ptc"></a>
 
 ## `@orbit/tool-registry-ptc`
 
@@ -5961,7 +5961,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-registry-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-session-query -->
-<a id="hosted-aidsh-tool-session-query"></a>
+<a id="orbittool-session-query"></a>
 
 ## `@orbit/tool-session-query`
 
@@ -5980,7 +5980,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-session-query -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-skill -->
-<a id="hosted-aidsh-tool-skill"></a>
+<a id="orbittool-skill"></a>
 
 ## `@orbit/tool-skill`
 
@@ -5999,7 +5999,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-skill -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-str-replace-editor -->
-<a id="hosted-aidsh-tool-str-replace-editor"></a>
+<a id="orbittool-str-replace-editor"></a>
 
 ## `@orbit/tool-str-replace-editor`
 
@@ -6018,7 +6018,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-str-replace-editor -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-subagent -->
-<a id="hosted-aidsh-tool-subagent"></a>
+<a id="orbittool-subagent"></a>
 
 ## `@orbit/tool-subagent`
 
@@ -6076,7 +6076,7 @@ export interface PresetSelectionConfig {
 <!-- END GENERATED config-catalog:@orbit/tool-subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-subagent-control -->
-<a id="hosted-aidsh-tool-subagent-control"></a>
+<a id="orbittool-subagent-control"></a>
 
 ## `@orbit/tool-subagent-control`
 
@@ -6093,7 +6093,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-subagent-control -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-terminal -->
-<a id="hosted-aidsh-tool-terminal"></a>
+<a id="orbittool-terminal"></a>
 
 ## `@orbit/tool-terminal`
 
@@ -6112,7 +6112,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-terminal -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-todo -->
-<a id="hosted-aidsh-tool-todo"></a>
+<a id="orbittool-todo"></a>
 
 ## `@orbit/tool-todo`
 
@@ -6147,7 +6147,7 @@ export interface ReminderConfig {
 <!-- END GENERATED config-catalog:@orbit/tool-todo -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-web -->
-<a id="hosted-aidsh-tool-web"></a>
+<a id="orbittool-web"></a>
 
 ## `@orbit/tool-web`
 
@@ -6178,7 +6178,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-web -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-workflow -->
-<a id="hosted-aidsh-tool-workflow"></a>
+<a id="orbittool-workflow"></a>
 
 ## `@orbit/tool-workflow`
 
@@ -6205,7 +6205,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-workflow -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/tool-workspace-dependencies -->
-<a id="hosted-aidsh-tool-workspace-dependencies"></a>
+<a id="orbittool-workspace-dependencies"></a>
 
 ## `@orbit/tool-workspace-dependencies`
 
@@ -6228,7 +6228,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/tool-workspace-dependencies -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/typert-loader -->
-<a id="hosted-aidsh-typert-loader"></a>
+<a id="orbittypert-loader"></a>
 
 ## `@orbit/typert-loader`
 
@@ -6245,7 +6245,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/typert-loader -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/upstream-skills -->
-<a id="hosted-aidsh-upstream-skills"></a>
+<a id="orbitupstream-skills"></a>
 
 ## `@orbit/upstream-skills`
 
@@ -6264,7 +6264,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/upstream-skills -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/user-approval -->
-<a id="hosted-aidsh-user-approval"></a>
+<a id="orbituser-approval"></a>
 
 ## `@orbit/user-approval`
 
@@ -6298,12 +6298,12 @@ export type ApprovalPolicy = 'ask' | 'never'
 <!-- END GENERATED config-catalog:@orbit/user-approval -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/web -->
-<a id="hosted-aidsh-web"></a>
+<a id="orbitweb"></a>
 
 ## `@orbit/web`
 
 - `refs`: `Volatile` (`@orbit/cordis`)
-- `source`: [`packages/web/web/src/index.ts:77`](../packages/web/web/src/index.ts)
+- `source`: [`packages/web/web/src/index.ts:63`](../packages/web/web/src/index.ts)
 
 ```ts config-catalog
 /**
@@ -6316,8 +6316,7 @@ export type ApprovalPolicy = 'ask' | 'never'
  */
 export interface WebRuntimeConfig {
   /**
-   * Explicit search provider id. Omitted = the usable Hosted provider assigned to the route of the model
-   * request, and otherwise auto-select when exactly one usable.
+   * Explicit search provider id. A single usable provider is selected automatically.
    */
   readonly searchProvider: Volatile<string | undefined>
   /** Explicit fetch provider id. Omitted = auto-select when exactly one usable. */
@@ -6327,7 +6326,7 @@ export interface WebRuntimeConfig {
 <!-- END GENERATED config-catalog:@orbit/web -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/web-app -->
-<a id="hosted-aidsh-web-app"></a>
+<a id="orbitweb-app"></a>
 
 ## `@orbit/web-app`
 
@@ -6358,8 +6357,33 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@orbit/web-app -->
 
+<!-- BEGIN GENERATED config-catalog:@orbit/web-fetch-http -->
+<a id="orbitweb-fetch-http"></a>
+
+## `@orbit/web-fetch-http`
+
+- `inject`: `web`
+- `source`: [`packages/web/web-fetch-http/src/index.ts:32`](../packages/web/web-fetch-http/src/index.ts)
+
+```ts config-catalog
+/** Plugin config: the provider's transport and size limits plus its `User-Agent` (all defaulted). */
+export interface Config {
+  /** Maximum response body size in bytes. */
+  maxResponseBytes?: number
+  /** Maximum decoded body length in characters. */
+  maxBodyChars?: number
+  /** Default fetch timeout in milliseconds, within Node's timer range. */
+  timeoutMs?: number
+  /** Maximum number of same-origin redirect hops to follow. */
+  maxRedirects?: number
+  /** `User-Agent` header sent on every request. */
+  userAgent?: string
+}
+```
+<!-- END GENERATED config-catalog:@orbit/web-fetch-http -->
+
 <!-- BEGIN GENERATED config-catalog:@orbit/web-hosted-api -->
-<a id="hosted-aidsh-web-hosted-api"></a>
+<a id="orbitweb-hosted-api"></a>
 
 ## `@orbit/web-hosted-api`
 
@@ -6411,33 +6435,8 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@orbit/web-hosted-api -->
 
-<!-- BEGIN GENERATED config-catalog:@orbit/web-fetch-http -->
-<a id="hosted-aidsh-web-fetch-http"></a>
-
-## `@orbit/web-fetch-http`
-
-- `inject`: `web`
-- `source`: [`packages/web/web-fetch-http/src/index.ts:32`](../packages/web/web-fetch-http/src/index.ts)
-
-```ts config-catalog
-/** Plugin config: the provider's transport and size limits plus its `User-Agent` (all defaulted). */
-export interface Config {
-  /** Maximum response body size in bytes. */
-  maxResponseBytes?: number
-  /** Maximum decoded body length in characters. */
-  maxBodyChars?: number
-  /** Default fetch timeout in milliseconds, within Node's timer range. */
-  timeoutMs?: number
-  /** Maximum number of same-origin redirect hops to follow. */
-  maxRedirects?: number
-  /** `User-Agent` header sent on every request. */
-  userAgent?: string
-}
-```
-<!-- END GENERATED config-catalog:@orbit/web-fetch-http -->
-
 <!-- BEGIN GENERATED config-catalog:@orbit/web-search-hosted -->
-<a id="hosted-aidsh-web-search-hosted"></a>
+<a id="orbitweb-search-hosted"></a>
 
 ## `@orbit/web-search-hosted`
 
@@ -6467,7 +6466,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/web-search-hosted -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/webhook-github -->
-<a id="hosted-aidsh-webhook-github"></a>
+<a id="orbitwebhook-github"></a>
 
 ## `@orbit/webhook-github`
 
@@ -6490,7 +6489,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/webhook-github -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/wecom -->
-<a id="hosted-aidsh-wecom"></a>
+<a id="orbitwecom"></a>
 
 ## `@orbit/wecom`
 
@@ -6509,7 +6508,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/wecom -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/workflow-ptc -->
-<a id="hosted-aidsh-workflow-ptc"></a>
+<a id="orbitworkflow-ptc"></a>
 
 ## `@orbit/workflow-ptc`
 
@@ -6534,7 +6533,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/workflow-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/working-directory -->
-<a id="hosted-aidsh-working-directory"></a>
+<a id="orbitworking-directory"></a>
 
 ## `@orbit/working-directory`
 
@@ -6551,7 +6550,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/working-directory -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/workspace -->
-<a id="hosted-aidsh-workspace"></a>
+<a id="orbitworkspace"></a>
 
 ## `@orbit/workspace`
 
@@ -6571,7 +6570,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@orbit/workspace -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/workspace-changes -->
-<a id="hosted-aidsh-workspace-changes"></a>
+<a id="orbitworkspace-changes"></a>
 
 ## `@orbit/workspace-changes`
 
@@ -6694,8 +6693,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@orbit/config-editor` | `loader` · `profileContext` | [`packages/boot/config-editor/src/index.ts`](../packages/boot/config-editor/src/index.ts) |
 | `@orbit/cordis-client-runner` | — | [`packages/extensions/cordis-client-runner/src/index.ts`](../packages/extensions/cordis-client-runner/src/index.ts) |
 | `@orbit/creation-recommendations` | `tools` · `pluginManager` · `agents` · `subagents` · `profileContext` · `skills` · `actionCards` | [`packages/extensions/creation-recommendations/src/index.ts`](../packages/extensions/creation-recommendations/src/index.ts) |
-| `@orbit/hosted-auth` | — | [`packages/account/hosted-auth/src/index.ts`](../packages/account/hosted-auth/src/index.ts) |
-| `@orbit/hosted-llm-api-extensions` | — | [`packages/llm/hosted-llm-api-extensions/src/index.ts`](../packages/llm/hosted-llm-api-extensions/src/index.ts) |
 | `@orbit/deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
 | `@orbit/experimental-auto-review` | `approval` · `llm` · `permissionPresets` · `sessions` · `tools` · `workingDirectory` | [`packages/experimental/auto-review/src/index.ts`](../packages/experimental/auto-review/src/index.ts) |
 | `@orbit/experimental-client-ui-claude-code-mods` | — | [`packages/experimental/client-ui-claude-code-mods/src/index.ts`](../packages/experimental/client-ui-claude-code-mods/src/index.ts) |
@@ -6711,6 +6708,8 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@orbit/host-directory-picker-auto` | `webServer` · `connection` · `loader` | [`packages/host/directory-picker-auto/src/index.ts`](../packages/host/directory-picker-auto/src/index.ts) |
 | `@orbit/host-directory-picker-native` | — | [`packages/host/directory-picker-native/src/index.ts`](../packages/host/directory-picker-native/src/index.ts) |
 | `@orbit/host-plugin-inventory` | `loader` | [`packages/host/plugin-inventory/src/index.ts`](../packages/host/plugin-inventory/src/index.ts) |
+| `@orbit/hosted-auth` | — | [`packages/account/hosted-auth/src/index.ts`](../packages/account/hosted-auth/src/index.ts) |
+| `@orbit/hosted-llm-api-extensions` | — | [`packages/llm/hosted-llm-api-extensions/src/index.ts`](../packages/llm/hosted-llm-api-extensions/src/index.ts) |
 | `@orbit/im-connector` | `im` · `satori` · `storageDomain` · `credentials` | [`packages/experimental/im-connector/src/index.ts`](../packages/experimental/im-connector/src/index.ts) |
 | `@orbit/im-connector-lark` | `imConnector` · `http` | [`packages/experimental/im-connector-lark/src/index.ts`](../packages/experimental/im-connector-lark/src/index.ts) |
 | `@orbit/im-connector-qq` | `imConnector` · `http` | [`packages/experimental/im-connector-qq/src/index.ts`](../packages/experimental/im-connector-qq/src/index.ts) |

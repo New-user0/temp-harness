@@ -53,7 +53,7 @@ kind: "package-reference"
 
 `personaPrefix` 与 `personaSuffix` 在每次组装时读取。仅改动这两个字段的配置更新不会重新挂载插件，所有注册保持不变，Session 以普通的段更新收到新文本。改动其他字段会重新挂载插件，所有贡献方重新注册。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-system-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitsystem-prompt)是每个受支持字段的穷尽式真源。没有恰好一个其余项或存在重复项的 `toolOrder` 列表会在加载时失败。执行 `assemble()` 时，列出的每个名称都必须由正在组装的作用域自身或继承的注册与引入提供，或由该作用域的根注册表声明；其他名称会使该次组装被拒绝，因此没有任何注册的名称会使每次组装都被拒绝。`run_code` 只由 PTC 根注册表声明，因此列出它会使原生根注册表下的组装被拒绝。作用域未声明的已知名称（因为限制隐藏了它，或 PTC 根注册表在程序中绑定它）不会出现在该作用域的顺序中。
 
 ### 贡献提示词段
 
@@ -158,7 +158,7 @@ ctx.systemPrompt.variable('response_language', () => 'English')
 - [系统提示词子系统](../../../docs/subsystems/system-prompt.zh.md)——确切的跨包类型与生成的服务 API。
 - [tools 包](../tools/README.zh.md)——其 schema 流入组装的工具注册表。
 - [提示词变量 Agent Note](../../../.agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.zh.md)——哪些提示词事实归谁所有。
-- [第一方提示词顺序 Agent Note](../../../.agents/notes/archived/architecture/2026-08-25-sparse-first-party-prompt-section-orders.md)——稀疏具名顺序分配。
+- 第一方提示词顺序 Agent Note——稀疏具名顺序分配。
 - [core 分组地图](../README.zh.md)——core 各包如何组合。
 
 -----
@@ -190,7 +190,7 @@ You are an AI agent powered by Orbit.
 
 #### 模型看到什么
 
-对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#hosted-aidsh-tool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
+对于已交付工具，模型会收到 Agent 的根注册表为该步骤声明的条目：在原生根注册表下，是[生成工具 schema](../../../docs/tool-catalog.zh.md#orbittool-registry-ptc)中对每个 agent 可见的子集，在应用限制并加入提供方按 Agent 添加的工具后，按配置或字典序排列；在 [PTC 根注册表](../tool-registry-ptc/README.zh.md)下，只有 `run_code`。扩展可以通过同一注册表贡献其他定义。段与 schema 提供方是独立的组装输入。工具的 `guidance` 段具有该工具的作用域和生命周期，并且只有当该 Agent 可以调用该工具时才渲染，因此限制会同时移除 schema 和该段。
 
 #### Token 影响
 

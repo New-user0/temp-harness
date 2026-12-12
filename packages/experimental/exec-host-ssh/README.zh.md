@@ -60,7 +60,7 @@ kind: "package-reference"
 | `bootstrap.ripgrep.setupTimeoutMs` | 20000 | 整个 ripgrep 准备过程允许的时长，涵盖每次下载尝试、校验、上传和安装；须小于注册表的 `connectTimeoutMs` |
 | `bootstrap.downloadStallTimeoutMs` | 5000 | 探测 Node 分发源或校验文件的时限，以及下载 ripgrep 时连续未收到数据的时限 |
 
-[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-exec-host-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择执行主机。
+[配置目录](../../../docs/config-catalog.zh.md#orbitexec-host-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择执行主机。
 
 ### 主机密钥
 

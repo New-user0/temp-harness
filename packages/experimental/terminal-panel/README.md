@@ -134,7 +134,7 @@ Prefix-stable while the plugin stays loaded; loading or unloading it changes the
 
 #### What the model sees
 
-The two schemas are listed in the [`orbit-terminal-panel` catalog section](../../../docs/tool-catalog.md#hosted-aidsh-terminal-panel). The six terminal tools keep the schemas of [`orbit-tool-terminal`](../../../docs/tool-catalog.md#hosted-aidsh-tool-terminal).
+The two schemas are listed in the [`orbit-terminal-panel` catalog section](../../../docs/tool-catalog.md#orbitterminal-panel). The six terminal tools keep the schemas of [`orbit-tool-terminal`](../../../docs/tool-catalog.md#orbittool-terminal).
 
 #### Token effect
 

@@ -60,7 +60,7 @@ Install `ssh` and `ssh-keygen` locally and mount this provider beside the regist
 | `bootstrap.ripgrep.setupTimeoutMs` | 20000 | Time the whole ripgrep setup may take, covering every download attempt, verification, upload and installation; keep it below the registry's `connectTimeoutMs` |
 | `bootstrap.downloadStallTimeoutMs` | 5000 | Bound on a Node source or checksum probe, and on time without data during a ripgrep download |
 
-The [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-exec-host-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an execution host.
+The [configuration catalog](../../../docs/config-catalog.md#orbitexec-host-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an execution host.
 
 ### Host keys
 

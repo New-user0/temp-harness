@@ -43,6 +43,16 @@ describe('collectPackageGraph', () => {
       .toEqual(['foundation', 'left', 'right', 'consumer'])
   })
 
+  it('omits vendored peers that share the Orbit scope', () => {
+    const root = fixture({ consumer: ['cordis', 'provider'], provider: [] })
+    const vendor = join(root, 'vendor', 'cordis')
+    mkdirSync(vendor, { recursive: true })
+    writeFileSync(join(vendor, 'package.json'), JSON.stringify({ name: '@orbit/cordis' }))
+
+    expect(collectPackageGraph(root, ['client'], 'fixture').find(pkg => pkg.short === 'consumer')?.deps)
+      .toEqual(['provider'])
+  })
+
   it('rejects a missing in-repo peer', () => {
     const root = fixture({ consumer: ['missing'] })
 

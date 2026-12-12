@@ -1,6 +1,7 @@
 {
   "name": "@orbit/desktop",
-  "description": "Electron desktop shell for a bundled orbit runtime and external plugins",
+  "productName": "Orbit",
+  "description": "Electron desktop shell for a bundled Orbit runtime and external plugins",
   "version": "0.3.0-rc.1",
   "private": true,
   "license": "MIT",

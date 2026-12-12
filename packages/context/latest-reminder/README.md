@@ -46,7 +46,7 @@ The minimal mount needs no configuration.
 | `language` | Host process language, or `en` when it has no entry | Language of the weekday and language segments: `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, or `pt` |
 | `timeZone` | process zone | Zone of the date when the person's message reports no browser zone |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-latest-reminder) is the exhaustive source for every accepted field and its JSDoc.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitlatest-reminder) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Choosing the date and language
 
@@ -88,7 +88,7 @@ Read these pages when the package-level contract is not enough.
 
 - [Context group map](../README.md) — sibling request-context packages.
 - [`orbit-time-context`](../time-context/README.md) — clock context with the time of day, browser zone policy, and elapsed time.
-- [Generated configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-latest-reminder) — every accepted config field and its source declaration.
+- [Generated configuration catalog](../../../docs/config-catalog.md#orbitlatest-reminder) — every accepted config field and its source declaration.
 
 -----
 

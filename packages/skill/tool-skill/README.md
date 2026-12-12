@@ -48,7 +48,7 @@ Load the plugin together with the skill registry and at least one provider. The 
 | `catalogDescriptionMaxLength` | `500` | Maximum normalized description length rendered in the session catalog; minimum 3 |
 | `excludedSkills` | `[]` | Exact skill names this tool omits from the session catalog, named loads and user `/name` invocations |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-tool-skill) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbittool-skill) is the exhaustive source for every accepted field.
 
 ### What the model gets
 
@@ -100,8 +100,8 @@ Read these pages when the package-level contract is not enough. They move from t
 
 - [Skill subsystem reference](../../../docs/subsystems/skills.md) — the registry and provider vocabulary behind the catalog.
 - [skill package](../skill/README.md) — the registry and the shared `renderSkillContent` rendering.
-- [Generated tool catalog](../../../docs/tool-catalog.md#hosted-aidsh-tool-skill) — the exact `skill` schema the model receives.
-- [User-explicit skill invocation Agent Note](../../../.agents/notes/archived/feature/2026-08-08-user-explicit-skill-invocation.md) — the `/name` gesture design.
+- [Generated tool catalog](../../../docs/tool-catalog.md#orbittool-skill) — the exact `skill` schema the model receives.
+- User-explicit skill invocation Agent Note — the `/name` gesture design.
 
 -----
 
@@ -160,7 +160,7 @@ The initial durable catalog is appended after the existing reusable prefix. Dyna
 
 #### What the model sees
 
-The model sees the generated [`skill` schema](../../../docs/tool-catalog.md#hosted-aidsh-tool-skill).
+The model sees the generated [`skill` schema](../../../docs/tool-catalog.md#orbittool-skill).
 
 #### Token effect
 

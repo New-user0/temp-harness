@@ -1,6 +1,6 @@
-import { mkdirSync } from 'node:fs'
 /** Electron shell: desktop project ownership, custom protocol, windows, and lifecycle. */
 
+import { mkdirSync } from 'node:fs'
 import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@orbit/client-ui-settings-general/types'
@@ -72,7 +72,8 @@ import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
 
 // Set the profile before Electron acquires its single-instance lock or opens Chromium storage.
-const orbitData = join(process.env.ORBIT_HARNESS_HOME || join(app.getPath('home'), '.orbit-harness'), 'desktop')
+const developmentProfile = app.isPackaged ? '' : app.commandLine.getSwitchValue('user-data-dir')
+const orbitData = developmentProfile || join(process.env.ORBIT_HARNESS_HOME || join(app.getPath('home'), '.orbit-harness'), 'desktop')
 mkdirSync(orbitData, { recursive: true })
 app.setPath('userData', orbitData)
 app.setPath('sessionData', orbitData)

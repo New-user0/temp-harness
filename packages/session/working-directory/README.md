@@ -25,7 +25,7 @@ Change one Session’s working directory while existing processes retain theirs.
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount alongside `fs` and `sessionProjections`. `defaultDirectory` selects an absolute fallback for Sessions without an original directory; omission uses the launch directory. See the [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-working-directory). Mount [`orbit-working-directory-context`](../../context/working-directory-context/README.md) beside it to name the directory in every model request.
+Mount alongside `fs` and `sessionProjections`. `defaultDirectory` selects an absolute fallback for Sessions without an original directory; omission uses the launch directory. See the [configuration catalog](../../../docs/config-catalog.md#orbitworking-directory). Mount [`orbit-working-directory-context`](../../context/working-directory-context/README.md) beside it to name the directory in every model request.
 
 ```yaml
 - name: '@orbit/working-directory'

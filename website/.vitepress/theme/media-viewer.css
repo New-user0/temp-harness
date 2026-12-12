@@ -3,8 +3,8 @@
   padding-top: 48px;
 }
 
-.vp-doc .orbit-harness-diagram-open,
-.vp-doc .orbit-harness-image-open,
+.vp-doc .orbit-diagram-open,
+.vp-doc .orbit-image-open,
 .orbit-media-viewer button {
   display: inline-flex;
   align-items: center;
@@ -20,7 +20,7 @@
   cursor: pointer;
 }
 
-.vp-doc .orbit-harness-diagram-open {
+.vp-doc .orbit-diagram-open {
   position: absolute;
   top: 0;
   right: 0;
@@ -104,7 +104,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.orbit-media-toolbar .orbit-harness-media-fit {
+.orbit-media-toolbar .orbit-media-fit {
   margin-left: 6px;
   border-left: 1px solid var(--vp-c-divider);
   border-top-left-radius: 0;
@@ -137,13 +137,13 @@
 .orbit-media-paper { position: absolute; inset: 0; }
 
 @media (max-width: 600px) {
-  .orbit-harness-media-title { top: 20px; left: 16px; }
-  .orbit-harness-media-close { top: 8px; right: 8px; }
-  .orbit-harness-media-viewport { inset: 56px 8px 80px; }
-  .orbit-harness-media-toolbar { bottom: 12px; }
-  .orbit-harness-media-help-toggle { right: 8px; bottom: 17px; }
+  .orbit-media-title { top: 20px; left: 16px; }
+  .orbit-media-close { top: 8px; right: 8px; }
+  .orbit-media-viewport { inset: 56px 8px 80px; }
+  .orbit-media-toolbar { bottom: 12px; }
+  .orbit-media-help-toggle { right: 8px; bottom: 17px; }
 }
 
-.vp-doc .orbit-harness-image-container { position: relative; width: fit-content; max-width: 100%; }
-.vp-doc .orbit-harness-image-zoomable { cursor: zoom-in; }
-.vp-doc .orbit-harness-image-open { position: absolute; bottom: 8px; right: 8px; }
+.vp-doc .orbit-image-container { position: relative; width: fit-content; max-width: 100%; }
+.vp-doc .orbit-image-zoomable { cursor: zoom-in; }
+.vp-doc .orbit-image-open { position: absolute; bottom: 8px; right: 8px; }

@@ -43,7 +43,7 @@ Load the plugin like any Cordis plugin. The only configuration limits how many c
 |---|---|---|
 | `collectCacheMaxEntries` | `128` | Completed cwd/provider catalogs kept in memory |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-skill) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitskill) is the exhaustive source for every accepted field.
 
 ### What the registry gives you
 
@@ -113,8 +113,8 @@ Read these pages when the package-level contract is not enough. They move from t
 - [Skill subsystem reference](../../../docs/subsystems/skills.md) — the registry, provider contract, and local discovery priority.
 - [skill-filesystem package](../skill-filesystem/README.md) — the shipped local provider that discovers skills from disk.
 - [tool-skill package](../tool-skill/README.md) — the consumer that renders the session catalog and the `skill` tool.
-- [Generated configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-skill) — every config field and its source declaration.
-- [historical Skill invocation policy Agent Note](../../../.agents/notes/archived/feature/2026-07-28-skill-invocation-policy.md) — the rationale for the model and user invocation controls.
+- [Generated configuration catalog](../../../docs/config-catalog.md#orbitskill) — every config field and its source declaration.
+- historical Skill invocation policy Agent Note — the rationale for the model and user invocation controls.
 
 -----
 

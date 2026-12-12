@@ -55,7 +55,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@orbit/tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@orbit/tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt`, `ctx.agents` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
 
-<a id="hosted-aidsh-im"></a>
+<a id="orbitim"></a>
 
 ## `@orbit/im`
 
@@ -280,7 +280,7 @@ Source: [`packages/experimental/im/src/tools.ts`](../packages/experimental/im/sr
 
 Read messages, history pages, and the media of the chats the caller may use, explicitly publish markdown messages, replies, or files, and read one image or one file of a message. `tools.readOnly` registers only the reads. Assistant output remains private unless the session streams replies; uncertain sends are never automatically repeated.
 
-<a id="hosted-aidsh-tool-session-control"></a>
+<a id="orbittool-session-control"></a>
 
 ## `@orbit/tool-session-control`
 
@@ -312,7 +312,7 @@ Source: [`packages/session/tool-session-control/src/index.ts`](../packages/sessi
 
 The orbit-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.
 
-<a id="hosted-aidsh-plugin-manager"></a>
+<a id="orbitplugin-manager"></a>
 
 ## `@orbit/plugin-manager`
 
@@ -382,7 +382,7 @@ List plugins or bundles in the current profile, enable or disable them, install 
 
 Source: [`packages/boot/plugin-manager/src/tools.ts`](../packages/boot/plugin-manager/src/tools.ts)
 
-<a id="hosted-aidsh-plugin-market"></a>
+<a id="orbitplugin-market"></a>
 
 ## `@orbit/plugin-market`
 
@@ -432,7 +432,7 @@ List the plugin market indexes the user configured, the installable bundles one 
 
 Source: [`packages/boot/plugin-market/src/tools.ts`](../packages/boot/plugin-market/src/tools.ts)
 
-<a id="hosted-aidsh-mcp-resources"></a>
+<a id="orbitmcp-resources"></a>
 
 ## `@orbit/mcp-resources`
 
@@ -512,7 +512,7 @@ Read an MCP resource by URI from the named server. Use a listed URI or an expand
 
 Source: [`packages/mcp/mcp-resources/src/tools.ts`](../packages/mcp/mcp-resources/src/tools.ts)
 
-<a id="hosted-aidsh-experimental-browser-use-stagehand-native"></a>
+<a id="orbitexperimental-browser-use-stagehand-native"></a>
 
 ## `@orbit/experimental-browser-use-stagehand-native`
 
@@ -759,7 +759,7 @@ List, create, select, or close a Stagehand browser tab.
 
 Source: [`packages/experimental/browser-use-stagehand-native/src/index.ts`](../packages/experimental/browser-use-stagehand-native/src/index.ts)
 
-<a id="hosted-aidsh-tool-ask-user"></a>
+<a id="orbittool-ask-user"></a>
 
 ## `@orbit/tool-ask-user`
 
@@ -833,7 +833,7 @@ Source: [`packages/interaction/tool-ask-user/src/index.ts`](../packages/interact
 
 ask_user_question keeps the original blocking behavior by default; set `mode: timed` to opt into a foreground timeout and pending result while the question remains answerable. In timed mode, `timeout: -1` keeps that call blocking indefinitely.
 
-<a id="hosted-aidsh-tool-registry-ptc"></a>
+<a id="orbittool-registry-ptc"></a>
 
 ## `@orbit/tool-registry-ptc`
 
@@ -881,7 +881,7 @@ Source: [`packages/core/tool-registry-ptc/src/ptc.ts`](../packages/core/tool-reg
 
 A PTC root registry exposes only run_code to the model and declares the other tools its scope offers in a generated TypeScript SDK. Program bindings enter the shared guarded tool pipeline in submission order; concurrency-safe bodies overlap up to maxParallelSubCalls, and nested results remain linked to the outer program. The resolved timeout and maxSubCallsPerMinute set the total call allowance; exceeding it terminates the program.
 
-<a id="hosted-aidsh-plan-mode"></a>
+<a id="orbitplan-mode"></a>
 
 ## `@orbit/plan-mode`
 
@@ -908,7 +908,7 @@ Source: [`packages/plan/plan-mode/src/index.ts`](../packages/plan/plan-mode/src/
 
 exit_plan_mode stays in the model-facing schema while planning is inactive so transitions add no tool-catalog churn on top of the plan-policy change. Its execute path rejects calls outside plan mode; in plan mode it presents the plan over the user-questions seam (approve / keep planning with feedback), and approval logs plan mode inactive at the step boundary.
 
-<a id="hosted-aidsh-tool-bash"></a>
+<a id="orbittool-bash"></a>
 
 ## `@orbit/tool-bash`
 
@@ -952,7 +952,7 @@ Source: [`packages/shell/tool-bash/src/index.ts`](../packages/shell/tool-bash/sr
 
 The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@orbit/tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter.
 
-<a id="hosted-aidsh-tool-document"></a>
+<a id="orbittool-document"></a>
 
 ## `@orbit/tool-document`
 
@@ -1077,7 +1077,7 @@ Source: [`packages/document/tool-document/src/index.ts`](../packages/document/to
 
 Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service's unavailable error when LibreOffice Kit is not installed.
 
-<a id="hosted-aidsh-tool-present"></a>
+<a id="orbittool-present"></a>
 
 ## `@orbit/tool-present`
 
@@ -1121,7 +1121,7 @@ Source: [`packages/deliverables/tool-present/src/index.ts`](../packages/delivera
 
 Deliveries belong to the calling Session; Web ui-deliverables supplies source-file opening and cards.
 
-<a id="hosted-aidsh-tool-pwsh"></a>
+<a id="orbittool-pwsh"></a>
 
 ## `@orbit/tool-pwsh`
 
@@ -1165,7 +1165,7 @@ Source: [`packages/shell/tool-pwsh/src/index.ts`](../packages/shell/tool-pwsh/sr
 
 The pwsh tool is the PowerShell-dialect consumer of the bash executor seam for Windows compositions (a PowerShell executor such as `@orbit/pwsh-local` backs `ctx.shell`); it mirrors the bash tool call-for-call minus sandbox controls — `run_in_background` runs register with the generic `ctx.jobs` runtime and are collected/stopped through the `job_*` tools, and the managed `ORBIT_HARNESS_*` environment comes from `@orbit/shell-env`. Each call runs in a fresh process (no persistent PTY session), with native `C:\...` paths and `$env:NAME` variables.
 
-<a id="hosted-aidsh-tool-cordis"></a>
+<a id="orbittool-cordis"></a>
 
 ## `@orbit/tool-cordis`
 
@@ -1215,7 +1215,7 @@ Source: [`packages/extensions/tool-cordis/src/index.ts`](../packages/extensions/
 
 The Desktop Standard and Creator modes and the SDK profile provide one read-only runtime inspection tool. Omit query for the provider directory; pass query to inspect a declared method. The Cordis host runner supplies the inspection registry; Client queries require a connected page. Author persistent changes as bundles and install them with plugin_manager.
 
-<a id="hosted-aidsh-tool-bash-persistent"></a>
+<a id="orbittool-bash-persistent"></a>
 
 ## `@orbit/tool-bash-persistent`
 
@@ -1242,7 +1242,7 @@ Source: [`packages/shell/tool-bash-persistent/src/index.ts`](../packages/shell/t
 
 One owner-isolated persistent bash tool; deployment composition supplies the PTY backend and may override the model-facing environment description.
 
-<a id="hosted-aidsh-tool-pwsh-persistent"></a>
+<a id="orbittool-pwsh-persistent"></a>
 
 ## `@orbit/tool-pwsh-persistent`
 
@@ -1269,7 +1269,7 @@ Source: [`packages/shell/tool-pwsh-persistent/src/index.ts`](../packages/shell/t
 
 One owner-isolated persistent pwsh tool, the Windows counterpart of the persistent bash tool; deployment composition supplies a pwsh-dialect PTY backend and may override the model-facing environment description.
 
-<a id="hosted-aidsh-tool-str-replace-editor"></a>
+<a id="orbittool-str-replace-editor"></a>
 
 ## `@orbit/tool-str-replace-editor`
 
@@ -1375,7 +1375,7 @@ Source: [`packages/fs/tool-str-replace-editor/src/index.ts`](../packages/fs/tool
 
 Standalone view/create/unique literal replace/line insert tool over the filesystem seam; it composes with any shell or terminal API.
 
-<a id="hosted-aidsh-tool-fs"></a>
+<a id="orbittool-fs"></a>
 
 ## `@orbit/tool-fs`
 
@@ -1513,7 +1513,7 @@ Source: [`packages/fs/tool-fs/src/index.ts`](../packages/fs/tool-fs/src/index.ts
 
 The read-before-write/edit policy is added by `@orbit/fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers when `applyPatch` resolves to true; unset, it follows `edit`, so every shipped composition that keeps `edit` offers it, including the Web `standard`, `ptc`, and `cordis` presets.
 
-<a id="hosted-aidsh-tool-fs-search"></a>
+<a id="orbittool-fs-search"></a>
 
 ## `@orbit/tool-fs-search`
 
@@ -1573,7 +1573,7 @@ Source: [`packages/fs/tool-fs-search/src/index.ts`](../packages/fs/tool-fs-searc
 
 glob and grep are unconditional discovery tools that spawn the packaged ripgrep binary (`@vscode/ripgrep`) through ctx.subprocess as ordinary foreground calls (never background jobs) — no host `rg` install and no shell layer. The catalog uses `sampleOverCapGlobResults: true`; deployments must choose that behavior explicitly. Capped results save the complete formatted list through the optional ctx.spillStore backend; returned locators are follow-up-readable/searchable when the backend exposes local paths in co-located deployments.
 
-<a id="hosted-aidsh-tool-exec-host"></a>
+<a id="orbittool-exec-host"></a>
 
 ## `@orbit/tool-exec-host`
 
@@ -1617,7 +1617,7 @@ Source: [`packages/experimental/tool-exec-host/src/list-host.ts`](../packages/ex
 
 In the switch style, `allowHostSwitch: true` registers `list_host` and `change_host`; the catalog opts in. With the flag off, the switch-style mount registers neither tool, but Host plugins can still select a host through `ctx.toolExecHosts`. The `parameter` and `prefix` styles register neither tool and add a host parameter or prefixed copies to the tools that support execution hosts.
 
-<a id="hosted-aidsh-tool-terminal"></a>
+<a id="orbittool-terminal"></a>
 
 ## `@orbit/tool-terminal`
 
@@ -1782,7 +1782,7 @@ Source: [`packages/experimental/tool-terminal/src/index.ts`](../packages/experim
 
 The six terminal tools are opt-in and complement one-shot shell/filesystem tools. `terminal_send(run_in_background: true)` registers with `ctx.jobs`; TUI, named key sequences, BEL, resize, auto-start, and cross-agent sharing are absent from the schema.
 
-<a id="hosted-aidsh-terminal-panel"></a>
+<a id="orbitterminal-panel"></a>
 
 ## `@orbit/terminal-panel`
 
@@ -1826,7 +1826,7 @@ Source: [`packages/experimental/terminal-panel/src/tools.ts`](../packages/experi
 
 The package also serves the six `terminal_*` tools from Web sidebar terminals. `user_terminal_list` and `user_terminal_read` only read terminals the user controls; `readUserTerminals: false` removes both.
 
-<a id="hosted-aidsh-tool-goal"></a>
+<a id="orbittool-goal"></a>
 
 ## `@orbit/tool-goal`
 
@@ -1920,7 +1920,7 @@ Source: [`packages/goal/tool-goal/src/index.ts`](../packages/goal/tool-goal/src/
 
 create, edit, pause, and resume require direct-human root authority; complete and blocked also accept the exact current goal round. The default blocked lower bound is three admitted rounds.
 
-<a id="hosted-aidsh-tool-schedule"></a>
+<a id="orbittool-schedule"></a>
 
 ## `@orbit/tool-schedule`
 
@@ -2073,7 +2073,7 @@ Source: [`packages/schedule/tool-schedule/src/index.ts`](../packages/schedule/to
 
 A preset or Agent scope mounts this package and decides which agents receive its tools. Management reads and writes Host tasks by id across Sessions. Tasks store an RFC 5545 recurrence and an existing, first-created-and-reused, or per-run-new Session target. Delegated subagents cannot call these tools.
 
-<a id="hosted-aidsh-tool-lsp"></a>
+<a id="orbittool-lsp"></a>
 
 ## `@orbit/tool-lsp`
 
@@ -2121,7 +2121,7 @@ Source: [`packages/lsp/tool-lsp/src/index.ts`](../packages/lsp/tool-lsp/src/inde
 
 The lsp tool keeps provider selection and language-server subprocesses behind ctx.lsp, so its model-visible schema stays stable across providers. Requires a registered provider (e.g. `@orbit/lsp-stdio`) at runtime; without one, a query returns the structured `LSP_UNAVAILABLE` error rather than changing the schema.
 
-<a id="hosted-aidsh-tool-ralph"></a>
+<a id="orbittool-ralph"></a>
 
 ## `@orbit/tool-ralph`
 
@@ -2152,7 +2152,7 @@ Source: [`packages/experimental/tool-ralph/src/index.ts`](../packages/experiment
 
 A fixed foreground workflow starts one fresh structured child per round; the model selects only the immutable objective and an optional round cap.
 
-<a id="hosted-aidsh-tool-skill"></a>
+<a id="orbittool-skill"></a>
 
 ## `@orbit/tool-skill`
 
@@ -2177,7 +2177,7 @@ Load the full instructions for a skill. Call it before acting on a task that nam
 
 Source: [`packages/skill/tool-skill/src/index.ts`](../packages/skill/tool-skill/src/index.ts)
 
-<a id="hosted-aidsh-tool-session-list"></a>
+<a id="orbittool-session-list"></a>
 
 ## `@orbit/tool-session-list`
 
@@ -2235,7 +2235,7 @@ Source: [`packages/session-query/tool-session-list/src/index.ts`](../packages/se
 
 Opt-in access to all Workspace and Session list metadata in the mounted runtime. Cold titles and activity use the optional projection cache; absent values become null titles and creation-time recency. No Agent is activated.
 
-<a id="hosted-aidsh-tool-session-query"></a>
+<a id="orbittool-session-query"></a>
 
 ## `@orbit/tool-session-query`
 
@@ -2470,7 +2470,7 @@ Source: [`packages/experimental/tool-session-query/src/index.ts`](../packages/ex
 
 The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is opt-in; compositions that need enforced deadlines or bounded inline output also mount the generic timeout or spill policies.
 
-<a id="hosted-aidsh-experimental-tool-subagent-oar"></a>
+<a id="orbitexperimental-tool-subagent-oar"></a>
 
 ## `@orbit/experimental-tool-subagent-oar`
 
@@ -2515,7 +2515,7 @@ Source: [`packages/experimental/tool-subagent-oar/src/index.ts`](../packages/exp
 
 The subagent_oar tool selects among configured aliases for external providers. This catalog shows Codex and Claude Code aliases; each deployment chooses its providers. Native model and permission settings belong to the selected provider configuration.
 
-<a id="hosted-aidsh-tool-subagent"></a>
+<a id="orbittool-subagent"></a>
 
 ## `@orbit/tool-subagent`
 
@@ -2573,7 +2573,7 @@ Source: [`packages/subagent/tool-subagent/src/index.ts`](../packages/subagent/to
 
 The load-time `toolName` selects the delegation name (default `subagent`); `modelSelection` adds optional route fields. `modelDiscovery` defaults off and registers shared discovery on one instance per scope. Web and Desktop presets enable spawn discovery and route fields and leave `subagent_fork` route fields disabled. The Host settings service records authorization for each new top-level Session; child Sessions inherit it. Without a recorded policy, discovery and explicit selection permit only the current parent route. Every delegation returns the child's name promptly; local children accept follow-ups, while external backends report their single execution automatically.
 
-<a id="hosted-aidsh-tool-subagent-control"></a>
+<a id="orbittool-subagent-control"></a>
 
 ## `@orbit/tool-subagent-control`
 
@@ -2657,7 +2657,7 @@ Source: [`packages/subagent/tool-subagent-control/src/wait-agent.ts`](../package
 
 The shared control tools discover and contact agents in the subagent tree, interrupt owned descendants, and wait for input in the caller’s inbox. Provider-bound `tool-subagent` instances supply delegation tools.
 
-<a id="hosted-aidsh-tool-jobs"></a>
+<a id="orbittool-jobs"></a>
 
 ## `@orbit/tool-jobs`
 
@@ -2730,7 +2730,7 @@ Source: [`packages/jobs/tool-jobs/src/index.ts`](../packages/jobs/tool-jobs/src/
 
 The kind-agnostic background-job controller: background bash commands and PTY sends are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers' `ctx.jobs.start()`.
 
-<a id="hosted-aidsh-tool-agent-team"></a>
+<a id="orbittool-agent-team"></a>
 
 ## `@orbit/tool-agent-team`
 
@@ -2907,7 +2907,7 @@ Source: [`packages/team/tool-agent-team/src/index.ts`](../packages/team/tool-age
 
 Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off.
 
-<a id="hosted-aidsh-tool-todo"></a>
+<a id="orbittool-todo"></a>
 
 ## `@orbit/tool-todo`
 
@@ -2957,7 +2957,7 @@ Source: [`packages/todo/tool-todo/src/index.ts`](../packages/todo/tool-todo/src/
 
 todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.
 
-<a id="hosted-aidsh-experimental-tool-worktree"></a>
+<a id="orbitexperimental-tool-worktree"></a>
 
 ## `@orbit/experimental-tool-worktree`
 
@@ -2998,7 +2998,7 @@ Source: [`packages/experimental/tool-worktree/src/index.ts`](../packages/experim
 
 Enabled through the Change requests & worktrees bundle on Web and Desktop; other profiles can select the standalone bundle. `enter_worktree` moves the Session into the worktree a name selects in the pool of the checkout it works in, creating a new branch and checkout from a pinned local commit under existing write permissions when none has that name. `exit_worktree` returns the Session to the checkout it came from; the branch and checkout remain.
 
-<a id="hosted-aidsh-tool-workflow"></a>
+<a id="orbittool-workflow"></a>
 
 ## `@orbit/tool-workflow`
 
@@ -3093,7 +3093,7 @@ Misused hooks (bad arguments, unknown options, unsupported schemas, tripped caps
 
 Source: [`packages/workflow/tool-workflow/src/index.ts`](../packages/workflow/tool-workflow/src/index.ts)
 
-<a id="hosted-aidsh-tool-workspace-dependencies"></a>
+<a id="orbittool-workspace-dependencies"></a>
 
 ## `@orbit/tool-workspace-dependencies`
 
@@ -3110,7 +3110,7 @@ Get absolute paths to bundled Python and library directories, plus bundled Pytho
 
 Source: [`packages/skill/tool-workspace-dependencies/src/index.ts`](../packages/skill/tool-workspace-dependencies/src/index.ts)
 
-<a id="hosted-aidsh-tool-web"></a>
+<a id="orbittool-web"></a>
 
 ## `@orbit/tool-web`
 

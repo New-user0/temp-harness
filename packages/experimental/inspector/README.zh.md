@@ -136,7 +136,7 @@ Host 插件注入 `webServer` 和 `connection`，接受以下字段：
 | `maxStallProfiles` | `20` | 是 | Worker 保留的采样数量，最多 20 |
 | `traceSkill` | `true` | 是 | 存在 skill 注册表时注册 `inspector-trace` skill |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-experimental-inspector)是全部已接受字段及其声明的详尽来源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitexperimental-inspector)是全部已接受字段及其声明的详尽来源。
 
 标为**即时生效**的字段声明为 `.volatile()`：无论来自[插件页](#plugins-page-configuration)还是配置文件，修改都会应用到运行中的 Inspector，不重启 Worker，也不重新挂载插件。其余字段在 Worker 启动时就固定在 Worker 和 Client bootstrap 中，修改其中任何一个都会重启 Inspector。`stallSamplingIntervalUs` 不能即时生效，因为 V8 拒绝在 profile 录制期间修改采样间隔，而滚动 profile 始终在录制。
 

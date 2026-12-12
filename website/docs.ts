@@ -131,14 +131,6 @@ const homeAndGuide = pairedPages([
     order: 2,
   },
   {
-    source: 'docs/user/guide/hosted-chat-import.md',
-    route: 'guide/hosted-chat-import.md',
-    label: { root: '导入 Hosted 对话', en: 'Import Hosted chats' },
-    sidebar: { root: 'zh-guide', en: 'en-guide' },
-    section: { root: '入门', en: 'Guide' },
-    order: 3,
-  },
-  {
     source: 'docs/user/guide/network-proxy.md',
     route: 'guide/network-proxy.md',
     label: { root: '网络代理', en: 'Network proxy' },

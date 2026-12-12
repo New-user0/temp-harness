@@ -46,7 +46,7 @@ kind: "package-reference"
 | `language` | Host 进程语言；没有对应条目时为 `en` | 星期与语言字段使用的语言：`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru` 或 `pt` |
 | `timeZone` | 进程时区 | 用户消息没有报告浏览器时区时，日期所用的时区 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-latest-reminder)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitlatest-reminder)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 ### 选择日期与语言
 
@@ -88,7 +88,7 @@ kind: "package-reference"
 
 - [context 分组地图](../README.zh.md)——同组的请求上下文包。
 - [`orbit-time-context`](../time-context/README.zh.md)——带当天时刻、浏览器时区策略和已过时长的时钟上下文。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-latest-reminder)——每个受支持配置字段及其源声明。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#orbitlatest-reminder)——每个受支持配置字段及其源声明。
 
 -----
 

@@ -18,12 +18,8 @@ flowchart LR
   cfg --> plugin_orbit_base_hmr
   plugin_orbit_base_llm["llm<br/>@orbit/llm"]
   cfg --> plugin_orbit_base_llm
-  plugin_orbit_base_hosted_llm_api_extensions["hosted-llm-api-extensions<br/>@orbit/hosted-llm-api-extensions"]
-  cfg --> plugin_orbit_base_hosted_llm_api_extensions
   plugin_orbit_base_session["session<br/>@orbit/session-store"]
   cfg --> plugin_orbit_base_session
-  plugin_orbit_base_session_log_hosted["session-log-hosted<br/>@orbit/session-log-hosted"]
-  cfg --> plugin_orbit_base_session_log_hosted
   plugin_orbit_base_typert["typert<br/>@orbit/typert-registry"]
   cfg --> plugin_orbit_base_typert
   plugin_orbit_base_typert_loader["typert-loader<br/>@orbit/typert-loader"]
@@ -40,8 +36,6 @@ flowchart LR
   cfg --> plugin_orbit_base_user_questions
   plugin_orbit_base_agent["agent<br/>@orbit/agent"]
   cfg --> plugin_orbit_base_agent
-  plugin_orbit_base_plugin_package_inventory_hosted["plugin-package-inventory-hosted<br/>@orbit/plugin-package-inventory-hosted"]
-  cfg --> plugin_orbit_base_plugin_package_inventory_hosted
   plugin_orbit_base_agent_default_model["agent-default-model<br/>@orbit/agent-default-model"]
   cfg --> plugin_orbit_base_agent_default_model
   plugin_orbit_base_jobs["jobs<br/>@orbit/jobs-local"]
@@ -54,10 +48,6 @@ flowchart LR
   cfg --> plugin_orbit_base_settings
   plugin_orbit_base_authorization["authorization<br/>@orbit/authorization"]
   cfg --> plugin_orbit_base_authorization
-  plugin_orbit_base_hosted_account["hosted-account<br/>@orbit/hosted-account"]
-  cfg --> plugin_orbit_base_hosted_account
-  plugin_orbit_base_hosted_auth["hosted-auth<br/>@orbit/hosted-auth"]
-  cfg --> plugin_orbit_base_hosted_auth
   plugin_orbit_base_credentials["credentials<br/>@orbit/credentials-local"]
   cfg --> plugin_orbit_base_credentials
   plugin_orbit_base_llm_pi_ai["llm-pi-ai<br/>@orbit/llm-pi-ai"]
@@ -88,8 +78,6 @@ flowchart LR
   cfg --> plugin_orbit_base_session_projection_cache
   plugin_orbit_base_otel["otel<br/>@orbit/otel"]
   cfg --> plugin_orbit_base_otel
-  plugin_orbit_base_session_telemetry_otel["session-telemetry-otel<br/>@orbit/session-telemetry-otel"]
-  cfg --> plugin_orbit_base_session_telemetry_otel
   plugin_orbit_base_subprocess["subprocess<br/>@orbit/subprocess-local"]
   cfg --> plugin_orbit_base_subprocess
   plugin_orbit_base_cli_account["cli-account<br/>@orbit/cli-account"]
@@ -190,10 +178,6 @@ flowchart LR
   cfg --> plugin_orbit_base_repeat_tool_reminder
   plugin_orbit_base_web["web<br/>@orbit/web"]
   cfg --> plugin_orbit_base_web
-  plugin_orbit_base_web_search_hosted["web-search-hosted<br/>@orbit/web-search-hosted"]
-  cfg --> plugin_orbit_base_web_search_hosted
-  plugin_orbit_base_web_hosted_api["web-hosted-api<br/>@orbit/web-hosted-api"]
-  cfg --> plugin_orbit_base_web_hosted_api
   plugin_orbit_base_web_fetch_http["web-fetch-http<br/>@orbit/web-fetch-http"]
   cfg --> plugin_orbit_base_web_fetch_http
   plugin_orbit_base_tool_web["tool-web<br/>@orbit/tool-web"]
@@ -212,10 +196,6 @@ flowchart LR
   cfg --> plugin_orbit_base_agent_loop
   plugin_orbit_base_fs_sandbox["fs-sandbox<br/>@orbit/fs-sandbox"]
   cfg --> plugin_orbit_base_fs_sandbox
-  plugin_orbit_base_llm_hosted["llm-hosted<br/>@orbit/llm-hosted-api-key"]
-  cfg --> plugin_orbit_base_llm_hosted
-  plugin_orbit_base_llm_hosted_account["llm-hosted-account<br/>@orbit/llm-hosted-account"]
-  cfg --> plugin_orbit_base_llm_hosted_account
 ```
 
 | Plugin id | Package / module |
@@ -225,9 +205,7 @@ flowchart LR
 | `timer` | `@orbit/cordis-plugin-timer` |
 | `hmr` | `@orbit/hmr` |
 | `llm` | `@orbit/llm` |
-| `hosted-llm-api-extensions` | `@orbit/hosted-llm-api-extensions` |
 | `session` | `@orbit/session-store` |
-| `session-log-hosted` | `@orbit/session-log-hosted` |
 | `typert` | `@orbit/typert-registry` |
 | `typert-loader` | `@orbit/typert-loader` |
 | `typert-gateway` | `@orbit/api-gateway` |
@@ -236,15 +214,12 @@ flowchart LR
 | `session-title-llm` | `@orbit/session-title-first-prompt-llm` |
 | `user-questions` | `@orbit/user-questions` |
 | `agent` | `@orbit/agent` |
-| `plugin-package-inventory-hosted` | `@orbit/plugin-package-inventory-hosted` |
 | `agent-default-model` | `@orbit/agent-default-model` |
 | `jobs` | `@orbit/jobs-local` |
 | `llm-retry` | `@orbit/llm-retry` |
 | `config-editor` | `@orbit/config-editor` |
 | `settings` | `@orbit/settings` |
 | `authorization` | `@orbit/authorization` |
-| `hosted-account` | `@orbit/hosted-account` |
-| `hosted-auth` | `@orbit/hosted-auth` |
 | `credentials` | `@orbit/credentials-local` |
 | `llm-pi-ai` | `@orbit/llm-pi-ai` |
 | `session-persistence-jsonl` | `@orbit/session-persistence-jsonl` |
@@ -260,7 +235,6 @@ flowchart LR
 | `storage-domain` | `@orbit/storage-domain` |
 | `session-projection-cache` | `@orbit/session-projection-cache` |
 | `otel` | `@orbit/otel` |
-| `session-telemetry-otel` | `@orbit/session-telemetry-otel` |
 | `subprocess` | `@orbit/subprocess-local` |
 | `cli-account` | `@orbit/cli-account` |
 | `sandbox` | `@orbit/sandbox-local` |
@@ -311,8 +285,6 @@ flowchart LR
 | `tool-goal` | `@orbit/tool-goal` |
 | `repeat-tool-reminder` | `@orbit/repeat-tool-reminder` |
 | `web` | `@orbit/web` |
-| `web-search-hosted` | `@orbit/web-search-hosted` |
-| `web-hosted-api` | `@orbit/web-hosted-api` |
 | `web-fetch-http` | `@orbit/web-fetch-http` |
 | `tool-web` | `@orbit/tool-web` |
 | `mcp-resources` | `@orbit/mcp-resources` |
@@ -322,8 +294,6 @@ flowchart LR
 | `system-prompt` | `@orbit/system-prompt` |
 | `agent-loop` | `@orbit/agent-loop` |
 | `fs-sandbox` | `@orbit/fs-sandbox` |
-| `llm-hosted` | `@orbit/llm-hosted-api-key` |
-| `llm-hosted-account` | `@orbit/llm-hosted-account` |
 
 Source config: [`packages/bundle/base/cordis.patch.yml`](../../packages/bundle/base/cordis.patch.yml).
 

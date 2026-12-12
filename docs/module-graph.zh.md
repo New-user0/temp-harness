@@ -91,8 +91,8 @@ flowchart TD
     pkg_subagent_acp["subagent-acp"]
     pkg_subagent_claude_code["subagent-claude-code"]
     pkg_subagent_codex["subagent-codex"]
-    pkg_subagent_orbit_sdk["subagent-orbit-sdk"]
     pkg_subagent_fork_in_process["subagent-fork-in-process"]
+    pkg_subagent_orbit_sdk["subagent-orbit-sdk"]
     pkg_subagent_spawn_in_process["subagent-spawn-in-process"]
     pkg_tool_subagent["tool-subagent"]
     pkg_tool_subagent_control["tool-subagent-control"]
@@ -100,8 +100,8 @@ flowchart TD
   subgraph group_web["packages/web"]
     pkg_tool_web["tool-web"]
     pkg_web["web"]
-    pkg_web_hosted_api["web-hosted-api"]
     pkg_web_fetch_http["web-fetch-http"]
+    pkg_web_hosted_api["web-hosted-api"]
     pkg_web_search_hosted["web-search-hosted"]
   end
   subgraph group_spill["packages/spill"]
@@ -675,8 +675,8 @@ flowchart TD
   pkg_session_log_export --> pkg_session
   pkg_session_log_export --> pkg_session_persistence
   pkg_hosted_auth --> pkg_credentials
-  pkg_hosted_auth --> pkg_hosted_account
   pkg_hosted_auth --> pkg_error
+  pkg_hosted_auth --> pkg_hosted_account
   pkg_hosted_auth --> pkg_launch_environment
   pkg_exec_host_ssh_config --> pkg_exec_host
   pkg_exec_host_ssh_config --> pkg_exec_host_ssh
@@ -706,9 +706,9 @@ flowchart TD
   pkg_llm_hosted --> pkg_anonymous_user_id
   pkg_llm_hosted --> pkg_atomic_write
   pkg_llm_hosted --> pkg_attachment
-  pkg_llm_hosted --> pkg_hosted_llm_api_extensions
   pkg_llm_hosted --> pkg_fs
   pkg_llm_hosted --> pkg_home_paths
+  pkg_llm_hosted --> pkg_hosted_llm_api_extensions
   pkg_llm_hosted --> pkg_launch_environment
   pkg_llm_hosted --> pkg_llm
   pkg_llm_hosted --> pkg_timeout
@@ -758,8 +758,8 @@ flowchart TD
   pkg_read_aloud --> pkg_text_to_speech
   pkg_read_aloud --> pkg_typert_protocol
   pkg_speech_to_text_hosted --> pkg_credentials
-  pkg_speech_to_text_hosted --> pkg_hosted_auth
   pkg_speech_to_text_hosted --> pkg_experimental_speech_to_text
+  pkg_speech_to_text_hosted --> pkg_hosted_auth
   pkg_text_to_speech_hosted --> pkg_credentials
   pkg_text_to_speech_hosted --> pkg_hosted_auth
   pkg_text_to_speech_hosted --> pkg_text_to_speech
@@ -836,8 +836,8 @@ flowchart TD
   pkg_goal --> pkg_typert_protocol
   pkg_web_hosted_api --> pkg_agent
   pkg_web_hosted_api --> pkg_credentials
-  pkg_web_hosted_api --> pkg_hosted_auth
   pkg_web_hosted_api --> pkg_error
+  pkg_web_hosted_api --> pkg_hosted_auth
   pkg_web_hosted_api --> pkg_llm
   pkg_web_hosted_api --> pkg_session
   pkg_web_hosted_api --> pkg_web
@@ -1799,8 +1799,8 @@ flowchart TD
   pkg_sdk_jsonrpc_server --> pkg_agent_preset_registry
   pkg_sdk_jsonrpc_server --> pkg_attachment
   pkg_sdk_jsonrpc_server --> pkg_commands
-  pkg_sdk_jsonrpc_server --> pkg_hosted_auth
   pkg_sdk_jsonrpc_server --> pkg_goal
+  pkg_sdk_jsonrpc_server --> pkg_hosted_auth
   pkg_sdk_jsonrpc_server --> pkg_llm
   pkg_sdk_jsonrpc_server --> pkg_llm_hosted_api_key
   pkg_sdk_jsonrpc_server --> pkg_mcp_manager
@@ -2051,7 +2051,7 @@ flowchart TD
 | [`fs`](../packages/fs/fs) | `fs` | [`error`](../packages/util/error), [`sandbox`](../packages/sandbox/sandbox) |
 | [`spill-local`](../packages/spill/spill-local) | `spill` | [`spill`](../packages/spill/spill) |
 | [`session-log-export`](../packages/session-query/session-log-export) | `session-query` | [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence) |
-| [`hosted-auth`](../packages/account/hosted-auth) | `account` | [`credentials`](../packages/credentials/credentials), [`hosted-account`](../packages/account/hosted-account), [`error`](../packages/util/error), [`launch-environment`](../packages/util/launch-environment) |
+| [`hosted-auth`](../packages/account/hosted-auth) | `account` | [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error), [`hosted-account`](../packages/account/hosted-account), [`launch-environment`](../packages/util/launch-environment) |
 | [`exec-host-ssh-config`](../packages/experimental/exec-host-ssh-config) | `experimental` | [`exec-host`](../packages/experimental/exec-host), [`exec-host-ssh`](../packages/experimental/exec-host-ssh) |
 | [`experimental-speech-to-text`](../packages/experimental/speech-to-text) | `experimental` | [`settings`](../packages/settings/settings) |
 | [`text-to-speech`](../packages/experimental/text-to-speech) | `experimental` | [`settings`](../packages/settings/settings) |
@@ -2063,7 +2063,7 @@ flowchart TD
 | [`shell`](../packages/shell/shell) | `shell` | [`sandbox`](../packages/sandbox/sandbox), [`subprocess`](../packages/subprocess/subprocess) |
 | [`workspace`](../packages/workspace/workspace) | `workspace` | [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence), [`storage`](../packages/storage/storage), [`storage-domain`](../packages/storage/storage-domain), [`typert-protocol`](../packages/typert/protocol) |
 | [`util-file-operations`](../packages/util/file-operations) | `util` | [`fs`](../packages/fs/fs) |
-| [`llm-hosted`](../packages/llm/llm-hosted) | `llm` | [`anonymous-user-id`](../packages/identity/anonymous-user-id), [`atomic-write`](../packages/util/atomic-write), [`attachment`](../packages/attachment/attachment), [`hosted-llm-api-extensions`](../packages/llm/hosted-llm-api-extensions), [`fs`](../packages/fs/fs), [`home-paths`](../packages/util/home-paths), [`launch-environment`](../packages/util/launch-environment), [`llm`](../packages/llm/llm), [`timeout`](../packages/util/timeout) |
+| [`llm-hosted`](../packages/llm/llm-hosted) | `llm` | [`anonymous-user-id`](../packages/identity/anonymous-user-id), [`atomic-write`](../packages/util/atomic-write), [`attachment`](../packages/attachment/attachment), [`fs`](../packages/fs/fs), [`home-paths`](../packages/util/home-paths), [`hosted-llm-api-extensions`](../packages/llm/hosted-llm-api-extensions), [`launch-environment`](../packages/util/launch-environment), [`llm`](../packages/llm/llm), [`timeout`](../packages/util/timeout) |
 | [`llm-pi-ai`](../packages/llm/llm-pi-ai) | `llm` | [`attachment`](../packages/attachment/attachment), [`authorization`](../packages/credentials/authorization), [`credentials`](../packages/credentials/credentials), [`fs`](../packages/fs/fs), [`launch-environment`](../packages/util/launch-environment), [`llm`](../packages/llm/llm), [`timeout`](../packages/util/timeout) |
 | [`system-prompt`](../packages/core/system-prompt) | `core` | [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection) |
 | [`fs-exec-host`](../packages/fs/fs-exec-host) | `fs` | [`fs`](../packages/fs/fs) |
@@ -2076,7 +2076,7 @@ flowchart TD
 | [`experimental-translator`](../packages/experimental/translator) | `experimental` | [`credentials`](../packages/credentials/credentials), [`launch-environment`](../packages/util/launch-environment), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence), [`session-store`](../packages/core/session-store), [`timeout`](../packages/util/timeout), [`util-values`](../packages/util/values) |
 | [`hook-protocol`](../packages/experimental/hook-protocol) | `experimental` | [`session`](../packages/core/session), [`shell`](../packages/shell/shell) |
 | [`read-aloud`](../packages/experimental/read-aloud) | `experimental` | [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-persistence`](../packages/session/session-persistence), [`text-to-speech`](../packages/experimental/text-to-speech), [`typert-protocol`](../packages/typert/protocol) |
-| [`speech-to-text-hosted`](../packages/experimental/speech-to-text-hosted) | `experimental` | [`credentials`](../packages/credentials/credentials), [`hosted-auth`](../packages/account/hosted-auth), [`experimental-speech-to-text`](../packages/experimental/speech-to-text) |
+| [`speech-to-text-hosted`](../packages/experimental/speech-to-text-hosted) | `experimental` | [`credentials`](../packages/credentials/credentials), [`experimental-speech-to-text`](../packages/experimental/speech-to-text), [`hosted-auth`](../packages/account/hosted-auth) |
 | [`text-to-speech-hosted`](../packages/experimental/text-to-speech-hosted) | `experimental` | [`credentials`](../packages/credentials/credentials), [`hosted-auth`](../packages/account/hosted-auth), [`text-to-speech`](../packages/experimental/text-to-speech) |
 | [`action-cards`](../packages/interaction/action-cards) | `interaction` | [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-store`](../packages/core/session-store), [`typert-protocol`](../packages/typert/protocol) |
 | [`lsp-stdio`](../packages/lsp/lsp-stdio) | `lsp` | [`error`](../packages/util/error), [`fs`](../packages/fs/fs), [`llm`](../packages/llm/llm), [`lsp`](../packages/lsp/lsp), [`subprocess`](../packages/subprocess/subprocess), [`timeout`](../packages/util/timeout) |
@@ -2097,7 +2097,7 @@ flowchart TD
 | [`llm-retry`](../packages/llm/llm-retry) | `llm` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`timeout`](../packages/util/timeout) |
 | [`agent-default-model`](../packages/core/agent-default-model) | `core` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm) |
 | [`goal`](../packages/goal/goal) | `goal` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`scope`](../packages/core/scope), [`session`](../packages/core/session), [`session-projection`](../packages/session/session-projection), [`typert-protocol`](../packages/typert/protocol) |
-| [`web-hosted-api`](../packages/web/web-hosted-api) | `web` | [`agent`](../packages/core/agent), [`credentials`](../packages/credentials/credentials), [`hosted-auth`](../packages/account/hosted-auth), [`error`](../packages/util/error), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`web`](../packages/web/web) |
+| [`web-hosted-api`](../packages/web/web-hosted-api) | `web` | [`agent`](../packages/core/agent), [`credentials`](../packages/credentials/credentials), [`error`](../packages/util/error), [`hosted-auth`](../packages/account/hosted-auth), [`llm`](../packages/llm/llm), [`session`](../packages/core/session), [`web`](../packages/web/web) |
 | [`web-search-hosted`](../packages/web/web-search-hosted) | `web` | [`agent`](../packages/core/agent), [`credentials`](../packages/credentials/credentials), [`hosted-auth`](../packages/account/hosted-auth), [`launch-environment`](../packages/util/launch-environment), [`session`](../packages/core/session), [`web`](../packages/web/web) |
 | [`dingtalk`](../packages/connector/dingtalk) | `connector` | [`cli-account`](../packages/connector/cli-account), [`skill`](../packages/skill/skill) |
 | [`feishu`](../packages/connector/feishu) | `connector` | [`cli-account`](../packages/connector/cli-account), [`skill`](../packages/skill/skill), [`subprocess`](../packages/subprocess/subprocess) |
@@ -2262,5 +2262,5 @@ flowchart TD
 | [`client-test-runtime`](../packages/test-support/client-runtime) | `test-support` | [`api-gateway`](../packages/api/gateway), [`api-session-controller`](../packages/api/session-controller), [`api-workspace-controller`](../packages/api/workspace-controller), [`attachment`](../packages/attachment/attachment), [`client-connection`](../packages/client/connection), [`client-hmr`](../packages/client/hmr), [`client-modules`](../packages/client/modules), [`client-store`](../packages/client/store), [`client-ui-chat`](../packages/client/ui-chat), [`client-ui-context-menu`](../packages/client/ui-context-menu), [`client-ui-conversation`](../packages/client/ui-conversation), [`client-ui-renderer`](../packages/client/ui-renderer), [`client-ui-session`](../packages/client/ui-session), [`client-ui-session-status`](../packages/client/ui-session-status), [`client-ui-settings`](../packages/client/ui-settings), [`client-ui-slots`](../packages/client/ui-slots), [`client-web`](../packages/client/web), [`remote-mock`](../packages/test-support/remote-mock), [`session`](../packages/core/session), [`subagent`](../packages/subagent/subagent), [`typert-protocol`](../packages/typert/protocol) |
 | [`subagent-orbit-sdk`](../packages/subagent/subagent-orbit-sdk) | `subagent` | [`agent`](../packages/core/agent), [`llm`](../packages/llm/llm), [`sdk-client`](../packages/sdk/client), [`session`](../packages/core/session), [`subagent`](../packages/subagent/subagent), [`subprocess`](../packages/subprocess/subprocess) |
 | [`tool-schedule`](../packages/schedule/tool-schedule) | `schedule` | [`llm`](../packages/llm/llm), [`schedule`](../packages/schedule/schedule), [`subagent`](../packages/subagent/subagent), [`system-prompt`](../packages/core/system-prompt), [`tools`](../packages/core/tools) |
-| [`sdk-jsonrpc-server`](../packages/sdk/server) | `sdk` | [`agent`](../packages/core/agent), [`agent-preset-registry`](../packages/preset/agent-preset-registry), [`attachment`](../packages/attachment/attachment), [`commands`](../packages/interaction/commands), [`hosted-auth`](../packages/account/hosted-auth), [`goal`](../packages/goal/goal), [`llm`](../packages/llm/llm), [`llm-hosted-api-key`](../packages/llm/llm-hosted-api-key), [`mcp-manager`](../packages/mcp/mcp-manager), [`permission-presets`](../packages/interaction/permission-presets), [`schedule`](../packages/schedule/schedule), [`scope`](../packages/core/scope), [`sdk-protocol`](../packages/sdk/protocol), [`session`](../packages/core/session), [`subagent`](../packages/subagent/subagent), [`user-approval`](../packages/interaction/user-approval), [`user-questions`](../packages/interaction/user-questions), [`util-time`](../packages/util/time), [`working-directory`](../packages/session/working-directory) |
+| [`sdk-jsonrpc-server`](../packages/sdk/server) | `sdk` | [`agent`](../packages/core/agent), [`agent-preset-registry`](../packages/preset/agent-preset-registry), [`attachment`](../packages/attachment/attachment), [`commands`](../packages/interaction/commands), [`goal`](../packages/goal/goal), [`hosted-auth`](../packages/account/hosted-auth), [`llm`](../packages/llm/llm), [`llm-hosted-api-key`](../packages/llm/llm-hosted-api-key), [`mcp-manager`](../packages/mcp/mcp-manager), [`permission-presets`](../packages/interaction/permission-presets), [`schedule`](../packages/schedule/schedule), [`scope`](../packages/core/scope), [`sdk-protocol`](../packages/sdk/protocol), [`session`](../packages/core/session), [`subagent`](../packages/subagent/subagent), [`user-approval`](../packages/interaction/user-approval), [`user-questions`](../packages/interaction/user-questions), [`util-time`](../packages/util/time), [`working-directory`](../packages/session/working-directory) |
 <!-- END GENERATED module-graph:packages -->

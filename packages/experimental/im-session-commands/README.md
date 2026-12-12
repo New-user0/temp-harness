@@ -48,7 +48,7 @@ Mount `@orbit/im-session-commands` alongside `@orbit/im`. Because it registers i
 | `locale` | `'zh'` | Reply language (`'zh'` or `'en'`) |
 | `retentionMs` | 7 days | Minimum age before recorded command receipts expire |
 
-See the generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-im-session-commands) for the complete schema.
+See the generated [configuration catalog](../../../docs/config-catalog.md#orbitim-session-commands) for the complete schema.
 
 ### Commands
 

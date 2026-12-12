@@ -136,7 +136,7 @@ The Host plugin injects `webServer` and `connection` and accepts these fields:
 | `maxStallProfiles` | `20` | yes | Captures retained by the Worker, at most 20 |
 | `traceSkill` | `true` | yes | Register the `inspector-trace` skill while a skill registry exists |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-experimental-inspector) is the exhaustive source for accepted fields and their declarations.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitexperimental-inspector) is the exhaustive source for accepted fields and their declarations.
 
 Fields marked **Live** are declared `.volatile()`: a change, from the [Plugins page](#plugins-page-configuration) or a configuration file, applies to the running Inspector without restarting the Worker or remounting the plugin. Every other field is fixed in the Worker and in the Client bootstrap when the Worker starts, so changing one restarts the Inspector. `stallSamplingIntervalUs` is not live because V8 rejects a sampling interval change while a profile is recording, and the rolling profile is always recording.
 

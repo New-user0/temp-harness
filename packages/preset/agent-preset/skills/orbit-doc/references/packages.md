@@ -546,8 +546,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/subagent-acp` | yes | Out-of-process ACP subagent backend: drives a child agent in a spawned subprocess over the Agent Client Protocol |
 | `@orbit/subagent-claude-code` | yes | One-shot Claude Code subagent provider over the official Agent SDK |
 | `@orbit/subagent-codex` | yes | One-shot Codex subagent provider over the official app-server protocol |
-| `@orbit/subagent-orbit-sdk` | yes | Out-of-process SDK subagent backend: drives a child Orbit runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
 | `@orbit/subagent-fork-in-process` | yes | In-process fork subagent backend: runs a child agent seeded with a prefix of the parent's log |
+| `@orbit/subagent-orbit-sdk` | yes | Out-of-process SDK subagent backend: drives a child Orbit runtime subprocess over stdio JSON-RPC through the TypeScript SDK client |
 | `@orbit/subagent-spawn-in-process` | yes | In-process spawn subagent backend: runs a fresh child agent on ctx.agents |
 | `@orbit/tool-subagent` | yes | Model-facing subagent delegation tool over the ctx.subagents seam |
 | `@orbit/tool-subagent-control` | yes | Shared messaging, interruption, and child discovery tools for subagents |
@@ -602,8 +602,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@orbit/tool-web` | yes | Model-facing web tools (web_search, web_fetch) over the Orbit web capability seam (ctx.web) |
 | `@orbit/web` | yes | Abstract web access capability seam (ctx.web) for the Orbit — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy |
-| `@orbit/web-hosted-api` | yes | Hosted Search and Fetch API providers for the Orbit web capability seam (ctx.web) |
 | `@orbit/web-fetch-http` | yes | Anonymous HTTP(S) fetch provider for the Orbit web capability seam (ctx.web) |
+| `@orbit/web-hosted-api` | yes | Hosted Search and Fetch API providers for the Orbit web capability seam (ctx.web) |
 | `@orbit/web-search-hosted` | yes | Hosted-backed search provider (native web_search via the Anthropic-compatible API) for the Orbit web capability seam (ctx.web) |
 
 ## workflow

@@ -49,7 +49,7 @@ The dependency-free `lib/daemon.js` bundle is exported as `./daemon.js` and requ
 | `killGraceMs` | 2000 | Time between SIGTERM and SIGKILL for remaining execution-process groups |
 | `connectTimeoutMs` | 60000 | Connection and handshake deadline, excluding human trust confirmation |
 
-Both byte limits are at least 1024, and `maxFrameBytes` is at most `maxMessageBytes`. The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-exec-host) owns the exhaustive field reference.
+Both byte limits are at least 1024, and `maxFrameBytes` is at most `maxMessageBytes`. The generated [configuration catalog](../../../docs/config-catalog.md#orbitexec-host) owns the exhaustive field reference.
 
 ### Registry and execution
 

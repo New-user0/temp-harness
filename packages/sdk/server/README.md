@@ -72,7 +72,7 @@ The plugin creates one agent per `sessionId` on first use. A registered model ad
 | `maxTokensAsSuccess` | `false` | Report max-token turn/subagent termination as a successful SDK result |
 | `startupWaitMs` | `0` | Longest `initialize` wait, in milliseconds, for startup work that finishes after Loader settlement; `0` skips the wait |
 
-The profile composition owns each root agent's tools. `input`, `output`, and `exit` are runtime-only transport hooks for tests; production uses process stdio and `process.exit`. The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-sdk-jsonrpc-server) is the exhaustive source for every accepted field.
+The profile composition owns each root agent's tools. `input`, `output`, and `exit` are runtime-only transport hooks for tests; production uses process stdio and `process.exit`. The generated [configuration catalog](../../../docs/config-catalog.md#orbitsdk-jsonrpc-server) is the exhaustive source for every accepted field.
 
 ### stdout is the protocol
 

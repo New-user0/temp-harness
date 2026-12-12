@@ -87,7 +87,7 @@ A container can copy that directory into an immutable image layer and set `ORBIT
 
 #### What the model sees
 
-The model sees the generated [`load_workspace_dependencies` schema](../../../docs/tool-catalog.md#hosted-aidsh-tool-workspace-dependencies).
+The model sees the generated [`load_workspace_dependencies` schema](../../../docs/tool-catalog.md#orbittool-workspace-dependencies).
 
 #### Token effect
 

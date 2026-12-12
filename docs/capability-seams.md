@@ -444,10 +444,6 @@ flowchart LR
   pkg_cua --> svc_cuaCompanionLauncher
   pkg_cua --> svc_cuaPrograms
   pkg_cua_macos --> svc_cuaCompanionLauncher
-  pkg_hosted_account --> svc_hostedAccount
-  pkg_hosted_auth --> svc_hostedAuth
-  pkg_hosted_chat_import --> svc_hostedChatImport
-  pkg_hosted_llm_api_extensions --> svc_hostedLlmApiExtensions
   pkg_device_hub --> svc_deviceHub
   pkg_exec_host --> svc_execHosts
   pkg_exec_host_local --> svc_execHosts
@@ -487,6 +483,10 @@ flowchart LR
   pkg_host_directory_picker_native --> svc_directoryPicker
   pkg_host_product_telemetry_otel --> svc_productTelemetry
   pkg_host_webserver --> svc_webServer
+  pkg_hosted_account --> svc_hostedAccount
+  pkg_hosted_auth --> svc_hostedAuth
+  pkg_hosted_chat_import --> svc_hostedChatImport
+  pkg_hosted_llm_api_extensions --> svc_hostedLlmApiExtensions
   pkg_im --> svc_im
   pkg_im_connector --> svc_imConnector
   pkg_inspector --> svc_inspector
@@ -561,8 +561,8 @@ flowchart LR
   pkg_subagent_acp --> svc_subagents
   pkg_subagent_claude_code --> svc_subagents
   pkg_subagent_codex --> svc_subagents
-  pkg_subagent_orbit_sdk --> svc_subagents
   pkg_subagent_fork_in_process --> svc_subagents
+  pkg_subagent_orbit_sdk --> svc_subagents
   pkg_subagent_spawn_in_process --> svc_subagents
   pkg_subprocess --> svc_subprocess
   pkg_subprocess_local --> svc_subprocess
@@ -583,8 +583,8 @@ flowchart LR
   pkg_user_questions --> svc_userQuestions
   pkg_web --> svc_web
   pkg_web_app --> svc_webApp
-  pkg_web_hosted_api --> svc_web
   pkg_web_fetch_http --> svc_web
+  pkg_web_hosted_api --> svc_web
   pkg_web_search_hosted --> svc_web
   pkg_webhook --> svc_webhookRuntime
   pkg_workflow --> svc_workflowEngine
@@ -629,13 +629,6 @@ flowchart LR
   svc_cuaAccess --> pkg_cua
   svc_cuaCompanionLauncher --> pkg_app_cast
   svc_cuaPrograms --> pkg_cua_mcp
-  svc_hostedAccount --> pkg_hosted_auth
-  svc_hostedAccount --> pkg_llm_hosted_account
-  svc_hostedAuth --> pkg_llm_hosted_account
-  svc_hostedAuth --> pkg_llm_hosted_api_key
-  svc_hostedAuth --> pkg_web_hosted_api
-  svc_hostedAuth --> pkg_web_search_hosted
-  svc_hostedLlmApiExtensions --> pkg_llm_hosted
   svc_directoryPicker --> pkg_api_workspace_controller
   svc_dynamicCordisRunner --> pkg_tool_cordis
   svc_execHostOption --> pkg_tool_exec_host
@@ -646,6 +639,13 @@ flowchart LR
   svc_fs --> pkg_tool_fs
   svc_headlessStartup --> pkg_headless
   svc_hmr --> pkg_app_boot
+  svc_hostedAccount --> pkg_hosted_auth
+  svc_hostedAccount --> pkg_llm_hosted_account
+  svc_hostedAuth --> pkg_llm_hosted_account
+  svc_hostedAuth --> pkg_llm_hosted_api_key
+  svc_hostedAuth --> pkg_web_hosted_api
+  svc_hostedAuth --> pkg_web_search_hosted
+  svc_hostedLlmApiExtensions --> pkg_llm_hosted
   svc_im --> pkg_client_ui_im_connector
   svc_im --> pkg_im_connector
   svc_im --> pkg_im_session_commands

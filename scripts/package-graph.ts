@@ -33,6 +33,8 @@ export interface PackageGraphNode {
  *   stable back edges inside a dependency cycle.
  */
 export function collectPackageGraph(root: string, groupOrder: readonly string[], gate: string): PackageGraphNode[] {
+  const vendors = new Set(globSync(['vendor/*/package.json', 'vendor/im/*/package.json'], { cwd: root })
+    .map(path => (JSON.parse(readFileSync(resolve(root, path), 'utf8')) as { name: string }).name))
   const packages: PackageGraphNode[] = []
   for (const rel of globSync('packages/*/*/package.json', { cwd: root }).map(path => path.split(sep).join('/')).sort()) {
     const json = JSON.parse(readFileSync(resolve(root, rel), 'utf8')) as {
@@ -43,7 +45,7 @@ export function collectPackageGraph(root: string, groupOrder: readonly string[],
     const [, group, leaf] = rel.split('/')
     if (group === undefined || leaf === undefined) throw new Error(`${gate}: unexpected package path ${rel}`)
     const deps = Object.keys(json.peerDependencies ?? {})
-      .filter(dep => dep.startsWith(SCOPE))
+      .filter(dep => dep.startsWith(SCOPE) && !vendors.has(dep))
       .map(dep => dep.slice(SCOPE.length))
       .sort()
     packages.push({

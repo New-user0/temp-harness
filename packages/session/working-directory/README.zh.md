@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-与 `fs` 和 `sessionProjections` 一起挂载。`defaultDirectory` 为没有原始目录的 Session 指定绝对回退目录；省略时使用启动目录。参见[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-working-directory)。在它旁边挂载 [`orbit-working-directory-context`](../../context/working-directory-context/README.zh.md)，即可在每次模型请求中给出该目录。
+与 `fs` 和 `sessionProjections` 一起挂载。`defaultDirectory` 为没有原始目录的 Session 指定绝对回退目录；省略时使用启动目录。参见[配置目录](../../../docs/config-catalog.zh.md#orbitworking-directory)。在它旁边挂载 [`orbit-working-directory-context`](../../context/working-directory-context/README.zh.md)，即可在每次模型请求中给出该目录。
 
 ```yaml
 - name: '@orbit/working-directory'

@@ -10,25 +10,24 @@ Run `pnpm run gen-cli-help` to regenerate; run `pnpm run verify-cli-help` to che
 ## Contents
 
 - [`orbit`](#orbit)
-- [`orbit-harness plugin`](#orbit-plugin)
-- [`orbit-harness acp`](#orbit-acp)
-- [`orbit-harness headless`](#orbit-headless)
-- [`orbit-harness sdk`](#orbit-sdk)
-- [`orbit-harness sdk-minimal`](#orbit-sdk-minimal)
-- [`orbit-harness sdk-preset`](#orbit-sdk-preset)
-- [`orbit-harness web`](#orbit-web)
+- [`orbit plugin`](#orbit-plugin)
+- [`orbit acp`](#orbit-acp)
+- [`orbit headless`](#orbit-headless)
+- [`orbit sdk`](#orbit-sdk)
+- [`orbit sdk-minimal`](#orbit-sdk-minimal)
+- [`orbit sdk-preset`](#orbit-sdk-preset)
+- [`orbit web`](#orbit-web)
 
 <a id="orbit"></a>
 ## `orbit`
 
-Invocations: `orbit-harness --help`
+Invocations: `orbit --help`
 
 ```text
-Usage: orbit [--profile] <name> [options] [app-args...]
+Usage: orbit-harness [--profile] <name> [options] [app-args...]
        orbit-harness plugin --profile <name> <pnpm-args...>
 
-orbit: boot a Orbit profile — an ordered stack of plugin-bundle patch
-layers under your own overrides.
+Launch an Orbit profile with your configuration overrides.
 
 Arguments:
   args                           arguments for the booted profile's app (see:
@@ -36,7 +35,8 @@ Arguments:
 
 Options:
   -V, --version                  output the version number
-  --profile <name>               the profile under $ORBIT_HARNESS_HOME/profiles to boot
+  --profile <name>               the profile under $ORBIT_HARNESS_HOME/profiles
+                                 to boot
   --from-default-profile <name>  replace a custom profile with a fresh copy of a
                                  shipped profile template
   --patch <path>                 extra patch-list overlay applied after the
@@ -49,20 +49,20 @@ Options:
 
 Examples:
   orbit-harness web                                   boot the web profile (same as: orbit-harness --profile web)
-  orbit rescue --from-default-profile web
+  orbit-harness rescue --from-default-profile web
                                             recreate rescue from the shipped web template, then boot it
   orbit-harness headless "run the tests"              answer one task, print the result, and exit
-  orbit tui --patch ./extra.yml               boot a custom profile with one extra overlay
-  orbit tui --resume <session>                arguments after the launcher flags reach the app
+  orbit-harness tui --patch ./extra.yml               boot a custom profile with one extra overlay
+  orbit-harness tui --resume <session>                arguments after the launcher flags reach the app
   orbit-harness web --help                            the web app's own flags and help
   orbit-harness plugin --profile tui add <package>    install a plugin into the tui profile
 
 ```
 
 <a id="orbit-plugin"></a>
-## `orbit-harness plugin`
+## `orbit plugin`
 
-Invocations: `orbit-harness plugin --help`
+Invocations: `orbit plugin --help`
 
 ```text
 Usage: orbit-harness plugin [options] [args...]
@@ -81,9 +81,9 @@ Options:
 ```
 
 <a id="orbit-acp"></a>
-## `orbit-harness acp`
+## `orbit acp`
 
-Invocations: `orbit-harness acp --help`, `orbit-harness --profile acp --help`
+Invocations: `orbit acp --help`, `orbit --profile acp --help`
 
 ```text
 Usage: orbit-harness --profile acp [options]
@@ -99,9 +99,9 @@ Example:
 ```
 
 <a id="orbit-headless"></a>
-## `orbit-harness headless`
+## `orbit headless`
 
-Invocations: `orbit-harness headless --help`, `orbit-harness --profile headless --help`
+Invocations: `orbit headless --help`, `orbit --profile headless --help`
 
 ```text
 Usage: orbit-harness --profile headless [options] [task...]
@@ -136,9 +136,9 @@ Examples:
 ```
 
 <a id="orbit-sdk"></a>
-## `orbit-harness sdk`
+## `orbit sdk`
 
-Invocations: `orbit-harness sdk --help`, `orbit-harness --profile sdk --help`
+Invocations: `orbit sdk --help`, `orbit --profile sdk --help`
 
 ```text
 Usage: orbit-harness --profile sdk [options]
@@ -154,9 +154,9 @@ Example:
 ```
 
 <a id="orbit-sdk-minimal"></a>
-## `orbit-harness sdk-minimal`
+## `orbit sdk-minimal`
 
-Invocations: `orbit-harness sdk-minimal --help`, `orbit-harness --profile sdk-minimal --help`
+Invocations: `orbit sdk-minimal --help`, `orbit --profile sdk-minimal --help`
 
 ```text
 Usage: orbit-harness --profile sdk-minimal [options]
@@ -172,9 +172,9 @@ Example:
 ```
 
 <a id="orbit-sdk-preset"></a>
-## `orbit-harness sdk-preset`
+## `orbit sdk-preset`
 
-Invocations: `orbit-harness sdk-preset --help`, `orbit-harness --profile sdk-preset --help`
+Invocations: `orbit sdk-preset --help`, `orbit --profile sdk-preset --help`
 
 ```text
 Usage: orbit-harness --profile sdk-preset [options]
@@ -190,9 +190,9 @@ Example:
 ```
 
 <a id="orbit-web"></a>
-## `orbit-harness web`
+## `orbit web`
 
-Invocations: `orbit-harness web --help`, `orbit-harness --profile web --help`
+Invocations: `orbit web --help`, `orbit --profile web --help`
 
 ```text
 Usage: orbit-harness --profile web [options]
@@ -207,8 +207,8 @@ Options:
   --port <port>                  listen port; pass 0 to let the OS pick a free
                                  one
   --public-url <url>             advertise this HTTP(S) root in the printed,
-                                 opened, runtime-context, and ORBIT_HARNESS_WEB_URL forms;
-                                 grants no trust
+                                 opened, runtime-context, and
+                                 ORBIT_HARNESS_WEB_URL forms; grants no trust
   --trusted-host <authority...>  extra authority the /api browser-trust fence
                                  accepts (host or host:port; repeatable)
   --tls-cert <file>              PEM server certificate chain; requires

@@ -56,7 +56,7 @@ In static mode, the animator acknowledges a pointer action after scheduling the 
 |---|---|---|
 | `timeoutMs` | `10000` | Animator time limit for a pointer gesture in milliseconds. Also the grace period for stopping the animator. |
 
-In animated mode, the animator normally replies at contact or at the end of a drag. The default limit accommodates pointer travel followed by a 5000 ms drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-cua-animations) for accepted values.
+In animated mode, the animator normally replies at contact or at the end of a drag. The default limit accommodates pointer travel followed by a 5000 ms drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#orbitcua-animations) for accepted values.
 
 ### Failures
 

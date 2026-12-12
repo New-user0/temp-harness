@@ -42,7 +42,7 @@ base bundle 挂载 `@orbit/otel`。独立组合必须在注入 `otel` 的调用�
 | `probeMaxOutputBytes` | `4096` | 每次探测每个输出流的采集字节上限 |
 | `probeRetryIntervalMs` | `30000` | shell 探测失败后的重试延迟 |
 
-完整配置字段见生成的[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-otel)。
+完整配置字段见生成的[配置目录](../../../docs/config-catalog.zh.md#orbitotel)。
 
 返回的通道由调用方持有。普通事件 `shutdown(signal)` 在传入信号中止时取消请求和重试等待，并在传输清理完成后返回。将关闭注册到调用方的 Cordis fiber，并用配置的期限约束完整清空过程。注入机制使服务替换时卸载依赖方。调用方卸载后不得继续保留通道。产品和 Session 适配器为 UI 和反馈调用方实现这些职责。
 

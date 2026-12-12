@@ -42,7 +42,7 @@ Mount the row without configuration to accept all defaults:
 | `probeMaxOutputBytes` | `4096` | Collected-byte limit for each probe output stream |
 | `probeRetryIntervalMs` | `30000` | Delay before retrying a failed shell probe |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#hosted-aidsh-otel) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitotel) is the exhaustive source for every accepted field.
 
 The returned channel belongs to the consumer. Ordinary-event `shutdown(signal)` cancels requests and retry waits when the supplied signal aborts, and resolves after transport cleanup. Register shutdown with the consumer's Cordis fiber and bound the complete drain with its configured deadline. Injection makes service replacement unload dependent consumers. Do not retain a channel after its consumer unloads. The product and Session adapters implement this ownership for UI and feedback callers.
 

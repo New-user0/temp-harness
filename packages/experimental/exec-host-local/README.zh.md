@@ -46,7 +46,7 @@ kind: "package-reference"
 | `killGraceMs` | 2000 | 在为 `exec` 进程组预留协商的宽限时间后，终止守护进程的额外宽限时间 |
 | `maxStderrBytes` | 64 KiB | 保留的守护进程 stderr 字节数 |
 
-[配置目录](../../../docs/config-catalog.zh.md#hosted-aidsh-exec-host-local)提供完整的字段参考。默认守护进程是已安装的 `orbit-exec-host` 打包产物，需要 Node 24。卸载提供方会移除执行主机标识并关闭其连接。强制终止守护进程前，提供方预留注册表为 `exec` 进程组协商的宽限时间，再加上本提供方的额外 `killGraceMs`。注册表负责取消、结果校验和 origin 回调，与 SSH 执行主机一致。
+[配置目录](../../../docs/config-catalog.zh.md#orbitexec-host-local)提供完整的字段参考。默认守护进程是已安装的 `orbit-exec-host` 打包产物，需要 Node 24。卸载提供方会移除执行主机标识并关闭其连接。强制终止守护进程前，提供方预留注册表为 `exec` 进程组协商的宽限时间，再加上本提供方的额外 `killGraceMs`。注册表负责取消、结果校验和 origin 回调，与 SSH 执行主机一致。
 
 -----
 

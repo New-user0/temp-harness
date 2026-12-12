@@ -1,6 +1,6 @@
 # AGENTS.md — The documentation standard
 
-This file defines document structure, Markdown tiers, writing rules, and `verify-doc-budgets` ceilings. Use [orbit-doc-writing](../.agents/skills/orbit-doc-writing/SKILL.md) for placement and validation, and [orbit-prose-standard](../.agents/skills/orbit-prose-standard/SKILL.md) for required coverage and editorial judgment; the [archived doc-tiers Agent Note](../.agents/notes/archived/process/2026-07-04-doc-tiers-and-budgets.md) records the historical rationale.
+This file defines document structure, Markdown tiers, writing rules, and `verify-doc-budgets` ceilings. Use [orbit-doc-writing](../.agents/skills/orbit-doc-writing/SKILL.md) for placement and validation, and [orbit-prose-standard](../.agents/skills/orbit-prose-standard/SKILL.md) for required coverage and editorial judgment; the archived doc-tiers Agent Note records the historical rationale.
 
 ## Document structure
 
