@@ -39,13 +39,13 @@ it.each([false, true])('retains configuration diagnostics when the route is acti
   }])
 })
 
-it('places account and official before third-party providers', () => {
+it('preserves provider order without favoring account providers', () => {
   const providers = ['custom', 'hosted-official', 'hosted-account', 'openai']
   const directory = providers.map(provider => ({
     provider, displayName: provider, settingsNs: 'fixture', settingsPath: [],
   }))
   expect(joinProviderDirectory([], directory).map(row => row.provider))
-    .toEqual(['hosted-account', 'hosted-official', 'custom', 'openai'])
+    .toEqual(providers)
   expect(directory.map(row => row.provider)).toEqual(providers)
 })
 
@@ -578,23 +578,22 @@ describe('edge joins', () => {
 })
 
 
-it.each([false, true])('uses account availability without asking for an API key: %s', async (accountAvailable) => {
+it.each([false, true])('keeps active providers independent of legacy account availability: %s', async (accountAvailable) => {
   const { ctx, mirror, seenRefs } = api({ accountAvailable, providers: async () => ok({ providers: [{
     provider: 'hosted-account', displayName: 'Hosted Account', settingsNs: 'llm-hosted-account', settingsPath: [], active: true,
   }] }) })
   const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
   await store.load()
   const rows = store.store.getSnapshot().rows
-  expect(rows).toHaveLength(accountAvailable ? 1 : 0)
-  if (accountAvailable) {
-    expect(rows[0]).toMatchObject({ accountAvailable: true, apiKeyEnv: undefined, credential: undefined })
-    expect(providerUsable(rows[0]!)).toBe(true)
-  }
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.accountAvailable).toBeUndefined()
+  expect(rows[0]?.apiKeyEnv).toBeUndefined()
+  expect(providerUsable(rows[0]!)).toBe(true)
   expect(store.store.getSnapshot().namespaces.get('llm-hosted-account')?.ns).toBe('llm-hosted-account')
-  expect(seenRefs).toEqual([])
+  expect(seenRefs).toEqual([['HOSTED_ACCOUNT_API_KEY']])
 })
 
-it('removes the account row after sign-out and restores it after sign-in', async () => {
+it('tracks the provider directory across legacy account state changes', async () => {
   const overrides = { accountAvailable: true, providers: async () => ok({ providers: [{
     provider: 'hosted-account', displayName: 'Hosted Account', settingsNs: 'llm-hosted-account', settingsPath: [], active: true,
   }, ...DIRECTORY] }) }
@@ -604,8 +603,8 @@ it('removes the account row after sign-out and restores it after sign-in', async
   expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('hosted-account')
   overrides.accountAvailable = false
   await store.load()
-  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).not.toContain('hosted-account')
-  expect(store.store.getSnapshot().rows).toHaveLength(DIRECTORY.length)
+  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).toContain('hosted-account')
+  expect(store.store.getSnapshot().rows).toHaveLength(DIRECTORY.length + 1)
   overrides.accountAvailable = true
   await store.load()
   expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('hosted-account')

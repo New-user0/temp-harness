@@ -345,7 +345,7 @@ describe('DiscoverSection', () => {
     expect(openPackage).toHaveBeenCalledWith('orbit-b')
     fireEvent.click(git.getByRole('button', { name: en.backToList }))
     fireEvent.click(card('orbit-g').getByRole('button', { name: 'View orbit-g' }))
-    expect(screen.getAllByText('This version is not compatible with the running ORBIT_HARNESS 0.2.0; it requires ORBIT_HARNESS 0.1.0.')).toHaveLength(2)
+    expect(screen.getAllByText('This version is not compatible with the running Orbit 0.2.0; it requires Orbit 0.1.0.')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: en.backToList }))
     fireEvent.click(card('orbit-h').getByRole('button', { name: 'View orbit-h' }))
     expect(screen.getAllByText(en.exempted)).toHaveLength(2)
@@ -432,7 +432,7 @@ describe('DiscoverSection', () => {
     expect(update).toHaveBeenLastCalledWith({ packageName: name, version: '1.2.0', spec: 'git+https://git.example/o/w.git#1.2.0' })
   })
 
-  it('marks exempted versions and offers no version of a bundle ORBIT_HARNESS provides', () => {
+  it('marks exempted versions and offers no version of a bundle Orbit provides', () => {
     const name = 'orbit-x'
     const exempted = release(name, '2.0.0', { compatibility: { ...INCOMPATIBLE, exempted: true } })
     const entries: MarketListingEntry[] = [

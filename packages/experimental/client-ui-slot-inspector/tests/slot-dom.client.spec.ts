@@ -174,7 +174,7 @@ describe('overlay resources', () => {
     expect(content.getAttribute('data-slot-inspector-tone')).toBe('0')
     expect(factoryContent.getAttribute('data-slot-inspector-box')).toBe('t.factory')
     expect(factoryContent.getAttribute('data-slot-inspector-kind')).toBe('factory')
-    expect(content.getAttribute('data-slot-inspector-label')).toBe('orbit-t.slot · t.slot')
+    expect(content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     expect(factoryContent.getAttribute('data-slot-inspector-label')).toBe('Factory · t.factory')
     expect(content.style.getPropertyValue('--slot-inspector-anchor-name')).toMatch(/^--slot-inspector-box-/)
     const children = document.body.children.length
@@ -183,7 +183,7 @@ describe('overlay resources', () => {
     expect(content.getAttribute('data-slot-inspector-selected')).toBe('t.slot')
     expect(content.hasAttribute('data-slot-inspector-box')).toBe(false)
     expect(content.hasAttribute('data-slot-inspector-hover')).toBe(false)
-    expect(content.getAttribute('data-slot-inspector-label')).toBe('orbit-t.slot · t.slot')
+    expect(content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     expect(factoryContent.hasAttribute('data-slot-inspector-selected')).toBe(false)
     expect(factoryContent.hasAttribute('data-slot-inspector-label')).toBe(false)
     expect(document.body.children.length).toBe(children)
@@ -269,7 +269,7 @@ describe('overlay resources', () => {
     expect(first.content.hasAttribute('data-slot-inspector-selected')).toBe(false)
     expect(second.content.getAttribute('data-slot-inspector-selected')).toBe('t.slot')
     expect(first.content.hasAttribute('data-slot-inspector-label')).toBe(false)
-    expect(second.content.getAttribute('data-slot-inspector-label')).toBe('orbit-t.slot · t.slot')
+    expect(second.content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     overlay.setScene({
       boxes: false,
       selected: { type: 'slot', name: 't.slot' },

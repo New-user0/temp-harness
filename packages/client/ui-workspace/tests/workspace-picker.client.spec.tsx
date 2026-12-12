@@ -248,15 +248,15 @@ describe('WorkspacePicker', () => {
   it('ranks name prefixes, substrings and fuzzy hits ahead of path matches', () => {
     const b = mount([
       { ...workspace('path', 'Archive'), path: '/projects/orbit/Archive' },
-      workspace('fuzzy', 'orbit-harness'),
-      workspace('substring', 'Team ORBIT_HARNESS'),
-      workspace('prefix', 'ORBIT_HARNESS release'),
+      workspace('fuzzy', 'o-r-b-i-t'),
+      workspace('substring', 'Team Orbit'),
+      workspace('prefix', 'Orbit release'),
     ])
     const search = screen.getByRole('searchbox', { name: '搜索工作区' })
     expect(screen.queryByRole('button', { name: '清除搜索' })).toBeNull()
-    fireEvent.change(search, { target: { value: 'ＤＳＨ' } })
+    fireEvent.change(search, { target: { value: 'ＯＲＢＩＴ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['ORBIT_HARNESS release', 'Team ORBIT_HARNESS', 'orbit-harness', 'Archive', '添加工作区…'])
+      .toEqual(['Orbit release', 'Team Orbit', 'o-r-b-i-t', 'Archive', '添加工作区…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('prefix'))
   })

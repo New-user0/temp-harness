@@ -145,7 +145,7 @@ describe('Remote browser credentials', () => {
     const read = (cookie: string) => auth.authenticate({ headers: { host: 'remote.example', cookie, 'user-agent': 'iPhone' } }, false)
     const first = signedPayload(store, name, legacy)
     const second = signedPayload(store, name, { ...legacy, issuedAt: issuedAt + 1 })
-    expect(read(first)?.device).toMatchObject({ id: '090365e1-2e22-8e6a-9dea-ca78a32958fb', kind: 'unknown', secure: false, loginAt: issuedAt })
+    expect(read(first)?.device).toMatchObject({ id: '6ff9c40e-b4f9-8f8a-bc39-fa831bd92f80', kind: 'unknown', secure: false, loginAt: issuedAt })
     expect(read(first)?.device.id).not.toBe(read(second)?.device.id)
     const restarted = await RemoteBrowserAuth.create(store, 1)
     expect(restarted.authenticate({ headers: { host: 'remote.example', cookie: first, 'user-agent': 'iPhone' } }, false)).toEqual(read(first))

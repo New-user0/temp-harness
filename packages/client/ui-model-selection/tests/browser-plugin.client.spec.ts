@@ -283,7 +283,7 @@ describe('ui-model-selection dual entry', () => {
       : { placeholder: 'Search models…', empty: 'No models available.', noResults: 'No matching models.' })
   })
 
-  it('orders popup provider groups account-first while retaining third-party catalog order', async () => {
+  it('keeps popup provider groups in catalog order', async () => {
     const b = await bench()
     try {
       b.setGroups([
@@ -294,7 +294,7 @@ describe('ui-model-selection dual entry', () => {
       b.mint('s1')
       const options = await b.popup().options(projection('s1'), new AbortController().signal)
       expect([...new Set(options.map(option => option.group?.name))])
-        .toEqual(['hosted-account', 'hosted-official', 'external', 'last-provider'])
+        .toEqual(['external', 'hosted-official', 'hosted-account', 'last-provider'])
     } finally {
       await b.ctx.fiber.dispose()
     }

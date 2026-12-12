@@ -111,7 +111,7 @@ it('links hover and selection to the page, shows properties, and reveals occurre
   expect(details?.textContent).toContain('Occupants')
   expect(details?.textContent).toContain('DOM')
   expect(details?.textContent).toContain('[data-slot="sidebar"]')
-  expect(details?.textContent).toContain('orbit-client-ui-test')
+  expect(details?.textContent).toContain('client-ui-test')
 
   const occurrenceButton = container.querySelector<HTMLButtonElement>('button[data-slot-occurrence]')
   const locate = container.querySelector<HTMLButtonElement>('button[data-slot-occurrence-locate]')

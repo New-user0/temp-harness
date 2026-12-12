@@ -3,7 +3,9 @@
 import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
 import { ok } from '@orbit/remote-mock'
 import { RemoteError } from '@orbit/typert-protocol'
-import { createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
+import notifications from '../../ui-account-notifications/package.json' with { type: 'json' }
+import manifest from '../package.json' with { type: 'json' }
+import { ClientRoster, createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
 import type {
   AccountDetails, AccountUserId, AccountView, SignInAttemptId,
 } from '@orbit/hosted-account/types'
@@ -22,8 +24,13 @@ import type { AccountPlatformHostInjected } from '../src/client/AccountPlatformH
 import { AccountQuotaNotice } from '../src/client/AccountQuotaNotice.tsx'
 import type { AccountQuotaNoticeInjected } from '../src/client/AccountQuotaNotice.tsx'
 
-const it = createClientTest({ roster: webApp })
-const withoutAccountAccess = createClientTest({ roster: webApp }, { access: action => action !== 'account/watch' })
+const roster = ClientRoster.of([
+  ...webApp.rows,
+  { name: manifest.name, inject: manifest.orbit.client.inject, immediately: false },
+  { name: notifications.name, inject: notifications.orbit.client.inject, immediately: false },
+])
+const it = createClientTest({ roster })
+const withoutAccountAccess = createClientTest({ roster }, { access: action => action !== 'account/watch' })
 const SELF = '@orbit/client-ui-settings-account'
 const view: AccountView = {
   status: 'signed-out', attempt: null,
@@ -61,7 +68,7 @@ it('registers account sign-in in a plain browser without the Desktop-only surfac
     if (reload) await c.reload(SELF)
     await c.mock.streams.opened('account/watch', reload ? 2 : 1)
     expect(c.ctx.slots.entries('settings.launcher')).toHaveLength(1)
-    expect(c.ctx.slots.entries('settings.models.sign-in')).toHaveLength(1)
+    expect(c.ctx.slots.entries('settings.models.sign-in')).toHaveLength(0)
     expect(quotaNoticeEntry(c)).toBeDefined()
     expect(platformHostEntry(c)).toBeUndefined()
     expect(c.ctx.slots.entries('shell.overlay').some(entry => entry.options.id === 'desktop-onboarding')).toBe(false)
@@ -111,7 +118,7 @@ it('shares account actions across seats, publishes dialog ownership, and opens c
   vi.stubGlobal('orbitDesktop', {})
   const c = await start()
   const actions = operations(c)
-  expect(c.ctx.slots.entries('settings.models.sign-in')[0]!.inject!()).toBe(actions)
+  expect(c.ctx.slots.entries('settings.models.sign-in')).toHaveLength(0)
   // The account UI reads the theme through the global `useTheme` standard prop, not an injected source.
   expect(actions.hooks).not.toHaveProperty('theme')
   await actions.refreshAccount()
