@@ -121,7 +121,7 @@ describe('profile package metadata service', () => {
     expect(bare.pluginPackages.resolution).toBeUndefined()
   })
 
-  it('reads translated metadata from the selected local package without importing its entry', async () => {
+  it('reads only English metadata from the selected local package without importing its entry', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orbit-localized-package-service-'))
     roots.push(root)
     const packageDir = join(root, 'node_modules', 'localized')
@@ -135,7 +135,7 @@ describe('profile package metadata service', () => {
     contexts.push(ctx)
     await ctx.plugin(PluginPackages)
     const parent = pathToFileURL(join(root, 'entry.mjs')).href
-    expect(ctx.pluginPackages.metaOf('localized/private', parent)).toEqual({ title: { en: 'Local plugin', zh: '本地插件' } })
+    expect(ctx.pluginPackages.metaOf('localized/private', parent)).toEqual({ title: { en: 'Local plugin' } })
     expect(ctx.pluginPackages.metaOf('localized', parent)).toBeUndefined()
     expect(ctx.pluginPackages.metaOf('node:fs', parent)).toBeUndefined()
     file(join(root, 'node_modules', 'invalid', 'package.json'), '{')
