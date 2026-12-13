@@ -21,10 +21,8 @@ export interface DesktopWelcomeBackend {
   readonly account: DesktopAccountBackend
   /** @param event - desktop-owned fields. @returns after local Host intake. */
   report(event: ProductEvent): Promise<void>
-  /** @returns Configured-key presence and the shared language and theme preferences, without credential values. */
+  /** @returns Configured-key presence and the shell language and theme preference, without credential values. */
   read(): Promise<WelcomeState>
-  /** @returns The saved UI language without account or provider requests. */
-  readLocalePreference(): Promise<string | null>
   /**
    * @param apiKey - User-entered official provider key.
    * @returns A safe write outcome without provider diagnostics.
@@ -79,14 +77,6 @@ export function connectDesktopWelcome(
     }
     return { settings: { namespaces: settings.namespaces }, ref: official.value.apiKeyEnv }
   }
-  const localePreference = (namespaces: unknown[]): string | null => {
-    const locale: unknown = namespaces.find((item: unknown) => record(item) && item.ns === 'locale')
-    if (!record(locale) || !record(locale.value)
-      || (locale.value.preference !== undefined && typeof locale.value.preference !== 'string')) {
-      throw new Error('desktop welcome: invalid locale preference')
-    }
-    return locale.value.preference ?? null
-  }
   const themePreference = (namespaces: unknown[]): WelcomeState['themePreference'] => {
     const theme = namespaces.find(item => record(item) && item.ns === 'ui-theme')
     if (theme === undefined) return 'system'
@@ -125,7 +115,7 @@ export function connectDesktopWelcome(
       loggedIn: false,
       hasApiKey: Object.values(states).some(value => record(value) && value.configured === true),
       writable: ref !== undefined && record(states[ref]) && states[ref].writable === true,
-      localePreference: localePreference(namespaces),
+      localePreference: 'en',
       themePreference: themePreference(namespaces),
     }
   }
@@ -138,11 +128,6 @@ export function connectDesktopWelcome(
       return enabled
     },
     async report(event) { await invoke({ namespace: 'productAnalytics', method: 'report', args: { event } }, AbortSignal.timeout(1000)) },
-    async readLocalePreference() {
-      const settings = await invoke({ namespace: 'settings', method: 'describe', args: {} })
-      if (!record(settings) || !Array.isArray(settings.namespaces)) throw new Error('desktop welcome: missing settings namespaces')
-      return localePreference(settings.namespaces)
-    },
     async save(apiKey) {
       if (!/^[\x21-\x7e]+$/.test(apiKey)) return { ok: false }
       try {

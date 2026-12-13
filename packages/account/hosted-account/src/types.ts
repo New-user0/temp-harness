@@ -6,7 +6,7 @@ import type { JsonValue } from '@orbit/util-values'
 /** Identity of the requesting UI for one account operation; the Host derives Platform request headers from it. */
 export interface AccountClientMetadata {
   readonly version: string
-  /** Active UI language; only its primary subtag selects the Platform wire locale. */
+  /** Legacy caller language. Platform requests always use English. */
   readonly locale: string
   /** Offset from UTC in seconds, positive east of Greenwich. */
   readonly timezoneOffsetSeconds: number

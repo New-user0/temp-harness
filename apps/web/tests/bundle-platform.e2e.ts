@@ -27,7 +27,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   const page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
   await page.goto(scaffold.authenticatedUrl)
   await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   // No CI runner is FreeBSD, so one golden covers every Host; the id has no localized label and renders verbatim.
   const reason = '此插件仅支持 freebsd'
   const card = page.locator(`[data-plugin-package="${name}"]`)
@@ -43,7 +43,7 @@ it('disables unsupported bundles, shows the Host restriction, and refuses direct
   expect(beforeRuntime).toBeTypeOf('number')
   expect(scaffold.ctx.ptcRuntime.programFormat).toBe('scoped-repl')
   const refusals: [string, string[]][] = [[name, ['freebsd']]]
-  await page.locator('[data-plugin-panel]').getByRole('button', { name: '更多', exact: true }).click()
+  await page.locator('[data-plugin-panel]').getByRole('button', { name: 'More', exact: true }).click()
   const cua = page.locator('[data-plugin-package="@orbit/cua-bundle"]')
   const cuaSupported = process.platform === 'darwin' || process.platform === 'win32'
   expect(await cua.count()).toBe(cuaSupported ? 1 : 0)

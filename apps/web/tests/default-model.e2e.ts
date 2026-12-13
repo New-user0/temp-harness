@@ -111,7 +111,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       const cell = page.getByRole('menuitem', { name: /^模型/ })
       expect(await readLabels(cell)).toEqual([current])
       await cell.click()
-      const menu = page.getByRole('menu', { name: '模型', exact: true })
+      const menu = page.getByRole('menu', { name: 'Models', exact: true })
       await compareOrRefreshGolden(
         fileURLToPath(new URL('./expected/default-model/model-labels.expected.md', import.meta.url)),
         JSON.stringify(await readLabels(menu), null, 2),
@@ -130,7 +130,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.setViewportSize({ width: 390, height: 844 })
       await trigger.click()
       if (pane === 'model') await page.getByRole('menuitem', { name: /^模型/ }).click()
-      const surface = page.getByRole(pane === 'model' ? 'group' : 'menu', { name: '模型与推理等级', exact: true })
+      const surface = page.getByRole(pane === 'model' ? 'group' : 'menu', { name: 'Model and reasoning effort', exact: true })
       const label = surface.locator('[data-provider-id="origin-gateway"][data-model-id="origin-large"]')
       await label.waitFor()
       const original = await surface.boundingBox()
@@ -165,10 +165,10 @@ describe('web e2e: the composer model switch is the default for later sessions',
 
   it('keeps command popup searches borderless in both palettes', async () => {
     const composer = page.locator('[data-composer-input]').first()
-    await page.getByRole('button', { name: '添加文件或调用指令', exact: true }).click()
+    await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
     const commandMenuBounds = await page.locator('[data-trigger-menu]').boundingBox()
     await page.getByRole('option', { name: /^模型/ }).click()
-    const search = page.getByRole('textbox', { name: '筛选选项', exact: true })
+    const search = page.getByRole('textbox', { name: 'Filter options', exact: true })
     await search.waitFor()
     try {
       const popupBounds = await page.locator('[aria-label="/model 选项"]').boundingBox()
@@ -176,7 +176,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       expect(commandMenuBounds).not.toBeNull()
       expect(popupBounds!.width).toBeCloseTo(commandMenuBounds!.width)
       expect(popupBounds!.x).toBeCloseTo(commandMenuBounds!.x)
-      expect(await search.getAttribute('placeholder')).toBe('搜索模型…')
+      expect(await search.getAttribute('placeholder')).toBe('Search models…')
       // Command menu height changes where the pointer lands in the model popup.
       await page.getByRole('option', { name: 'Acme Large', exact: true }).hover()
       await compareOrRefreshGolden(
@@ -185,7 +185,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
         webSnapshotMode(),
       )
       await search.fill('no-model-matches')
-      await page.getByText('没有匹配的模型。', { exact: true }).waitFor()
+      await page.getByText('No matching models.', { exact: true }).waitFor()
       await search.fill('')
       const borders = await search.evaluate((input) => {
         const body = input.ownerDocument.body
@@ -221,13 +221,13 @@ describe('web e2e: the composer model switch is the default for later sessions',
       const devicePage = await context.newPage()
       const consoleWatch = watchConsole(devicePage)
       await devicePage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      await devicePage.getByRole('textbox', { name: '选择工作区' }).click()
+      await devicePage.getByRole('textbox', { name: 'Choose workspace' }).click()
       const composer = devicePage.locator('[data-composer-input][contenteditable="true"]').first()
       await composer.waitFor()
       expect(await composer.evaluate(element => getComputedStyle(element).fontSize)).toBe(automatic ? '14px' : '16px')
       await composer.fill('/model')
       await devicePage.getByRole('option', { name: /^模型/ }).click()
-      const search = devicePage.getByRole('textbox', { name: '筛选选项', exact: true })
+      const search = devicePage.getByRole('textbox', { name: 'Filter options', exact: true })
       await search.waitFor()
       await devicePage.getByRole('option', { name: /Origin Large/ }).waitFor()
       expect(await search.evaluate(input => document.activeElement === input)).toBe(automatic)
@@ -259,7 +259,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       const devicePage = await context.newPage()
       const consoleWatch = watchConsole(devicePage)
       await devicePage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      await devicePage.getByRole('textbox', { name: '选择工作区' }).click()
+      await devicePage.getByRole('textbox', { name: 'Choose workspace' }).click()
       const trigger = devicePage.getByRole('button', { name: /^选择模型/ })
       const observations: string[] = []
       const observeFocus = async (action: string): Promise<void> => {
@@ -280,7 +280,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await expect.poll(() => model.evaluate(element => document.activeElement === element)).toBe(true)
       await observeFocus('Enter model pane')
       await devicePage.keyboard.press('ArrowDown')
-      const search = devicePage.getByRole('searchbox', { name: '搜索模型…' })
+      const search = devicePage.getByRole('searchbox', { name: 'Search models…' })
       expect(await search.evaluate(input => getComputedStyle(input).fontSize)).toBe('16px')
       await expect.poll(() => search.evaluate(element => document.activeElement === element)).toBe(true)
       await observeFocus('Navigate models')
@@ -328,21 +328,21 @@ describe('web e2e: the composer model switch is the default for later sessions',
     try {
       await page.getByRole('button', { name: /^选择模型/ }).click()
       await page.getByRole('menuitem', { name: /^模型/ }).click()
-      const menu = page.getByRole('group', { name: '模型与推理等级', exact: true })
-      const menuSearch = page.getByRole('searchbox', { name: '搜索模型…' })
+      const menu = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
+      const menuSearch = page.getByRole('searchbox', { name: 'Search models…' })
       const order = await readGroups(menu, 'menuitemradio')
-      const sticky = await checkSticky(menu, menu.getByRole('menu', { name: '模型', exact: true }))
+      const sticky = await checkSticky(menu, menu.getByRole('menu', { name: 'Models', exact: true }))
       await menuSearch.fill('  ACMLG  ')
       const filtered = await readGroups(menu, 'menuitemradio')
       await menuSearch.press('Escape')
       await page.keyboard.press('Escape')
-      await page.getByRole('button', { name: '添加文件或调用指令', exact: true }).click()
+      await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
       await page.getByRole('option', { name: /^模型/ }).click()
       const popup = page.locator('[aria-label="/model 选项"]')
       await popup.getByRole('option').first().waitFor()
       expect(await readGroups(popup, 'option')).toEqual(order)
       expect(await checkSticky(popup, popup.getByRole('listbox'))).toEqual(sticky)
-      const popupSearch = page.getByRole('textbox', { name: '筛选选项', exact: true })
+      const popupSearch = page.getByRole('textbox', { name: 'Filter options', exact: true })
       await popupSearch.fill('  ACMLG  ')
       expect(await readGroups(popup, 'option')).toEqual(filtered)
       expect(await popupSearch.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)
@@ -355,7 +355,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
 
   it('hides search only in the button menu when four models remain', async () => {
     const trigger = page.getByRole('button', { name: /^选择模型/ })
-    const search = page.getByRole('searchbox', { name: '搜索模型…' })
+    const search = page.getByRole('searchbox', { name: 'Search models…' })
     const setModels = (expanded: boolean) => scaffold.ctx.settings.update('llm-pi-ai', {
       providers: { [ROUTE]: {
         displayName: 'Acme Gateway', api: 'openai-completions', baseURL: 'https://gateway.acme.example/v1',
@@ -378,11 +378,11 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.keyboard.press('Enter')
       await expect.poll(() => trigger.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)
       expect(await trigger.evaluate(node => getComputedStyle(node).boxShadow)).toBe('none')
-      await page.getByRole('button', { name: '添加文件或调用指令', exact: true }).click()
+      await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
       await page.getByRole('option', { name: /^模型/ }).click()
-      const commandSearch = page.getByRole('textbox', { name: '筛选选项', exact: true })
+      const commandSearch = page.getByRole('textbox', { name: 'Filter options', exact: true })
       await commandSearch.waitFor()
-      expect(await commandSearch.getAttribute('placeholder')).toBe('搜索模型…')
+      expect(await commandSearch.getAttribute('placeholder')).toBe('Search models…')
       await commandSearch.press('Escape')
       await page.locator('[data-composer-input]').first().fill('')
       expect(await rows.count()).toBe(0)
@@ -406,14 +406,14 @@ describe('web e2e: the composer model switch is the default for later sessions',
       platform: document.documentElement.getAttribute('data-platform'),
       theme: document.body.getAttribute('data-ds-dark-theme'),
     }))
-    const surface = page.getByRole('group', { name: '模型与推理等级', exact: true })
+    const surface = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
     const trigger = page.getByRole('button', { name: /^选择模型/ })
-    const search = page.getByRole('searchbox', { name: '搜索模型…' })
+    const search = page.getByRole('searchbox', { name: 'Search models…' })
     try {
       await page.setViewportSize({ width: 1680, height: 220 })
       await trigger.click()
       await page.getByRole('menuitem', { name: /模型/ }).click()
-      const scroller = page.getByRole('menu', { name: '模型', exact: true })
+      const scroller = page.getByRole('menu', { name: 'Models', exact: true })
       const headings = surface.locator('section[role="group"] > div')
       const readPinned = () => headings.evaluateAll(nodes => nodes.map(node => node.hasAttribute('data-stuck')))
       const resetScroll = async (): Promise<void> => {
@@ -451,11 +451,11 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await search.fill('Origin Large')
       await expect.poll(() => headings.count()).toBe(1)
       await expect.poll(readPinned).toEqual([false])
-      await page.getByRole('button', { name: '清除搜索', exact: true }).click()
+      await page.getByRole('button', { name: 'Clear search', exact: true }).click()
       await expect.poll(readPinned).toEqual([false, false, false])
       await search.fill('zzzz')
       await expect.poll(() => surface.locator('[data-stuck]').count()).toBe(0)
-      await page.getByRole('button', { name: '清除搜索', exact: true }).click()
+      await page.getByRole('button', { name: 'Clear search', exact: true }).click()
       await expect.poll(readPinned).toEqual([false, false, false])
       await search.press('Escape')
       await page.keyboard.press('Escape')
@@ -490,7 +490,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     await trigger.waitFor({ timeout: 15_000 })
     expect(await trigger.evaluate(element => getComputedStyle(element).fontWeight)).toBe('400')
     await trigger.click()
-    const modelMenuBounds = await page.getByRole('menu', { name: '模型与推理等级', exact: true }).boundingBox()
+    const modelMenuBounds = await page.getByRole('menu', { name: 'Model and reasoning effort', exact: true }).boundingBox()
     const composerBounds = await page.locator('[data-composer-card]').first().boundingBox()
     expect(modelMenuBounds!.width).toBeLessThan(composerBounds!.width)
     const modelCell = page.getByRole('menuitem', { name: /模型/ })
@@ -502,7 +502,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     await modelCell.hover()
     expect(await modelCell.evaluate(element => getComputedStyle(element).backgroundColor)).toBe(focusedBackground)
     await modelCell.click()
-    const search = page.getByRole('searchbox', { name: '搜索模型…' })
+    const search = page.getByRole('searchbox', { name: 'Search models…' })
     const rowIds = await page.getByRole('menuitemradio').evaluateAll(rows => rows.map(row => row.id))
     const initialHighlight = rowIds.indexOf(await search.getAttribute('aria-activedescendant') ?? '')
     expect(initialHighlight).toBeGreaterThanOrEqual(0)
@@ -542,7 +542,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       getComputedStyle(row.querySelector('span span')!).fontWeight,
     ))
     expect(new Set(modelWeights)).toEqual(new Set(['400']))
-    const headingPalettes = await page.getByRole('group', { name: '模型与推理等级', exact: true }).evaluate((menu) => {
+    const headingPalettes = await page.getByRole('group', { name: 'Model and reasoning effort', exact: true }).evaluate((menu) => {
       const html = menu.ownerDocument.documentElement
       const body = menu.ownerDocument.body
       const previousPlatform = html.getAttribute('data-platform')
@@ -579,12 +579,12 @@ describe('web e2e: the composer model switch is the default for later sessions',
       expect(palette.headingRadii).toEqual([palette.platform === 'darwin' ? '0px' : palette.optionRadius])
     }
     await search.fill('zzzz')
-    await page.getByText('没有匹配的模型。', { exact: true }).waitFor()
-    await page.getByRole('button', { name: '清除搜索', exact: true }).click()
+    await page.getByText('No matching models.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Clear search', exact: true }).click()
     expect(await search.inputValue()).toBe('')
     expect(await search.evaluate(input => input === input.ownerDocument.activeElement)).toBe(true)
     expect(await page.getByRole('menuitemradio').count()).toBe(modelWeights.length)
-    expect(await page.getByRole('button', { name: '清除搜索', exact: true }).count()).toBe(0)
+    expect(await page.getByRole('button', { name: 'Clear search', exact: true }).count()).toBe(0)
     await search.fill('  ACMLG  ')
     expect(await page.getByRole('menuitemradio').allTextContents()).toEqual(['Acme Large'])
     expect(await page.getByRole('group', { name: 'Origin Gateway', exact: true }).count()).toBe(0)
@@ -654,7 +654,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
         baseURL: 'https://gateway.origin.example/v1', models: [{ id: START_MODEL, name: 'Origin Large' }] },
     } })
 
-    const seat = page.getByRole('button', { name: '请选择模型', exact: true })
+    const seat = page.getByRole('button', { name: 'Select model', exact: true })
     await seat.waitFor()
     expect(await box.isEnabled()).toBe(true)
     expect(scaffold.ctx.agentDefaultModel.currentSelection()).toMatchObject({ provider: ROUTE, model: MODEL })

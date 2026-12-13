@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MongoDB storage",
+    "description": "Store and retrieve Orbit data in MongoDB."
+  }
+}

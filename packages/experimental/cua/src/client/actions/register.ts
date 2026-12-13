@@ -7,7 +7,7 @@ import type {} from '@orbit/api-remotes/client'
 import type {} from '@orbit/client-ui-plugin-manager/client'
 import { createSnapshotStore } from '@orbit/client-store'
 import { CuaActionRow, type CuaActionRowFace, type CuaHostView } from './ActionRow.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh, type CuaActionLocaleKey } from './locales.ts'
+import { en, NS, type CuaActionLocaleKey } from './locales.ts'
 import { readNativePlatforms } from '../native-provider.ts'
 
 declare module '@orbit/client-ui-slots/client' {
@@ -27,7 +27,7 @@ declare module '@orbit/client-ui-slots/client' {
  * @param ctx Browser plugin context providing `slots` and `locale`.
  */
 export function registerCuaActionRows(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { en, zh, ja, es, fr, de, ru, pt }), 'cua-actions.dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'cua-actions.dictionaries')
   const host = createSnapshotStore<CuaHostView>({ platform: null })
   ctx.inject(['remote.pluginInventory'], (scope) => {
     let current = true

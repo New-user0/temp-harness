@@ -11,18 +11,18 @@ export interface OrbitPortalProps {
   /** Current portal token. A cleared credential closes the connection and removes the transcript. */
   accessToken: string | null | undefined
   /** Built-in language for controls and feedback. */
-  locale?: keyof typeof messages
-  /** Host translations that override individual labels. */
+  locale?: 'en'
+  /** Optional host wording for individual English labels. */
   labels?: Partial<OrbitPortalMessages>
 }
 
 /**
  * Display a conversation without storing credentials or transcripts outside React.
- * @param props - Portal connection and translations.
+ * @param props - Portal connection and English labels.
  * @returns The route for the current credential, or a signed-out notice.
  */
-export function OrbitPortal({ endpoint, accessToken, locale = 'en', labels }: OrbitPortalProps) {
-  const t = { ...messages[locale], ...labels }
+export function OrbitPortal({ endpoint, accessToken, labels }: OrbitPortalProps) {
+  const t = { ...messages, ...labels }
   const [owner, setOwner] = useState({ endpoint, accessToken, generation: 0 })
   const retry = useCallback(() => {
     setOwner(previous => ({ ...previous, generation: previous.generation + 1 }))
@@ -32,7 +32,7 @@ export function OrbitPortal({ endpoint, accessToken, locale = 'en', labels }: Or
     return null
   }
   return (
-    <section className="orbit-portal" aria-label={t.heading}>
+    <section lang="en" className="orbit-portal" aria-label={t.heading}>
       {accessToken?.trim()
         ? <Conversation key={owner.generation} endpoint={endpoint} token={accessToken} t={t} retry={retry} />
         : <p role="status">{t.signedOut}</p>}

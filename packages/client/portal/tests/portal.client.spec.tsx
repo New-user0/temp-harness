@@ -61,6 +61,16 @@ function ask() {
 }
 
 describe('OrbitPortal', () => {
+  it('keeps the route in English while sending the user’s own language unchanged', () => {
+    const { socket } = start()
+    const input = screen.getByRole('textbox', { name: 'Ask Orbit' })
+    expect(input.closest('[lang]')?.getAttribute('lang')).toBe('en')
+    const question = '¿Qué cambió en la versión más reciente?'
+    fireEvent.change(input, { target: { value: question } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(socket.sent.at(-1)).toEqual({ type: 'send', text: question })
+  })
+
   it('authenticates first and streams a question with its progress, answer and dated sources', () => {
     const { socket } = start()
     expect(socket.endpoint.href).toBe(endpoint)
@@ -152,7 +162,7 @@ describe('OrbitPortal', () => {
     socket.receive({ type: 'delta', text: 'Stale reply' })
     expect(screen.queryByText('Stale reply')).toBeNull()
     expect(screen.queryByText('What changed?')).toBeNull()
-    rerender(<OrbitPortal {...live} accessToken={null} locale="zh" labels={{ signedOut: 'Offline' }} />)
+    rerender(<OrbitPortal {...live} accessToken={null} locale="en" labels={{ signedOut: 'Offline' }} />)
     expect(fresh.readyState).toBe(3)
     expect(screen.getByRole('status').textContent).toBe('Offline')
     expect(screen.queryByText(history.title)).toBeNull()

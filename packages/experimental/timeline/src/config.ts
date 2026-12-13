@@ -1,7 +1,7 @@
 import Schema from '@orbit/schemastery'
 import type { Volatile } from '@orbit/cordis'
 import defaults from './defaults.ts'
-import { appLanguage, defaultReportCadence, languages, MINUTE_MS, PROMPT_LIMIT, progressPrecisions } from './policy.ts'
+import { defaultReportCadence, languages, MINUTE_MS, PROMPT_LIMIT, progressPrecisions } from './policy.ts'
 import type { Language, OutputLanguage, ProgressPrecision } from './policy.ts'
 import { reportPeriods, validReportPeriods } from './periods.ts'
 
@@ -184,10 +184,9 @@ Object.defineProperty(Config, '~standard', {
 /**
  * Keep loader-owned references; reparsing them here would detach live settings updates.
  * @param input - input to validate.
- * @param readLanguage - the Host display language reader.
  * @returns a view that reads the current value of each live setting.
  */
-export function liveConfig(input: PluginConfig, readLanguage = () => Intl.DateTimeFormat().resolvedOptions().locale): Config {
+export function liveConfig(input: PluginConfig): Config {
   return {
     get reportsEnabled() {
       return input.reportsEnabled.get()
@@ -201,9 +200,7 @@ export function liveConfig(input: PluginConfig, readLanguage = () => Intl.DateTi
     get language() {
       return input.language.get()
     },
-    get uiLanguage() {
-      return appLanguage(readLanguage())
-    },
+    uiLanguage: 'en',
     get progressDecimals() {
       return input.progressDecimals.get()
     },

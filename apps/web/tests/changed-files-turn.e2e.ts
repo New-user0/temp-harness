@@ -206,10 +206,10 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     const compactHeight = await header.evaluate(element => element.getBoundingClientRect().height)
     expect(compactHeight).toBeLessThan(60)
     await openSettings(page, 'zh')
-    const settings = page.getByRole('dialog', { name: '设置' })
-    await settings.getByRole('switch', { name: '显示代码工作视图' }).click()
-    await expect.poll(() => settings.getByRole('switch', { name: '显示代码工作视图' }).getAttribute('aria-checked')).toBe('true')
-    await settings.getByRole('button', { name: '关闭', exact: true }).click()
+    const settings = page.getByRole('dialog', { name: 'Settings' })
+    await settings.getByRole('switch', { name: 'Show coding view' }).click()
+    await expect.poll(() => settings.getByRole('switch', { name: 'Show coding view' }).getAttribute('aria-checked')).toBe('true')
+    await settings.getByRole('button', { name: 'Close', exact: true }).click()
     await header.getByRole('tablist').waitFor({ state: 'visible' })
     expect(await header.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(compactHeight)
     await card.waitFor({ state: 'visible' })
@@ -217,7 +217,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     expect(await card.getByRole('listitem').count()).toBe(4)
     expect(await card.getByRole('button', { name: '展开全部 4 个改动文件' }).count()).toBe(0)
     // The header and every row open the turn's review in the Sidebar, with or without a Host desktop.
-    expect(await card.getByRole('button', { name: '在侧边栏查看本轮改动' }).count()).toBe(1)
+    expect(await card.getByRole('button', { name: 'Review this turn’s changes in the sidebar' }).count()).toBe(1)
     expect(await card.getByRole('button', { name: '查看 notes.txt 的改动' }).count()).toBe(1)
     const geometry = await card.evaluate((element) => {
       const requiredElement = <T extends Element>(value: T | null | undefined, name: string): T => {
@@ -347,7 +347,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
       root.locator('[data-diff-line]').evaluateAll(lines => lines.map(line => `${line.getAttribute('data-diff-line')}:${line.textContent}`))
     const review = column.locator('[data-changes-review]')
     // The header lands on the first listed file; a row lands on its own.
-    await card.getByRole('button', { name: '在侧边栏查看本轮改动' }).click()
+    await card.getByRole('button', { name: 'Review this turn’s changes in the sidebar' }).click()
     await review.locator('[data-review-file="app.local"]').waitFor({ state: 'visible' })
     await card.getByRole('button', { name: '查看 notes.txt 的改动' }).click()
     await review.locator('[data-review-file="notes.txt"]').waitFor({ state: 'visible' })
@@ -443,7 +443,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     expect(addedRule.numberLeft).toBeCloseTo(rightContextRule.numberLeft, 1)
     expect(addedRule.textLeft).toBeCloseTo(rightContextRule.textLeft, 1)
     // The ignored file has no snapshot; its comparison comes from the copies captured around the write call.
-    await review.getByRole('button', { name: '选择要查看的文件' }).click()
+    await review.getByRole('button', { name: 'Choose the file to review' }).click()
     const selectedAlignment = await page.getByRole('menuitem').filter({ hasText: 'notes.txt' }).evaluate((row) => {
       const center = (element: Element) => {
         const rect = element.getBoundingClientRect()
@@ -462,7 +462,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     await review.locator('[data-review-file="app.local"]').waitFor({ state: 'visible' })
     await expect.poll(() => drawn(review)).toEqual(['add:1+mode=demo'])
     expect(await compareTool.getAttribute('aria-pressed')).toBe('true')
-    expect(await review.getByText('本轮新建的文件').count()).toBe(1)
+    expect(await review.getByText('Created in this turn').count()).toBe(1)
     // A mixed comparison uses the tab's retained split preference.
     await card.getByRole('button', { name: '查看 intro.md 的改动' }).click()
     await review.locator('[data-review-file="intro.md"]').waitFor({ state: 'visible' })
@@ -579,7 +579,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     }
     const floating = page.locator('[data-dockkit-float]').filter({ has: page.locator('[data-changes-review]') })
     await floating.waitFor({ state: 'visible' })
-    const selector = floating.getByRole('button', { name: '选择要查看的文件' })
+    const selector = floating.getByRole('button', { name: 'Choose the file to review' })
     await selector.click()
     const menu = page.getByRole('menu')
     await menu.waitFor({ state: 'visible' })
@@ -744,9 +744,9 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
       } })
     })
     await preview.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await preview.locator('[data-changed-files]').getByRole('button', { name: '在侧边栏查看本轮改动' }).click()
+    await preview.locator('[data-changed-files]').getByRole('button', { name: 'Review this turn’s changes in the sidebar' }).click()
     const review = preview.locator('[data-changes-review]')
-    const selector = review.getByRole('button', { name: '选择要查看的文件' })
+    const selector = review.getByRole('button', { name: 'Choose the file to review' })
     const label = selector.locator('[data-path-label]')
     const layout = await preview.addStyleTag({ content: '[data-sidebar-right-panel] { width: 340px !important; }' })
     const resize = async (width: number) => {

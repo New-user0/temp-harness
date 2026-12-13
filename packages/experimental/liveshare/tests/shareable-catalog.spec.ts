@@ -67,12 +67,12 @@ describe('shareableViewerCatalog', () => {
 
   it('reads the plugin package locale titles', () => {
     const groups = shareableViewerCatalog(registryOf(
-      '@orbit/experimental-client-ui-forge', 'forgePanel/follow',
+      '@orbit/client-locale', 'forgePanel/follow',
     ), byNamespace, readPluginMetadata)
     expect(groups[0]).toMatchObject({
       plugin: 'forgePanel',
-      package: '@orbit/experimental-client-ui-forge',
-      titles: { zh: '变更请求面板', en: 'Change request panel' },
+      package: '@orbit/client-locale',
+      titles: { en: 'locale' },
     })
   })
 
@@ -290,8 +290,8 @@ describe('packageRoot', () => {
   })
 
   it('uses the resolver search paths when none are supplied', () => {
-    expect(packageRoot('@orbit/experimental-client-ui-forge'))
-      .toMatch(/orbit-experimental-client-ui-forge$/u)
+    expect(packageRoot('@orbit/client-locale'))
+      .toMatch(/client-locale$/u)
     expect(packageRoot('fs')).toBeUndefined()
   })
 })
@@ -305,7 +305,7 @@ describe('readTitles', () => {
       'locale/es.json': '{"meta":{"title":42}}',
       'locale/fr.json': '{"meta":{"title":""}}',
     })
-    expect(readTitles(root)).toEqual({ en: 'Mek Git', zh: 'Mek 仓库' })
+    expect(readTitles(root)).toEqual({ en: 'Mek Git' })
   })
 
   it('returns undefined when the package ships no title', () => {

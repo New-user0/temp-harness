@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 /** Page-active capture, selected input routing, and late permissions use real audio ownership. */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
+import { commonZh, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { MicrophonePicker } from '../src/client/MicrophonePicker.tsx'

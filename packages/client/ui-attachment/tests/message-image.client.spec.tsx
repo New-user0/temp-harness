@@ -362,19 +362,19 @@ describe('ImageGallery', () => {
     }, { session })
     const { view, container } = slot
     await waitFor(() => { expect(view.getByAltText('history.png')).toBeTruthy() })
-    expect(view.getByRole('button', { name: 'history.png，点击查看原图' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'history.png, click to view original' })).toBeTruthy()
     expect(container.querySelector('[data-align="end"]')).not.toBeNull()
     expect(loadImage).toHaveBeenCalledWith(attachment)
     fireEvent.contextMenu(view.getByAltText('history.png'), { clientX: 9, clientY: 10 })
     expect(vi.spyOn(runtime.ctx.contextMenus, 'open')).toHaveBeenCalledWith({ kind: 'image', value: { url: 'blob:slot-image', name: 'history.png', mediaType: 'image/png' } }, { x: 9, y: 10 })
-    expect(view.getByRole('button', { name: 'history.png，点击查看原图' }).getAttribute('data-variant')).toBe('single')
+    expect(view.getByRole('button', { name: 'history.png, click to view original' }).getAttribute('data-variant')).toBe('single')
     for (const [compact, thumbnail, variant] of [
       [true, false, 'tile'],
       [false, true, 'thumbnail'],
       [false, false, 'single'],
     ] as const) {
       slot.update({ images: [{ attachment }], loadImage, align: 'end', compact, thumbnail })
-      expect(view.getByRole('button', { name: 'history.png，点击查看原图' }).getAttribute('data-variant')).toBe(variant)
+      expect(view.getByRole('button', { name: 'history.png, click to view original' }).getAttribute('data-variant')).toBe(variant)
       expect(view.getByAltText('history.png').getAttribute('src')).toBe('blob:slot-image')
       expect(container.querySelector('[data-align="end"]')).not.toBeNull()
     }

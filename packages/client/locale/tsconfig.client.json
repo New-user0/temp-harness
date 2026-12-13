@@ -16,13 +16,7 @@
       "path": "../../../vendor/schemastery"
     },
     {
-      "path": "../store"
-    },
-    {
       "path": "../ui-renderer"
-    },
-    {
-      "path": "../ui-primitives"
     },
     {
       "path": "../ui-slots"

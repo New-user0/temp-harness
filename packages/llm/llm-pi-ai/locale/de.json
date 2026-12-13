@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Anpassung des Pi-AI-Modells",
-    "description": "Bereitstellung der Hosted-Modellanpassung über pi-ai für Orbit als designverifizierte Implementierung von orbit-llm-hosted."
-  }
-}

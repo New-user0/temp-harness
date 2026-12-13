@@ -110,7 +110,7 @@ it.each(['png', 'jpg', 'jpeg', 'webp'].flatMap(extension => ['manifest', 'export
   },
 )
 
-it.each(['@local/demo', '@orbit/other'])('keeps nonofficial %s SVGs outside official artwork conventions', (name) => {
+it.each(['@local/demo', '@example/other'])('keeps nonofficial %s SVGs outside official artwork conventions', (name) => {
   manifest({ name, icon: './icon.svg', files: ['icon.svg'] })
   file('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>')
   expect(packageMetaProblems(root)).toEqual([])
@@ -627,10 +627,9 @@ it.each([null, [], false, 1, 'text'])('rejects a non-object English locale docum
 
 it.each([null, false, 1, {}, [], '', '  '])('rejects a malformed display field: %j', (value) => {
   manifest()
-  json('locale/en.json', { meta: { title: 'Plugin', description: 'About it' } })
-  json('locale/zh.json', { meta: { title: value } })
+  json('locale/en.json', { meta: { title: value } })
   const problems = packageMetaProblems(root).join('\n')
-  expect(problems).toContain('zh.json')
+  expect(problems).toContain('en.json')
   expect(problems).toContain('title')
 })
 
@@ -668,8 +667,7 @@ it('reports metadata failures from more than one workspace package', () => {
   json('locale/en.json', { meta: { title: false } })
   dir = join(root, 'packages', 'another', 'second')
   manifest({ name: '@test/second' })
-  json('locale/en.json', { meta: { title: 'Second' } })
-  json('locale/zh.json', { meta: { description: '' } })
+  json('locale/en.json', { meta: { title: 'Second', description: '' } })
   const problems = packageMetaProblems(root).join('\n')
   expect(problems).toContain('@orbit/test-plugin')
   expect(problems).toContain('@test/second')

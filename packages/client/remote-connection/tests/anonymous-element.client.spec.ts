@@ -64,15 +64,11 @@ it('defines and mounts independently of authenticated Client modules, with insta
   expect(vi.getTimerCount()).toBe(0)
 })
 
-it.each([
-  ['zh-CN', '配对此设备', '申请配对'],
-  ['de-DE', 'Pair this device', 'Kopplung anfordern'],
-  ['unknown', 'Pair this device', 'Request to pair'],
-])('selects public copy for browser language %s without the application locale service', (language, title, label) => {
+it.each(['zh-CN', 'de-DE', 'unknown'])('uses English pairing copy for browser language %s', (language) => {
   vi.spyOn(window.navigator, 'language', 'get').mockReturnValue(language)
   const element = mount()
-  expect(element.querySelector('h2')?.textContent).toBe(title)
-  expect(element.querySelector('button')?.textContent).toBe(label)
+  expect(element.querySelector('h2')?.textContent).toBe('Pair this device')
+  expect(element.querySelector('button')?.textContent).toBe('Request to pair')
 })
 
 it('aborts an unfinished creation on removal and reconnects without accepting its late ticket', async () => {

@@ -136,7 +136,7 @@ contextBridge.exposeInMainWorld('orbitDesktop', location.protocol === `${SCHEME}
 
 if (location.protocol === `${SCHEME}:` && location.hostname === 'app') {
   contextBridge.exposeInMainWorld('__ORBIT_HARNESS_LOCALE__', {
-    read: () => ipcRenderer.invoke(DESKTOP_IPC.localeBootstrap),
-    onChange: (locale: string) => { ipcRenderer.send(DESKTOP_IPC.localeChanged, locale) },
+    read: () => Promise.resolve({ languages: ['en-US'], preference: 'en' }),
+    onChange: () => undefined,
   })
 }

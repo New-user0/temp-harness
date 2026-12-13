@@ -8,5 +8,5 @@ export const PLATFORM_IPC = {
   close: 'orbit-platform:close',
 } as const
 
-/** Resolved Platform language; Desktop resolves the system preference before sending it. */
-export type PlatformLocale = 'en_US' | 'zh_CN'
+/** English language identifier used by the embedded Platform bridge. */
+export type PlatformLocale = 'en_US'

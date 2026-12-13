@@ -541,3 +541,4 @@ async function *idleReadingStream(signal: AbortSignal): AsyncGenerator<{ readonl
   signal.throwIfAborted()
   await new Promise<void>((resolve) => { signal.addEventListener('abort', () => { resolve() }, { once: true }) })
 }
+export { commonZh } from './legacy-common.ts'

@@ -91,7 +91,7 @@ const Config = Schema.object({
 })
 
 interface Attempt {
-  locale: 'en_US' | 'zh_CN'
+  locale: 'en_US'
   clientHeaders: Record<string, string>
   view: SignInAttemptView
   controller: AbortController
@@ -258,7 +258,7 @@ export class HostedAccount extends TypertRemoteService {
 
   /**
    * Query unconsumed account notifications in server order without reading profile data.
-   * @param client - identity of the requesting UI for this call; its language selects the server-authored message.
+   * @param client - identity of the requesting UI for this call.
    * @returns notifications with their next query delay, or null if signed out or the grant changed during the query.
    */
   @Remote
@@ -284,7 +284,7 @@ export class HostedAccount extends TypertRemoteService {
   /**
    * Query localized content of a notification, including one already consumed.
    * @param id - notification whose content is requested.
-   * @param client - identity of the requesting UI; its language selects the localized content.
+   * @param client - identity of the requesting UI.
    * @returns content without changing consumption, or null if signed out or the grant changed.
    */
   @Remote
@@ -827,7 +827,9 @@ export class HostedAccount extends TypertRemoteService {
         login_source: attempt.loginSource,
       }, signal, attempt.clientHeaders), { reportInput: true })
       if (!init.success) this.rejectPayload('auth_init', init.error)
-      const authorizeUrl = browserUrl(init.data.authorize_url, this.origin, '/orbit/authorize', this.rewriteBrowserOrigin)
+      const authorize = new URL(browserUrl(init.data.authorize_url, this.origin, '/orbit/authorize', this.rewriteBrowserOrigin))
+      authorize.searchParams.set('locale', attempt.locale)
+      const authorizeUrl = authorize.href
       authorizeId = init.data.authorize_id
       signal.throwIfAborted()
       const now = Date.now()
@@ -850,6 +852,7 @@ export class HostedAccount extends TypertRemoteService {
       }, signal, attempt.clientHeaders), { reportInput: true })
       if (!result.success) this.rejectPayload('auth_exchange', result.error)
       const completionUrl = new URL(browserUrl(result.data.authorized_url, this.origin, '/orbit/authorized', this.rewriteBrowserOrigin))
+      completionUrl.searchParams.set('locale', attempt.locale)
       completionUrl.searchParams.set('login_source', attempt.loginSource)
       attempt.completionUrl = completionUrl.href
       if (Date.now() >= expiresAt) deadline.abort()
@@ -902,13 +905,12 @@ export class HostedAccount extends TypertRemoteService {
   private finishFailedCallback(attempt: Attempt): void {
     if (attempt.loginSource === 'web') {
       const nonce = randomBytes(16).toString('base64url')
-      const message = attempt.locale === 'zh_CN' ? '登录失败，请关闭此标签页并在原页面重试。'
-        : 'Sign-in failed. Close this tab and try again in the original tab.'
+      const message = 'Sign-in failed. Close this tab and try again in the original tab.'
       attempt.callback?.writeHead(200, {
         'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
         'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors 'none'`,
         'referrer-policy': 'no-referrer',
-      }).end(`<!doctype html><html lang="${attempt.locale === 'zh_CN' ? 'zh-CN' : 'en'}"><meta charset="utf-8"><title>${message}</title>`
+      }).end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>${message}</title>`
         + `<body><p>${message}</p><script nonce="${nonce}">window.close()</script></body></html>`)
     } else {
       // Native account subscribers focus the login window; retain the browser’s Platform document.

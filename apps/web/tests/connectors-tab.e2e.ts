@@ -62,9 +62,9 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: ZH_BROWSER_LOCALE, reducedMotion: 'reduce' })
   await page.goto(scaffold.authenticatedUrl)
   await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   const panel = page.locator('[data-plugin-panel]')
-  const tab = panel.getByRole('tab', { name: '连接器', exact: true })
+  const tab = panel.getByRole('tab', { name: 'Connectors', exact: true })
   await tab.waitFor()
   // An installed connector keeps its card on Installed.
   await panel.locator(`[data-plugin-package="${FEISHU}"]`).waitFor()
@@ -72,7 +72,7 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   await tab.click()
   const feishu = panel.locator('[data-connector="feishu"]')
   await feishu.getByRole('button', { name: '打开 飞书', exact: true }).waitFor()
-  const feishuSwitch = (checked: boolean) => feishu.getByRole('switch', { name: '飞书', exact: true, checked })
+  const feishuSwitch = (checked: boolean) => feishu.getByRole('switch', { name: 'Feishu', exact: true, checked })
   await feishuSwitch(true).waitFor()
   await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[data-connectors]', scaffold.workspaceCwd), webSnapshotMode())
   // The switch changes the bundle and leaves the tab open; the row shows the state the Host answers after each change.
@@ -90,7 +90,7 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   }
   await clickDescription(feishu, '在对话中使用飞书文档、消息及其他已授权的功能。')
   await panel.locator(`[data-plugin-detail="${FEISHU}"]`).waitFor()
-  await panel.getByRole('button', { name: '返回插件', exact: true }).click()
+  await panel.getByRole('button', { name: 'Back to plugins', exact: true }).click()
   await feishu.waitFor()
 
   // A connector the profile does not hold opens a page of the tab's own the same way. The page shows the feature
@@ -106,16 +106,16 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   // Install hands the page's dialog the connector at the running ORBIT_HARNESS version; the dialog names it by the tab's title.
   await wecomRow.getByRole('button', { name: '安装 企业微信', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  const enableNow = dialog.getByRole('button', { name: '立即启用', exact: true })
+  const enableNow = dialog.getByRole('button', { name: 'Enable now', exact: true })
   await enableNow.waitFor({ timeout: 20_000 })
-  await dialog.getByText('企业微信', { exact: true }).waitFor()
+  await dialog.getByText('WeCom', { exact: true }).waitFor()
   expect(JSON.parse(await readFile(join(profile, '.added'), 'utf8'))).toContain(`${WECOM}@${version}`)
   await enableNow.click()
   await wecomRow.getByRole('button', { name: '打开 企业微信', exact: true }).waitFor()
-  await wecomRow.getByRole('switch', { name: '企业微信', exact: true, checked: true }).waitFor()
+  await wecomRow.getByRole('switch', { name: 'WeCom', exact: true, checked: true }).waitFor()
 
   // Switching the bundle off removes only the tab: the connectors stay installed and listed.
-  await panel.getByRole('tab', { name: '已安装', exact: true }).click()
+  await panel.getByRole('tab', { name: 'Installed', exact: true }).click()
   await panel.locator(`[data-plugin-package="${BUNDLE}"]`).getByRole('switch').click()
   await tab.waitFor({ state: 'detached' })
   expect(await panel.locator(`[data-plugin-package="${FEISHU}"]`).count()).toBe(1)

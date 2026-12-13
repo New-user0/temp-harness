@@ -1,4 +1,4 @@
-/** Host registration for the browser locale preference. */
+/** Compatibility schema for stored language preferences. */
 import type {} from '@orbit/settings'
 
 import type { Volatile, Context } from '@orbit/cordis'
@@ -15,7 +15,7 @@ export {
 
 /** Runtime preferences projected to the browser. */
 export interface Config {
-  /** Explicit locale; omission follows the browser. */
+  /** Legacy preference ignored by the English client. */
   preference: Volatile<string | undefined>
 }
 
@@ -24,7 +24,7 @@ export const Config = z.object({
   [LOCALE_PREFERENCE_FIELD]: LocaleSettingsFields[LOCALE_PREFERENCE_FIELD].volatile(),
 })
 
-/** Host preferences are consumed through the configuration form projection.
+/** Keep the legacy preference out of generated settings pages.
  * @param ctx Plugin context used for optional settings presentation.
  */
 export function apply(ctx: Context): void {

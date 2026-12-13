@@ -167,8 +167,8 @@ it('sends client identity headers on notification requests without a profile pre
   expect(f.requests.map(request => [
     request.url, request.bundleId, request.platform, request.version, request.locale, request.timezoneOffset,
   ])).toEqual([
-    ['/api/v0/users/notifications/list', '', 'web', '3.0.0', 'zh_CN', '-18000'],
-    ['/api/v0/users/notifications/events', '', 'web', '3.0.0', 'zh_CN', '-18000'],
+    ['/api/v0/users/notifications/list', '', 'web', '3.0.0', 'en_US', '-18000'],
+    ['/api/v0/users/notifications/events', '', 'web', '3.0.0', 'en_US', '-18000'],
   ])
 })
 
@@ -226,7 +226,7 @@ it('reads generic notifications in server order with account and client headers'
       displayUntil: null, title: 'Product news', body: 'New features are available.', actions: [] },
   ] })
   expect(f.requests).toEqual([
-    { method: 'GET', url: '/api/v0/users/notifications/list', token: 'test-account-token', locale: 'zh_CN',
+    { method: 'GET', url: '/api/v0/users/notifications/list', token: 'test-account-token', locale: 'en_US',
       bundleId: '', platform: 'web', version: '1.2.3', timezoneOffset: '28800' },
   ])
 })
@@ -277,9 +277,9 @@ it('keeps action targets and business expiry separate from the display deadline'
 })
 
 it.each([
-  ['zh-CN', 'zh_CN'],
+  ['zh-CN', 'en_US'],
   ['en-US', 'en_US'],
-])('selects %s copy through the locale header and never a language query', async (locale, wireLocale) => {
+])('requests English via the header for client locale %s without a language query', async (locale, wireLocale) => {
   const f = await fixture()
   await f.grant('test-account-token')
   await f.account.getNotifications(clientMetadata(locale))
@@ -402,7 +402,7 @@ it.each(['displayed', 'cta_clicked', 'dismissed'] as const)('reports %s with the
   await f.grant('test-account-token')
   expect(await f.account.reportNotificationEvent(ORDER as AccountNotificationId, event, clientMetadata('zh-CN'))).toBe(true)
   expect(f.requests).toEqual([
-    { method: 'POST', url: '/api/v0/users/notifications/events', token: 'test-account-token', locale: 'zh_CN',
+    { method: 'POST', url: '/api/v0/users/notifications/events', token: 'test-account-token', locale: 'en_US',
       bundleId: '', platform: 'web', version: '1.2.3', timezoneOffset: '28800',
       contentType: 'application/json', body: JSON.stringify({ notification_id: ORDER, type: event }) },
   ])
@@ -556,7 +556,7 @@ it('reads localized content of a consumed notification without listing or acknow
   expect(f.requests.map(request => request.url)).toEqual([
     `/api/v0/users/notifications/content?id=${ORDER}`,
   ])
-  expect(f.requests.at(-1)).toMatchObject({ method: 'GET', token: 'test-account-token', locale: 'zh_CN' })
+  expect(f.requests.at(-1)).toMatchObject({ method: 'GET', token: 'test-account-token', locale: 'en_US' })
 })
 
 it('does not query notification content while signed out', async () => {

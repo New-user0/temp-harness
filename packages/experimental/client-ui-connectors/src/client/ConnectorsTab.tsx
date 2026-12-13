@@ -67,14 +67,13 @@ export type ConnectorsTabProps = PropsRuntime<'plugins.tab'> & PropsRenderSlots<
 export function ConnectorsTab(props: ConnectorsTabProps): ReactNode {
   const { t, install, openPackage, page, openPage, closePage, ensure, retry, setEnabled, version } = props
   const state = props.useConnectors(snapshot => snapshot)
-  const language = props.useLocale(snapshot => snapshot.active)
   useEffect(() => { ensure() }, [ensure])
   const opened = CONNECTORS.find(connector => page === `${CONNECTOR_PAGE}${connector.id}`)
   if (opened !== undefined) {
     return (
       <section className={css.section} data-connectors>
         <ConnectorPage connector={opened} icon={ICONS[opened.id]} status={state.connectors[opened.packageName]}
-          version={version} language={language} t={t} install={install} openPackage={openPackage} />
+          version={version} t={t} install={install} openPackage={openPackage} />
       </section>
     )
   }

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Domain MCP connector",
+    "description": "Retrieve read-only evidence through an approved HTTPS MCP tool."
+  }
+}

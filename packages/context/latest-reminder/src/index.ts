@@ -11,7 +11,7 @@ import z from '@orbit/schemastery'
 import type { PreStepDecision } from '@orbit/agent'
 import { createUserMessage, OrbitError } from '@orbit/llm'
 import type { ContextFormed, UserMessage } from '@orbit/llm'
-import { REMINDER_LANGUAGES, reminderLanguage, renderReminder } from './reminder.ts'
+import { REMINDER_LANGUAGES, renderReminder } from './reminder.ts'
 import type { ReminderLanguage } from './reminder.ts'
 
 declare module '@orbit/llm' {
@@ -34,7 +34,7 @@ export const inject = ['agents']
 
 /** Reminder language and fallback zone. Invalid values fail plugin load. */
 export interface Config {
-  /** Language of the weekday and language segments. Omit to use the Host process language, or English when it has no entry. */
+  /** Language of the weekday and language segments. Defaults to English independently of the Host locale. */
   language?: ReminderLanguage
   /** Zone of the date when the user input reports no browser zone. Omit to use the process zone. */
   timeZone?: string
@@ -71,7 +71,7 @@ function reminderMessage(text: string): UserMessage {
  */
 export function apply(ctx: Context, config: Config): void {
   const host = new Intl.DateTimeFormat().resolvedOptions()
-  const language = config.language ?? reminderLanguage(host.locale)
+  const language = config.language ?? 'en'
   const fallbackTimeZone = config.timeZone ?? host.timeZone
   try {
     renderReminder(0, fallbackTimeZone, language)

@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Leitura em voz alta",
-    "description": "Lê em voz alta as respostas do assistente com a síntese de voz na nuvem da Hosted através de uma conta Hosted ou de uma API Key. A síntese é faturada por carácter.",
-    "detail": "docs/DETAIL.md"
-  }
-}

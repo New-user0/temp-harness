@@ -2,9 +2,8 @@
 /** Click capture preserves draft edits and Session ownership without composer banners. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { bindSnapshotSelector, makeTranslate, RemoteError } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector, makeTranslate, RemoteError } from '@orbit/client-test-runtime'
 import { createSnapshotStore } from '@orbit/client-store'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { SessionId } from '@orbit/session/types'
 import type { SpeechPreparationState, SpeechProviderId, Transcript } from '@orbit/experimental-speech-to-text/types'
 import type { RemoteResult } from '@orbit/typert-protocol'

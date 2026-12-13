@@ -10,7 +10,7 @@ import type { TypertRemoteContribution } from '@orbit/typert-protocol'
 import { ExecHostController } from './controller.ts'
 import { ExecHostOption } from './ExecHostOption.tsx'
 import { ExecHostRow } from './ExecHostRow.tsx'
-import { de, en, es, fr, ja, pt, ru, NS, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 
 /** Services the option needs before it registers. */
 export const inject = ['remote', 'slots', 'locale']
@@ -26,7 +26,7 @@ const ROW_ID = 'exec-host.execution'
  * @param ctx - the browser plugin context, whose `remote.execHostOption` namespace is mounted.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'execHost: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'execHost: dictionaries')
   const controllers = new Map<SessionId, ExecHostController>()
   ctx.effect(() => () => {
     for (const controller of controllers.values()) controller.dispose()

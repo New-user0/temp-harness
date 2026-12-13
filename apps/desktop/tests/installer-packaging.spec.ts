@@ -95,6 +95,7 @@ describe('installer preparation preserves application dependencies', () => {
       expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} Orbit`)
       if (platform === 'win32') {
         expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('Orbit')
+        expect(config.electronLanguages).toEqual(['en-US', 'en'])
         expect(config.nsis.installerLanguages).toEqual(readInstallerLocales().map(locale => locale.id))
       }
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')
@@ -121,7 +122,7 @@ describe('installer preparation preserves application dependencies', () => {
       expect(write).toHaveBeenCalledTimes(platform === 'win32' ? 1 : 0)
       if (platform === 'win32') {
         expect(write).toHaveBeenCalledWith(expect.stringMatching(/installer-ui[\\/]strings\.nsh$/u),
-          expect.stringContaining('LangString INSTALLER_INSTALL ${LANG_JAPANESE}'), 'utf8')
+          expect.stringContaining('LangString INSTALLER_INSTALL ${LANG_ENGLISH}'), 'utf8')
       }
     } finally {
       vi.unstubAllEnvs()

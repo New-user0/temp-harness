@@ -184,18 +184,18 @@ it('withdraws open menu actions and their icon on plugin disposal', async () => 
   expect(zh['menu.addToChat']).toBe('添加到对话')
 })
 
-it('refreshes open labels and failure feedback when the locale changes', async () => {
+it('keeps open labels and failure feedback in English', async () => {
   const b = await bench()
   const menu = await b.menu()
   const unavailable = await b.menu({ sessionId: 'absent' as SessionId })
   expect(menu.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   expect(unavailable.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   b.locale.setLocale('zh')
-  expect(menu.source.getSnapshot()[0]?.label).toBe(zh['menu.addToChat'])
-  expect(unavailable.source.getSnapshot()[0]?.label).toBe(zh['menu.addToChat'])
+  expect(menu.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
+  expect(unavailable.source.getSnapshot()[0]?.label).toBe(en['menu.addToChat'])
   vi.spyOn(b.shell, 'addReferences').mockReturnValue(false)
   menu.select(actionId)
-  expect(b.failed).toHaveBeenCalledWith(zh['menu.addToChatFailed'])
+  expect(b.failed).toHaveBeenCalledWith(en['menu.addToChatFailed'])
   await b.fiber.dispose()
   b.locale.setLocale('en')
   expect(unavailable.source.getSnapshot()).toEqual([])

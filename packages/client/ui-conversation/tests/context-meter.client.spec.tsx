@@ -2,9 +2,9 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import { createDocumentPortal } from '@orbit/client-ui-renderer/src/client/document-portal.tsx'
-import { en as commonEn, zh as commonZh } from '@orbit/client-locale/src/locales/index.ts'
+import { en as commonEn } from '@orbit/client-locale/src/locales/index.ts'
 import { ContextMeter, type ContextMeterProps } from '../src/client/skeleton/ContextMeter.tsx'
 import { contextOccupancy } from '../src/client/context-occupancy.ts'
 import css from '../src/client/skeleton/ContextMeter.module.css'

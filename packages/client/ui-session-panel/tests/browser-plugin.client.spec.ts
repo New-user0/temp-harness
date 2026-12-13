@@ -150,12 +150,12 @@ describe('ui-session-panel browser half', () => {
     const panel = faceOf(ctx, 'conversation.chat.aside', undefined) as SessionPanelInjected
     const roster = panel.hooks.sections
     const first = roster.getSnapshot()
-    expect(first).toEqual([{ id: 'environment', label: '环境', kind: 'slot' }])
+    expect(first).toEqual([{ id: 'environment', label: 'Environment', kind: 'slot' }])
     expect(roster.getSnapshot()).toBe(first)
     const listener = vi.fn()
     const off = roster.subscribe(listener)
     ctx.locale.setLocale('en')
-    expect(listener).toHaveBeenCalled()
+    expect(listener).not.toHaveBeenCalled()
     expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment', kind: 'slot' }])
 
     const jobs = activityFixture('jobs', { order: 300, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Jobs' : '后台任务' })
@@ -175,8 +175,8 @@ describe('ui-session-panel browser half', () => {
     expect(error).toHaveBeenCalledTimes(1)
     ctx.locale.setLocale('zh')
     expect(roster.getSnapshot()).toEqual([
-      { id: 'environment', label: '环境', kind: 'slot' },
-      { id: 'jobs', label: '后台任务', kind: 'activity' },
+      { id: 'environment', label: 'Environment', kind: 'slot' },
+      { id: 'jobs', label: 'Jobs', kind: 'activity' },
     ])
     expect(error).toHaveBeenCalledTimes(1)
     dispose()
@@ -497,9 +497,9 @@ describe('ui-session-panel browser half', () => {
     const shell = activityFixture('shell', { uncounted: true, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Terminal' : '终端' })
     const dispose = ctx.sessionPanelActivities.register(shell.activity)
     const release = toggle.watchIsland(SID)
-    expect(toggle.hooks.island.getSnapshot().get(SID)).toEqual([{ id: 'shell', title: '终端', count: 0 }])
+    expect(toggle.hooks.island.getSnapshot().get(SID)).toEqual([{ id: 'shell', title: 'Terminal', count: 0 }])
     shell.publish(SID, 'running')
-    expect(toggle.hooks.island.getSnapshot().get(SID)).toEqual([{ id: 'shell', title: '终端', count: undefined }])
+    expect(toggle.hooks.island.getSnapshot().get(SID)).toEqual([{ id: 'shell', title: 'Terminal', count: undefined }])
     ctx.locale.setLocale('en')
     await flush()
     expect(toggle.hooks.island.getSnapshot().get(SID)?.map(part => part.title)).toEqual(['Terminal'])

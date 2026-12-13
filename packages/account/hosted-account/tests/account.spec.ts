@@ -331,7 +331,7 @@ it('stores a grant before redirecting, restores account presence, and signs out 
   expect(response.status).toBe(302)
   expect(f.init().login_source).toBe('desktop')
   expect(f.init()).not.toHaveProperty('client_type')
-  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=zh_CN&login_source=desktop`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=en_US&login_source=desktop`)
   expect((await f.account.getState()).status).toBe('credential-stored')
   expect(await readFile(join(f.home, 'credentials.yaml'), 'utf8')).toContain('orbit_mock_test')
   // The Host publishes identity from a separate profile read; the snapshot only reuses it.
@@ -450,10 +450,10 @@ it('maps both returned browser pages to the development origin across the login 
   const f = await fixture(undefined, {}, true)
   f.exchangeResponse({ authorized_url: 'https://unconfigured.invalid/orbit/authorized?result=a%2Fb&locale=zh_CN' })
   await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
-  expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/orbit/authorize?authorize_id=test`)
+  expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/orbit/authorize?authorize_id=test&locale=en_US`)
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.status).toBe(302)
-  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=a%2Fb&locale=zh_CN&login_source=desktop`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=a%2Fb&locale=en_US&login_source=desktop`)
   expect((await f.account.getState()).status).toBe('credential-stored')
 })
 
@@ -469,7 +469,7 @@ it.each([
   await f.wait('waiting-browser')
   const response = await fetch(f.callback(), { redirect: 'manual' })
   expect(response.status).toBe(302)
-  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=a%2Fb&locale=zh_CN&login_source=${client}`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=a%2Fb&locale=en_US&login_source=${client}`)
 })
 
 it('preserves Platform business client_type in the completion URL', async () => {
@@ -478,7 +478,7 @@ it('preserves Platform business client_type in the completion URL', async () => 
   await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
   await f.wait('waiting-browser')
   const response = await fetch(f.callback(), { redirect: 'manual' })
-  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?client_type=ORBIT_HARNESS&login_source=web`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?client_type=ORBIT_HARNESS&locale=en_US&login_source=web`)
 })
 
 it.each([undefined, 'https://other.example/orbit/authorized', '/orbit/authorized'])('rejects an invalid exchange completion URL %s before storing a token', async (authorizedUrl) => {
@@ -518,7 +518,7 @@ it('derives every portal link from the private platform origin', async () => {
   const f = await fixture()
   expect((await f.account.getState()).links).toEqual({ usageUrl: `${f.origin}/usage`, topUpUrl: `${f.origin}/top_up` })
   await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'desktop')
-  expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/orbit/authorize?authorize_id=test`)
+  expect((await f.wait('waiting-browser')).attempt?.authorizeUrl).toBe(`${f.origin}/orbit/authorize?authorize_id=test&locale=en_US`)
 })
 
 async function storeAccount(f: Awaited<ReturnType<typeof fixture>>) {
@@ -745,7 +745,7 @@ it('bounds failed logout retries without restoring the grant or deleting a new l
     .toMatchObject({ kind: 'grant', payload: { token: 'new-account-token' } })
 })
 
-it.each([['en', 'en_US'], ['zh-CN', 'zh_CN']])('passes %s to Platform and keeps the active attempt language', async (locale, platformLocale) => {
+it.each([['en', 'en_US'], ['zh-CN', 'en_US']])('requests English for the entire sign-in attempt with client locale %s', async (locale, platformLocale) => {
   const f = await fixture()
   await f.account.startSignIn(clientMetadata(locale), f.callbackOrigin, 'desktop')
   const first = await f.wait('waiting-browser')
@@ -755,7 +755,7 @@ it.each([['en', 'en_US'], ['zh-CN', 'zh_CN']])('passes %s to Platform and keeps 
   await f.account.cancelSignIn(first.attempt!.id)
   await f.account.startSignIn(clientMetadata('zh'), f.callbackOrigin, 'desktop')
   await f.wait('waiting-browser')
-  expect(f.init().locale).toBe('zh_CN')
+  expect(f.init().locale).toBe('en_US')
 })
 
 it('adds private deployment cookies to every Platform request without exposing them in account state', async () => {
@@ -781,7 +781,7 @@ it('adds private deployment cookies to every Platform request without exposing t
 
 it('rejects reserved, duplicate and malformed deployment headers without disclosing values', () => {
   for (const headers of [
-    { Authorization: 'secret-value' }, { 'X-ORBIT_HARNESS-Auth-Token': 'secret-value' }, { HOST: 'secret-value' }, { 'Content-Length': '5' },
+    { Authorization: 'secret-value' }, { 'X-Orbit-Auth-Token': 'secret-value' }, { HOST: 'secret-value' }, { 'Content-Length': '5' },
     { Cookie: 'secret-value', cookie: 'other' }, { 'bad name': 'secret-value' },
     { Cookie: 'secret-value\r\ninjected: x' },
   ]) {
@@ -823,7 +823,7 @@ it('closes the failed Web authorization tab without redirecting and keeps the sh
   await f.account.startSignIn(clientMetadata(), f.callbackOrigin, 'web')
   await f.wait('waiting-browser')
   const success = await fetch(f.callback(), { redirect: 'manual' })
-  expect(success.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=zh_CN&login_source=web`)
+  expect(success.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=en_US&login_source=web`)
   expect(f.count()).toBe(2)
 })
 
@@ -854,7 +854,7 @@ it('completes login through a local TCP forward using the browser port rather th
   await f.wait('waiting-browser')
   expect(f.init().redirect_uri).toBe(`${forwardedOrigin}/oauth/callback`)
   const response = await fetch(f.callback(), { redirect: 'manual' })
-  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=zh_CN&login_source=web`)
+  expect(response.headers.get('location')).toBe(`${f.origin}/orbit/authorized?result=test&locale=en_US&login_source=web`)
   expect((await f.account.getState()).status).toBe('credential-stored')
 })
 
@@ -1139,8 +1139,8 @@ it('keeps one login attempt on the identity captured by its own initiating call'
   expect(f.receivedHeaders.map(header => [
     header.path, header.bundleId, header.clientPlatform, header.version, header.locale, header.timezoneOffset,
   ])).toEqual([
-    ['/auth-api/v0/orbit/auth_init', '', 'web', '1.0.0', 'zh_CN', '28800'],
-    ['/auth-api/v0/orbit/auth_cancel', '', 'web', '1.0.0', 'zh_CN', '28800'],
+    ['/auth-api/v0/orbit/auth_init', '', 'web', '1.0.0', 'en_US', '28800'],
+    ['/auth-api/v0/orbit/auth_cancel', '', 'web', '1.0.0', 'en_US', '28800'],
     ['/auth-api/v0/orbit/auth_init', '', 'web', '9.9.9', 'en_US', '-18000'],
     ['/auth-api/v0/orbit/auth_exchange', '', 'web', '9.9.9', 'en_US', '-18000'],
   ])
@@ -1157,7 +1157,7 @@ it('derives the client headers independently for profile, balance, and logout ca
     header.path, header.bundleId, header.clientPlatform, header.version, header.locale, header.timezoneOffset,
   ])).toEqual([
     ['/auth-api/v0/users/current', '', 'web', '9.9.9', 'en_US', '-18000'],
-    ['/api/v0/users/get_user_summary', '', 'web', '1.0.0', 'zh_CN', '28800'],
+    ['/api/v0/users/get_user_summary', '', 'web', '1.0.0', 'en_US', '28800'],
     ['/auth-api/v0/users/logout', '', 'web', '2.0.0', 'en_US', '3600'],
   ])
 })
@@ -1345,7 +1345,9 @@ it.each([null, []])('rejects invalid initialization and exchange payload fields:
   await f.wait('waiting-browser')
   const callback = await fetch(f.callback(), { redirect: 'manual' })
   expect(callback.status).toBe(200)
-  expect(await callback.text()).toContain('登录失败')
+  const html = await callback.text()
+  expect(html).toContain('lang="en"')
+  expect(html).toContain('Sign-in failed')
   expect((await f.wait('failed')).status).toBe('signed-out')
 })
 

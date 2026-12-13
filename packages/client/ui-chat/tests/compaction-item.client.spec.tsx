@@ -8,8 +8,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import type { ChatNodeViewProps } from '../src/client/contract/slots.ts'
 import type { CompactionSummaryNode } from '../src/client/contract/snapshot.ts'
 import { CompactionItem } from '../src/client/chat/CompactionItem.tsx'

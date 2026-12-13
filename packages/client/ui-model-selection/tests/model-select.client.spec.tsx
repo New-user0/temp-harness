@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { RemoteError, responsiveHooks, SlotTestRuntime } from '@orbit/client-test-runtime'
+import { commonZh, RemoteError, responsiveHooks, SlotTestRuntime } from '@orbit/client-test-runtime'
 import type { SessionId } from '@orbit/session/types'
 import type { ModelSelection } from '@orbit/api-remotes/client'
 import { createSnapshotStore } from '@orbit/client-store'
@@ -10,7 +10,6 @@ import type { OwnerOf } from '@orbit/client-ui-slots/client'
 import type { ModelDirectoryState } from '../src/client/directory.ts'
 import { ModelSelect } from '../src/client/ModelSelect.tsx'
 import { en, zh } from '../src/client/locales.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { brandString } from '@orbit/brand'
 import { createDocumentPortal } from '@orbit/client-ui-renderer/src/client/document-portal.tsx'
 

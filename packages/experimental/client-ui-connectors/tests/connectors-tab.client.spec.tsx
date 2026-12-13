@@ -122,13 +122,13 @@ it('opens a page of its own for a connector the profile does not hold, with its 
   expect(actions.openPackage).toHaveBeenCalledExactlyOnceWith('@orbit/linear')
 })
 
-it('shows a connector\'s Chinese preview in Chinese and its English preview in every other language', () => {
+it('keeps the English preview after a legacy locale change', () => {
   const { setLanguage } = renderTab({ status: 'ready', connectors: { '@orbit/feishu': 'missing' } }, '1.2.3', 'ja')
   fireEvent.click(within(row('feishu')).getByRole('button', { name: 'Open Feishu' }))
   const preview = screen.getByRole('img', { name: 'Preview of Feishu' })
   expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.svg/)
   setLanguage('zh')
-  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.zh\.svg/)
+  expect(preview.getAttribute('src')).toMatch(/previews\/feishu\.svg/)
 })
 
 it('shows an installed connector\'s switch on or off, switches it without opening its page, and locks it while busy', () => {

@@ -7,9 +7,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import type { PropsRenderSlots } from '@orbit/client-ui-slots/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type {
   ChatConversationViewNode, SteeringMessageNode, UserMessageNode,
 } from '@orbit/client-ui-chat/client'

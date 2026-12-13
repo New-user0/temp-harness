@@ -17,7 +17,7 @@ describe('bundleTitleMap', () => {
     expect(titles.get('@orbit/experimental-client-ui-forge')).toEqual({
       name: '@fixture/forge-bundle',
       core: false,
-      titles: { zh: '变更请求与工作树', en: 'Change requests' },
+      titles: { en: 'Change requests' },
     })
   })
 

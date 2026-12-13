@@ -77,11 +77,11 @@ export async function collectWindowSurface(page: Page, controlProbe?: WindowCont
 /**
  * Read the `meta.description` an experimental bundle's plugin page shows for one locale.
  * @param bundle - Package directory under `packages/experimental`.
- * @param locale - Locale resource name, such as `en` or `zh`.
- * @returns The description text from `locale/<locale>.json`.
+ * @param _locale - Legacy resource choice. The browser reads English package metadata.
+ * @returns The description text from `locale/en.json`.
  */
-export function experimentalBundleDescription(bundle: string, locale: string): string {
-  const resource = JSON.parse(readFileSync(join(REPO_ROOT, 'packages/experimental', bundle, 'locale', `${locale}.json`), 'utf8')) as { meta: { description: string } }
+export function experimentalBundleDescription(bundle: string, _locale: string): string {
+  const resource = JSON.parse(readFileSync(join(REPO_ROOT, 'packages/experimental', bundle, 'locale', 'en.json'), 'utf8')) as { meta: { description: string } }
   return resource.meta.description
 }
 
@@ -134,11 +134,7 @@ export function requireBuilt(name: string): unknown {
   return installationRequire(name)
 }
 
-/**
- * Browser language a page must advertise to boot into the product's Chinese
- * surface: with no stored preference the client derives its initial locale
- * from the browser, and Playwright's default browser asks for English.
- */
+/** Browser preference for regression tests that require English on non-English systems. */
 export const ZH_BROWSER_LOCALE = 'zh-CN'
 
 /** Same-day anchor for seeded event times and the Asia/Shanghai browser clock. */
@@ -208,10 +204,7 @@ export async function pinBrowserClock(page: Page): Promise<void> {
 
 /**
  * Open the standard browser-test page advertising English before client boot.
- * This keeps role locators and goldens deterministic while leaving the Host
- * settings document free to override the provisional browser-derived locale;
- * scenarios asserting the Chinese surface advertise
- * {@link ZH_BROWSER_LOCALE} instead. The context uses Asia/Shanghai to preserve
+ * The context uses Asia/Shanghai to preserve
  * the recorded Web user-source timezone independently of the host timezone.
  * The page {@link startWithSessionPanelHidden | starts with the Session panel hidden} and
  * {@link startWithComposerPresetNoticeDismissed | with the composer preset notice dismissed}.
@@ -360,16 +353,16 @@ export function probeFreePort(): Promise<number> {
 /**
  * Open collapsed mobile navigation before using a sidebar action.
  * @param page - browser page with the mounted sidebar.
- * @param locale - current UI language.
+ * @param _locale - Legacy browser preference.
  */
-export async function revealNavigationDrawer(page: Page, locale: 'en' | 'zh' | 'ja' | 'de'): Promise<void> {
+export async function revealNavigationDrawer(page: Page, _locale: 'en' | 'zh' | 'ja' | 'de'): Promise<void> {
   const drawer = await page.evaluate(() => window.innerWidth < 768
     && !document.documentElement.hasAttribute('data-windows-titlebar'))
   await page.waitForFunction(expected => Boolean(document.querySelector('[data-sidebar-drawer]')) === expected, drawer)
   const closed = page.locator('[data-sidebar-drawer][data-sidebar-collapsed]')
   if (await closed.count() === 0) return
   await page.locator('[data-shell-leading]').getByRole('button', {
-    name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く', de: 'Seitenleiste öffnen' }[locale], exact: true,
+    name: 'Open sidebar', exact: true,
   }).click()
   await closed.waitFor({ state: 'detached' })
 }
@@ -390,8 +383,9 @@ export async function revealNavigationDrawer(page: Page, locale: 'en' | 'zh' | '
  * @param page - the page under test.
  * @param root - host directory the workspace folder is staged in (the scaffold's `workspaceCwd`).
  * @param name - folder name staged and adopted as the workspace.
+ * @param modelAvailable - Require an editable composer when a model is available.
  */
-export async function connectFreshWorkspace(page: Page, root: string, name = 'workspace'): Promise<void> {
+export async function connectFreshWorkspace(page: Page, root: string, name = 'workspace', modelAvailable = true): Promise<void> {
   mkdirSync(join(root, name), { recursive: true })
   await revealNavigationDrawer(page, 'en')
   await page.getByRole('button', { name: 'Add workspace', exact: true }).click()
@@ -404,35 +398,13 @@ export async function connectFreshWorkspace(page: Page, root: string, name = 'wo
   await dialog.getByRole('button', { name: 'Open', exact: true }).click()
   // The pick connected the workspace: the blank session's live composer
   // replaces the locked placeholder and enables.
-  await page.locator('[data-composer-input][contenteditable="true"][data-placeholder="Describe what you want to build, / commands, @ files or sessions"]')
+  const editable = modelAvailable ? '[contenteditable="true"]' : ''
+  await page.locator(`[data-composer-input]${editable}[data-placeholder="Describe what you want to build, / commands, @ files or sessions"]`)
     .waitFor({ timeout: 15_000 })
 }
 
-/**
- * {@link connectFreshWorkspace} over a page that advertises
- * {@link ZH_BROWSER_LOCALE}: the English helper's anchors assume the locale
- * most other scenarios boot, so a scenario that deliberately keeps zh needs
- * the localized picker copy.
- * @param page - the browser page under test.
- * @param root - workspace parent directory.
- * @param name - directory created under `root` and connected.
- * @param modelAvailable - require an editable composer when the selected model is available.
- */
-export async function connectFreshWorkspaceZh(page: Page, root: string, name = 'workspace', modelAvailable = true): Promise<void> {
-  mkdirSync(join(root, name), { recursive: true })
-  await revealNavigationDrawer(page, 'zh')
-  await page.getByRole('button', { name: '添加工作区', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: '选择工作区目录' })
-  await dialog.waitFor({ timeout: 10_000 })
-  await dialog.getByRole('button', { name: '编辑路径' }).click()
-  const pathInput = dialog.getByRole('textbox', { name: '编辑路径' })
-  await pathInput.fill(join(root, name))
-  await pathInput.press('Enter')
-  await dialog.getByRole('button', { name: '打开', exact: true }).click()
-  const editable = modelAvailable ? '[contenteditable="true"]' : ''
-  await page.locator(`[data-composer-input]${editable}[data-placeholder="描述你想要构建的内容, / 调用指令, @ 文件或对话"]`)
-    .waitFor({ timeout: 15_000 })
-}
+/** Existing scenarios with a Chinese browser preference use the same English controls. */
+export const connectFreshWorkspaceZh = connectFreshWorkspace
 
 /**
  * Replace the composer draft through per-key gestures. `fill()` issues
@@ -537,20 +509,23 @@ export function credentialOnboardingStarted(page: Page): Promise<Request> {
  * that follows the pull, such as {@link credentialOnboardingStarted} or the
  * Session that startup navigation opens.
  * @param page - browser page with the mounted sidebar.
- * @param locale - current UI language.
+ * @param locale - Browser preference supplied by the scenario.
  */
 export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Promise<void> {
-  const labels = { en: ['Account menu', 'Settings'], zh: ['账号菜单', '设置'], ja: ['アカウントメニュー', '設定'] } as const
-  const trigger = page.getByRole('button', {
-    name: labels[locale][0], exact: true, includeHidden: true,
-  })
+  const settings = page.getByRole('button', { name: 'Settings', exact: true, includeHidden: true })
+  const account = page.getByRole('button', { name: 'Account menu', exact: true, includeHidden: true })
+  const trigger = settings.or(account).first()
   await trigger.waitFor({ state: 'attached' })
   await revealNavigationDrawer(page, locale)
   if (!await trigger.isVisible()) {
-    await page.getByRole('button', { name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く' }[locale], exact: true }).click()
+    await page.getByRole('button', { name: 'Open sidebar', exact: true }).click()
   }
-  await trigger.click()
-  await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
+  if (await settings.isVisible()) {
+    await settings.click()
+    return
+  }
+  await account.click()
+  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
 }
 
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */
@@ -694,20 +669,20 @@ export async function waitReporting(
   }
 }
 
-const EXPERIMENTAL_PLUGINS_HEAD = '- heading "实验性插件" [level=3]\n- button "更多"\n- list:\n'
+const EXPERIMENTAL_PLUGINS_HEAD = '- heading "Experimental plugins" [level=3]\n- button "More"\n- list:\n'
 const CUA_MAIN_CARD_ARIA = [
   '  - listitem:',
-  '    - button "查看 自动电脑操作": 自动电脑操作',
-  '    - text: 实验性 允许智能体直接操作电脑上的应用程序。',
+  '    - button "View Computer use": Computer use',
+  '    - text: Experimental Allow the agent to directly control applications on your computer.',
   '    - status',
-  '    - switch "启用 自动电脑操作"',
+  '    - switch "Enable Computer use"',
   '',
 ].join('\n')
 
 /**
- * Reconcile the host-dependent Computer Use card at the top of the Chinese Plugins main list so one
+ * Reconcile the host-dependent Computer Use card at the top of the English Plugins main list so one
  * expected file covers both supported (macOS, Windows) and unsupported (Linux) Hosts.
- * @param snapshot - normalized ARIA snapshot of `[data-plugin-panel]` in Chinese.
+ * @param snapshot - normalized ARIA snapshot of `[data-plugin-panel]` in English.
  * @returns the snapshot with the Computer Use card present at position 1.
  */
 export function normalizePluginPanelCuaSnapshot(snapshot: string): string {
@@ -716,7 +691,7 @@ export function normalizePluginPanelCuaSnapshot(snapshot: string): string {
     expect(snapshot).toContain(`${EXPERIMENTAL_PLUGINS_HEAD}${CUA_MAIN_CARD_ARIA}`)
     return snapshot
   }
-  expect(snapshot).not.toContain('自动电脑操作')
+  expect(snapshot).not.toContain('Computer use')
   expect(snapshot).toContain(EXPERIMENTAL_PLUGINS_HEAD)
   return snapshot.replace(EXPERIMENTAL_PLUGINS_HEAD, `${EXPERIMENTAL_PLUGINS_HEAD}${CUA_MAIN_CARD_ARIA}`)
 }

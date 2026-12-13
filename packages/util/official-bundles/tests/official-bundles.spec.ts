@@ -20,7 +20,7 @@ describe('Official catalogs', () => {
       expect(entry.meta.icon).toMatch(/^data:image\/svg\+xml;base64,/)
       for (const text of [entry.meta.title, entry.meta.description]) {
         expect(text.en).toMatch(/\S/)
-        expect(text.zh).toMatch(/\S/)
+        expect(Object.keys(text)).toEqual(['en'])
       }
       expect(entry).not.toHaveProperty('version')
     }

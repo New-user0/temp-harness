@@ -14,7 +14,7 @@ import { ImportToast, type ImportFailureNotice, type ImportToastInjected } from 
 import type {
   HostedChatImportAccount, HostedChatImportAccountSource, HostedChatImportInjected, HostedChatImportOutcome,
 } from './ImportSessions.tsx'
-import { de, en, es, fr, ja, NS, pt, ru, zh } from './locales.ts'
+import { en, NS } from './locales.ts'
 import { importFromAccount, uploadArchive } from './upload.ts'
 import type { UploadAnswer } from './upload.ts'
 
@@ -27,7 +27,7 @@ export const inject = ['remote', 'slots', 'locale', 'sessions']
  * @param ctx - Context injecting the mounted `hostedChatImport` Remote namespace.
  */
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'hosted-chat-import: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'hosted-chat-import: dictionaries')
   const lifetime = new AbortController()
   ctx.effect(() => () => { lifetime.abort() }, 'hosted-chat-import: account source lifetime')
   // The account import needs the Host's account service, which `limits` reports, and this page's account UI,

@@ -1,5 +1,5 @@
 - listitem:
-  - button "Siehe Automatische Autorisierungsüberprüfung": Automatische Autorisierungsüberprüfung
-  - text: "Experimentell Fügt den Zugriffsmodus „Auto review“ hinzu: Vor jedem Tool-Aufruf prüft ein Modell den Aufruf anhand Ihrer Anforderung; zugelassene Aufrufe laufen sofort, abgelehnte Aufrufe warten auf Ihre Genehmigung."
+  - button "View Auto authorization review": Auto authorization review
+  - text: "Experimental Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval."
   - status
-  - switch "Aktivieren Sie Automatische Autorisierungsüberprüfung"
+  - switch "Enable Auto authorization review"

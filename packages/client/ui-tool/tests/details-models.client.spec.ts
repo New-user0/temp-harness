@@ -2,10 +2,9 @@
 /** Detail adapters accept the exact recorded result text and retain safe fallback paths. */
 import { describe, expect, it } from 'vitest'
 import type { ToolResultNode } from '@orbit/client-ui-chat/client'
-import { makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import { en, zh } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { statusLine } from '@orbit/tool-jobs/src/render.ts'
 import { presentation } from '@orbit/tool-session-query/src/presentation.ts'
 import { renderList, renderRead, renderSpawn } from '@orbit/tool-terminal/src/render.ts'

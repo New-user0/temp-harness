@@ -9,5 +9,4 @@ const published = (id: string, path: string): Buffer => readFileSync(new URL(`..
 it.each(CONNECTORS.map(connector => connector.id))('packs the icon and both feature previews of %s byte for byte', (id) => {
   expect(packed(`${id}.svg`).equals(published(id, 'icon.svg'))).toBe(true)
   expect(packed(`previews/${id}.svg`).equals(published(id, 'docs/preview.svg'))).toBe(true)
-  expect(packed(`previews/${id}.zh.svg`).equals(published(id, 'docs/preview.zh.svg'))).toBe(true)
 })

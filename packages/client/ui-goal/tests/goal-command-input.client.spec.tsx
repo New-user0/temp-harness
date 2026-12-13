@@ -9,10 +9,9 @@ import { ConversationNodeAssembler } from '@orbit/client-ui-conversation/client'
 import type {
   ChatConversationViewNode, ChatSnapshot,
 } from '@orbit/client-ui-chat/client'
-import { makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import type { PropsRenderFactories } from '@orbit/client-ui-slots/client'
 import { createUserTextFixture } from '../../ui-conversation/tests/user-text-component-fixture.client.tsx'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { SessionEvent } from '@orbit/session/types'
 import { commandDefinition } from '@orbit/client-ui-chat/src/client/conversation-nodes/command.ts'
 import { chatViewDefinition } from '@orbit/client-ui-chat/src/client/conversation-nodes/chat-snapshot-builder.ts'

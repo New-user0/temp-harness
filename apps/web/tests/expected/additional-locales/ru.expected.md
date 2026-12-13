@@ -1,5 +1,5 @@
 - listitem:
-  - button "Посмотреть Проверка автоматической авторизации": Проверка автоматической авторизации
-  - text: "Экспериментальный Добавляет режим доступа «Auto review»: перед каждым вызовом инструмента модель сверяет вызов с вашей просьбой; разрешённые вызовы выполняются сразу, а отклонённые ждут вашего одобрения."
+  - button "View Auto authorization review": Auto authorization review
+  - text: "Experimental Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval."
   - status
-  - switch "Включить Проверка автоматической авторизации"
+  - switch "Enable Auto authorization review"

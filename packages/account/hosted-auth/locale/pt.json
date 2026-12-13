@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Autenticação de solicitações Hosted",
-    "description": "Escolhe a chave de API ou o login da conta para cada solicitação ao Hosted e fornece os cabeçalhos da solicitação."
-  }
-}

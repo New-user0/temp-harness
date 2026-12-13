@@ -8,11 +8,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createSnapshotStore } from '@orbit/client-store'
-import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import type { PlanProjection } from '@orbit/plan-mode/client'
 import { PlanChip, type PlanChipProps } from '../src/client/PlanModeControl.tsx'
 import css from '../src/client/PlanModeControl.module.css'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { zh } from '../src/client/locales.ts'
 
 afterEach(cleanup)

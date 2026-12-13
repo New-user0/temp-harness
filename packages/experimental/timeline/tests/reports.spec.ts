@@ -338,7 +338,7 @@ describe('background summaries through a real agent loop', () => {
     f.ctx.provide('settings', { describe: () => [{ ns: 'locale', value: { preference: 'ja' } }] } as never)
     await vi.advanceTimersByTimeAsync(60000)
     await f.waitRecords('plugin:timeline/report')
-    expect(f.reports()[0]?.summary.progress).toEqual([languageText.ja.noActivity])
+    expect(f.reports()[0]?.summary.progress).toEqual([languageText.en.noActivity])
     expect(adapter.checks).toHaveLength(0)
   })
   it.each([true, false])(

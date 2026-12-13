@@ -19,7 +19,7 @@ describe('fixed report limits', () => {
   it('falls back to English for an unsupported app locale', () => {
     expect(appLanguage('it-IT')).toBe('en')
   })
-  it('reads the live app language and rejects an enabled standalone installation', async () => {
+  it('uses English for legacy settings and rejects an enabled standalone installation', async () => {
     const f = await setup()
     try {
       await f.plugin.dispose()
@@ -39,7 +39,7 @@ describe('fixed report limits', () => {
       }
       value = { preference: 'zh-CN' }
       const prompt = await f.ctx.systemPrompt.assemble({ agent: f.agent, scope: f.agent })
-      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('简体中文')
+      expect(prompt.sections.find(section => section.name === 'timeline:planning')?.text).toContain('English')
       await integrated.dispose()
       standalone.disabled = false
       await expect(f.ctx.plugin(Timeline, {})).rejects.toThrow('Disable the standalone Timeline')
@@ -85,7 +85,7 @@ describe('fixed report limits', () => {
     expect(() => { Reflect.apply(Config, undefined, [{ language: 'xx' }]) }).toThrow()
     for (const language of outputLanguages) {
       expect(liveConfig(Config({ language })).language).toBe(language)
-      expect(liveConfig(Config({}), () => language).uiLanguage).toBe(language)
+      expect(liveConfig(Config({ language })).uiLanguage).toBe('en')
     }
     expect(liveConfig(Config({ language: 'zh-CN' })).language).toBe('zh-CN')
     expect(liveConfig(Config({ language: 'ui' })).language).toBe('ui')

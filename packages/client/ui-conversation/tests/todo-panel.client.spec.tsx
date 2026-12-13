@@ -6,10 +6,9 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import { createSnapshotStore } from '@orbit/client-store'
 import type { TodoItem } from '@orbit/tool-todo/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { TodoDockProps } from '../src/client/skeleton/TodoPanel.tsx'
 import { TodoDock, TodoPanel, todoDockEntry } from '../src/client/skeleton/TodoPanel.tsx'
 import { NS, zh } from '../src/client/locales.ts'

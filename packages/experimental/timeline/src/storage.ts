@@ -27,7 +27,6 @@ import type { UserEdit, UserEditResult } from './protocol.ts'
 import { measureAll, prioritiesOf } from './tasks.ts'
 import { pendingControl } from './controls.ts'
 import { MAX_ANNOTATIONS } from './policy.ts'
-import type { OutputLanguage } from './policy.ts'
 import { TimelineError } from './error.ts'
 
 function changesUrgentPriority(
@@ -68,7 +67,6 @@ export class TimelineStorage extends Service implements TimelineReader {
     ctx: Context,
     private readonly projection: TimelineReader,
     private readonly config: Config,
-    setBrowserLanguage: (language: OutputLanguage) => void,
   ) {
     super(ctx, 'timeline')
     ctx.effect(() => async () => {
@@ -87,7 +85,8 @@ export class TimelineStorage extends Service implements TimelineReader {
         try {
           signal.throwIfAborted()
           if (method === TIMELINE_LOCALE) {
-            setBrowserLanguage(browserLanguageSchema.parse(payload))
+            // Older clients send locale updates. Validate the request and keep the English interface.
+            browserLanguageSchema.parse(payload)
             return { ok: true, value: null }
           }
           return { ok: true, value: await this.edit(editRequestSchema.parse(payload)) }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 // InputBar behavior over the editor + submit-machine wiring: Enter-send
 // semantics (IME guard, Shift newline, busy Enter policy, Ctrl/Meta steering,
 // repeat suppression), running semantics (input stays free; continuable
@@ -24,7 +24,6 @@ import {
 import { createSnapshotStore } from '@orbit/client-store'
 import type { SessionListState, SessionSnapshot } from '@orbit/api-session-controller/client'
 import type { ContextPressureProjection } from '@orbit/token-meter/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { Context } from '@orbit/cordis'
 import type { SessionId, SessionSeq } from '@orbit/session/types'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'

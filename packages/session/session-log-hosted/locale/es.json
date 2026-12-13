@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Hosted Carga del registro de sesión",
-    "description": "Cuando está habilitado, los registros de sesión se cargan en Hosted con las solicitudes del modelo oficial API."
-  }
-}

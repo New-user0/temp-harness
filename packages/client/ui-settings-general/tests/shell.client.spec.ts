@@ -7,7 +7,8 @@
  */
 import { describe, expect, onTestFinished, vi } from 'vitest'
 import type {} from '@orbit/client-ui-renderer/client'
-import { createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
+import account from '../../ui-settings-account/package.json' with { type: 'json' }
+import { ClientRoster, createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
 import { inject } from '../src/client/index.ts'
 import type { SettingsRootInjected } from '../src/client/shell-contract.ts'
 import { SettingsRoot } from '../src/client/SettingsRoot.tsx'
@@ -16,6 +17,10 @@ import type { DesktopUpdatePresentation } from '../src/types.ts'
 const SELF = '@orbit/client-ui-settings-general'
 const SIDEBAR = '@orbit/client-ui-sidebar'
 const it = createClientTest({ roster: webApp })
+const withAccount = createClientTest({ roster: ClientRoster.of([
+  ...webApp.rows,
+  { name: account.name, inject: account.orbit.client.inject, immediately: false },
+]) })
 const withoutSettingsAccess = createClientTest({ roster: webApp }, { access: action => action !== 'settings/describe' })
 /** The whole roster's first boot pays the cold module transform of every plugin package. */
 const COLD_BOOT_TIMEOUT_MS = 60_000
@@ -41,10 +46,9 @@ const CHILD_NAMES = Object.keys(CHILD_SPECS) as Array<keyof typeof CHILD_SPECS>
 
 /** Sections the signed-out web-app roster registers, in navigation order. */
 const PRODUCT_SECTIONS: readonly string[] = ['general', 'models', 'agent-presets', 'remote-connection']
-/** Onboarding steps the web-app roster registers, in coordinator order; both come from ui-settings-models. */
+/** Onboarding steps the web-app roster registers, in coordinator order. */
 const PRODUCT_ONBOARDING: readonly { id: string; order: number }[] = [
   { id: 'welcome-notice', order: -100 },
-  { id: 'hosted-official', order: 0 },
 ]
 
 describe('ui-settings-general shell', () => {
@@ -113,7 +117,7 @@ describe('ui-settings-general shell', () => {
     off()
   })
 
-  it('shows Account first only while signed in and removes it on sign-out', async ({ start }) => {
+  withAccount('shows Account first only while signed in and removes it on sign-out', async ({ start }) => {
     const c = await start()
     const { sections } = injectedOf(c).hooks
     await c.mock.streams.opened('account/watch', 1)
