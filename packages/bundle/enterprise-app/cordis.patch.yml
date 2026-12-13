@@ -49,6 +49,7 @@
         baseURL: !!js process.env.TACHYON_CHAT_COMPLETION_BASE_URL
         usecaseId: !!js process.env.TACHYON_USECASE_ID
         certPath: !!js process.env.TACHYON_CERT_PATH
+        routes: !!js JSON.parse(process.env.ORBIT_TACHYON_ROUTES || '{}')
         models: !!js JSON.parse(process.env.ORBIT_TACHYON_MODELS || '[]')
 
     - id: llm-mock
