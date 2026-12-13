@@ -22,6 +22,7 @@ describe('orbit SOURCE launcher (node --import tsx/esm)', () => {
       readonly scripts?: Record<string, string>
     }
     expect(rootPackage.scripts?.orbit).toBe('node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts')
+    expect(rootPackage.scripts?.['orbit-harness']).toBe(rootPackage.scripts?.orbit)
   })
 
   it('boots the source entry and requires a profile', async () => {

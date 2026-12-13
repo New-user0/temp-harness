@@ -18,7 +18,7 @@ pnpm orbit-harness web
 
 Open [Orbit](http://127.0.0.1:3180) and go to **Settings → Models → Add model provider**. Choose a provider or a compatible custom API. Save the settings and select a model before sending a message. See [Configure models](docs/user/guide/providers.md) for credentials and custom endpoints.
 
-Use `pnpm orbit-harness web --port 3181` if the default port is busy. Use `pnpm orbit-harness --help` for other profiles.
+Use `pnpm orbit-harness web --port 3181` if the default port is busy. Use `pnpm orbit-harness --help` for other profiles. The shorter `pnpm orbit` command accepts the same arguments.
 
 Office conversion requires a [local engine](packages/document/office-kit/README.md). Set `ORBIT_HARNESS_OFFICE_ENGINE` to its absolute directory before starting Orbit.
 

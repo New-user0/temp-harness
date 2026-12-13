@@ -2,14 +2,17 @@
 
 This directory contains source-vendored copies of the Cordis framework and its foundation libraries. The IM packages derived from Satori live in [`im/`](im/README.md), which keeps its own manifest and modification log. They are copied into this monorepo instead of being depended on via npm, so that the harness fully owns its framework layer (auditable, patchable, pinned).
 
-All vendored packages use the **`@orbit` scope** (`cordis` → `@orbit/cordis`, `@cordisjs/plugin-<x>` → `@orbit/cordis-plugin-<x>`). The manifest table records upstream versions and source commits; each package manifest carries its Harness release version and publication metadata. References to vendored packages use `workspace:~`, so local builds resolve the workspace packages and published ranges permit patch updates within the same minor version. Upstream MIT `LICENSE` files are preserved in each package directory.
+All vendored packages use the **`@orbit` scope** (`cordis` → `@orbit/cordis`, `@cordisjs/plugin-<x>` → `@orbit/cordis-plugin-<x>`). The manifest table records source versions and commits. Each package manifest carries its Orbit release version and publication metadata. References to vendored packages use `workspace:~`, so local builds resolve the workspace packages and published ranges permit patch updates within the same minor version. Each directory retains its own `LICENSE` file.
 
 This file covers the manifest, the local-modification log, and the procedure for **updating** an existing vendored package. To **add a new** one, see the cookbook guide: [docs/cookbook/adding-a-vendored-package.md](../docs/cookbook/adding-a-vendored-package.md).
 
 ## Manifest
 
+For the LibreOffice wrapper, the repository and commit identify Orbit's import of version 0.2.5. The wrapper retains its [MPL-2.0 license](libreoffice-kit/LICENSE) and [notices](libreoffice-kit/NOTICE). The Office engine is supplied separately.
+
 | Directory | npm name | Upstream name | Version | Upstream repo | Commit |
 |---|---|---|---|---|---|
+| `libreoffice-kit/` | `@orbit/libreoffice-kit` | `libreoffice-kit` | 0.2.5 | https://github.com/New-user0/temp-harness (Orbit import) | `969f3d9469d2fb6b2039678b2824bce9956ff9c8` |
 | `cosmokit/` | `@orbit/cosmokit` | `cosmokit` | 1.8.1 | https://github.com/shigma/cosmokit | `02e691c5aa7f37f6e0b1cee7ee8f4a21c2e34507` |
 | `schemastery/` | `@orbit/schemastery` | `schemastery` | 3.18.0 | https://github.com/shigma/schemastery (`packages/core`) | `cf0b7e5481d0e31d10cdc30bc45c09366c332f27` |
 | `cordis/` | `@orbit/cordis` | `cordis` | 4.0.0-rc.12 | https://github.com/cordiverse/cordis (`packages/core`) | `01b396240ce47cf2779c40af9bc445bb748fe112` |

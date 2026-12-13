@@ -131,7 +131,7 @@ SNAPSHOT_WORKFLOW_SCRIPT = (
 ADVANCED_SNAPSHOT_ROOT = Path(__file__).resolve().parent / "snapshots" / "python-sdk-single-exe"
 ADVANCED_SNAPSHOT_DIRECTORY = ADVANCED_SNAPSHOT_ROOT / "advanced"
 ADVANCED_SNAPSHOT_FILENAMES = (
-    "result.json", "orbit-session.v4.jsonl", "session.1.v4.jsonl", "session.2.v4.jsonl",
+    "result.json", "session.v4.jsonl", "session.1.v4.jsonl", "session.2.v4.jsonl",
 )
 MINIMAL_SNAPSHOT_DIRECTORY = (
     Path(__file__).resolve().parent / "snapshots" / "python-sdk-single-exe" / "minimal"
@@ -161,7 +161,7 @@ RESTART_SNAPSHOT_FILENAMES = (
 RECOVERY_SNAPSHOT_DIRECTORY = (
     Path(__file__).resolve().parent / "snapshots" / "python-sdk-single-exe" / "scheduler-recovery"
 )
-RECOVERY_SNAPSHOT_FILENAMES = ("result.json", "requests.json", "orbit-session.v4.jsonl")
+RECOVERY_SNAPSHOT_FILENAMES = ("result.json", "requests.json", "session.v4.jsonl")
 MCP_SERVER_SCRIPT = """\
 import json
 import os
@@ -1933,7 +1933,7 @@ def smoke_sdk_snapshot_mode(
         files = build_snapshot_files(result, logs, child_ids, root)
         compare_snapshot_files(
             files, update_snapshots, ADVANCED_SNAPSHOT_DIRECTORY if mode == "native" else ADVANCED_SNAPSHOT_ROOT / "advanced-ptc",
-            ADVANCED_SNAPSHOT_FILENAMES if mode == "native" else ("result.json", "orbit-session.v4.jsonl"),
+            ADVANCED_SNAPSHOT_FILENAMES if mode == "native" else ("result.json", "session.v4.jsonl"),
             native_writer_output=True,
         )
 
@@ -1948,7 +1948,7 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
         session_id = "v3-resume"
         directory = sessions / "_no-cwd" / session_id
         directory.mkdir(parents=True)
-        source = directory / "orbit-session.v3.jsonl"
+        source = directory / "session.v3.jsonl"
         header = {
             "type": "session", "version": 3, "id": session_id, "createdAt": 1,
             "isSeeded": False, "delegationDepth": 0,
