@@ -435,6 +435,9 @@ importers:
       '@orbit/cua-mcp':
         specifier: workspace:*
         version: link:../../packages/experimental/cua-mcp
+      '@orbit/enterprise-app':
+        specifier: workspace:*
+        version: link:../../packages/bundle/enterprise-app
       '@orbit/experimental-auto-review':
         specifier: workspace:*
         version: link:../../packages/experimental/auto-review
@@ -3258,6 +3261,82 @@ importers:
       '@orbit/working-directory-context':
         specifier: workspace:*
         version: link:../../context/working-directory-context
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+
+  packages/bundle/enterprise-app:
+    dependencies:
+      '@orbit/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@orbit/agent-default-model':
+        specifier: workspace:*
+        version: link:../../core/agent-default-model
+      '@orbit/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@orbit/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
+      '@orbit/command-compact':
+        specifier: workspace:*
+        version: link:../../compaction/command-compact
+      '@orbit/commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@orbit/compaction-basic':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-basic
+      '@orbit/compaction-tool-result-pruner':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-tool-result-pruner
+      '@orbit/cordis-plugin-timer':
+        specifier: workspace:~
+        version: link:../../../vendor/timer
+      '@orbit/headless':
+        specifier: workspace:*
+        version: link:../headless
+      '@orbit/jobs-local':
+        specifier: workspace:*
+        version: link:../../jobs/jobs-local
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/llm-mock':
+        specifier: workspace:*
+        version: link:../../experimental/llm-mock
+      '@orbit/llm-retry':
+        specifier: workspace:*
+        version: link:../../llm/llm-retry
+      '@orbit/session-checkpoint-policy':
+        specifier: workspace:*
+        version: link:../../session/session-checkpoint-policy
+      '@orbit/session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@orbit/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@orbit/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@orbit/session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
+      '@orbit/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@orbit/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
+      '@orbit/tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
     devDependencies:
       '@orbit/cordis':
         specifier: workspace:~
