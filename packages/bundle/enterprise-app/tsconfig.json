@@ -40,6 +40,15 @@
     },
     {
       "path": "../../boot/cmdline"
+    },
+    {
+      "path": "../../session/session-persistence-mongo"
+    },
+    {
+      "path": "../../storage/storage-mongo"
+    },
+    {
+      "path": "../../attachment/blob-mongo"
     }
   ]
 }

@@ -17,9 +17,40 @@
 
     - id: session-persistence-jsonl
       name: '@orbit/session-persistence-jsonl'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO !== '1'
       config:
         root: !!js orbitHomePath('sessions')
         compression: none
+
+    - id: session-persistence-mongo
+      name: '@orbit/session-persistence-mongo'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+      config:
+        database: !!js process.env.ORBIT_MONGO_DATABASE || 'orbit'
+
+    - id: storage
+      name: '@orbit/storage'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+
+    - id: storage-mongo
+      name: '@orbit/storage-mongo'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+
+    - id: storage-domain
+      name: '@orbit/storage-domain'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+      config:
+        backend: mongo
+
+    - id: blob-mongo
+      name: '@orbit/blob-mongo'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+
+    - id: spill-policy
+      name: '@orbit/spill-policy'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+      config:
+        maxInlineTokens: 12500
 
     - id: session-data-persisted
       name: '@orbit/session-data-persisted'

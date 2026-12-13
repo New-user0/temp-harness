@@ -2529,6 +2529,61 @@ importers:
         specifier: workspace:*
         version: link:../../util/home-paths
 
+  packages/attachment/blob-mongo:
+    dependencies:
+      '@orbit/attachment-local':
+        specifier: workspace:*
+        version: link:../attachment-local
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/attachment':
+        specifier: workspace:*
+        version: link:../attachment
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
+      '@orbit/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@orbit/spill':
+        specifier: workspace:*
+        version: link:../../spill/spill
+      '@orbit/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@orbit/tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@22.20.1)
+
   packages/boot/app-boot:
     dependencies:
       '@eslint-community/regexpp':
@@ -3283,6 +3338,9 @@ importers:
       '@orbit/agent-preset-registry':
         specifier: workspace:*
         version: link:../../preset/agent-preset-registry
+      '@orbit/blob-mongo':
+        specifier: workspace:*
+        version: link:../../attachment/blob-mongo
       '@orbit/brand':
         specifier: workspace:*
         version: link:../../util/brand
@@ -3337,12 +3395,27 @@ importers:
       '@orbit/session-persistence-jsonl':
         specifier: workspace:*
         version: link:../../session/session-persistence-jsonl
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
       '@orbit/session-projection':
         specifier: workspace:*
         version: link:../../session/session-projection
       '@orbit/session-store':
         specifier: workspace:*
         version: link:../../core/session-store
+      '@orbit/spill-policy':
+        specifier: workspace:*
+        version: link:../../spill/spill-policy
+      '@orbit/storage':
+        specifier: workspace:*
+        version: link:../../storage/storage
+      '@orbit/storage-domain':
+        specifier: workspace:*
+        version: link:../../storage/storage-domain
+      '@orbit/storage-mongo':
+        specifier: workspace:*
+        version: link:../../storage/storage-mongo
       '@orbit/system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt
@@ -20740,6 +20813,34 @@ importers:
         specifier: workspace:*
         version: link:../../core/session-store
 
+  packages/session/session-persistence-mongo:
+    dependencies:
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-persistence':
+        specifier: workspace:*
+        version: link:../session-persistence
+      '@orbit/session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
+
   packages/session/session-persistence-sqlite:
     dependencies:
       '@orbit/brand':
@@ -22454,6 +22555,22 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@orbit/storage':
+        specifier: workspace:*
+        version: link:../storage
+
+  packages/storage/storage-mongo:
+    dependencies:
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
       '@orbit/storage':
         specifier: workspace:*
         version: link:../storage
@@ -27390,6 +27507,9 @@ packages:
     resolution: {integrity: sha512-qFnltjus6Gk8Lx6J1w2RXmr3YPN22MNT6qD6zjAkaiWIlFIFxWClz0rXHNuJF/KSUyn5YGhkSvXkWDbQHVLFEQ==}
     engines: {node: '>=20'}
 
+  '@mongodb-js/saslprep@1.6.5':
+    resolution: {integrity: sha512-MTNAZgvIvwTvtlrO2kvvdbI2NsGwBsEvBgTOSu8QelLlqbILl5xu7HyketKDgbvfsKFVkCTbAbZrWZKEuJlJsw==}
+
   '@mtcute/core@0.32.8':
     resolution: {integrity: sha512-X/CLzn1ageA8pXsFa5E/AuIq4svba4PYUeoamy9vSU569wvNBjWKMyQ8ehV04DJ2pymyYfYXgh52rsJDWqRNUQ==}
 
@@ -28823,8 +28943,14 @@ packages:
   '@types/web-bluetooth@0.0.21':
     resolution: {integrity: sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==}
 
+  '@types/webidl-conversions@7.0.3':
+    resolution: {integrity: sha512-CiJJvcRtIgzadHCYXw7dqEnMNRjhGZlYK05Mj9OyktqV8uVT8fD2BFOB7S1uwBE3Kj2Z+4UyPmFw/Ixgw/LAlA==}
+
   '@types/whatwg-mimetype@3.0.2':
     resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
+
+  '@types/whatwg-url@13.0.0':
+    resolution: {integrity: sha512-N8WXpbE6Wgri7KUSvrmQcqrMllKZ9uxkYWMt+mCSGwNc0Hsw9VQTW7ApqI4XNrx6/SaM2QQJCzMPDEXE058s+Q==}
 
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
@@ -29567,6 +29693,10 @@ packages:
 
   brotli@1.3.3:
     resolution: {integrity: sha512-oTKjJdShmDuGW94SyyaoQvAjf30dZaHnjJ8uAF+u2/vGJkJbJPJAT1gDiOJP5v1Zb6f9KEyW/1HpuaWIXtGHPg==}
+
+  bson@7.3.4:
+    resolution: {integrity: sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==}
+    engines: {node: '>=20.19.0'}
 
   buffer-crc32@0.2.13:
     resolution: {integrity: sha512-VO9Ht/+p3SN7SKWqcrgEzjGbRSJYTx+Q1pTQC0wrWqHx0vpJraQ6GtHx8tvcg1rlK1byhU5gccxgOgj7B0TDkQ==}
@@ -31596,6 +31726,9 @@ packages:
     resolution: {integrity: sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==}
     engines: {node: '>= 0.8'}
 
+  memory-pager@1.5.0:
+    resolution: {integrity: sha512-ZS4Bp4r/Zoeq6+NLJpP+0Zzm0pR8whtGPf1XExKLJBAczGMnSi3It14OiNCStjQjM6NU1okjQGSxgEZN8eBYKg==}
+
   merge-descriptors@2.0.0:
     resolution: {integrity: sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==}
     engines: {node: '>=18'}
@@ -31779,6 +31912,37 @@ packages:
   modern-tar@0.8.5:
     resolution: {integrity: sha512-snEhs+6G5Tjd4I7tLCDOaoln2RgE0bD19RzEKgvgK2hZ5VKy3MpLhLTZ2fWpXSTg4K2cyPwp+VHATFJhxfnOeA==}
     engines: {node: '>=18.0.0'}
+
+  mongodb-connection-string-url@7.0.3:
+    resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
+    engines: {node: '>=20.19.0'}
+
+  mongodb@7.10.0:
+    resolution: {integrity: sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@aws-sdk/credential-providers': ^3.806.0
+      '@mongodb-js/zstd': ^7.0.0
+      gcp-metadata: ^7.0.1
+      kerberos: ^7.0.0
+      mongodb-client-encryption: ^7.2.0
+      snappy: ^7.3.2
+      socks: ^2.8.6
+    peerDependenciesMeta:
+      '@aws-sdk/credential-providers':
+        optional: true
+      '@mongodb-js/zstd':
+        optional: true
+      gcp-metadata:
+        optional: true
+      kerberos:
+        optional: true
+      mongodb-client-encryption:
+        optional: true
+      snappy:
+        optional: true
+      socks:
+        optional: true
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -32763,6 +32927,9 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
+  sparse-bitfield@3.0.3:
+    resolution: {integrity: sha512-kvzhi7vqKTfkh0PZU+2D2PIllw2ymqJKujUcyPMd9Y75Nv4nPbGJZXNhxsgdQab2BmlDct1YnfQCguEvHr7VsQ==}
+
   spdx-exceptions@2.5.0:
     resolution: {integrity: sha512-PiU42r+xO4UbUS1buo3LPJkjlO7430Xn5SVAhdpzzsPHsjbYVflnnFdATgabnLude+Cqu25p6N+g2lw/PFsa4w==}
 
@@ -33511,6 +33678,10 @@ packages:
 
   whatwg-mimetype@5.0.0:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
+    engines: {node: '>=20'}
+
+  whatwg-url@15.1.0:
+    resolution: {integrity: sha512-2ytDk0kiEj/yu90JOAp44PVPUkO9+jVhyf+SybKlRHSDlvOOZhdPIrr7xTH64l4WixO2cP+wQIcgujkGBPPz6g==}
     engines: {node: '>=20'}
 
   whatwg-url@16.0.1:
@@ -35733,6 +35904,10 @@ snapshots:
       '@modelcontextprotocol/core': 2.2.0
       zod: 4.6.6
 
+  '@mongodb-js/saslprep@1.6.5':
+    dependencies:
+      sparse-bitfield: 3.0.3
+
   '@mtcute/core@0.32.8':
     dependencies:
       '@fuman/io': 0.0.23
@@ -36877,7 +37052,13 @@ snapshots:
 
   '@types/web-bluetooth@0.0.21': {}
 
+  '@types/webidl-conversions@7.0.3': {}
+
   '@types/whatwg-mimetype@3.0.2': {}
+
+  '@types/whatwg-url@13.0.0':
+    dependencies:
+      '@types/webidl-conversions': 7.0.3
 
   '@types/ws@8.18.1':
     dependencies:
@@ -37632,6 +37813,8 @@ snapshots:
   brotli@1.3.3:
     dependencies:
       base64-js: 1.5.1
+
+  bson@7.3.4: {}
 
   buffer-crc32@0.2.13: {}
 
@@ -39997,6 +40180,8 @@ snapshots:
 
   media-typer@1.1.1: {}
 
+  memory-pager@1.5.0: {}
+
   merge-descriptors@2.0.0: {}
 
   mermaid@11.17.2:
@@ -40289,6 +40474,17 @@ snapshots:
       minimist: 1.2.8
 
   modern-tar@0.8.5: {}
+
+  mongodb-connection-string-url@7.0.3:
+    dependencies:
+      '@types/whatwg-url': 13.0.0
+      whatwg-url: 15.1.0
+
+  mongodb@7.10.0:
+    dependencies:
+      '@mongodb-js/saslprep': 1.6.5
+      bson: 7.3.4
+      mongodb-connection-string-url: 7.0.3
 
   mri@1.2.0: {}
 
@@ -41340,6 +41536,10 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
+  sparse-bitfield@3.0.3:
+    dependencies:
+      memory-pager: 1.5.0
+
   spdx-exceptions@2.5.0: {}
 
   spdx-expression-parse@5.0.0:
@@ -42122,6 +42322,11 @@ snapshots:
   whatwg-mimetype@3.0.0: {}
 
   whatwg-mimetype@5.0.0: {}
+
+  whatwg-url@15.1.0:
+    dependencies:
+      tr46: 6.0.0
+      webidl-conversions: 8.0.1
 
   whatwg-url@16.0.1(@noble/hashes@2.4.0):
     dependencies:
