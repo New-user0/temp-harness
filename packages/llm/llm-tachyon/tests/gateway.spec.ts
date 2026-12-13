@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Response } from 'undici'
 import type { fetch } from 'undici'
 import { Config, TachyonAdapter } from '../src/index.ts'
+import { Routes } from '../src/routing.ts'
 import { Gateway } from '../src/gateway.ts'
 import type { GenerateOptions } from '@orbit/llm'
 
@@ -40,14 +41,89 @@ afterEach(async () => {
   await Promise.all(pools.splice(0).map(pool => pool.close()))
 })
 
+const routing = {
+  ...settings,
+  models: [
+    ...settings.models,
+    { id: 'two', contextWindow: 64000, maxTokens: 2048 },
+    { id: 'reader', contextWindow: 32000, maxTokens: 1024, tools: false },
+  ],
+  routes: { primary: ['one', 'two'], review: ['two'], fast: ['reader'], summary: ['two', 'one'] },
+}
+
 describe('Tachyon', () => {
+  it('uses configurable automatic, review and summary chains with a shared safe window', async () => {
+    const routes = new Routes(Config(routing))
+    expect(routes.candidates({ ...question, purpose: 'compaction' }).models.map(m => m.id)).toEqual(['two', 'one'])
+    expect(routes.candidates({ ...question, purpose: 'title' }).models.map(m => m.id)).toEqual(['reader'])
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockImplementation(async () => answer())
+    const adapter = connect(send, Config(routing))
+    expect(await adapter.resolveModel('tachyon', 'auto')).toMatchObject({ context: { contextWindow: 32000 }, defaultMaxTokens: 1024 })
+    expect((await adapter.listModels('tachyon')).map(m => m.id)).toContain('review')
+    const review = await collect(adapter.stream({ ...question, model: 'review' }))
+    expect(review.at(-1)).toMatchObject({ replayState: { response: { tier: 'review', model: 'two' } } })
+    expect(send.mock.calls[1]?.[1]?.body).toContain('"model":"two"')
+  })
+
+  it('handles TAC006 before HTTP classification and cools the failed model for that tier', async () => {
+    const send = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(grant())
+      .mockResolvedValueOnce(new Response('TAC006', { status: 400 }))
+      .mockImplementation(async () => answer())
+    const adapter = connect(send, Config(routing))
+    for (let i = 0; i < 2; i++) {
+      const response = await collect(adapter.stream(question))
+      expect(response.at(-1)).toMatchObject({ replayState: { response: { tier: 'primary', model: 'two' } } })
+    }
+    expect(send).toHaveBeenCalledTimes(4)
+    expect(send.mock.calls[1]?.[1]?.body).toContain('"model":"one"')
+    expect(send.mock.calls[3]?.[1]?.body).toContain('"model":"two"')
+  })
+
+  it('filters incompatible routes and rejects unknown or duplicated destinations during configuration', async () => {
+    const send = vi.fn<typeof fetch>()
+    const adapter = connect(send, Config(routing))
+    await expect(collect(adapter.stream({ ...question, model: 'fast', tools: [
+      { name: 'lookup', description: 'Look up', parameters: {} },
+    ] }))).rejects.toMatchObject({ code: 'MODEL_UNSUPPORTED' })
+    expect(send).not.toHaveBeenCalled()
+    for (const invalid of [['invalid'], ['one', 'one'], []]) {
+      expect(() => connect(send, Config({ ...routing, routes: { primary: invalid } }))).toThrow('approved models')
+    }
+  })
+
+  it('does not switch after partial output, authentication failures, or a safety refusal', async () => {
+    const partial = 'data: {"choices":[{"delta":{"content":"partial"}}]}\\n\\n'
+    for (const response of [
+      new Response('refused', { status: 424 }),
+      new Response('denied', { status: 403 }),
+      new Response(partial, { headers: { 'content-type': 'text/event-stream' } }),
+    ]) {
+      const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(response)
+      await expect(collect(connect(send, Config(routing)).stream(question))).rejects.toThrow()
+      expect(send).toHaveBeenCalledTimes(2)
+    }
+  })
+
+  it('bounds fallback and keeps separate capacity for long work', async () => {
+    const config = Config({ ...routing, maxAttempts: 1, maxConcurrent: 1 })
+    const routes = new Routes(config)
+    const release = routes.reserve('fast')
+    expect(() => routes.reserve('primary')).toThrow('concurrency')
+    routes.reserve('long')()
+    release()
+    routes.reserve('primary')()
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(new Response('', { status: 503 }))
+    await expect(collect(connect(send, config).stream(question))).rejects.toMatchObject({ code: 'SERVER' })
+    expect(send).toHaveBeenCalledTimes(2)
+  })
   it('shares grants across concurrent calls and keeps credentials on their intended origin', async () => {
     const send = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(grant())
       .mockImplementation(async () => answer())
     const adapter = connect(send)
     const results = await Promise.all([question, question].map(q => collect(adapter.stream(q))))
-    expect(results[0]?.at(-1)).toEqual({ type: 'finish', reason: { kind: 'stop' } })
+    expect(results[0]?.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'stop' } })
     expect(send).toHaveBeenCalledTimes(3)
     const [token, first] = send.mock.calls
     expect(token?.[0]).toBe(settings.tokenURL)
@@ -85,7 +161,7 @@ describe('Tachyon', () => {
     }))
     expect(chunks).toContainEqual({ type: 'block-end', index: 0, block: { type: 'tool-call', id: 'A', name: 'lookup', arguments: '{}' } })
     expect(chunks).toContainEqual({ type: 'usage', usage: { inputTokens: 3, outputTokens: 3, cacheReadTokens: 1, totalTokens: 7 } })
-    expect(chunks.at(-1)).toEqual({ type: 'finish', reason: { kind: 'tool-calls' } })
+    expect(chunks.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'tool-calls' } })
   })
 
   it('rejects untrusted endpoint protocols and missing credentials before network activity', async () => {

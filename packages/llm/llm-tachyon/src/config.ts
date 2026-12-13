@@ -2,6 +2,9 @@
 import { LlmError } from '@orbit/llm'
 import z from '@orbit/schemastery'
 
+/** Route aliases accepted by the Orbit model picker. */
+export const tiers = ['primary', 'fast', 'review', 'long', 'summary'] as const
+
 const positive = () => z.number().step(1).min(1).max(2_147_483_647)
 const header = () => z.string().pattern(/^[a-zA-Z][a-zA-Z0-9-]*$/)
 const env = () => z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/)
@@ -22,6 +25,12 @@ export const Config = z.object({
   tokenTimeoutMs: positive().default(10_000),
   refreshMarginMs: positive().default(30_000),
   maxEventChars: positive().default(4_194_304),
+  maxAttempts: positive().default(3),
+  cooldownMs: positive().default(30_000),
+  maxConcurrent: positive().default(8),
+  longMaxConcurrent: positive().default(1),
+  longTimeoutMs: positive().default(600_000),
+  routes: z.dict(z.array(z.string())).default({}),
   models: z.array(z.object({
     id: z.string().required(),
     contextWindow: positive().required(),
@@ -56,9 +65,15 @@ export function validate(config: Config): void {
   const ids = new Set<string>()
   if (!config.models.length) throw new LlmError('Configure at least one Tachyon model.', 'INVALID_CONFIG')
   for (const model of config.models) {
-    if (!model.id.trim() || ids.has(model.id) || model.maxTokens >= model.contextWindow) {
+    if (!model.id.trim() || ['auto', ...tiers].includes(model.id) || ids.has(model.id) || model.maxTokens >= model.contextWindow) {
       throw new LlmError('Tachyon requires unique model IDs and output limits below the context window.', 'INVALID_CONFIG')
     }
     ids.add(model.id)
+  }
+  for (const [tier, chain] of Object.entries(config.routes)) {
+    const known = tiers.some(candidate => candidate === tier)
+    if (!known || !chain.length || new Set(chain).size !== chain.length || chain.some(id => !ids.has(id))) {
+      throw new LlmError('Configure a nonempty list of unique, approved models for ' + tier + '.', 'INVALID_CONFIG')
+    }
   }
 }
