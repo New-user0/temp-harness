@@ -226,7 +226,6 @@ describe('package dependency scope', () => {
       '@orbit/session-store': ['@orbit/session-data'],
     })
     expect(PACKAGE_DEPENDENCY_POLICY.configurationOnlyDevDependencies).toEqual({
-      '@orbit/client-locale': ['@orbit/api-remotes'],
       '@orbit/client-ui-conversation': [
         '@orbit/api-remotes',
         '@orbit/client-ui-workspace',
@@ -299,6 +298,20 @@ describe('package dependency scope', () => {
       ['@f/static', 'client-only'],
       ['@f/host', 'configured-host'],
     ])
+  })
+
+  it('requires the private source portal to share React with the host and install its schema parser', () => {
+    const portal = pkg('@orbit/client-portal', 'packages/client/portal/package.json', {
+      private: true, dependencies: { zod: '^4' }, devDependencies: { react: '^19' }, peerDependencies: { react: '^18 || ^19' },
+    })
+    expect(discoverPackageDependencyScope([portal], policy())).toEqual({ violations: [], selected: [] })
+    const invalid = { ...portal, manifest: { ...portal.manifest, dependencies: { react: '^19' } } }
+    expect(discoverPackageDependencyScope([invalid], policy()).violations).toEqual([
+      expect.stringContaining('react must be a required peer'),
+      expect.stringContaining('zod must be a runtime dependency'),
+    ])
+    const published = { ...portal, manifest: { ...portal.manifest, private: false } }
+    expect(discoverPackageDependencyScope([published], policy()).selected).toEqual([{ ...published, role: 'client-only' }])
   })
 
   it('rejects stale, redundant, overlapping, and unknown configuration', () => {
@@ -889,8 +902,8 @@ describe('face-aware source classification', () => {
     const found = await readPackageDependencyFacts(root, subject, 'client-only', workspace, policy())
 
     expect([...found.bundlePlugins].sort()).toEqual([
-      '@orbit/cordis-plugin-include', '@orbit/agent-preset', '@f/grouped', '@f/included', '@f/included-row',
-      '@f/optional', '@f/preset-child', '@f/registry', '@f/targeted',
+      '@f/grouped', '@f/included', '@f/included-row', '@f/optional', '@f/preset-child', '@f/registry', '@f/targeted',
+      '@orbit/agent-preset', '@orbit/cordis-plugin-include',
     ])
     const expected = expectedPackageDependencies(found)
     expect(expected.get('@f/registry')).toEqual({ section: 'dependencies', origins: ['orbit.bundle.patch', 'packages/g/bundle/src/index.ts'] })
@@ -924,8 +937,6 @@ describe('face-aware source classification', () => {
     ].join('\n')
     const uses = collectRuntimeSourceExportUses('probe.ts', source)
     expect(uses.map(({ specifier, exportName }) => ({ specifier, exportName }))).toEqual([
-      { specifier: '@orbit/lazy-require', exportName: '*' },
-      { specifier: '@orbit/lazy-require', exportName: 'createLazyRequire' },
       { specifier: '@f/dynamic', exportName: '*' },
       { specifier: '@f/effect', exportName: '(side effect)' },
       { specifier: '@f/lazy', exportName: '*' },
@@ -936,6 +947,8 @@ describe('face-aware source classification', () => {
       { specifier: '@f/root', exportName: 'default' },
       { specifier: '@f/root', exportName: 'value' },
       { specifier: '@f/star', exportName: '*' },
+      { specifier: '@orbit/lazy-require', exportName: '*' },
+      { specifier: '@orbit/lazy-require', exportName: 'createLazyRequire' },
     ])
     expect(uses.find(use => use.specifier === '@f/root' && use.exportName === 'value')).toMatchObject({
       line: 1,
@@ -1073,7 +1086,7 @@ describe('dependency sections', () => {
 
   it('does not leak repository configuration into captured dependency facts', () => {
     const manifest: PackageDependencyManifest = {
-      name: '@orbit/client-locale',
+      name: '@orbit/client-ui-theme',
       dependencies: { '@orbit/runtime': 'workspace:*' },
       devDependencies: { [CORDIS]: 'workspace:~', '@orbit/types': 'workspace:*' },
       peerDependencies: { [CORDIS]: 'workspace:~' },

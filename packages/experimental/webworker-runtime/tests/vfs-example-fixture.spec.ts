@@ -6,14 +6,12 @@ import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@orbi
 import { MemorySessionDataService, replaySessionFixture } from '@orbit/agent-loop-testkit'
 import { scheduleDomain } from '@orbit/schedule'
 import { createSessionFormatCatalogWithChildren } from '@orbit/session-format-catalog'
-import {
-  generationLogFilename,
-  scanLog,
-} from '@orbit/session-persistence-jsonl/src/format.ts'
+import { scanLog } from '@orbit/session-persistence-jsonl/src/format.ts'
 import { foldSubagentDescriptor } from '@orbit/subagent'
 import { projectionCacheDomainSpec } from '@orbit/session-projection-cache'
 import {
   buildVfsExampleFiles,
+  VFS_EXAMPLE_LOG_FILENAME,
   VFS_EXAMPLE_OLDEST_MESSAGE,
   VFS_EXAMPLE_QUOTES_PROMPT,
   VFS_EXAMPLE_QUOTES_TITLE,
@@ -44,7 +42,7 @@ function filesUnder(root: string): string[] {
 }
 
 function readSession(id: string): ReturnType<typeof scanLog> {
-  const path = `home/sessions/--orbit-workspace--/${id}/${generationLogFilename(SESSION_FORMAT_VERSION, 'none')}`
+  const path = `home/sessions/--orbit-workspace--/${id}/${VFS_EXAMPLE_LOG_FILENAME}`
   const generated = buildVfsExampleFiles().get(path)
   if (generated === undefined) throw new Error(`missing generated VFS example Session ${path}`)
   return scanLog(Buffer.from(generated))
@@ -71,7 +69,7 @@ function textOf(event: SessionEvent): string {
 describe('WebWorker preview VFS example', () => {
   it('keeps current Sessions byte-identical and historical child inputs restorable beside their predecessors', () => {
     const expected = buildVfsExampleFiles()
-    const currentName = generationLogFilename(SESSION_FORMAT_VERSION, 'none')
+    const currentName = VFS_EXAMPLE_LOG_FILENAME
     const main = `home/sessions/--orbit-workspace--/${VFS_EXAMPLE_SESSION_IDS.main}/`
     // The showcase and the root samples ship their current generation; only the children keep a
     // released v3 predecessor that the packer upgrades at build time.

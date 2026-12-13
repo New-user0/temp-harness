@@ -10,6 +10,9 @@
     "./style.css": "./src/style.css",
     "./package.json": "./package.json"
   },
+  "files": [
+    "src"
+  ],
   "dependencies": {
     "zod": "4.6.6"
   },

@@ -88,6 +88,8 @@ Every package lives in exactly one group; new packages join existing groups, and
 <a id="release-expectations"></a>
 ## Release expectations
 
+Public and private Orbit packages share the workspace version. Vendored and native packages use independent versions within the same npm scope. [Workspace constraints](../scripts/check-workspace-constraints.ts) enforce the release and dependency rules.
+
 Product groups have maintained product roles, while their public APIs remain pre-stable. [Experimental status](experimental/README.md#status) is independent of publication, installation, and optional delivery. Nonexperimental runtime packages must have product use or an explicit [package classification](../scripts/product-package-policy.ts); SDK, build, test, and declaration infrastructure have separate classifications.
 
 -----

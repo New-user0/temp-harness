@@ -1,4 +1,5 @@
 /** Portal entry point. The identity token stays in this process. */
+import { OrbitError } from '@orbit/error'
 import { fork } from 'node:child_process'
 import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
@@ -24,21 +25,21 @@ interface Settings extends IdentityConfig {
 
 function count(value: string | undefined, fallback: number): number {
   const n = value === undefined ? fallback : Number(value)
-  if (!Number.isSafeInteger(n) || n <= 0 || n > 2147483647) throw new Error('Invalid portal limit')
+  if (!Number.isSafeInteger(n) || n <= 0 || n > 2147483647) throw new OrbitError('Invalid portal limit', 'PORTAL_CONFIG')
   return n
 }
 
 function settings(host: string, port: number): Settings {
   const env = process.env
   const demo = env.ORBIT_ENTERPRISE_DEMO === '1'
-  if (demo && host !== '127.0.0.1') throw new Error('Demo requires a loopback listener')
+  if (demo && host !== '127.0.0.1') throw new OrbitError('Demo requires a loopback listener', 'PORTAL_CONFIG')
   const origin = env.ORBIT_PORTAL_ORIGIN ?? (demo ? 'http://127.0.0.1:' + String(port) : '')
   const userinfoURL = env.ORBIT_PING_USERINFO_URL ?? ''
   const url = new URL(origin)
   if (url.origin !== origin || (!demo && (url.protocol !== 'https:' || new URL(userinfoURL).protocol !== 'https:'))) {
-    throw new Error('Configure an exact HTTPS portal origin and HTTPS identity endpoint')
+    throw new OrbitError('Configure an exact HTTPS portal origin and HTTPS identity endpoint', 'PORTAL_CONFIG')
   }
-  if (demo && !['127.0.0.1', 'localhost'].includes(url.hostname)) throw new Error('Demo requires a loopback portal')
+  if (demo && !['127.0.0.1', 'localhost'].includes(url.hostname)) throw new OrbitError('Demo requires a loopback portal', 'PORTAL_CONFIG')
   return {
     origin, demo, userinfoURL, scope: env.ORBIT_PING_SCOPE ?? 'openid',
     limit: count(env.ORBIT_MAX_CONNECTIONS, 16),
@@ -53,12 +54,12 @@ function parseToken(raw: string): string {
   const data: unknown = JSON.parse(raw)
   if (data && typeof data === 'object' && 'type' in data && data.type === 'auth'
     && 'token' in data && typeof data.token === 'string') return data.token
-  throw new Error('Expected portal authorization')
+  throw new OrbitError('Expected portal authorization', 'PORTAL_AUTH_REQUIRED')
 }
 
 function worker(key: string) {
   const entry = process.argv[1]
-  if (!entry) throw new Error('Missing application entry point')
+  if (!entry) throw new OrbitError('Missing application entry point', 'PORTAL_ENTRY')
   const home = resolve(process.env.ORBIT_HARNESS_HOME ?? join(homedir(), '.orbit-harness'))
   return fork(entry, ['--profile', 'enterprise-session'], {
     env: {
@@ -88,7 +89,7 @@ function connect(socket: WebSocket, config: Settings): Promise<void> {
     child = runtime
     const verify = async (): Promise<void> => {
       const current = await authenticate(config, token, signal)
-      if (current.key !== identity.key) throw new Error('Identity changed')
+      if (current.key !== identity.key) throw new OrbitError('Identity changed', 'PORTAL_IDENTITY_CHANGED')
       if (!signal.aborted) schedule()
     }
     function schedule(): void {

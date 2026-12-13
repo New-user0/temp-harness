@@ -192,9 +192,17 @@ jobs:
       # suites (webworker-packer image-loadable, webworker-runtime
       # transform-corpus, client ui-trajectory client-bundle) self-skip on
       # unbuilt checkouts.
+      - name: Start isolated MongoDB replica set
+        id: mongo
+        shell: pwsh
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs start
       - name: Run Windows coverage shard
         shell: pwsh
         run: pnpm run check:ci:coverage-shard
+      - name: Stop isolated MongoDB replica set
+        if: always() && steps.mongo.outcome == 'success'
+        shell: pwsh
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop
       - name: Upload coverage shard blobs
         uses: actions/upload-artifact@v7.0.1
         with:

@@ -21,7 +21,7 @@
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
-    "locale/en.json",
+    "locale/*.json",
     "lib/index.js",
     "cordis.patch.yml",
     "lib/types/**/*.d.ts",
@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@orbit/cmdline": "workspace:*",
+    "@orbit/error": "workspace:*",
     "commander": "^15.0.0",
     "ws": "8.21.3"
   },

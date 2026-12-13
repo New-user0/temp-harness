@@ -1,8 +1,15 @@
 /** Read-only, per-request access to approved domain sources. */
 import type { Agent } from '@orbit/agent'
+import type {} from '@orbit/cordis'
 import { OrbitError } from '@orbit/llm'
 import { z } from 'zod'
 import { link, rank, timestamp } from './evidence.ts'
+
+declare module '@orbit/cordis' {
+  interface Context {
+    domainSources: DomainSources
+  }
+}
 
 /** The only targets that a model can select for investigation. */
 export const sources = ['neo4j', 'confluence', 'github', 'autosys', 'jira', 'erwin', 'gcp', 'mongodb-dda'] as const

@@ -1,4 +1,5 @@
 /** Portal identity is established by the enterprise identity service. */
+import { OrbitError } from '@orbit/error'
 import { createHash } from 'node:crypto'
 
 /** Verified user identity. The storage key never contains an account name. */
@@ -26,14 +27,14 @@ export interface IdentityConfig {
 export async function authenticate(
   config: IdentityConfig, token: string, signal: AbortSignal, request = fetch,
 ): Promise<Identity> {
-  if (!token || token.length > 16384 || /\s/u.test(token)) throw new Error('invalid credential')
+  if (!token || token.length > 16384 || /\s/u.test(token)) throw new OrbitError('invalid credential', 'PORTAL_AUTH_INVALID')
   let claims: unknown
   if (config.demo) {
-    if (!['demo-one', 'demo-two'].includes(token)) throw new Error('invalid demo credential')
+    if (!['demo-one', 'demo-two'].includes(token)) throw new OrbitError('invalid demo credential', 'PORTAL_AUTH_INVALID')
     claims = { cssamaccountname: token }
   } else {
     const url = new URL(config.userinfoURL)
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('invalid identity endpoint')
+    if (url.protocol !== 'https:' || url.username || url.password) throw new OrbitError('invalid identity endpoint', 'PORTAL_CONFIG')
     const response = await request(url, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
@@ -43,12 +44,12 @@ export async function authenticate(
     })
     if (!response.ok) {
       await response.body?.cancel()
-      throw new Error('verification failed')
+      throw new OrbitError('verification failed', 'PORTAL_AUTH_FAILED')
     }
     claims = await response.json()
   }
   if (!claims || typeof claims !== 'object' || !('cssamaccountname' in claims)
-    || typeof claims.cssamaccountname !== 'string' || !claims.cssamaccountname.trim()) throw new Error('missing identity')
+    || typeof claims.cssamaccountname !== 'string' || !claims.cssamaccountname.trim()) throw new OrbitError('missing identity', 'PORTAL_IDENTITY_MISSING')
   const account = claims.cssamaccountname.trim()
   const display = 'csdisplayname' in claims && typeof claims.csdisplayname === 'string' ? claims.csdisplayname : account
   const issuer = config.demo ? 'demo' : config.userinfoURL

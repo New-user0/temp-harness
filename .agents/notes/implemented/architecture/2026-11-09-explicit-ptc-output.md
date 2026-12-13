@@ -36,6 +36,6 @@ Nested tool dispatches retain their complete rendered content in the Session log
 
 ## Consequences
 
-Programs explicitly choose the output needed for the next model request, including image comparisons and selected nested results. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.1/ptc-inspect-output/guide.md) owns caller migration. Acquiring an image still performs storage and processing work; selection controls its presentation to the model.
+Programs explicitly choose the output needed for the next model request, including image comparisons and selected nested results. The `v0.2.2-rc.1/ptc-inspect-output` upgrade guide owns caller migration. Acquiring an image still performs storage and processing work; selection controls its presentation to the model.
 
 The runtime owns process-local image identity and output ordering; the PTC tool registry owns attachment projection and durable result content. Text and image-reference metadata share the outer output budget. Runtime teardown releases retained image identities, while stored attachments follow the attachment store's lifetime.

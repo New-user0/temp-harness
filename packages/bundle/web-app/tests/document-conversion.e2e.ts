@@ -10,7 +10,11 @@ import { loadOverlayPatches } from '@orbit/app-boot'
 import { brandString } from '@orbit/brand'
 import type { OfficeSourceKey, OfficeKitRequest } from '@orbit/office-kit/types'
 import * as LibreOfficeProvider from '@orbit/office-kit'
-import { expect, it, onTestFinished } from 'vitest'
+import type { Converter, ConverterOptions } from '@orbit/libreoffice-kit'
+import { expect, it, onTestFinished, vi } from 'vitest'
+
+const createConverter = vi.hoisted(() => vi.fn<(options?: ConverterOptions) => Promise<Converter>>())
+vi.mock('@orbit/libreoffice-kit', () => ({ createConverter }))
 
 it('loads one shared conversion row and retains caller-owned PDFs after disposal', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'orbit-conversion-loader-'))
@@ -35,13 +39,15 @@ it('loads one shared conversion row and retains caller-owned PDFs after disposal
   await ctx.plugin(Loader)
   ctx.loader.builtins.include = Include
   // The Loader resolves the same source-plane module namespace as the test.
+  const unexpected = (): never => { throw new Error('Unexpected module loader operation') }
   ctx.loader.internal = {
-    version: 'v2',
+    version: 'v2', loadCache: new Map(),
+    register: unexpected, getOrCreateModuleJob: unexpected, resolveSync: unexpected, load: unexpected,
     async import(specifier: string) {
       if (specifier !== '@orbit/office-kit') throw new Error(`Unexpected plugin: ${specifier}`)
       return LibreOfficeProvider
     },
-  } as unknown as NonNullable<typeof ctx.loader.internal>
+  }
   await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(configPath).href } })
   await ctx.loader.await()
   const entry = [...ctx.loader.entries()].find(candidate => candidate.options.id === 'office-kit')!
@@ -49,6 +55,14 @@ it('loads one shared conversion row and retains caller-owned PDFs after disposal
   expect(ctx.get('workspaceFiles')).toBeUndefined()
   expect(ctx.get('skills')).toBeUndefined()
   const bytes = await readFile(new URL('./fixtures/document-conversion.docx', import.meta.url))
+  const render = vi.fn<Converter['render']>(async ({ inputPath, outputPath }) => {
+    expect(await readFile(inputPath)).toEqual(bytes)
+    await writeFile(outputPath, '%PDF-1.7\nConversion fixture\n%%EOF\n')
+    return { backend: 'native', missingFonts: ['Fixture Serif'] }
+  })
+  const dispose = vi.fn<Converter['dispose']>().mockResolvedValue(undefined)
+  const unused = (): never => { throw new Error('Unexpected converter operation') }
+  createConverter.mockResolvedValue({ backend: 'native', render, dispose, renderImages: unused, convert: unused, recalculate: unused })
   let reads = 0
   const request = (key: string): OfficeKitRequest => ({
     extension: 'docx', priority: 'foreground',
@@ -74,9 +88,11 @@ it('loads one shared conversion row and retains caller-owned PDFs after disposal
   first.missingFonts.push('caller-owned')
   const cached = await provider.convert(request('first'))
   expect(reads).toBe(2)
+  expect(render).toHaveBeenCalledTimes(1)
   expect(cached.pdf).toEqual(second.pdf)
   expect(cached.missingFonts).toEqual(second.missingFonts)
   await ctx.fiber.dispose()
+  expect(dispose).toHaveBeenCalledTimes(1)
   expect(Buffer.from(cached.pdf).subarray(0, 5).toString()).toBe('%PDF-')
   await expect(provider.convert(request('first'))).rejects.toMatchObject({ code: 'unavailable' })
 })

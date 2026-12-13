@@ -86,7 +86,7 @@ it.skipIf(process.platform === 'win32')('keeps npm tarball bytes when reusing a 
     expect(result.isCanceled).toBe(false)
     expect(result.signal).toBeUndefined()
     expect(result.exitCode, result.stderr).toBe(0)
-    const tarball = join(output, 'hosted-ai-orbit-cua-macos-1.0.0.tgz')
+    const tarball = join(output, 'orbit-cua-macos-1.0.0.tgz')
     await verifyCuaHelperTarball(tarball, identity)
     return readFileSync(tarball)
   }
@@ -125,10 +125,16 @@ it('keeps company signing outside pull-request release rehearsals', () => {
   expect(workflow).toContain('workflow_call:')
   expect(workflow).not.toContain('pull_request:')
   expect(workflow).toContain('orbit-mac-package-trial')
-  const release = readFileSync(resolve('.github/workflows/release-publish.yml'), 'utf8')
-  expect(release).toContain('needs: [cua-helper-macos, cua-helper-windows]')
-  expect(release).toContain('scripts/cua-helper/stage.ts --from dist/cua-helper/extracted')
-  expect(readFileSync(resolve('.github/workflows/release.yml'), 'utf8')).not.toContain('cua-helper-package-macos.yml')
+  for (const name of ['macos-package.yml', 'macos-intel-package.yml']) {
+    const desktop = readFileSync(resolve('.github/workflows', name), 'utf8')
+    expect(desktop).toContain('workflow_dispatch:')
+    expect(desktop).not.toContain('pull_request:')
+    const build = desktop.indexOf('scripts/cua-helper/package.ts --out dist/cua-helper')
+    const stage = desktop.indexOf('scripts/cua-helper/stage.ts --from dist/cua-helper/extracted')
+    expect(build).toBeGreaterThan(0)
+    expect(stage).toBeGreaterThan(build)
+    expect(stage).toBeLessThan(desktop.indexOf('Build signed installers'))
+  }
 })
 
 it.skipIf(process.platform === 'win32')('retains the original build commit and version when consuming identical helper sources', () => {

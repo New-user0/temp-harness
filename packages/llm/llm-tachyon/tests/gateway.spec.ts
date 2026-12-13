@@ -1,17 +1,19 @@
 /** Wire tests for application credentials and normalized Orbit streaming. */
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Response } from 'undici'
 import type { fetch } from 'undici'
-import { Config, TachyonAdapter } from '../src/index.ts'
+import { Context } from '@orbit/cordis'
+import { createLaunchEnvironmentSnapshot } from '@orbit/launch-environment'
+import LlmRuntime from '@orbit/llm'
+import * as Tachyon from '../src/index.ts'
+import { Config } from '../src/index.ts'
+import { TachyonAdapter } from '../src/adapter.ts'
+import { resolveConfig } from '../src/config.ts'
 import { Routes } from '../src/routing.ts'
 import { Gateway } from '../src/gateway.ts'
 import type { GenerateOptions } from '@orbit/llm'
-
-async function collect<T>(stream: AsyncIterable<T>): Promise<T[]> {
-  const chunks = []
-  for await (const chunk of stream) chunks.push(chunk)
-  return chunks
-}
+import { collect } from './chunks.ts'
 
 const settings = {
   baseURL: 'https://tachyon.example/v1',
@@ -26,7 +28,8 @@ const question: GenerateOptions = {
 const grant = () => Response.json({ access_token: 'temporary', expires_in: '300' })
 const answer = () => Response.json({ choices: [{ message: { content: 'hi' }, finish_reason: 'stop' }] })
 const pools: Gateway[] = []
-function connect(transport: typeof fetch, config = Config(settings)): TachyonAdapter {
+function connect(transport: typeof fetch, options = Config(settings)): TachyonAdapter {
+  const config = resolveConfig(options, createLaunchEnvironmentSnapshot([]))
   const gateway = new Gateway(config, transport)
   pools.push(gateway)
   return new TachyonAdapter(config, gateway)
@@ -52,6 +55,173 @@ const routing = {
 }
 
 describe('Tachyon', () => {
+  it('registers a single provider-owned attempt policy and releases the gateway on plugin disposal', async () => {
+    const ctx = new Context()
+    const closed = vi.spyOn(Gateway.prototype, 'close')
+    try {
+      await ctx.plugin(LlmRuntime)
+      await ctx.plugin(Tachyon, settings)
+      expect(ctx.llm.providerRetryPolicy('tachyon')).toMatchObject({ mode: 'normal', maxRetries: 0 })
+    } finally {
+      await ctx.fiber.dispose()
+      expect(closed).toHaveBeenCalledOnce()
+      closed.mockRestore()
+    }
+  })
+
+  it.each([
+    { apiKeyHeader: 'HOST' }, { usecaseHeader: 'X-API-KEY' }, { usecaseId: ' ' },
+    { models: [] }, { models: [...settings.models, ...settings.models] },
+    { models: [{ id: 'auto', contextWindow: 5000, maxTokens: 1000 }] },
+    { models: [{ id: 'too-large', contextWindow: 5000, maxTokens: 5000 }] },
+  ])('rejects invalid headers, use cases and model budgets at mount time', (overrides) => {
+    expect(() => connect(vi.fn<typeof fetch>(), Config({ ...settings, ...overrides })))
+      .toThrow(expect.objectContaining({ code: 'INVALID_CONFIG' }))
+  })
+
+  it('rejects unknown model selections and prevents dispatch to an entirely cooling route', () => {
+    expect(() => new Routes(Config({ ...settings, routes: { primary: ['missing'] } }))).toThrow('unconfigured model')
+    const routes = new Routes(Config(settings))
+    expect(() => routes.capacity('missing')).toThrow(expect.objectContaining({ code: 'UNKNOWN_MODEL' }))
+    routes.cool('primary', 'one')
+    expect(() => routes.candidates(question)).toThrow('cooling down')
+  })
+
+  it.each([
+    [408, '', 'TIMEOUT'], [400, 'context_length_exceeded', 'CONTEXT_WINDOW_EXCEEDED'],
+    [404, 'not found', 'HTTP_404'], [409, 'TAC012', 'CONTENT_REFUSED'],
+  ] as const)('classifies HTTP %i and redacts the original error body', async (status, text, code) => {
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(new Response(text, { status }))
+    await expect(collect(connect(send).stream(question))).rejects.toMatchObject({
+      code, message: `Tachyon rejected the request (HTTP ${status}).`,
+    })
+  })
+
+  it.each([
+    ['3', 3000], ['Tue, 02 Jan 2024 00:00:04 GMT', 4000], ['bad', undefined], ['', undefined],
+  ] as const)('accepts positive Retry-After delays only (%s)', async (header, expected) => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2024-01-02T00:00:00Z'))
+    try {
+      const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(new Response('limited', {
+        status: 429, headers: header ? { 'retry-after': header } : {},
+      }))
+      const result = collect(connect(send).stream(question))
+      await expect(result).rejects.toMatchObject({ code: 'RATE_LIMIT' })
+      if (expected === undefined) await expect(result).rejects.not.toHaveProperty('failure.providerRetryAfterMs')
+      else await expect(result).rejects.toHaveProperty('failure.providerRetryAfterMs', expected)
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
+  it('supports form-based grants and does not cache a token with no lifetime', async () => {
+    const send = vi.fn<typeof fetch>().mockImplementation(async url =>
+      url === settings.tokenURL ? Response.json({ access_token: 'once' }) : answer())
+    const adapter = connect(send, Config({ ...settings, tokenAuth: 'body' }))
+    await collect(adapter.stream(question))
+    await collect(adapter.stream(question))
+    const grants = send.mock.calls.filter(([url]) => url === settings.tokenURL)
+    expect(grants).toHaveLength(2)
+    expect(grants[0]?.[1]?.headers).not.toHaveProperty('authorization')
+    expect(grants[0]?.[1]?.body).toBe('grant_type=client_credentials&client_id=client&client_secret=secret-for-test')
+  })
+
+  it.each([
+    ['refusal', async () => new Response('private', { status: 403 })],
+    ['invalid grant', async () => Response.json({ access_token: 'not valid' })],
+    ['network failure', async () => { throw new Error('private') }],
+  ] as const)('contains a grant %s before chat dispatch', async (_name, reply) => {
+    const send = vi.fn<typeof fetch>().mockImplementation(reply)
+    const pending = collect(connect(send).stream(question))
+    await expect(pending).rejects.toMatchObject({ code: 'AUTH' })
+    await expect(pending).rejects.not.toThrow('private')
+    expect(send).toHaveBeenCalledOnce()
+  })
+
+  it('lets another waiter finish a shared grant when the first caller cancels', async () => {
+    const renewal = Promise.withResolvers<Response>()
+    const controller = new AbortController()
+    const send = vi.fn<typeof fetch>().mockReturnValueOnce(renewal.promise).mockResolvedValueOnce(answer())
+    const adapter = connect(send)
+    const first = collect(adapter.stream({ ...question, signal: controller.signal }))
+    const second = collect(adapter.stream(question))
+    controller.abort()
+    await expect(first).rejects.toMatchObject({ code: 'ABORTED' })
+    renewal.resolve(grant())
+    expect((await second).at(-1)).toMatchObject({ type: 'finish' })
+    expect(send).toHaveBeenCalledTimes(2)
+  })
+
+  it('waits for a cancelled grant to settle during gateway shutdown', async () => {
+    const renewal = Promise.withResolvers<Response>()
+    const send = vi.fn<typeof fetch>().mockReturnValueOnce(renewal.promise)
+    const gateway = new Gateway(resolveConfig(Config(settings), createLaunchEnvironmentSnapshot([])), send)
+    const pending = gateway.request({}, new AbortController().signal)
+    const closing = gateway.close()
+    await expect(pending).rejects.toMatchObject({ code: 'ABORTED' })
+    expect(send.mock.calls[0]?.[1]?.signal?.aborted).toBe(true)
+    renewal.reject(new Error('grant cancelled'))
+    await closing
+    expect(send).toHaveBeenCalledOnce()
+  })
+
+  it('uses the long route deadline and distinguishes it from caller cancellation', async () => {
+    const deadline = new AbortController()
+    const timer = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal)
+    try {
+      const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockImplementationOnce(async () => {
+        deadline.abort()
+        throw new Error('request interrupted')
+      })
+      await expect(collect(connect(send).stream({ ...question, model: 'long' }))).rejects.toMatchObject({ code: 'TIMEOUT' })
+      expect(timer).toHaveBeenCalledWith(Config(settings).longTimeoutMs)
+    } finally {
+      timer.mockRestore()
+    }
+  })
+
+  it('distinguishes unreadable completion JSON from connection failures', async () => {
+    const malformed = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(new Response('{'))
+    await expect(collect(connect(malformed).stream(question))).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    const broken = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockRejectedValueOnce(new Error('connection refused'))
+    await expect(collect(connect(broken).stream(question))).rejects.toMatchObject({ code: 'TRANSPORT' })
+  })
+
+  it('uses explicit endpoints before the process and user settings, excluding project files', () => {
+    const environment = createLaunchEnvironmentSnapshot([
+      { source: 'project-env', values: { TACHYON_APIGEE_URL: 'https://project.example', TACHYON_CHAT_COMPLETION_BASE_URL: 'https://project.example' } },
+      { source: 'user-env', values: { TACHYON_APIGEE_URL: 'https://user.example/token', TACHYON_CHAT_COMPLETION_BASE_URL: 'https://user.example/v1' } },
+      { source: 'process', values: { TACHYON_CHAT_COMPLETION_BASE_URL: 'https://operator.example/v1' } },
+    ])
+    const options = Config({ usecaseId: settings.usecaseId, models: settings.models })
+    expect(resolveConfig(options, environment)).toMatchObject({
+      tokenURL: 'https://user.example/token', baseURL: 'https://operator.example/v1',
+    })
+    expect(resolveConfig(Config(settings), environment)).toMatchObject(settings)
+    expect(() => resolveConfig(Config({ ...settings, baseURL: '' }), environment)).toThrow('HTTPS')
+  })
+
+  it('rejects either endpoint if only the project supplies it', () => {
+    const environment = createLaunchEnvironmentSnapshot([
+      { source: 'project-env', values: { TACHYON_APIGEE_URL: settings.tokenURL, TACHYON_CHAT_COMPLETION_BASE_URL: settings.baseURL } },
+    ])
+    const options = { usecaseId: settings.usecaseId, models: settings.models }
+    expect(() => resolveConfig(Config({ ...options, tokenURL: settings.tokenURL }), environment)).toThrow('baseURL')
+    expect(() => resolveConfig(Config({ ...options, baseURL: settings.baseURL }), environment)).toThrow('tokenURL')
+  })
+
+  it.each([false, true])('selects an isolated TLS pool only for a custom authority (%s)', async (custom) => {
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(answer())
+    const certPath = custom ? fileURLToPath(new URL('../package.json', import.meta.url)) : ''
+    const adapter = connect(send, Config({ ...settings, certPath }))
+    await collect(adapter.stream(question))
+    expect(send).toHaveBeenCalledTimes(2)
+    const pool = send.mock.calls[0]?.[1]?.dispatcher
+    expect(send.mock.calls[1]?.[1]?.dispatcher).toBe(pool)
+    if (custom) expect(pool).toBeDefined()
+    else expect(pool).toBeUndefined()
+  })
+
   it('checks compaction against every summary fallback and leaves room for conversation input', () => {
     expect(() => new Routes(Config({ ...routing, summaryTokens: 2048 }))).not.toThrow()
     expect(() => new Routes(Config({ ...routing, summaryTokens: 2049 }))).toThrow('summary budget')
@@ -153,6 +323,28 @@ describe('Tachyon', () => {
       code: 'AUTH', message: 'Tachyon rejected the request (HTTP 401).',
     })
     expect(send).toHaveBeenCalledTimes(4)
+  })
+
+  it('keeps a renewed grant when another request reports a late rejection for its predecessor', async () => {
+    const stale = Promise.withResolvers<Response>()
+    const dispatched = Promise.withResolvers<true>()
+    const send = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(grant())
+      .mockImplementationOnce(() => {
+        dispatched.resolve(true)
+        return stale.promise
+      })
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({ access_token: 'renewed', expires_in: 300 }))
+      .mockImplementation(async () => answer())
+    const adapter = connect(send)
+    const first = collect(adapter.stream(question))
+    await dispatched.promise
+    await collect(adapter.stream(question))
+    stale.resolve(new Response(null, { status: 401 }))
+    await first
+    expect(send.mock.calls.filter(([url]) => url === settings.tokenURL)).toHaveLength(2)
+    expect(send.mock.calls.at(-1)?.[1]?.headers).toHaveProperty('authorization', 'Bearer renewed')
   })
 
   it('assembles fragmented tool calls, preserving argument JSON and disjoint cache counts', async () => {

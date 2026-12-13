@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OrbitPortal } from '../src/index.ts'
+import { decode } from '../src/protocol.ts'
+import { usePortal } from '../src/use-portal.ts'
 
 const endpoint = 'wss://portal.example.org/orbit'
 const live = { endpoint, accessToken: 'first' }
@@ -61,6 +63,83 @@ function ask() {
 }
 
 describe('OrbitPortal', () => {
+  it('keeps scroll position when reading earlier text and follows again at the bottom', () => {
+    const { socket, container } = start()
+    socket.receive({ type: 'sessions', items: [{ id: history.id, createdAt: history.createdAt }] })
+    expect(screen.getByText('Untitled conversation')).toBeTruthy()
+    ask()
+    const view = container.querySelector('.orbit-portal-scroll')!
+    Object.defineProperties(view, { scrollHeight: { value: 500 }, clientHeight: { value: 100 } })
+    view.scrollTop = 10
+    fireEvent.scroll(view)
+    socket.receive({ type: 'evidence', items: [source] })
+    expect(view.scrollTop).toBe(10)
+    view.scrollTop = 400
+    fireEvent.scroll(view)
+    socket.receive({ type: 'delta', text: 'Answer' })
+    expect(view.scrollTop).toBe(500)
+    expect(screen.getByText('Sources (1)')).toBeTruthy()
+  })
+
+  it('ignores late turn updates and rejects an unsolicited start', () => {
+    const { socket } = start()
+    socket.receive({ type: 'delta', text: 'stale text' })
+    socket.receive({ type: 'progress', text: 'stale status' })
+    socket.receive({ type: 'evidence', items: [source] })
+    expect(screen.queryByText('stale text')).toBeNull()
+    expect(screen.queryByText('Sources (1)')).toBeNull()
+    socket.receive({ type: 'start', id: 'other' })
+    expect(socket.readyState).toBe(3)
+  })
+
+  it('refuses to redirect a follow-up to another conversation', () => {
+    const { socket } = start()
+    fireEvent.click(screen.getByText(history.title))
+    socket.receive({ type: 'history', id: history.id, messages: [] })
+    ask()
+    socket.receive({ type: 'start', id: 'other' })
+    expect(socket.readyState).toBe(3)
+  })
+
+  it('keeps the draft and current conversation when a socket stops accepting writes', () => {
+    const { socket } = start()
+    socket.readyState = 2
+    fireEvent.click(screen.getByText(history.title))
+    ask()
+    expect(screen.getByRole('textbox')).toHaveProperty('value', '  What changed?  ')
+    expect(socket.sent).toHaveLength(2)
+    expect(screen.queryByText('Loading conversation…')).toBeNull()
+  })
+
+  it('does not cancel an unauthenticated connection or a blocked browser endpoint', () => {
+    const { result, rerender } = renderHook(url => usePortal(url, 'token'), { initialProps: 'invalid' })
+    act(() => { result.current.stop() })
+    expect(result.current.status).toBe('disconnected')
+    rerender(endpoint)
+    act(() => { result.current.stop() })
+    expect(Socket.latest.sent).toEqual([])
+    expect(result.current.activity).toBe('idle')
+  })
+
+  it('reports browser policy failures and propagates unexpected socket errors', () => {
+    vi.stubGlobal('WebSocket', function BlockedSocket() { throw new DOMException('blocked', 'SecurityError') })
+    render(<OrbitPortal {...live} />)
+    expect(screen.getByText('Reconnect')).toBeTruthy()
+    vi.stubGlobal('WebSocket', function FaultySocket() { throw new Error('transport unavailable') })
+    expect(() => render(<OrbitPortal {...live} />)).toThrow('transport unavailable')
+  })
+
+  it('rejects binary data and preserves non-syntax decoder errors', () => {
+    expect(decode(new ArrayBuffer(4))).toBeUndefined()
+    const fault = new RangeError('decoder limit')
+    const parser = vi.spyOn(JSON, 'parse').mockImplementationOnce(() => { throw fault })
+    try {
+      expect(() => decode('{}')).toThrow(fault)
+    } finally {
+      parser.mockRestore()
+    }
+  })
+
   it('keeps the route in English while sending the user’s own language unchanged', () => {
     const { socket } = start()
     const input = screen.getByRole('textbox', { name: 'Ask Orbit' })

@@ -29,7 +29,6 @@ const REQUIRED_SERVICE_PEERS = {
 
 /** Development-only package relationships not represented by source imports. */
 const CONFIGURATION_ONLY_DEV_DEPENDENCIES = {
-  '@orbit/client-locale': ['@orbit/api-remotes'],
   '@orbit/client-ui-conversation': [
     '@orbit/api-remotes',
     '@orbit/client-ui-workspace',

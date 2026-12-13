@@ -214,7 +214,7 @@ it('requires one signing preflight before building, then records only the comple
     .toEqual(['preflight', 'artifacts'])
   expect(run.run.mock.calls[0]![3]).toMatchObject({ env: { ORBIT_HARNESS_DESKTOP_WINDOWS_TOKEN_PIN: 'fixture-pin' }, timeoutMs: 60_000 })
   expect(run.run.mock.calls[1]![3].env).not.toHaveProperty('ORBIT_HARNESS_DESKTOP_WINDOWS_TOKEN_PIN')
-  expect(stages.indexOf('run sign:primary-runtime --orbit')).toBeGreaterThan(stages.indexOf('run prepare:orbit-harness --defer-runtime-smoke'))
+  expect(stages.indexOf('run sign:primary-runtime --orbit')).toBeGreaterThan(stages.indexOf('run prepare:orbit --defer-runtime-smoke'))
   expect(stages.at(-1)).toBe('exec tsx scripts/smoke-packaged-runtime.ts')
   for (const call of run.run.mock.calls) {
     if (call[0].startsWith('run prepare:') || call[0].includes('smoke-packaged-runtime')) {
@@ -240,7 +240,7 @@ it('initializes shared storage only after acquiring the preflight stage lock', a
   await packageTarget(parseDesktopPackageInvocation(['win-x64'], 'win32', 'x64'), environment, run)
 })
 
-it.each(['preflight:windows-signing', 'run build:official', 'run build:native --arch x64', buildHelper, buildCaptureHelper, 'run sign:primary-runtime', 'run prepare:orbit-harness --defer-runtime-smoke', 'run sign:primary-runtime --orbit',
+it.each(['preflight:windows-signing', 'run build:official', 'run build:native --arch x64', buildHelper, buildCaptureHelper, 'run sign:primary-runtime', 'run prepare:orbit --defer-runtime-smoke', 'run sign:primary-runtime --orbit',
   'exec tsx scripts/smoke-packaged-runtime.ts',
   'exec electron-builder --config electron-builder.config.mjs --win --x64 --publish never'])
 ('never continues or records a release after %s fails', async (failure) => {

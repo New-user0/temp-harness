@@ -45,7 +45,7 @@ it('loads both tarballs through plain Node and mounts their base image and overl
   await writeFile(join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   for (const name of packages) {
     const source = join(experimentalDirectory, name)
-    const directory = join(root, 'node_modules/@orbit', `orbit-experimental-${name}`)
+    const directory = join(root, 'node_modules/@orbit', `experimental-${name}`)
     const packRoot = join(root, name)
     await mkdir(packRoot, { recursive: true })
     await mkdir(directory, { recursive: true })
@@ -118,7 +118,7 @@ it('loads both tarballs through plain Node and mounts their base image and overl
     const prepared = packer.packPreviewFixture([{ mount: 'home', directory: fileURLToPath(new URL('./home', import.meta.url)) }])
     runtime.loadVfsOverlay(await runtime.inflateImage(prepared.image, 'prepared preview'), '/orbit', vfs)
     assert.equal(vfs.readFileSync('/orbit/home/sessions/project/preview/session.v3.jsonl', 'utf8'), historical)
-    const current = JSON.parse(vfs.readFileSync('/orbit/home/sessions/project/preview/session.v' + sessionFormatCatalog.currentVersion + '.jsonl', 'utf8'))
+    const current = JSON.parse(vfs.readFileSync('/orbit/home/sessions/project/preview/orbit-session.v' + sessionFormatCatalog.currentVersion + '.jsonl', 'utf8'))
     assert.equal(current.version, sessionFormatCatalog.currentVersion)
     console.log('packed image and overlay mounted')
   `

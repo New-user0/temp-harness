@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { posix, resolve } from 'node:path'
 import { inc, maxSatisfying, rsort } from 'semver'
+import { isOrbitPackage } from './workspace-package-family.ts'
 import {
   buildRegistryIndex,
   resolveNpmPackageLock,
@@ -74,10 +75,6 @@ interface MutableRegistryManifest {
 export interface OrbitInstallLayoutSummary {
   readonly orbitPackagesPerVersion: number
   readonly checkedOrbitEdges: number
-}
-
-function isOrbitPackage(name: string): boolean {
-  return name === ORBIT_HARNESS_PACKAGE || name.startsWith(`${ORBIT_HARNESS_PACKAGE}-`)
 }
 
 function cloneForVersion(manifest: object, version: string): MutableRegistryManifest {

@@ -99,54 +99,56 @@ export function usePortal(endpoint: string, token: string) {
         write({ type: 'list' })
         return
       }
-      switch (frame.type) {
-        case 'ready':
-          disconnect('invalid')
-          return
-        case 'sessions':
-          setSessions(frame.items)
-          return
-        case 'history':
-          if (!sending && pending === frame.id) {
-            pending = undefined
-            select(frame.id)
-            setMessages(frame.messages)
-            setActivity('idle')
-          }
-          return
-        case 'start':
-          if (!sending || (pending && frame.id !== pending)) {
-            disconnect('invalid')
-            return
-          }
-          pending = frame.id
-          select(frame.id)
-          return
-        case 'delta':
-          if (sending) setAnswer(last => ({ ...last, role: 'assistant', text: (last?.text ?? '') + frame.text }))
-          return
-        case 'progress':
-          if (sending) setProgress(frame.text)
-          return
-        case 'evidence':
-          if (sending) setAnswer(last => ({ role: 'assistant', text: last?.text ?? '', evidence: frame.items }))
-          return
-        case 'done':
-          if (!sending || (pending && frame.id !== pending)) {
-            disconnect('invalid')
-            return
-          }
-          sending = false
+      if (frame.type === 'ready') {
+        disconnect('invalid')
+        return
+      }
+      if (frame.type === 'sessions') {
+        setSessions(frame.items)
+        return
+      }
+      if (frame.type === 'history') {
+        if (!sending && pending === frame.id) {
           pending = undefined
           select(frame.id)
+          setMessages(frame.messages)
           setActivity('idle')
-          setProgress('')
-          setAnswer(last => ({ ...last, role: 'assistant', text: frame.text }))
-          write({ type: 'list' })
-          return
-        default:
-          return assertNever(frame)
+        }
+        return
       }
+      if (frame.type === 'start') {
+        if (!sending || (pending && frame.id !== pending)) {
+          disconnect('invalid')
+          return
+        }
+        pending = frame.id
+        select(frame.id)
+        return
+      }
+      if (frame.type === 'delta') {
+        if (sending) setAnswer(last => ({ ...last, role: 'assistant', text: (last?.text ?? '') + frame.text }))
+        return
+      }
+      if (frame.type === 'progress') {
+        if (sending) setProgress(frame.text)
+        return
+      }
+      if (frame.type === 'evidence') {
+        if (sending) setAnswer(last => ({ role: 'assistant', text: last?.text ?? '', evidence: frame.items }))
+        return
+      }
+      const done = frame satisfies { type: 'done' }
+      if (!sending || (pending && done.id !== pending)) {
+        disconnect('invalid')
+        return
+      }
+      sending = false
+      pending = undefined
+      select(done.id)
+      setActivity('idle')
+      setProgress('')
+      setAnswer(last => ({ ...last, role: 'assistant', text: done.text }))
+      write({ type: 'list' })
     }
     post.current = (request) => {
       if (!authenticated || !write(request)) return false
@@ -187,8 +189,4 @@ export function usePortal(endpoint: string, token: string) {
   }
 
   return { status, sessions, id, messages, answer, progress, activity, failed, draft, setDraft, open, send, stop }
-}
-
-function assertNever(frame: never): never {
-  throw new TypeError(String(frame))
 }

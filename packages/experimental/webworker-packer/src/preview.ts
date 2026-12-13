@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix } from 'node:path'
-import { isSessionFormatJsonObject, parseSessionFormatLogFilename, sessionFormatLogFilename } from '@orbit/session-format'
+import { isSessionFormatJsonObject, parseSessionFormatLogFilename, SessionFormatError, sessionFormatLogFilename } from '@orbit/session-format'
 import { createSessionFormatCatalogWithChildren, historicalSessionFormatCatalog, sessionFormatCatalog } from '@orbit/session-format-catalog'
 import { historicalChildCatalogSource } from '@orbit/session-format-v3-to-v4'
 import { packVfsOverlay, type ImageTree, type PackOverlayResult } from './pack.ts'
@@ -19,14 +19,15 @@ interface PreviewSession {
 
 /**
  * Pack Preview data with strictly validated current Session successors prepared in Node.
- * Committed source bytes remain in the overlay; only the newest canonical raw generation
- * of each Session is restored. Future, malformed, and unsupported selected data refuse the pack.
+ * Committed fixture files remain in the overlay. The newest raw generation of each Session
+ * is restored under the runtime basename. Future, malformed, and unsupported selected data refuse the pack.
  * @param trees - Ordered source trees under the Preview's home and workspace mounts.
  * @returns Deterministic overlay containing unchanged inputs and final current successors.
+ * @throws SessionFormatError if two source names identify the same Session generation.
  */
 export function packPreviewFixture(trees: readonly ImageTree[]): PackOverlayResult {
   const original = packVfsOverlay(trees)
-  const successors = new Map<string, string>()
+  const successors = new Map<string, string | Uint8Array>()
   const sources = selectedSessions(original.files).map((source) => {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(source.bytes)
     if (!text.endsWith('\n')) throw new Error(`preview fixture: ${source.path} has a torn physical tail`)
@@ -42,7 +43,11 @@ export function packPreviewFixture(trees: readonly ImageTree[]): PackOverlayResu
     return { ...source, header, events, artifact: restore.finish() }
   })
   for (const source of sources) {
-    if (source.version === sessionFormatCatalog.currentVersion) continue
+    const target = posix.join(source.directory, sessionFormatLogFilename(sessionFormatCatalog.currentVersion))
+    if (source.version === sessionFormatCatalog.currentVersion) {
+      if (source.path !== target) successors.set(target, source.bytes)
+      continue
+    }
     const children = sources.filter(child => posix.dirname(child.directory) === posix.dirname(source.directory)
       && child.artifact.header.parentSession === source.id && child.artifact.header.origin === 'subagent')
       .map(child => ({ ...historicalChildCatalogSource(child.artifact), sourcePath: child.path }))
@@ -54,10 +59,7 @@ export function packPreviewFixture(trees: readonly ImageTree[]): PackOverlayResu
     const verification = sessionFormatCatalog.createRestore(encodedHeader, { recovery: 'strict', validation: 'current' })
     for (const event of encodedEvents) verification.decodeRow(event)
     verification.finish()
-    successors.set(
-      posix.join(source.directory, sessionFormatLogFilename(sessionFormatCatalog.currentVersion)),
-      [encodedHeader, ...encodedEvents].map(row => JSON.stringify(row) + '\n').join(''),
-    )
+    successors.set(target, [encodedHeader, ...encodedEvents].map(row => JSON.stringify(row) + '\n').join(''))
   }
   if (successors.size === 0) return original
   const directory = mkdtempSync(join(tmpdir(), 'orbit-preview-sessions-'))
@@ -76,11 +78,17 @@ export function packPreviewFixture(trees: readonly ImageTree[]): PackOverlayResu
 function selectedSessions(files: ImageFiles): readonly PreviewSession[] {
   const selected = new Map<string, PreviewSession>()
   for (const [path, bytes] of Object.entries(files)) {
-    const match = /^home\/sessions\/[^/]+\/([^/]+)\/(session(?:\..*)?\.jsonl(?:\.zstd)?)$/u.exec(path)
+    const match = /^home\/sessions\/[^/]+\/([^/]+)\/((?:orbit-)?session(?:\..*)?\.jsonl(?:\.zstd)?)$/u.exec(path)
     if (match === null) continue
-    const version = parseSessionFormatLogFilename(match[2] as string)
+    // Repository fixtures retain session[.vN].jsonl. Only the preview importer maps them to Orbit storage.
+    const filename = match[2] as string
+    const runtimeName = filename.replace(/^session/u, 'orbit-session')
+    const version = parseSessionFormatLogFilename(runtimeName)
     if (version === undefined) throw new Error(`preview fixture: ${path} must name a canonical raw Session generation`)
     const directory = posix.dirname(path)
+    if (filename !== runtimeName && Object.hasOwn(files, posix.join(directory, runtimeName))) {
+      throw new SessionFormatError(`preview fixture: ${path} duplicates ${runtimeName}. Supply one source file per Session generation.`)
+    }
     const previous = selected.get(directory)
     if (previous === undefined || previous.version < version) {
       selected.set(directory, { path, directory, id: match[1] as string, version, bytes })

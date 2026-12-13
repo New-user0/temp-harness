@@ -26,7 +26,7 @@ Because the entire guidance travels in the `skill` tool result, no second `read`
 
 The catalog carries one Office summary (≤ 50 estimated tokens), and loading `office` adds one compact body (≤ 350 estimated tokens including the Python environment section) while activating the Office tools for the next step. Every Office task loads the same concise body, with no follow-up file read and no Host-filesystem dependency for skill guidance.
 
-Users lose the direct format commands and per-format overrides: `/office` is the only command, and a user-defined `office` skill replaces the bundled body. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/office-single-skill/guide.md) owns the migration.
+Users lose the direct format commands and per-format overrides: `/office` is the only command, and a user-defined `office` skill replaces the bundled body. The `v0.2.2-rc.5/office-single-skill` upgrade guide owns the migration.
 
 ## Testing
 

@@ -16,6 +16,7 @@ import { bundlePatchPaths } from '../packages/boot/app-boot/src/profile.ts'
 import type { OrbitBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { isAgentPresetEntry, isCordisGroupEntry, loadCordisYaml } from './cordis-yaml.ts'
 import { writeModuleGraph } from './gen-module-graph.ts'
+import { isOrbitPackage, isPrivatePortalPackage } from './workspace-package-family.ts'
 import {
   hasClientDeclaration,
   PACKAGE_DEPENDENCY_POLICY,
@@ -41,13 +42,11 @@ import {
 const GATE = 'verify-package-dependencies'
 const CORDIS = '@orbit/cordis'
 const INCLUDE = '@orbit/cordis-plugin-include'
-/**
- * Type packages declared only in the root devDependencies. Each package-local pnpm link is one more
- * location that TypeScript scans when it computes module specifiers for every JSX file.
- */
+
 function workspaceRange(name: string): 'workspace:*' | 'workspace:~' {
-  return name === '@orbit/cli' || name.startsWith('@orbit/') ? 'workspace:*' : 'workspace:~'
+  return isOrbitPackage(name) ? 'workspace:*' : 'workspace:~'
 }
+
 const RELEASE_MANIFEST_GLOB = 'packages/!(experimental)/*/package.json'
 /** Every package group, experimental included, follows the same published dependency policy. */
 const POLICY_MANIFEST_GLOB = 'packages/*/*/package.json'
@@ -71,6 +70,7 @@ export const MAX_DEPENDENCY_WORKERS = 16
 export interface PackageDependencyManifest {
   name?: string
   version?: string
+  private?: boolean
   exports?: unknown
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
@@ -202,6 +202,17 @@ export function discoverPackageDependencyScope(
 
   const selected: Array<WorkspacePackageManifest & { role: PackageDependencyRole }> = []
   for (const pkg of packages) {
+    // The portal's host compiles its source and supplies the React instance.
+    if (isPrivatePortalPackage(normalizePath(pkg.dir), pkg.name) && pkg.manifest.private && !pkg.manifest.orbit) {
+      if (declaredSections(pkg.manifest, 'react').join() !== 'devDependencies,peerDependencies'
+        || pkg.manifest.peerDependenciesMeta?.react !== undefined) {
+        violations.push(`${pkg.manifestPath}: react must be a required peer and development dependency`)
+      }
+      if (declaredSections(pkg.manifest, 'zod').join() !== 'dependencies') {
+        violations.push(`${pkg.manifestPath}: zod must be a runtime dependency`)
+      }
+      continue
+    }
     const clientDirectory = pkg.manifestPath.startsWith('packages/client/')
     const clientHost = (hasClientDeclaration(pkg.manifest.orbit) || include.has(pkg.name)) && !exclude.has(pkg.name)
     const clientOnly = clientDirectory && !clientHost

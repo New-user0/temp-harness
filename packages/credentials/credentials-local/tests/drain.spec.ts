@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { credentialKey, credentialRef } from '@orbit/credentials'
+import { writeFileAtomic } from '@orbit/atomic-write'
 import { LocalCredentialProvider } from '../src/index.ts'
 
 // The atomic write is the gated asynchronous hold point inside a queued
@@ -12,19 +13,19 @@ import { LocalCredentialProvider } from '../src/index.ts'
 // runs inside its real acquire/release cycle.
 vi.mock('@orbit/atomic-write', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@orbit/atomic-write')>()
-  let gate: Promise<void> = Promise.resolve()
-  return {
-    ...actual,
-    writeFileAtomic: vi.fn(() => gate),
-    __setGate: (next: Promise<void>) => {
-      gate = next
-    },
-  }
+  return { ...actual, writeFileAtomic: vi.fn<typeof actual.writeFileAtomic>().mockResolvedValue(undefined) }
 })
 
-async function setGate(next: Promise<void>): Promise<void> {
-  const mocked = await import('@orbit/atomic-write') as unknown as { __setGate: (next: Promise<void>) => void }
-  mocked.__setGate(next)
+function holdWrite() {
+  const entered = Promise.withResolvers<undefined>()
+  const pending = Promise.withResolvers<undefined>()
+  vi.mocked(writeFileAtomic).mockImplementationOnce(() => {
+    entered.resolve(undefined)
+    return pending.promise
+  })
+  const release = () => { pending.resolve(undefined) }
+  cleanups.push(async () => { release() })
+  return { entered: entered.promise, release }
 }
 
 const KEY = credentialRef('ORBIT_HARNESS_CRED_DRAIN_A')
@@ -35,7 +36,7 @@ const OTHER_RECORD = credentialKey('llm-drain', 'beta')
 const cleanups: Array<() => Promise<void>> = []
 
 afterEach(async () => {
-  await setGate(Promise.resolve())
+  vi.mocked(writeFileAtomic).mockReset().mockResolvedValue(undefined)
   while (cleanups.length > 0) await cleanups.pop()!()
 })
 
@@ -48,21 +49,15 @@ describe('write-drain teardown', () => {
     await fiber
     const service = ctx.credentials
 
-    let release!: () => void
-    await setGate(new Promise<void>((resolveGate) => {
-      release = resolveGate
-    }))
+    const write = holdWrite()
     const first = service.set(KEY, 'one')
-    // Let the first task pass its liveness checks and park on the gate, so it
-    // is genuinely in-flight when disposal begins.
-    await new Promise(resolvePause => setTimeout(resolvePause, 5))
+    await write.entered
     // Attach the rejection handler up front: the queued write fails while the
     // drain is still awaited, before any later `await expect` could run.
     const secondRejects = expect(service.set(OTHER, 'two')).rejects.toThrow(/disposed before the queued/)
     const disposal = fiber.dispose()
-    // Give the drain disposer its first turn (set closed) before opening the gate.
-    await new Promise(resolvePause => setTimeout(resolvePause, 10))
-    release()
+    await vi.waitFor(() => { expect(service instanceof LocalCredentialProvider && service['closed']).toBe(true) })
+    write.release()
     await disposal
 
     await expect(first).resolves.toBeUndefined()
@@ -79,18 +74,15 @@ describe('write-drain teardown', () => {
     await fiber
     const service = ctx.credentials
 
-    let release!: () => void
-    await setGate(new Promise<void>((resolveGate) => {
-      release = resolveGate
-    }))
+    const write = holdWrite()
     const first = service.modifyRecord(RECORD, () => Promise.resolve({ kind: 'grant', payload: { v: 1 } }))
-    await new Promise(resolvePause => setTimeout(resolvePause, 5))
+    await write.entered
     const queuedModify = expect(service.modifyRecord(OTHER_RECORD, () => Promise.resolve({ kind: 'api-key' })))
       .rejects.toThrow(/disposed before the queued/)
     const queuedDelete = expect(service.deleteRecord(OTHER_RECORD)).rejects.toThrow(/disposed before the queued/)
     const disposal = fiber.dispose()
-    await new Promise(resolvePause => setTimeout(resolvePause, 10))
-    release()
+    await vi.waitFor(() => { expect(service instanceof LocalCredentialProvider && service['closed']).toBe(true) })
+    write.release()
     await disposal
 
     await expect(first).resolves.toEqual({ kind: 'grant', payload: { v: 1 } })

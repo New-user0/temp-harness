@@ -39,7 +39,7 @@ Session data does not carry a construction mode, lifecycle state, or destination
 - Host extensions construct through data and publish through their owning fiber effect or the Agent Loop; tests use shared fixtures or the same public primitives. The data package must be loaded for the augmented Store method and `Session.readonlyView`.
 - Explicit modes, ids, seeds, and fork points replace implicit defaults. Stored logs, headers, events, and persistence format remain unchanged.
 - The old constructor acceptance suites are deleted with their APIs; tests of retained engine behavior construct their Sessions over public Session data primitives.
-- The externally visible break is documented by the [session construction upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/session-construction-data/guide.md).
+- The externally visible break is documented by the session construction `v0.2.3-alpha.3/session-construction-data` upgrade guide.
 
 ## Related
 

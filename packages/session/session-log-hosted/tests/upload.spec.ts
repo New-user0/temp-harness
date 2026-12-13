@@ -21,7 +21,7 @@ import * as SessionLogHosted from '../src/index.ts'
 import OTel, { type ExecutionEnvironmentSnapshot } from '@orbit/otel'
 import type { HostFactsOptions } from '../src/environment.ts'
 import type { HostedSessionLogExtension, HostedSessionLogWireEvent, HostedSessionLogWireSurfaceOp } from '../src/types.ts'
-import { brandString } from '@orbit/brand'
+import { brandNumber, brandString } from '@orbit/brand'
 
 const hostQueries = vi.hoisted(() => ({ collectEnvironment: vi.fn() }))
 vi.mock('@orbit/host-environment', async importOriginal => ({
@@ -557,7 +557,7 @@ describe('incremental Hosted session-log upload', () => {
       seq: SessionSeq(0),
       time: 1,
       data: { sessionId: id, throughSeq: SessionSeq(0), sessionFormatVersion },
-    }] as unknown as SessionEvent[]
+    }] satisfies SessionEvent[]
     const session = {
       id,
       header: { version: SESSION_FORMAT_VERSION },
@@ -821,20 +821,21 @@ describe('incremental Hosted session-log upload', () => {
   })
 
   it('fails closed on a malformed persisted acceptance watermark', async () => {
-    const malformed = [{
+    const id = brandString<SessionId>('malformed')
+    const malformed: SessionEvent[] = [{
       type: 'session-log-hosted/delivery-accepted',
-      seq: 0,
+      seq: SessionSeq(0),
       time: 1,
       data: {
-        sessionId: 'malformed',
-        throughSeq: 0,
+        sessionId: id,
+        throughSeq: SessionSeq(0),
         sessionFormatVersion: SESSION_FORMAT_VERSION,
       },
-    }] as unknown as SessionEvent[]
+    }]
     const fixtureCtx = new Context()
     contexts.push(fixtureCtx)
     await fixtureCtx.plugin(MemorySessionDataService)
-    const session = await createUnpublishedSession(fixtureCtx, { id: brandString<SessionId>('malformed'), seed: malformed })
+    const session = await createUnpublishedSession(fixtureCtx, { id, seed: malformed })
     expect(() => SessionLogHosted.acceptedThrough(session)).toThrow(/malformed acceptance watermark/)
   })
 
@@ -846,10 +847,10 @@ describe('incremental Hosted session-log upload', () => {
       time: 1,
       data: {
         sessionId: id,
-        throughSeq: -1,
+        throughSeq: brandNumber<SessionSeq>(-1),
         sessionFormatVersion: SESSION_FORMAT_VERSION,
       },
-    }] as unknown as SessionEvent[]
+    }] satisfies SessionEvent[]
     const session = {
       id,
       header: { version: SESSION_FORMAT_VERSION },

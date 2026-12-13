@@ -67,5 +67,5 @@ Only damage replaces a file. A lock that outlives the busy timeout is reported a
 ## Related
 
 - [JSONL-only first-party Session persistence](../simplification/2026-08-30-jsonl-only-session-persistence.md) records why the earlier SQLite provider was removed. This provider returned later as an opt-in package; that note's requirement of an owner, a deployment need, and a format-transition policy applies to it, and the ordered upgrade steps are that policy for the physical schema.
-- [SQLite physical chunk-row compression](../../archived/architecture/2026-08-18-sqlite-physical-chunk-row-compression.md) is the removed provider's layout, which packed runs of streamed chunks into one row. Chunks are no longer separate events, so one row per event no longer multiplies rows the way it did then.
+- SQLite physical chunk-row compression is the removed provider's layout, which packed runs of streamed chunks into one row. Chunks are no longer separate events, so one row per event no longer multiplies rows the way it did then.
 - [Handle-based session persistence](2026-08-27-handle-based-session-persistence.md) defines the service this provider implements.

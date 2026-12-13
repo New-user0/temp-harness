@@ -22,7 +22,7 @@ function createWorkspace(): string {
   writeManifest(root, 'package.json', {
     name: '@orbit/root',
     license: 'MIT',
-    workspaces: ['apps/*', 'packages/*/*', 'vendor/*'],
+    workspaces: ['apps/*', 'packages/*/*', 'vendor/*', 'vendor/im/*', 'native/system', 'native/system/packages/*', 'website'],
   })
   return root
 }
@@ -45,6 +45,18 @@ describe('ORBIT_HARNESS package license gate', () => {
       failures: [
         'packages/core/agent/package.json: @orbit/agent must declare "license": "MIT"; found "BSD-3-Clause".',
       ],
+    })
+  })
+
+  it('keeps independently licensed packages separate from private Orbit workspaces', () => {
+    const root = createWorkspace()
+    writeManifest(root, 'native/system/package.json', { name: '@orbit/native-root', license: 'BSD-3-Clause' })
+    writeManifest(root, 'native/system/packages/entry/package.json', { name: '@orbit/native', license: 'BSD-3-Clause' })
+    writeManifest(root, 'vendor/im/adapter/package.json', { name: '@orbit/adapter', license: 'MPL-2.0' })
+    writeManifest(root, 'website/package.json', { name: '@orbit/website', private: true })
+    expect(inspectOrbitPackageLicenses(root)).toEqual({
+      packageCount: 2,
+      failures: ['website/package.json: @orbit/website must declare "license": "MIT"; found undefined.'],
     })
   })
 

@@ -21,7 +21,7 @@
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
-    "locale/en.json",
+    "locale/*.json",
     "lib/index.js",
     "cordis.patch.yml",
     "lib/types/**/*.d.ts",
@@ -51,6 +51,7 @@
     "@orbit/cordis-plugin-timer": "workspace:~",
     "@orbit/domain-mcp": "workspace:*",
     "@orbit/domain-orchestrator": "workspace:*",
+    "@orbit/error": "workspace:*",
     "@orbit/fs-local": "workspace:*",
     "@orbit/jobs-local": "workspace:*",
     "@orbit/llm": "workspace:*",

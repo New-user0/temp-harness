@@ -22,7 +22,7 @@ An accepted `agent/pre-step` emits a reminder when the counter reaches `interval
 
 The projection unit is a derived index over immutable event data (with checkpoint support for cold restore), not a second authoritative Todo store. A reopened Session or restored checkpoint rebuilds or advances it from raw events. Compaction appends replacement messages while retaining the source events, so both the latest writer-authored list and the assistant-message cadence remain reconstructable. When `reminder.enabled` is `false`, neither the `todoReminder` unit nor the `agent/pre-step` listener is registered.
 
-The client-facing `todos` projection is not suitable scheduling input. Its product lifetime deliberately clears at the next `turn/start` so a previous checklist disappears from the plan strip ([decision](../../archived/feature/2026-07-28-todo-plan-clears-on-next-turn.md)). Reminder policy instead needs the latest writer-authored list until another `todo/write` supersedes it; reading the client projection would silently disarm cross-turn reconciliation.
+The client-facing `todos` projection is not suitable scheduling input. Its product lifetime deliberately clears at the next `turn/start` so a previous checklist disappears from the plan strip (decision of 2026-07-28). Reminder policy instead needs the latest writer-authored list until another `todo/write` supersedes it; reading the client projection would silently disarm cross-turn reconciliation.
 
 ## Model context
 

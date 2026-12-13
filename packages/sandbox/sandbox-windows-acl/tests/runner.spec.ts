@@ -535,14 +535,25 @@ describe.skipIf(!isWin32 || !pwshAvailable())('windows-acl runner', () => {
     const granted = join(scratchRoot, 'fullcontrol-root')
     const child = join(granted, 'child')
     mkdirSync(granted)
+    // Give both objects the same inheritable FullControl baseline, independent of
+    // the runner's temporary directory ACL and any creator-specific permissions.
+    const pwsh = resolvePwshPath()
+    const owner = spawnSync(pwsh, [
+      '-NoLogo', '-NonInteractive', '-NoProfile', '-Command', '[Security.Principal.WindowsIdentity]::GetCurrent().User.Value',
+    ], { encoding: 'utf8', timeout: 30_000 })
+    expect(owner.status, owner.stderr).toBe(0)
+    const baseline = spawnSync('icacls', [
+      granted, '/inheritance:r', '/grant:r', `*${owner.stdout.trim()}:(OI)(CI)(F)`,
+    ], { encoding: 'utf8', timeout: 30_000 })
+    expect(baseline.status, baseline.stderr).toBe(0)
     mkdirSync(child)
     writeFileSync(join(granted, 'file.txt'), 'x')
     writeFileSync(join(child, 'deep.txt'), 'x')
     const grant = AclWriteGrant.create(workspaceWriteSid(granted))
-    grant.add(granted, true)
     try {
+      grant.add(granted, true)
       const probe = `
-$ErrorActionPreference='SilentlyContinue'
+$ErrorActionPreference='Stop'
 Add-Type -Namespace P -Name F -MemberDefinition @'
 [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode, EntryPoint="CreateFileW")]
 public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sa, uint d, uint f, IntPtr t);
@@ -551,17 +562,21 @@ public static extern bool CloseHandle(IntPtr h);
 '@ | Out-Null
 function TryOpen([string]$label, [string]$path) {
   $h = [P.F]::CreateFileW($path, 0x10000000, 7, [IntPtr]::Zero, 3, 0x02000000, [IntPtr]::Zero)
-  if ($h -eq [IntPtr]::new(-1)) { "$($label): DENIED" } else { [void][P.F]::CloseHandle($h); "$($label): OK" }
+  $code = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+  if ($h -eq [IntPtr]::new(-1)) {
+    if ($code -ne 5) { throw "$($label): unexpected Win32 error $code" }
+    "$($label): DENIED"
+  } else { [void][P.F]::CloseHandle($h); "$($label): OK" }
 }
-TryOpen 'FILE' '${join(granted, 'file.txt')}'
-TryOpen 'NESTED-FILE' '${join(child, 'deep.txt')}'
-TryOpen 'DIRECTORY' '${child}'
+TryOpen 'FILE' (Join-Path $PWD 'file.txt')
+TryOpen 'NESTED-FILE' (Join-Path $PWD 'child/deep.txt')
+TryOpen 'DIRECTORY' (Join-Path $PWD 'child')
 `
-      const result = spawnSync('pwsh', ['-NoLogo', '-NonInteractive', '-NoProfile', '-Command', probe], { encoding: 'utf8', timeout: 60_000 })
+      const result = spawnSync(pwsh, ['-NoLogo', '-NonInteractive', '-NoProfile', '-Command', probe], {
+        cwd: granted, encoding: 'utf8', timeout: 60_000,
+      })
       expect(result.status, `stderr: ${result.stderr}`).toBe(0)
-      expect(result.stdout).toContain('FILE: OK')
-      expect(result.stdout).toContain('NESTED-FILE: OK')
-      expect(result.stdout).toContain('DIRECTORY: DENIED')
+      expect(result.stdout.trim().split(/\r?\n/u)).toEqual(['FILE: OK', 'NESTED-FILE: OK', 'DIRECTORY: DENIED'])
     } finally {
       grant.dispose()
       rmSync(granted, { recursive: true, force: true })

@@ -29,6 +29,7 @@ import {
   PACKAGE_ASSET_FILES_ENTRY,
 } from '../packages/client/modules/src/assets.ts'
 import { collectProjectReferenceFaceViolations } from './project-reference-faces.ts'
+import { isIndependentPackageDirectory, isOrbitPackage, isPrivatePortalPackage } from './workspace-package-family.ts'
 
 const root = resolve(import.meta.dirname, '..')
 // Publication rules cover these package trees; dependency rules read all pnpm members.
@@ -40,25 +41,30 @@ const workspaceGlobs = [
   { dir: 'native/system/packages', depth: 1 },
   { dir: 'apps', depth: 1 },
 ] as const
-const vendoredPackages = new Set([
-  '@orbit/cordis-plugin-im-core',
-  '@orbit/cordis-plugin-im-adapter-lark',
-  '@orbit/cordis-plugin-im-adapter-qq',
-  '@orbit/cordis-plugin-im-adapter-telegram',
-  '@orbit/cordis-plugin-im-markdown',
-  '@orbit/satori-element',
-  '@orbit/cordis-element',
-  '@orbit/cordis-plugin-http',
-  '@orbit/cordis-fetch-file',
-  '@orbit/cordis',
-  '@orbit/cosmokit',
-  '@orbit/schemastery',
-  '@orbit/cordis-plugin-loader',
-  '@orbit/cordis-plugin-include',
-  '@orbit/cordis-plugin-group',
-  '@orbit/cordis-plugin-timer',
-  '@orbit/cordis-plugin-hmr',
-  '@orbit/cordis-plugin-logger-console',
+/** Deployment-specific packages, the SSH executable and the local Office wrapper stay out of npm releases. */
+const privatePackageDirectories = new Set([
+  'packages/account/hosted-account',
+  'packages/account/hosted-auth',
+  'packages/account/hosted-chat-import',
+  'packages/attachment/blob-mongo',
+  'packages/bundle/enterprise-app',
+  'packages/bundle/portal-auth',
+  'packages/client/portal',
+  'packages/llm/hosted-llm-api-extensions',
+  'packages/llm/llm-hosted',
+  'packages/llm/llm-hosted-account',
+  'packages/llm/llm-hosted-api-key',
+  'packages/llm/llm-tachyon',
+  'packages/llm/plugin-package-inventory-hosted',
+  'packages/mcp/domain-mcp',
+  'packages/preset/domain-orchestrator',
+  'packages/session/session-log-hosted',
+  'packages/session/session-persistence-mongo',
+  'packages/ssh/ssh-helper-runtime',
+  'packages/storage/storage-mongo',
+  'packages/web/web-hosted-api',
+  'packages/web/web-search-hosted',
+  'vendor/libreoffice-kit',
 ])
 const publicNativePackages = new Set([
   '@orbit/node-addon-system',
@@ -195,6 +201,7 @@ export function readWorkspaceManifests(repositoryRoot: string): WorkspaceManifes
 }
 
 const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
+  '@orbit/experimental-claude-code-mods': ['examples'],
   // Tools entry points share error classes and invocation stages through runtime chunks.
   '@orbit/tools': ['lib/pipeline.js', 'lib/shared-*.js'],
   // The embedded OAR implementation retains its upstream license.
@@ -502,19 +509,17 @@ export function checkExperimentalNameExceptions(manifests: readonly WorkspaceMan
 }
 
 function isReleaseMemberDirectory(dir: string): boolean {
-  // The SSH carrier is distributed as executable archives, never as an npm application.
-  if (dir === 'packages/ssh/ssh-helper-runtime') return false
+  if (privatePackageDirectories.has(dir)) return false
   return standardReleaseMemberDirectory.test(dir) || isPublicExperimentalPackageDirectory(dir)
 }
 
 /**
- * Require a orbit-family manifest to carry the workspace version.
+ * Require an Orbit manifest to carry the workspace version.
  *
  * The orbit release sequence publishes packages/ and apps/ members and every
  * private orbit package on one shared version, written by `release:orbit` and
- * shared with the workspace root. This name test is that boundary: it covers
- * the family wherever the manifest lives, so apps/ members cannot drift with
- * only the release lane noticing.
+ * shared with the workspace root. Vendored and native dependencies have their
+ * own versions in the same npm scope.
  * @param manifest - the workspace package manifest.
  * @param expected - the version every orbit-family manifest must carry (the root's).
  * @returns one violation naming the manifest and the expected version, or
@@ -522,7 +527,7 @@ function isReleaseMemberDirectory(dir: string): boolean {
  */
 export function checkOrbitFamilyVersion(manifest: PackageManifest, expected: string | undefined): string | undefined {
   const name = manifest.name
-  if (name !== '@orbit/cli' && name?.startsWith('@orbit/') !== true) return undefined
+  if (name === undefined || !isOrbitPackage(name)) return undefined
   if (manifest.version !== expected) {
     return `${name}: package.json version must match root version ${expected ?? '(missing)'}`
   }
@@ -582,8 +587,8 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
     errors.push(`${label}: package.json must set "private": true`)
   }
 
-  if (manifest.name && vendoredPackages.has(manifest.name)) {
-    return errors
+  if (privatePackageDirectories.has(dir) && manifest.publishConfig !== undefined) {
+    errors.push(`${label}: private package must omit publishConfig`)
   }
 
   if (dir.startsWith('apps/') && dir !== desktopApplicationDirectory && dir !== pluginMarketGeneratorDirectory && dir !== desktopPublisherDirectory && manifest.name?.startsWith('@orbit/')) {
@@ -604,7 +609,12 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
     }
   }
 
-  if (dir.startsWith('packages/') && manifest.name?.startsWith('@orbit/')) {
+  if (isPrivatePortalPackage(dir, manifest.name)) {
+    if (manifest.type !== 'module' || manifest.exports?.['.'] !== './src/index.ts'
+      || manifest.exports['./style.css'] !== './src/style.css' || !sameStringList(manifest.files, ['src'])) {
+      errors.push(`${label}: the private React package must expose its ESM source and stylesheet from src`)
+    }
+  } else if (dir.startsWith('packages/') && manifest.name?.startsWith('@orbit/')) {
     const peer = manifest.peerDependencies?.['@orbit/cordis']
     const dev = manifest.devDependencies?.['@orbit/cordis']
 
@@ -631,6 +641,16 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
     }
     if (rootEntry?.default !== './lib/index.js') {
       errors.push(`${label}: package.json exports["."].default must be "./lib/index.js"`)
+    }
+    for (const [owner, entry] of [['@orbit/attachment-local', 'storage'], ['@orbit/domain-orchestrator', 'sources']] as const) {
+      const key = `./${entry}`
+      if (manifest.name === owner) {
+        if (!hasExportPair(manifest, key, `./lib/types/${entry}.d.ts`, `./lib/types/${entry}.js`)) {
+          errors.push(`${label}: exports["${key}"] must expose lib/types/${entry}.d.ts and lib/types/${entry}.js`)
+        }
+      } else if (manifest.exports?.[key] !== undefined) {
+        errors.push(`${label}: exports["${key}"] is reserved for ${owner}`)
+      }
     }
     if (manifest.name === '@orbit/tools'
       && !hasExportPair(manifest, './pipeline', './lib/types/pipeline.d.ts', './lib/pipeline.js')) {
@@ -744,16 +764,16 @@ export function checkExperimentalDependencyIsolation(
  */
 export function checkWorkspaceProtocol(manifests: readonly WorkspaceManifest[]): string[] {
   const members = new Set(manifests.map(entry => entry.manifest.name).filter(name => name !== undefined))
-  const vendors = new Set(manifests.filter(entry => entry.dir.startsWith('vendor/')
-    || entry.dir === 'native/system' || entry.dir.startsWith('native/system/packages/')).map(entry => entry.manifest.name))
+  const independent = new Set(manifests.filter(entry => isIndependentPackageDirectory(entry.dir))
+    .map(entry => entry.manifest.name).filter(name => name !== undefined))
   const errors: string[] = []
   for (const { dir, manifest } of manifests) {
     for (const section of dependencySections) {
       for (const [name, range] of Object.entries(manifest[section] ?? {})) {
         if (!members.has(name)) continue
-        const expected = name === '@orbit/cli' || name.startsWith('@orbit/')
-          ? 'workspace:*'
-          : vendors.has(name) ? 'workspace:~' : undefined
+        let expected: string | undefined
+        if (independent.has(name)) expected = 'workspace:~'
+        else if (isOrbitPackage(name, independent)) expected = 'workspace:*'
         if (expected !== undefined ? range === expected : range.startsWith('workspace:')) continue
         errors.push(`${manifest.name ?? dir}: ${section}.${name} must use ${expected ?? 'the workspace: protocol'}, got ${range}`)
       }

@@ -84,16 +84,16 @@ async function checkouts(): Promise<{ local: string; remote: string; hostHome: s
 
 /** The user-global instruction files in a home directory of the execution host, as headings show them. */
 function homeFilesOf(hostHome: string): { orbit: string; agents: string } {
-  return { orbit: join(hostHome, '.orbit-harness', 'AGENTS.md'), agents: join(hostHome, '.agents', 'AGENTS.md') }
+  return { orbit: join(hostHome, '.orbit-harness', 'AGENTS.md'), agents: join(hostHome, '.orbit-harness', 'agents', 'AGENTS.md') }
 }
 
 /**
  * Give this machine the default user-global roots of the execution host's home directory, as when both machines give
- * the user one home path; this machine's files then show as `~/.orbit-harness/AGENTS.md` and `~/.agents/AGENTS.md`.
+ * the user one home path; this machine's files then show as `~/.orbit-harness/AGENTS.md` and `~/.orbit-harness/agents/AGENTS.md`.
  */
 function shareHomePath(hostHome: string): void {
   vi.stubEnv('ORBIT_HARNESS_HOME', join(hostHome, '.orbit-harness'))
-  vi.stubEnv('ORBIT_HARNESS_AGENTS_HOME', join(hostHome, '.agents'))
+  vi.stubEnv('ORBIT_HARNESS_AGENTS_HOME', join(hostHome, '.orbit-harness', 'agents'))
 }
 
 /**
@@ -1582,8 +1582,8 @@ describe('snapshotFileSystem', () => {
 
 describe('execution-host home scopes', () => {
   it('lists the home files of an execution host in the path form of its platform', () => {
-    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.orbit-harness/AGENTS.md', '/home/u/.agents/AGENTS.md'])
-    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.orbit-harness\\AGENTS.md', 'C:\\Users\\u\\.agents\\AGENTS.md'])
+    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.orbit-harness/AGENTS.md', '/home/u/.orbit-harness/agents/AGENTS.md'])
+    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.orbit-harness\\AGENTS.md', 'C:\\Users\\u\\.orbit-harness\\agents\\AGENTS.md'])
   })
 
   it.each([

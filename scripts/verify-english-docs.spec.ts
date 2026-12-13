@@ -6,7 +6,7 @@ it('accepts English assets and unrelated source files', () => {
 })
 
 it.each(['guide.fr.md', 'diagram.pt-BR.svg', 'guide.i18n.yaml', 'src/locale/de.json', 'src/locales/ja.ts'])(
-  'rejects an extra language resource at %s', path => {
+  'rejects an extra language resource at %s', (path) => {
     expect(nonEnglishResources([path])).toEqual([path])
   },
 )

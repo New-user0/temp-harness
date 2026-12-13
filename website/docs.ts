@@ -159,16 +159,16 @@ export interface DocsSection {
  * reference sidebar; expanded, they push every other group below the fold.
  */
 const sections: readonly DocsSection[] = [
-    { label: 'Guide' }, { label: 'SDK' }, { label: 'Automation' }, { label: 'Integrations' },
-    { label: 'Basics' }, { label: 'Framework' }, { label: 'Practice' }, { label: 'Cordis framework tutorial' },
-    { label: 'Concepts' }, { label: 'Generated reference' }, { label: 'Cordis Core API' }, { label: 'Cookbook' },
-    { label: 'Overview' },
-    { label: 'Core and scopes', collapsed: true },
-    { label: 'Sessions and persistence', collapsed: true },
-    { label: 'Model and context', collapsed: true },
-    { label: 'Execution and tools', collapsed: true },
-    { label: 'Policy and interaction', collapsed: true },
-    { label: 'Platform and access', collapsed: true },
+  { label: 'Guide' }, { label: 'SDK' }, { label: 'Automation' }, { label: 'Integrations' },
+  { label: 'Basics' }, { label: 'Framework' }, { label: 'Practice' }, { label: 'Cordis framework tutorial' },
+  { label: 'Concepts' }, { label: 'Generated reference' }, { label: 'Cordis Core API' }, { label: 'Cookbook' },
+  { label: 'Overview' },
+  { label: 'Core and scopes', collapsed: true },
+  { label: 'Sessions and persistence', collapsed: true },
+  { label: 'Model and context', collapsed: true },
+  { label: 'Execution and tools', collapsed: true },
+  { label: 'Policy and interaction', collapsed: true },
+  { label: 'Platform and access', collapsed: true },
 ]
 
 /**

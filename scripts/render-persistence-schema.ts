@@ -66,24 +66,25 @@ function historicalDisplays(inventory: PersistenceSchemaInventory): Map<string, 
   }
   const labels = inventory.types.map((type) => {
     const node = nodeAt(type.schema, 0)
-    const label = node.kind === 'primitive' ? node.type
-      : node.kind === 'literal' ? JSON.stringify(node.value)
-        : node.kind === 'opaque' ? node.reason
-          : type.names[0] ?? paths.get(type.digest) ?? node.kind
-    return { type, label }
+    if (node.kind === 'primitive') return { type, label: node.type }
+    if (node.kind === 'literal') return { type, label: JSON.stringify(node.value) }
+    if (node.kind === 'opaque') return { type, label: node.reason }
+    return { type, label: type.names[0] ?? paths.get(schemaDigest(type.schema)) ?? node.kind }
   })
   const counts = new Map<string, number>()
   for (const { label } of labels) counts.set(label, (counts.get(label) ?? 0) + 1)
   const used = new Set<string>()
   return new Map(labels.map(({ type, label: original }) => {
-    const label = (counts.get(original) ?? 0) > 1
-      ? `${original} (${type.sources[0] ? sourcePath(type.sources[0]) : paths.get(type.digest) ?? 'anonymous'})`
-      : original
+    let label = original
+    if ((counts.get(original) ?? 0) > 1) {
+      const location = type.sources[0] ? sourcePath(type.sources[0]) : paths.get(schemaDigest(type.schema)) ?? 'anonymous'
+      label = `${original} (${location})`
+    }
     const base = `persistence-type-${githubSlug(label)}`
     let anchor = base
     for (let suffix = 2; used.has(anchor); suffix += 1) anchor = `${base}-${String(suffix)}`
     used.add(anchor)
-    return [type.digest, { type, label, anchor, aliases: [] }]
+    return [schemaDigest(type.schema), { type, label, anchor, aliases: [] }]
   }))
 }
 
@@ -282,7 +283,7 @@ export function renderPersistenceSchemaIndex(
   return [
     `${'#'.repeat(headingLevel)} ${text.fingerprints}`, '', ...introduction.flatMap(paragraph => [paragraph, '']),
     text.rootColumns, '|---|---|---|---|',
-    ...inventory.roots.map(root => `| ${code(root.key)} | ${root.kind} | ${code(root.digest)} | ${reference(root.digest, entries)} |`), '',
+    ...inventory.roots.map(root => `| ${code(root.key)} | ${root.kind} | ${code(root.digest)} | ${reference(schemaDigest(root.schema), entries)} |`), '',
   ].join('\n')
 }
 

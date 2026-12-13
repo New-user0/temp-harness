@@ -1386,12 +1386,9 @@ describe('OrbitSdkJsonRpcServer', () => {
   it('reports no adapter when the LLM service is absent', async () => {
     const ctx = new Context()
     try {
-      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
-        hasAdapterFor(model: string): boolean
-        shutdown(): Promise<Record<string, never>>
-      }
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
-      expect(server.hasAdapterFor('missing-model')).toBe(false)
+      expect(server['hasAdapterFor']('missing-model')).toBe(false)
       await server.shutdown()
     } finally {
       await ctx.fiber.dispose()
@@ -1426,26 +1423,23 @@ describe('OrbitSdkJsonRpcServer', () => {
       .mockResolvedValueOnce(retryHandle)
     const ctx = testContext()
     ctx.provide('agents', { create, get: () => undefined })
-    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
-      getOrCreateSession(sessionId: string): Promise<{ handle: AgentHandle }>
-      shutdown(): Promise<Record<string, never>>
-    }
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
-    const first = server.getOrCreateSession('shared')
-    const second = server.getOrCreateSession('shared')
+    const first = server['getOrCreateSession']('shared')
+    const second = server['getOrCreateSession']('shared')
     expect(create).toHaveBeenCalledTimes(1)
     resolveShared?.(sharedHandle)
     const [firstRecord, secondRecord] = await Promise.all([first, second])
     expect(firstRecord).toBe(secondRecord)
 
-    await expect(server.getOrCreateSession('retry')).rejects.toThrow('creation failed')
-    await expect(server.getOrCreateSession('retry')).resolves.toMatchObject({ handle: retryHandle })
+    await expect(server['getOrCreateSession']('retry')).rejects.toThrow('creation failed')
+    await expect(server['getOrCreateSession']('retry')).resolves.toMatchObject({ handle: retryHandle })
     expect(create).toHaveBeenCalledTimes(3)
 
     await server.shutdown()
     expect(sharedHandle.dispose).toHaveBeenCalledOnce()
     expect(retryHandle.dispose).toHaveBeenCalledOnce()
-    await expect(server.getOrCreateSession('after-shutdown')).rejects.toThrow('SDK server is shutting down')
+    await expect(server['getOrCreateSession']('after-shutdown')).rejects.toThrow('SDK server is shutting down')
   })
 
   it('resolves a relative cwd before creating the session', async () => {
@@ -1488,13 +1482,13 @@ describe('OrbitSdkJsonRpcServer', () => {
     const firstDispose = vi.fn(() => { throw new Error('first teardown failed') })
     const secondDispose = vi.fn(() => Promise.reject(new Error('second teardown failed')))
     const ctx = testContext()
-    ctx.provide('agents', { create: vi.fn(), get: () => undefined })
-    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
-      sessions: Map<string, { handle: AgentHandle; lastTurnEnd: undefined; activePrompt: boolean }>
-      shutdown(): Promise<Record<string, never>>
-    }
-    server.sessions.set('first', { handle: { agent: {} as Agent, dispose: firstDispose }, lastTurnEnd: undefined, activePrompt: false })
-    server.sessions.set('second', { handle: { agent: {} as Agent, dispose: secondDispose }, lastTurnEnd: undefined, activePrompt: false })
+    const create = vi.fn<() => Promise<AgentHandle>>()
+      .mockResolvedValueOnce({ agent: {} as Agent, dispose: firstDispose })
+      .mockResolvedValueOnce({ agent: {} as Agent, dispose: secondDispose })
+    ctx.provide('agents', { create, get: () => undefined })
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
+    await server['getOrCreateSession']('first')
+    await server['getOrCreateSession']('second')
 
     await expect(server.shutdown()).rejects.toThrow('SDK server teardown failed')
     expect(firstDispose).toHaveBeenCalledOnce()

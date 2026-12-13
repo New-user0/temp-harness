@@ -41,15 +41,17 @@ describe('compaction-tool-result-pruner real Loader composition', () => {
     await context.plugin(PersistedSessionDataService)
     await context.plugin(Loader)
     context.loader.builtins.include = Include
+    const unexpected = (): never => { throw new Error('Unexpected module loader operation') }
     context.loader.internal = {
-      version: 'v2',
+      version: 'v2', loadCache: new Map(),
+      register: unexpected, getOrCreateModuleJob: unexpected, resolveSync: unexpected, load: unexpected,
       async import(specifier: string) {
         if (specifier === '@orbit/session-projection') return SessionProjectionRegistry
         if (specifier === '@orbit/token-meter') return TokenMeter
         if (specifier === '@orbit/compaction-tool-result-pruner') return ToolResultPruner
         throw new Error(`unexpected Loader import: ${specifier}`)
       },
-    } as unknown as NonNullable<typeof context.loader.internal>
+    }
     await context.loader.create({
       name: 'cordis:include',
       config: { path: pathToFileURL(configPath).href },

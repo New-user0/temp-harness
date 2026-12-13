@@ -61,7 +61,7 @@ export function persistenceReleaseFactArtifacts(root: string, archive: Persisten
     const heading = '| Tag | Source date (UTC) | Session version | Roots / types | Changed roots |'
     const rows = archive.entries.map((entry, index) => {
       const tag = entry.release.tag
-      const date = new Date(entry.release.sourceDate).toISOString().slice(0, 10)
+      const date = 'sourceDate' in entry.release ? new Date(entry.release.sourceDate).toISOString().slice(0, 10) : 'Not recorded'
       return `| [${tag}](${tag}.md) | ${date} | ${entry.release.sessionFormatVersion} | ${entry.roots.size} / ${typeCounts[index]} | ${entry.record.changes.length} |`
     })
     return '\n\n' + [heading, '|---|---|---|---|---|', ...rows].join('\n') + '\n\n'

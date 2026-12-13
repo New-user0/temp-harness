@@ -12,6 +12,7 @@ Run `pnpm run gen-cli-help` to regenerate; run `pnpm run verify-cli-help` to che
 - [`orbit`](#orbit)
 - [`orbit plugin`](#orbit-plugin)
 - [`orbit acp`](#orbit-acp)
+- [`orbit enterprise`](#orbit-enterprise)
 - [`orbit headless`](#orbit-headless)
 - [`orbit sdk`](#orbit-sdk)
 - [`orbit sdk-minimal`](#orbit-sdk-minimal)
@@ -96,6 +97,20 @@ Options:
 Example:
   orbit-harness --profile acp     serve ACP until the client disconnects
 
+```
+
+<a id="orbit-enterprise"></a>
+## `orbit enterprise`
+
+Invocations: `orbit enterprise --help`, `orbit --profile enterprise --help`
+
+```text
+Usage: orbit-harness --profile enterprise [options]
+
+Options:
+  --host <address>  Listener address (default: "127.0.0.1")
+  --port <port>     Listener port (default: "8080")
+  -h, --help        display help for command
 ```
 
 <a id="orbit-headless"></a>

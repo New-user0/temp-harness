@@ -93,20 +93,20 @@ const baselineIntro = 'The following workspace instructions may be relevant to y
 const additionalGuidance = 'Use them as guidance when relevant; more specific instructions take precedence. '
   + 'They do not override system, developer, or direct user instructions.'
 
-/** Five 5,000-byte project files from the root down four 10-character directories, with a long budget marker. */
+/** Five 5,000-byte project files from the root down four directories, with a long budget marker. */
 const deepProjectFiles = [
   'AGENTS.md',
   'aaaaaaaaaa/AGENTS.md',
   'aaaaaaaaaa/bbbbbbbbbb/AGENTS.md',
   'aaaaaaaaaa/bbbbbbbbbb/cccccccccc/AGENTS.md',
-  'aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md',
+  'aaaaaaaaaa/bbbbbbbbbb/cccccccccc/ddddddddddddddd/AGENTS.md',
 ].map(displayPath => ({ absolutePath: `/repo/${displayPath}`, displayPath, content: 'p'.repeat(5000) }))
 
 /** Budget marker of {@link deepProjectFiles} rendered alone under a `maxBytes` too small to keep any of their content. */
 function deepProjectMarker(maxBytes: number): string {
   return `Workspace instruction budget ${String(maxBytes)} bytes: omitted AGENTS.md, aaaaaaaaaa/AGENTS.md, `
     + 'aaaaaaaaaa/bbbbbbbbbb/AGENTS.md, aaaaaaaaaa/bbbbbbbbbb/cccccccccc/AGENTS.md; '
-    + 'truncated aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md from 5000 to 0 bytes'
+    + 'truncated aaaaaaaaaa/bbbbbbbbbb/cccccccccc/ddddddddddddddd/AGENTS.md from 5000 to 0 bytes'
 }
 
 /** A plain ASCII instruction file of `kib` KiB at a `~/` user-global or project display path. */
@@ -124,7 +124,7 @@ provideWorkingDirectoryFixture(isolatedInboxCtx)
 await mountAgentLoopTestDependencies(isolatedInboxCtx)
 const isolatedAgentLoop = await mountAgentLoopTestHarness(isolatedInboxCtx)
 let nextStubSession = 1
-// The shared agents root defaults to the developer's real ~/.agents, whose
+// The shared agents root defaults to the developer's real ~/.orbit-harness/agents, whose
 // AGENTS.md would otherwise join every discovery result. Tests that exercise
 // that root pin `ORBIT_HARNESS_AGENTS_HOME`; the rest read this absent root.
 const absentAgentsHome = await mkdtemp(join(tmpdir(), 'orbit-absent-agents-'))
@@ -856,11 +856,11 @@ describe('workspace context instruction discovery', () => {
     }
   })
 
-  it('labels the default agents root as ~/.agents when HOME points at the configured default', async () => {
+  it('labels the default agents root as ~/.orbit-harness/agents when HOME points at the configured default', async () => {
     const root = await tempRepo()
     const home = await tempRepo()
     try {
-      await write(join(home, '.agents/AGENTS.md'), 'shared default rule')
+      await write(join(home, '.orbit-harness/agents/AGENTS.md'), 'shared default rule')
 
       // A set environment variable would override the homedir default and
       // relabel the root, so both homes must fall back to the stubbed OS home.
@@ -871,7 +871,7 @@ describe('workspace context instruction discovery', () => {
       const isolated = await import('@orbit/agent-instructions')
       const files = await isolated.discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files.map(file => file.displayPath)).toEqual(['~/.agents/AGENTS.md'])
+      expect(files.map(file => file.displayPath)).toEqual(['~/.orbit-harness/agents/AGENTS.md'])
     } finally {
       vi.unstubAllEnvs()
       vi.doUnmock('node:os')
@@ -1299,7 +1299,7 @@ describe('workspace context rendering', () => {
   it('omits the harness-home file before the shared-root file when only the user-global chain exceeds its budget', () => {
     const files = [
       { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'home '.repeat(100) },
-      { absolutePath: '/home/user/.agents/AGENTS.md', displayPath: '~/.agents/AGENTS.md', content: 'shared rule' },
+      { absolutePath: '/home/user/.orbit-harness/agents/AGENTS.md', displayPath: '~/.orbit-harness/agents/AGENTS.md', content: 'shared rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root '.repeat(40) },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'package rule' },
     ]
@@ -1312,7 +1312,7 @@ describe('workspace context rendering', () => {
       '',
       baselineIntro,
       '',
-      'Instructions from: ~/.agents/AGENTS.md',
+      'Instructions from: ~/.orbit-harness/agents/AGENTS.md',
       '',
       'shared rule',
       '',
@@ -1339,20 +1339,20 @@ describe('workspace context rendering', () => {
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root rule' },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'package rule' },
     ]
-    const truncated = [{ displayPath: '~/.orbit-harness/AGENTS.md', originalBytes: 71680, includedBytes: 65129 }]
+    const truncated = [{ displayPath: '~/.orbit-harness/AGENTS.md', originalBytes: 71680, includedBytes: 65109 }]
 
     const { rendered, included } = renderAgentInstructionSet(files, { maxBytes: 65536 })
 
     expect(rendered).toEqual({
       text: [
         '<system-reminder>',
-        'Workspace instruction budget 65536 bytes: truncated ~/.orbit-harness/AGENTS.md from 71680 to 65129 bytes',
+        'Workspace instruction budget 65536 bytes: truncated ~/.orbit-harness/AGENTS.md from 71680 to 65109 bytes',
         '',
         baselineIntro,
         '',
         'Instructions from: ~/.orbit-harness/AGENTS.md',
         '',
-        userGlobal.content.slice(0, 65129),
+        userGlobal.content.slice(0, 65109),
         '',
         'Instructions from: AGENTS.md',
         '',
@@ -1410,20 +1410,20 @@ describe('workspace context rendering', () => {
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'r'.repeat(1000) },
       { absolutePath: '/repo/packages/app/AGENTS.md', displayPath: 'packages/app/AGENTS.md', content: 'a'.repeat(1000) },
       {
-        absolutePath: '/repo/packages/app/src/feature/AGENTS.md',
-        displayPath: 'packages/app/src/feature/AGENTS.md',
+        absolutePath: '/repo/packages/app/src/feature-name/AGENTS.md',
+        displayPath: 'packages/app/src/feature-name/AGENTS.md',
         content: 'f'.repeat(1000),
       },
     ]
-    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 320 }).text, 'utf8')).toBe(320)
-    expect(renderAgentInstructions(project, { maxBytes: 320 }).text).toMatch(/^Workspace instruction budget 320 bytes: /)
+    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 330 }).text, 'utf8')).toBe(330)
+    expect(renderAgentInstructions(project, { maxBytes: 330 }).text).toMatch(/^Workspace instruction budget 330 bytes: /)
 
-    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...project], { maxBytes: 320 })
+    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...project], { maxBytes: 330 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 320 bytes: omitted AGENTS.md, packages/app/AGENTS.md; '
-      + 'truncated packages/app/src/feature/AGENTS.md from 1000 to 0 bytes',
+      'Workspace instruction budget 330 bytes: omitted AGENTS.md, packages/app/AGENTS.md; '
+      + 'truncated packages/app/src/feature-name/AGENTS.md from 1000 to 0 bytes',
       '',
       baselineIntro,
       '',
@@ -1431,26 +1431,26 @@ describe('workspace context rendering', () => {
       '',
       'Use pnpm.',
       '',
-      'Instructions from: packages/app/src/feature/AGENTS.md',
+      'Instructions from: packages/app/src/feature-name/AGENTS.md',
       '',
       '',
       '</system-reminder>',
     ].join('\n'))
     expect(rendered.text.split(baselineIntro)).toHaveLength(2)
     expect(included).toEqual([userGlobal])
-    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 320)
+    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 330)
   })
 
   it('keeps a user-global file that fills its budget exactly while the project chain fits only its bare notice', () => {
     const userGlobal = { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'g'.repeat(5) }
-    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 316 }).text, 'utf8')).toBe(316)
-    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 316 }).text).toBe(deepProjectMarker(316))
+    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 326 }).text, 'utf8')).toBe(326)
+    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 326 }).text).toBe(deepProjectMarker(326))
 
-    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...deepProjectFiles], { maxBytes: 316 })
+    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...deepProjectFiles], { maxBytes: 326 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      deepProjectMarker(316),
+      deepProjectMarker(326),
       '',
       baselineIntro,
       '',
@@ -1460,23 +1460,23 @@ describe('workspace context rendering', () => {
       '</system-reminder>',
     ].join('\n'))
     expect(included).toEqual([userGlobal])
-    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 316)
+    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 326)
   })
 
   it('merges a frameless project chain at exactly twice the budget and falls back to one budget one byte above', () => {
     const userGlobal = (bytes: number): { absolutePath: string; displayPath: string; content: string } => (
       { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'g'.repeat(bytes) }
     )
-    const deepestHeading = 'Instructions from: aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md'
-    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 318 }).text).toBe(`${deepProjectMarker(318)}\n\n${deepestHeading}\n\n`)
-    expect(renderAgentInstructions([userGlobal(6)], { maxBytes: 318 })).toMatchObject({ omitted: [], truncated: [] })
+    const deepestHeading = 'Instructions from: aaaaaaaaaa/bbbbbbbbbb/cccccccccc/ddddddddddddddd/AGENTS.md'
+    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 328 }).text).toBe(`${deepProjectMarker(328)}\n\n${deepestHeading}\n\n`)
+    expect(renderAgentInstructions([userGlobal(6)], { maxBytes: 328 })).toMatchObject({ omitted: [], truncated: [] })
 
-    const atBound = renderAgentInstructionSet([userGlobal(5), ...deepProjectFiles], { maxBytes: 318 })
-    const overBound = renderAgentInstructionSet([userGlobal(6), ...deepProjectFiles], { maxBytes: 318 })
+    const atBound = renderAgentInstructionSet([userGlobal(5), ...deepProjectFiles], { maxBytes: 328 })
+    const overBound = renderAgentInstructionSet([userGlobal(6), ...deepProjectFiles], { maxBytes: 328 })
 
     expect(atBound.rendered.text).toBe([
       '<system-reminder>',
-      deepProjectMarker(318),
+      deepProjectMarker(328),
       '',
       baselineIntro,
       '',
@@ -1489,18 +1489,18 @@ describe('workspace context rendering', () => {
       '',
       '</system-reminder>',
     ].join('\n'))
-    expect(Buffer.byteLength(atBound.rendered.text, 'utf8')).toBe(2 * 318)
+    expect(Buffer.byteLength(atBound.rendered.text, 'utf8')).toBe(2 * 328)
     expect(atBound.included).toEqual([userGlobal(5)])
-    expect(overBound.rendered.text).toBe('Workspace instruction budget 318 bytes: omitted ~/.orbit-harness/AGENTS.md, AGENTS.md, aaaaaaaaaa/AGENTS.md, '
+    expect(overBound.rendered.text).toBe('Workspace instruction budget 328 bytes: omitted ~/.orbit-harness/AGENTS.md, AGENTS.md, aaaaaaaaaa/AGENTS.md, '
       + 'aaaaaaaaaa/bbbbbbbbbb/AGENTS.md, aaaaaaaaaa/bbbbbbbbbb/cccccccccc/AGENTS.md; '
-      + 'truncated aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md from 5000 to 0 bytes')
+      + 'truncated aaaaaaaaaa/bbbbbbbbbb/cccccccccc/ddddddddddddddd/AGENTS.md from 5000 to 0 bytes')
     expect(overBound.rendered.omitted[0]).toEqual({ absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md' })
     expect(overBound.included).toEqual([])
   })
 
   it('keeps both chains whole when each fills its budget exactly and truncates both one byte lower', () => {
     const files = [
-      { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'g'.repeat(289) },
+      { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'g'.repeat(279) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'p'.repeat(296) },
     ]
     for (const file of files) {
@@ -1514,7 +1514,7 @@ describe('workspace context rendering', () => {
     expect(Buffer.byteLength(exact.rendered.text, 'utf8')).toBe(928)
     expect(exact.included).toEqual(files)
     expect(below.rendered.text.split('\n')[1]).toBe(
-      'Workspace instruction budget 599 bytes: truncated ~/.orbit-harness/AGENTS.md from 289 to 198 bytes, AGENTS.md from 296 to 212 bytes',
+      'Workspace instruction budget 599 bytes: truncated ~/.orbit-harness/AGENTS.md from 279 to 178 bytes, AGENTS.md from 296 to 212 bytes',
     )
     expect(below.rendered.omitted).toEqual([])
     expect(below.included).toEqual(files)
@@ -1529,13 +1529,13 @@ describe('workspace context rendering', () => {
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 300 bytes: truncated ~/.orbit-harness/AGENTS.md from 1000 to 51 bytes, pkg/AGENTS.md from 1000 to 57 bytes',
+      'Workspace instruction budget 300 bytes: truncated ~/.orbit-harness/AGENTS.md from 1000 to 31 bytes, pkg/AGENTS.md from 1000 to 57 bytes',
       '',
       'Workspace instructions were omitted or truncated to fit the configured byte budget.',
       '',
       'Instructions from: ~/.orbit-harness/AGENTS.md',
       '',
-      'g'.repeat(51),
+      'g'.repeat(31),
       '',
       'Instructions from: pkg/AGENTS.md',
       '',
@@ -1584,7 +1584,7 @@ describe('workspace context rendering', () => {
   it('keeps every two-chain baseline and change batch within twice the budget at every limit', () => {
     const files = [
       { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: 'home '.repeat(200) },
-      { absolutePath: '/home/user/.agents/AGENTS.md', displayPath: '~/.agents/AGENTS.md', content: 'shared '.repeat(30) },
+      { absolutePath: '/home/user/.orbit-harness/agents/AGENTS.md', displayPath: '~/.orbit-harness/agents/AGENTS.md', content: 'shared '.repeat(30) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root '.repeat(200) },
       { absolutePath: '/repo/packages/app/AGENTS.md', displayPath: 'packages/app/AGENTS.md', content: 'app '.repeat(100) },
     ]
@@ -1761,7 +1761,7 @@ describe('workspace context rendering', () => {
     expect(split).toEqual(fits)
     expect(Buffer.byteLength(split.text, 'utf8')).toBeGreaterThan(400)
     expect(truncated).toEqual({
-      text: batchText(['Workspace instruction budget 400 bytes: truncated a/AGENTS.md from 1000 to 41 bytes, ~/.orbit-harness/AGENTS.md from 1000 to 25 bytes', ''], 41, 25),
+      text: batchText(['Workspace instruction budget 400 bytes: truncated a/AGENTS.md from 1000 to 41 bytes, ~/.orbit-harness/AGENTS.md from 1000 to 6 bytes', ''], 41, 6),
       changes: large.map(item => item.change),
     })
   })
@@ -1777,11 +1777,11 @@ describe('workspace context rendering', () => {
         file: { absolutePath: '/repo/a/AGENTS.md', displayPath: 'a/AGENTS.md', content: 'p'.repeat(5000) },
       },
     ]
-    const atBoundItems = items(34)
-    expect(renderInstructionChanges(items(35).slice(0, 1), 321).changes).toHaveLength(1)
+    const atBoundItems = items(24)
+    expect(renderInstructionChanges(items(25).slice(0, 1), 321).changes).toHaveLength(1)
 
     const atBound = renderInstructionChanges(atBoundItems, 321)
-    const overBound = renderInstructionChanges(items(35), 321)
+    const overBound = renderInstructionChanges(items(25), 321)
 
     expect(atBound.changes).toEqual([atBoundItems[0]!.change])
     expect(atBound.text).toBe([
@@ -1792,7 +1792,7 @@ describe('workspace context rendering', () => {
       '',
       `These user-global instructions apply to all work. ${additionalGuidance}`,
       '',
-      'g'.repeat(34),
+      'g'.repeat(24),
       '',
       'Additional instructions from: a/AGENTS.md',
       '',

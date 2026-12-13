@@ -4,6 +4,17 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import semver from 'semver'
 
+// The vendor and native packages share Orbit's scope but follow separate version sequences.
+const independentPeers = new Set([
+  '@orbit/cordis', '@orbit/cordis-element', '@orbit/cordis-fetch-file', '@orbit/cordis-plugin-group',
+  '@orbit/cordis-plugin-hmr', '@orbit/cordis-plugin-http', '@orbit/cordis-plugin-include', '@orbit/cordis-plugin-loader',
+  '@orbit/cordis-plugin-logger-console', '@orbit/cordis-plugin-timer', '@orbit/cordis-plugin-im-core',
+  '@orbit/cordis-plugin-im-adapter-lark', '@orbit/cordis-plugin-im-adapter-qq', '@orbit/cordis-plugin-im-adapter-telegram',
+  '@orbit/cordis-plugin-im-markdown', '@orbit/cosmokit', '@orbit/libreoffice-kit', '@orbit/satori-element', '@orbit/schemastery',
+  '@orbit/node-addon-system-workspace', '@orbit/node-addon-system', '@orbit/node-addon-system-darwin-arm64',
+  '@orbit/node-addon-system-darwin-x64', '@orbit/node-addon-system-linux-arm64', '@orbit/node-addon-system-linux-x64',
+])
+
 /** Unmet orbit requirements and the exact plugin/runtime exemption decision. */
 export interface PluginCompatibility {
   name: string
@@ -66,7 +77,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
     if (typeof range !== 'string') {
       throw new Error(`Plugin manifest peerDependencies[${JSON.stringify(name)}] must be a string`)
     }
-    if (name !== '@orbit/cli' && !name.startsWith('@orbit/')) continue
+    if (!name.startsWith('@orbit/') || independentPeers.has(name)) continue
     const requirement = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range
     if (!satisfies(runtimeVersion, requirement)) unmet[name] = range
   }
@@ -75,7 +86,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 
 /**
  * Check the plugin's orbit requirements against the runtime. An own `engines.orbit` range decides alone and
- * peerDependencies are ignored; otherwise every @orbit/cli or @orbit/* peer must match.
+ * peerDependencies are ignored; otherwise every peer on the Orbit release version must match.
  * Prereleases participate in ranges. For peers only, workspace:^, workspace:~, and workspace:* refer to
  * the current runtime; other empty or invalid ranges, including any workspace: `engines.orbit`, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.

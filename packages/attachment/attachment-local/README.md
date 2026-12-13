@@ -7,9 +7,7 @@ kind: "package-reference"
 
 ## Summary
 
-Other storage providers can reuse `prepareImageFile`, `fileLeafName` and `readRequestImageFile` without mounting the local store. Pass an undefined cache root to transform request images entirely in memory.
-
-Store images and generic file attachments durably below `ORBIT_HARNESS_HOME` on the machine running ORBIT_HARNESS. Images are validated, normalized for model requests, and cached per route; generic files are preserved byte-for-byte without admission limits. Identical bytes are stored once even when uploads use different display names, reads verify file length and content, and admitted images remain readable if limits later tighten. The shipped `orbit` composition uses this package without configuration. Objects remain local to one machine and are never deleted automatically.
+Orbit stores attachments below `ORBIT_HARNESS_HOME` on the host machine by default. It validates images, normalizes them for model requests and caches each route’s variants. Other files retain their original bytes without admission limits. Orbit stores identical bytes once even when uploads have different display names. Reads verify file length and content, and previously admitted images remain readable if limits tighten. Files stay on the host until you remove them.
 
 ## Table of Contents
 
@@ -76,7 +74,7 @@ An image can be refused when you attach it: unsupported format, over the byte, p
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-This section explains the durability and verification design behind the storage, and the write and read paths that realize it; observable behavior is fully covered in [Use this package](#use-this-package).
+Other storage providers can reuse `resolveImageSettings`, `prepareImageFile`, `fileLeafName` and `readRequestImageFile` without mounting the local store. Pass an undefined cache root to transform request images entirely in memory.
 
 ### Design decisions
 
@@ -101,7 +99,9 @@ Generic-file bytes have one canonical object at `<ORBIT_HARNESS_HOME>/attachment
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | Plugin entry: `LocalAttachmentStore`, `Config` schema, defaults |
+| [`src/index.ts`](src/index.ts) | Plugin entry and `LocalAttachmentStore` configuration |
+| [`src/storage.ts`](src/storage.ts) | `@orbit/attachment-local/storage` provides attachment stores with filename, compression and image processing helpers |
+| [`src/image-settings.ts`](src/image-settings.ts) | Image limits, defaults and normalization settings shared by attachment stores |
 | [`src/store.ts`](src/store.ts) | Content-addressed write and verified read: staging, hard-link publish, fsync chain, digest verification |
 | [`src/file-store.ts`](src/file-store.ts) | Verbatim streamed file writes, verified streamed reads, and safe stored filenames |
 | [`src/normalization.ts`](src/normalization.ts) + [`src/encoding.ts`](src/encoding.ts) | Provider-independent normalization and bounded format/quality candidates |

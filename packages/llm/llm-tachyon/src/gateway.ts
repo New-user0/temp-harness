@@ -4,7 +4,7 @@ import { Agent, fetch } from 'undici'
 import type { Response } from 'undici'
 import { attributionHeaders, LlmError } from '@orbit/llm'
 import { z } from 'zod'
-import type { Config } from './config.ts'
+import type { ResolvedConfig } from './config.ts'
 
 const grant = z.object({
   access_token: z.string().regex(/^[^\s\p{Cc}]+$/u),
@@ -34,23 +34,30 @@ async function waitForGrant(request: Promise<string>, signal: AbortSignal): Prom
 
 /** The TLS pool and temporary grant belong to this plugin mount. */
 export class Gateway {
-  private readonly config: Config
-  private readonly client: Agent
+  private readonly config: ResolvedConfig
+  private readonly client?: Agent
   private readonly closed = new AbortController()
   private token?: { value: string; renewAt: number } | undefined
   private pending: Promise<string> | undefined
   private readonly send: typeof fetch
 
-  constructor(config: Config, transport: typeof fetch = fetch) {
+  constructor(config: ResolvedConfig, transport: typeof fetch = fetch) {
     this.config = config
-    this.send = transport
-    this.client = new Agent(config.certPath ? { connect: { ca: readFileSync(config.certPath) } } : {})
+    if (config.certPath) {
+      // proxy-exempt: only this gateway trusts the configured private certificate authority.
+      const client = new Agent({ connect: { ca: readFileSync(config.certPath) } })
+      this.client = client
+      // proxy-exempt: both grant and chat requests must use this mount's private TLS pool.
+      this.send = (url, options) => transport(url, { ...options, dispatcher: client })
+    } else {
+      this.send = transport
+    }
   }
 
   /** Stop outstanding network work and close the TLS pool. */
   async close(): Promise<void> {
     this.closed.abort()
-    await this.client.destroy()
+    await this.client?.destroy()
     if (this.pending) await Promise.allSettled([this.pending])
     this.token = undefined
   }
@@ -71,7 +78,7 @@ export class Gateway {
     const signal = AbortSignal.any([this.closed.signal, AbortSignal.timeout(config.tokenTimeoutMs)])
     try {
       const response = await this.send(config.tokenURL, {
-        dispatcher: this.client, method: 'POST', headers, body: form.toString(), redirect: 'error', signal,
+        method: 'POST', headers, body: form.toString(), redirect: 'error', signal,
       })
       if (!response.ok) {
         await response.body?.cancel()
@@ -110,7 +117,7 @@ export class Gateway {
     for (let attempt = 0; ; attempt++) {
       const token = await this.access(combined)
       const response = await this.send(config.baseURL.replace(/\/+$/, '') + '/chat/completions', {
-        dispatcher: this.client, method: 'POST', redirect: 'error', signal: combined,
+        method: 'POST', redirect: 'error', signal: combined,
         headers: {
           ...attributionHeaders(),
           'content-type': 'application/json',

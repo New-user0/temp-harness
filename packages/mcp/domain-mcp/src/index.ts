@@ -1,6 +1,6 @@
 /** One approved search tool per domain source. */
 import type { Context } from '@orbit/cordis'
-import { sources } from '@orbit/domain-orchestrator'
+import { sources } from '@orbit/domain-orchestrator/sources'
 import { OrbitError } from '@orbit/llm'
 import z from '@orbit/schemastery'
 import { read, credentials } from './search.ts'

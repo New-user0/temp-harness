@@ -400,8 +400,8 @@ describe('ApprovalPanel', () => {
     const view = render(<ApprovalPanel {...props} />)
     expect(screen.getByText('English explanation')).toBeTruthy()
     expect(screen.queryByText('audit reason')).toBeNull()
-    view.rerender(<ApprovalPanel {...props} resolveReason={reason => reason['zh']!} />)
-    expect(screen.getByText('Alternative description')).toBeTruthy()
+    view.rerender(<ApprovalPanel {...props} resolveReason={reason => 'For review: ' + reason.en} />)
+    expect(screen.getByText('For review: English explanation')).toBeTruthy()
     expect(pending.reason).toBe('audit reason')
   })
 

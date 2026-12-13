@@ -189,7 +189,8 @@ export async function collectCliHelp(
 async function collectHelp(): Promise<HelpPage[]> {
   const concurrency = cliHelpConcurrency(process.env.ORBIT_HARNESS_CLI_HELP_CONCURRENCY, defaultParallelism())
   const directory = mkdtempSync(join(tmpdir(), 'orbit-cli-help-'))
-  const profiles = Object.keys(PROFILE_TEMPLATES)
+  // The portal forks enterprise-session over a private IPC channel. It has no CLI commands.
+  const profiles = Object.keys(PROFILE_TEMPLATES).filter(name => name !== 'enterprise-session')
   // Aggregate callers allocate this leaf's children separately from the other running gates.
   const reader = prefetchHelp(async (args, signal) => {
     // Each invocation boots against its own empty Harness and agents homes.
@@ -255,7 +256,7 @@ function renderHelp(pages: readonly HelpPage[]): string {
       `<a id="${anchor(page)}"></a>`,
       `## \`${page.invocations[0]}\``,
       '',
-      `${'Invocations'}: ${page.invocations.map(invocation => `\`${invocation} --help\``).join(', ')}`,
+      `Invocations: ${page.invocations.map(invocation => `\`${invocation} --help\``).join(', ')}`,
       '',
       `\`\`\`text\n${page.help.output}${page.help.output.endsWith('\n') ? '' : '\n'}\`\`\``,
       '',

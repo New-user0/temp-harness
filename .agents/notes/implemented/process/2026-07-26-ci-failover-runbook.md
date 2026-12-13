@@ -14,7 +14,7 @@ The [superseded-CI cancellation policy](../../../../.github/workflows/ci.yml) go
 
 ### Release rehearsals share the Linux switch
 
-`ORBIT_HARNESS_CI_FAILOVER_LINUX=selfhosted` also routes the credential-free dependency-layout job and both orbit/vendor pack jobs onto `vm-backup` for eligible same-repository PRs and master pushes. Their [release rehearsal reference](../../../../.github/workflows/release.yml) owns the stricter event eligibility and hosted manual dispatch. This coupling is intentional: keeping the variable set to save release minutes also keeps the eligible main-CI Linux jobs self-hosted. Clearing it returns both workloads to their hosted targets for subsequent runs; publication stays hosted regardless.
+`ORBIT_HARNESS_CI_FAILOVER_LINUX=selfhosted` also routed the credential-free dependency-layout job and both orbit/vendor pack jobs onto `vm-backup` for eligible same-repository PRs and master pushes. The former release rehearsal workflow specified the stricter event eligibility and hosted manual dispatch. Keeping the variable set to save release minutes also kept the eligible main-CI Linux jobs self-hosted. Clearing it returned both workloads to their hosted targets for subsequent runs. Publication stayed hosted regardless.
 
 ### What the in-house pool is
 
@@ -22,7 +22,7 @@ The [superseded-CI cancellation policy](../../../../.github/workflows/ci.yml) go
 
 #### Windows pool
 
-`orbit-win-ci`: 32 always-on runner instances (scheduled tasks `GH-Runner-01`…`GH-Runner-32`) on the in-house Windows CI server (one 96-core / 580 GB machine). Labels: `[self-hosted, orbit-win-ci, windows]`. The image must preinstall Node 24, pnpm, Git (with Git Bash on `PATH`, i.e. `C:\Program Files\Git\bin` — the `bash` tool spawns `bash` by name), PowerShell 7, and enable Developer Mode for symlink support. The general-purpose Windows workspaces and pnpm store must both live on a ReFS volume (`F:`): those installs pass `--package-import-method=clone` on ReFS, which needs that volume layout and the `@reflink/reflink` native module that the system corepack pnpm carries (see [the Windows ReFS store note](../../archived/process/2026-08-30-windows-refs-store-block-clone-install.md)); a rebuilt runner without this layout fails the Windows build gates with TS6231. Check the latest `serial / windows (self-hosted standby)` run before switching: a green standby verifies the pool can execute `check:ci:windows-complete` end-to-end.
+`orbit-win-ci`: 32 always-on runner instances (scheduled tasks `GH-Runner-01`…`GH-Runner-32`) on the in-house Windows CI server (one 96-core / 580 GB machine). Labels: `[self-hosted, orbit-win-ci, windows]`. The image must preinstall Node 24, pnpm, Git (with Git Bash on `PATH`, i.e. `C:\Program Files\Git\bin` — the `bash` tool spawns `bash` by name), PowerShell 7, and enable Developer Mode for symlink support. The general-purpose Windows workspaces and pnpm store must both live on a ReFS volume (`F:`): those installs pass `--package-import-method=clone` on ReFS, which needs that volume layout and the `@reflink/reflink` native module that the system corepack pnpm carries (see the Windows ReFS store note); a rebuilt runner without this layout fails the Windows build gates with TS6231. Check the latest `serial / windows (self-hosted standby)` run before switching: a green standby verifies the pool can execute `check:ci:windows-complete` end-to-end.
 
 ### Switch (any repository writer, ~1 minute, no merge)
 

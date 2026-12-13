@@ -155,6 +155,14 @@ describe('source package uses', () => {
 })
 
 describe('package modes', () => {
+  it('reserves the embedded source mode for the private portal', () => {
+    const portal = pkg('portal', { dynamic: false })
+    expect(collectClientPackageViolations(facts([portal]))).toEqual([])
+    for (const invalid of [pkg('portal'), { ...portal, staticLinked: true }]) {
+      expect(collectClientPackageViolations(facts([invalid])).join('\n')).toContain('embedding React application')
+    }
+  })
+
   it('accepts one dynamic package and one statically linked package', () => {
     const dynamic = pkg('feature')
     const shell = pkg('ui-slots', { dynamic: false, staticLinked: true })

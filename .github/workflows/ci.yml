@@ -217,8 +217,14 @@ jobs:
           path: ~/.cache/orbit-ci/bubblewrap
           key: bubblewrap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/prepare-ci-bubblewrap.sh') }}
 
+      - name: Start isolated MongoDB replica set
+        id: mongo
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs start
       - name: Run coverage shard
         run: pnpm run check:ci:coverage-shard
+      - name: Stop isolated MongoDB replica set
+        if: always() && steps.mongo.outcome == 'success'
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop
 
       - name: Upload coverage shard blobs
         uses: actions/upload-artifact@v7.0.1
