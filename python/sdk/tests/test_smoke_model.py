@@ -268,6 +268,20 @@ def test_mcp_smoke_accepts_the_external_server_result() -> None:
     )
 
 
+def test_model_requests_local_bundle_installation_before_trailing_reminders(tmp_path: Path) -> None:
+    target = str(tmp_path / "plugin")
+    prompt = SMOKE["PLUGIN_INSTALL_PROMPT"] + json.dumps(target) + "\n"
+    response = SMOKE["completion_chunks"]({
+        "tools": [{"name": "plugin_manager"}],
+        "messages": [
+            {"role": "user", "content": [{"type": "text", "text": prompt}]},
+            {"role": "user", "content": [{"type": "text", "text": "<system-reminder>Current time</system-reminder>"}]},
+        ],
+    })
+    assert response[1]["content_block"]["name"] == "plugin_manager"
+    assert json.loads(response[2]["delta"]["partial_json"]) == {"action": "install_bundle", "target": target}
+
+
 def test_loopback_patch_configures_the_bundled_adapter(tmp_path: Path) -> None:
     endpoint = "http://127.0.0.1:12345"
     patch = Path(SMOKE["mock_model_patch"](tmp_path, endpoint))
