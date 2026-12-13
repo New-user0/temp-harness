@@ -5,72 +5,72 @@
 /:
   en: 31868a4f15364a93
   zh: 86824e1a18e237a7
-/hosted-ai-orbit-web:
-  en: 638e10f75ba99e83
-  zh: 048f07902d57284b
-/hosted-ai-orbit-web/summary:
-  en: 1b5907fc6e19e082
-  zh: 7e9ec25da5405e31
-/hosted-ai-orbit-web/table-of-contents:
+/orbit-web:
+  en: b2d41481b788204b
+  zh: 4aa383d5a94c34fb
+/orbit-web/summary:
+  en: 914e6b336817c812
+  zh: e2215e9331548475
+/orbit-web/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/hosted-ai-orbit-web/use-this-package:
-  en: 785a97708cc9181c
-  zh: 0d39ff291d483102
-/hosted-ai-orbit-web/use-this-package/when-to-choose-it:
-  en: 557a8a3f2dfebae4
-  zh: 3c85382484e4b717
-/hosted-ai-orbit-web/use-this-package/minimal-configuration:
-  en: a37bda1212a7d5c5
-  zh: 7d57a810b8440c4b
-/hosted-ai-orbit-web/use-this-package/searching-and-fetching:
-  en: b9bbc748372e1324
-  zh: 4255ecb86224a9a9
-/hosted-ai-orbit-web/use-this-package/provider-selection:
-  en: 5db9d1699d347aa5
-  zh: c283c6ae8655e20a
-/hosted-ai-orbit-web/use-this-package/listing-providers:
-  en: 229aed591f2194e0
-  zh: d62b4b41d26be94c
-/hosted-ai-orbit-web/use-this-package/listing-providers/add-another-provider:
-  en: cf0c7f95d944be5a
-  zh: 1a2b3796acec7c29
-/hosted-ai-orbit-web/use-this-package/search-and-fetch-readiness:
-  en: 8e1a357f020508a4
-  zh: 81a3ffbf3a237c71
-/hosted-ai-orbit-web/use-this-package/failures-and-recovery:
+/orbit-web/use-this-package:
+  en: e6d8c0b038a67301
+  zh: fd10dc1674aec3eb
+/orbit-web/use-this-package/when-to-choose-it:
+  en: 49749a08563d85dd
+  zh: b7e2af0cf33ae710
+/orbit-web/use-this-package/minimal-configuration:
+  en: 2eb0293bc83d0c7c
+  zh: f67e87a3708951f0
+/orbit-web/use-this-package/searching-and-fetching:
+  en: 9374e69ccb6bdb6d
+  zh: b4023691c8c2128c
+/orbit-web/use-this-package/provider-selection:
+  en: f507feb7af7e89b6
+  zh: 3238716755d72b0b
+/orbit-web/use-this-package/listing-providers:
+  en: b5f178071d34a0a1
+  zh: c86e8009dd359019
+/orbit-web/use-this-package/listing-providers/add-another-provider:
+  en: e7c233c286324774
+  zh: 99be12022897896b
+/orbit-web/use-this-package/search-and-fetch-readiness:
+  en: 048bb94c7f51174a
+  zh: ac6faa4c2ab3138c
+/orbit-web/use-this-package/failures-and-recovery:
   en: d8d09ed3839f6474
   zh: 7164d902f333592a
-/hosted-ai-orbit-web/understand-the-implementation:
+/orbit-web/understand-the-implementation:
   en: a3364d8193deb7f0
   zh: d1c4afbf25a7ae4d
-/hosted-ai-orbit-web/understand-the-implementation/design-philosophy:
-  en: 37cecf7386caa27c
-  zh: 11eb1701574cfa95
-/hosted-ai-orbit-web/understand-the-implementation/source-map:
+/orbit-web/understand-the-implementation/design-philosophy:
+  en: c4d5437cfb1e2157
+  zh: 411b1b398de73426
+/orbit-web/understand-the-implementation/source-map:
   en: 2d8d315dba3b5f1e
   zh: dca7443453d96ba7
-/hosted-ai-orbit-web/understand-the-implementation/data-model:
-  en: 300340ff8465a03e
-  zh: 34ab66eb6969dc94
-/hosted-ai-orbit-web/understand-the-implementation/selection-flow:
-  en: 0472b53e93e9c7dc
-  zh: 63bd2d31724681e1
-/hosted-ai-orbit-web/further-exploration:
-  en: f969a627e746906d
-  zh: e6ffbe79fc539cec
-/hosted-ai-orbit-web/model-experience:
-  en: cbc7053cba173085
-  zh: 73828c1f1ec82d50
-/hosted-ai-orbit-web/model-experience/kv-cache-effect:
+/orbit-web/understand-the-implementation/data-model:
+  en: 39adfe01eeda9a5e
+  zh: 7cd2d5afc6f40a7e
+/orbit-web/understand-the-implementation/selection-flow:
+  en: d167d75c9c30fbe9
+  zh: 3cc4690ba2acbb54
+/orbit-web/further-exploration:
+  en: 88a4adde9b96c3ab
+  zh: 65532f0fa02baf24
+/orbit-web/model-experience:
+  en: d55b1be3c57eaafb
+  zh: d57274b67c64416b
+/orbit-web/model-experience/kv-cache-effect:
   en: 40294c1c31b74824
   zh: d75d48f485447a74
-/hosted-ai-orbit-web/known-limitations-and-deferred-work:
-  en: 03d33ddd7673e228
-  zh: 9ccc0441abfbe729
-/hosted-ai-orbit-web/known-limitations-and-deferred-work/dev-note:
+/orbit-web/known-limitations-and-deferred-work:
+  en: d6cc73ab10d77439
+  zh: e7ff6d7d29d5681e
+/orbit-web/known-limitations-and-deferred-work/dev-note:
   en: 7f775cc79dbce94b
   zh: 12b8f68f9e7c48ca
-/hosted-ai-orbit-web/known-limitations-and-deferred-work/dev-note/future-observing-provider-state:
+/orbit-web/known-limitations-and-deferred-work/dev-note/future-observing-provider-state:
   en: a4ece830bb4d86ba
   zh: 6e6fa8b9b407f142
