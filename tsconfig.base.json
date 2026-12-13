@@ -633,6 +633,7 @@
       "@orbit/llm-pi-ai": ["./packages/llm/llm-pi-ai/src"],
       "@orbit/llm-replay": ["./packages/test-support/llm-replay/src"],
       "@orbit/llm-retry": ["./packages/llm/llm-retry/src"],
+      "@orbit/llm-tachyon": ["./packages/llm/llm-tachyon/src"],
       "@orbit/loader-smoke": ["./packages/test-support/loader-smoke/src"],
       "@orbit/lsp": ["./packages/lsp/lsp/src"],
       "@orbit/lsp-stdio": ["./packages/lsp/lsp-stdio/src"],

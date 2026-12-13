@@ -41,6 +41,16 @@
     - id: llm-retry
       name: '@orbit/llm-retry'
 
+    - id: llm-tachyon
+      name: '@orbit/llm-tachyon'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
+      config:
+        tokenURL: !!js process.env.TACHYON_APIGEE_URL
+        baseURL: !!js process.env.TACHYON_CHAT_COMPLETION_BASE_URL
+        usecaseId: !!js process.env.TACHYON_USECASE_ID
+        certPath: !!js process.env.TACHYON_CERT_PATH
+        models: !!js JSON.parse(process.env.ORBIT_TACHYON_MODELS || '[]')
+
     - id: llm-mock
       name: '@orbit/llm-mock'
       disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO !== '1'
