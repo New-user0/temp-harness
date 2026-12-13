@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/host-environment
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `@orbit/host-environment` reads bounded static host metadata (OS name/version/build, native and binary architecture, CPU model/core counts, and physical memory) once per caller lifetime. It registers no Cordis service and caches nothing; each caller owns its snapshot lifetime and query bounds.

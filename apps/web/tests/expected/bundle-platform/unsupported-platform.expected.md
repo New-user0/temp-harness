@@ -1,1 +1,1 @@
-- status: 此插件仅支持 freebsd
+- status: This plugin only supports freebsd.

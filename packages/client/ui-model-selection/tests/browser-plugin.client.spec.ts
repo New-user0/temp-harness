@@ -263,7 +263,7 @@ describe('ui-model-selection dual entry', () => {
     const b = await bench(locale)
     b.mint('s1')
     const face = b.seat().inject!(sid('s1'))
-    expect(face.resolveText({ en: 'New', zh: '新' })).toBe(expected)
+    expect(face.resolveText({ en: 'New' })).toBe(expected)
     expect(face.resolveText('1017')).toBe('1017')
   })
 

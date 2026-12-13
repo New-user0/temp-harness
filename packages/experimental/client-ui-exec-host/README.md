@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @orbit/client-ui-exec-host
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Enable **Host** to add an option to the New Session row that runs the Session's tool calls on one registered execution host, in a directory chosen on that host. The bundle registers one execution host for each concrete `Host` alias in the user's SSH configuration, so `Host dev` there is enough to run a Session's tools on `dev`. The rest of the window keeps showing the project on the local machine: the file tree, terminals, and diffs do not move. Shipped profiles leave the bundle disabled.

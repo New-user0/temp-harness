@@ -31,11 +31,11 @@ describe('packaged rg spawning', () => {
 
 describe('incremental stdout records', () => {
   it('decodes split UTF-8 and delimiter chunks, including an unterminated final record', async () => {
-    const bytes = Buffer.from('雪\0two\0tail')
+    const bytes = Buffer.from('€\0two\0tail')
     const child = handle(Readable.from([bytes.subarray(0, 1), bytes.subarray(1, 4), bytes.subarray(4)]))
     const lines: string[] = []
     expect(await readRipgrepLines(child, '\0', (line) => { lines.push(line); return true })).toEqual({ stopped: false, outcome: { exitCode: 0, signal: null } })
-    expect(lines).toEqual(['雪', 'two', 'tail'])
+    expect(lines).toEqual(['€', 'two', 'tail'])
     expect(child.terminate).not.toHaveBeenCalled()
     expect(child.waitForExit).toHaveBeenCalledOnce()
   })

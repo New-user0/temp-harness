@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @orbit/agent-loop-testkit
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `orbit-agent-loop-testkit` to give AgentLoop tests the standard prerequisites and a production loop driver without repeating setup. The harness creates real Agents and exposes Inbox input claiming for tests of durable events, recovery, notifications, and claim behavior. Session fixtures additionally provide a writable log, Store preparation, a Store-published live Session, and decoded-log replay without an AgentLoop. For consumer tests that need only queue editing, choose the process-local Inbox stub; choose the fail-fast Inbox when pending input must never be touched. Tests still own adapters, optional plugins, load order, and context disposal, and the package adds no model-visible behavior.

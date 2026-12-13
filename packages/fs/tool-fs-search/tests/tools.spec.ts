@@ -1127,13 +1127,13 @@ describe('grep results', () => {
 
   it('previews a long matched line at grepMaxLineBytes preserving UTF-8', async () => {
     const { ctx, subprocess } = await setup({ config: { grepMaxLineBytes: 7 } })
-    // 'héllo wörld' cut at 7 bytes lands mid-'é'? h(1)é(2)l(1)l(1)o(1)=6, space=7 → clean cut at 7.
-    // Use a multibyte straddle instead: 'aé' repeated — cut at 7 bytes: a(1)é(2)a(1)é(2)=6 +a(1)=7 → next é straddles: trimmed.
-    subprocess.handler = () => runResult(`${matchLine('a.txt', 1, 'aéaéaéaé')}\n`)
+    // 'h£llo world' cut at 7 bytes lands mid-'£'? h(1)£(2)l(1)l(1)o(1)=6, space=7 → clean cut at 7.
+    // Use a multibyte straddle instead: 'a£' repeated — cut at 7 bytes: a(1)£(2)a(1)£(2)=6 +a(1)=7 → next £ straddles: trimmed.
+    subprocess.handler = () => runResult(`${matchLine('a.txt', 1, 'a£a£a£a£')}\n`)
     const result = await call(ctx, 'grep', { pattern: 'a' })
     if (result.isError) throw new Error('expected grep success')
-    expect(result.value).toEqual({ matches: [{ path: 'a.txt', lineNumber: 1, line: 'aéaéaéaé' }] })
-    expect(text(result)).toContain('Line 1: aéaéa (line truncated)')
+    expect(result.value).toEqual({ matches: [{ path: 'a.txt', lineNumber: 1, line: 'a£a£a£a£' }] })
+    expect(text(result)).toContain('Line 1: a£a£a (line truncated)')
   })
 
   it('renders a non-UTF-8 line (rg bytes form) as a placeholder instead of failing', async () => {

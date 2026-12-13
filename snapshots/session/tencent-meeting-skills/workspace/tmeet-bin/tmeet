@@ -5,4 +5,4 @@ if (args !== 'auth status') {
   process.stderr.write(`unexpected tmeet arguments: ${args}\n`)
   process.exit(1)
 }
-process.stdout.write('Logged in\n  OpenId:  ou_snapshot\n  UserName:  快照用户\n')
+process.stdout.write('Logged in\n  OpenId:  ou_snapshot\n  UserName:  Snapshot User\n')

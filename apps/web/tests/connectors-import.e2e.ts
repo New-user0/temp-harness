@@ -94,18 +94,18 @@ it('lists the servers of the Codex and Claude Code files by name, one tool at a 
   // A server whose connection ORBIT_HARNESS does not support takes no pick, and its tag gives the reason.
   expect(await server('events').isDisabled()).toBe(true)
   await list.getByRole('button', { name: 'Can’t import', exact: true }).hover()
-  await page.getByRole('tooltip').getByText('不支持 sse 连接方式', { exact: true }).waitFor()
+  await page.getByRole('tooltip').getByText('The sse connection type isn’t supported.', { exact: true }).waitFor()
 
   // A project's server is listed under the project's folder and starts without a pick. With its local command picked,
   // Import asks in a second dialog, which names the command, and the import waits there for the risk acknowledgement.
-  const files = list.getByRole('region', { name: '项目 project', exact: true }).getByRole('checkbox', { name: 'files', exact: true })
-  const confirm = (count: number) => dialog.getByRole('button', { name: `导入 ${count} 个`, exact: true })
+  const files = list.getByRole('region', { name: 'Project project', exact: true }).getByRole('checkbox', { name: 'files', exact: true })
+  const confirm = (count: number) => dialog.getByRole('button', { name: `Import ${count}`, exact: true })
   expect(await files.isChecked()).toBe(false)
   await files.check()
   await confirm(4).click()
-  const question = page.getByRole('dialog', { name: '运行本地命令？', exact: true })
-  await question.getByText('导入后，ORBIT_HARNESS 会以你的用户权限在本机运行“node server.js”，不经过沙箱。只导入你信任的命令。', { exact: true }).waitFor()
-  const acknowledged = question.getByRole('button', { name: '导入 4 个', exact: true })
+  const question = page.getByRole('dialog', { name: 'Run a local command?', exact: true })
+  await question.getByText('After import, ORBIT_HARNESS runs “node server.js” on this computer with your user permissions, outside the sandbox. Import only commands you trust.', { exact: true }).waitFor()
+  const acknowledged = question.getByRole('button', { name: 'Import 4', exact: true })
   expect(await acknowledged.isDisabled()).toBe(true)
   await question.getByRole('checkbox', { name: 'I understand this command runs with my permissions', exact: true }).check()
   expect(await acknowledged.isDisabled()).toBe(false)

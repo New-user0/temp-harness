@@ -18,7 +18,7 @@
     - id: latest-reminder
       name: '@orbit/latest-reminder'
       config:
-        language: zh
+        language: en
 
     - id: fixture-root-agent
       name: '../../../../test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'

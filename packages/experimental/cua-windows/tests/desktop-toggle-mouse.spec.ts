@@ -248,8 +248,8 @@ it.skipIf(process.platform !== 'win32' || !helperPath || !fixturePath)(
     await client.request('mouseMove', point, signal)
     expect(await client.request('click', point, signal)).toEqual({ dispatched: true, foregroundChanged: false })
     await fixture.command('focus', FixtureState)
-    await client.request('typeText', { ...target, text: '界' }, signal)
-    await expect.poll(async () => (await fixture.command('inspect', FixtureState)).text).toBe('界')
+    await client.request('typeText', { ...target, text: '€' }, signal)
+    await expect.poll(async () => (await fixture.command('inspect', FixtureState)).text).toBe('€')
     expect(await changes()).toEqual([])
 
     const peer = connect()

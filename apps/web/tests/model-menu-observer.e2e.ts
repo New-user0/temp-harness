@@ -151,7 +151,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
       const composer = page.locator('[data-composer-input]').first()
       const surface = entry === 'button'
         ? page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
-        : page.locator('[aria-label="/model 选项"]')
+        : page.locator('[aria-label="/model Options"]')
       const viewport = entry === 'button'
         ? surface.getByRole('menu', { name: 'Models', exact: true })
         : surface.getByRole('listbox')
@@ -160,11 +160,11 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         : page.getByRole('textbox', { name: 'Filter options', exact: true })
       const open = async (): Promise<void> => {
         if (entry === 'button') {
-          await page.getByRole('button', { name: /^选择模型/ }).click()
-          await page.getByRole('menuitem', { name: /^模型/ }).click()
+          await page.getByRole('button', { name: /^Choose models/ }).click()
+          await page.getByRole('menuitem', { name: /^Models/ }).click()
         } else {
           await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
-          await page.getByRole('option', { name: /^模型/ }).click()
+          await page.getByRole('option', { name: /^Models/ }).click()
         }
         await expect.poll(() => readGroups(viewport)).toEqual(EXPECTED_GROUPS)
         await expect.poll(() => search.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)
@@ -294,8 +294,8 @@ describe.skipIf(webSnapshotMode() === 'record').each([
     const cdp = await page.context().newCDPSession(page)
     try {
       await page.setViewportSize({ width: 402, height: 874 })
-      await page.getByRole('button', { name: /^选择模型/ }).click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('button', { name: /^Choose models/ }).click()
+      await page.getByRole('menuitem', { name: /^Models/ }).click()
       const panel = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
       for (const height of [874, 500]) {
         await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
@@ -352,7 +352,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
     const cdp = await page.context().newCDPSession(page)
     try {
       await page.setViewportSize({ width: 1440, height: 1000 })
-      const trigger = page.getByRole('button', { name: /^选择模型/ })
+      const trigger = page.getByRole('button', { name: /^Choose models/ })
       await trigger.click()
       const menu = page.getByRole('menu', { name: 'Model and reasoning effort', exact: true })
       await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.5 })
@@ -404,15 +404,15 @@ describe.skipIf(webSnapshotMode() === 'record').each([
       for (const { height, scrolls } of [{ height: 500, scrolls: false }, { height: 310, scrolls: true }]) {
         await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
         await page.setViewportSize({ width: 402, height })
-        await page.getByRole('button', { name: /^选择模型/ }).click()
-        await page.getByRole('menuitem', { name: /^推理等级/ }).click()
+        await page.getByRole('button', { name: /^Choose models/ }).click()
+        await page.getByRole('menuitem', { name: /^Effort/ }).click()
         const menu = page.getByRole('menu', { name: 'Model and reasoning effort', exact: true })
         // The model declares Off, so Off leads the levels and is its default: the
         // first pass leaves the selection without an effort, the second replaces max.
         await menu.getByRole('menuitemradio').first().click()
         await expect.poll(() => scaffold.ctx.agentDefaultModel.currentSelection().reasoningEffort ?? 'off').toBe('off')
-        await page.getByRole('button', { name: /^选择模型/ }).click()
-        await page.getByRole('menuitem', { name: /^推理等级/ }).click()
+        await page.getByRole('button', { name: /^Choose models/ }).click()
+        await page.getByRole('menuitem', { name: /^Effort/ }).click()
         const last = menu.getByRole('menuitemradio').last()
         await expect.poll(() => last.getAttribute('aria-checked')).toBe('false')
         await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2.5 })

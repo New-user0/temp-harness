@@ -115,7 +115,7 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       // The dialog is named after its current screen, so it is found by role alone.
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('textbox').fill('slow-package')
-      await dialog.getByRole('button', { name: /^安装源/ }).click()
+      await dialog.getByRole('button', { name: /^Registry/ }).click()
       const registryMenu = page.locator('[data-install-registry]')
       const customAddress = registryMenu.getByRole('textbox', { name: 'Custom address', exact: true })
       await customAddress.fill('invalid-registry')
@@ -178,7 +178,7 @@ it('cancels installation, retries and highlights the enabled plugin at 40% alpha
       await dialog.getByRole('textbox').fill('slow-package')
       await dialog.getByRole('button', { name: 'Install', exact: true }).click()
       // The check passed: the running screen names the package and folds pnpm's output behind the details.
-      await dialog.getByText('版本 1.0.0', { exact: true }).waitFor()
+      await dialog.getByText('Version 1.0.0', { exact: true }).waitFor()
       await dialog.getByRole('button', { name: 'Show install details', exact: true }).click()
       await dialog.getByText('Waiting for package download', { exact: true }).waitFor()
       loseActiveReply.resolve(undefined)

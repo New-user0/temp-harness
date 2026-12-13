@@ -115,7 +115,6 @@ it('lists every bundle version from the registry document that is neither deprec
         tarball: await pack({
           'package.json': bundleManifest('orbit-a', '2.0.0-rc.1', { author: { name: 'Jane Doe' }, icon: 'icon.png', homepage: 'https://example.com/orbit-a', repository: { type: 'git', url: 'git+https://github.com/jane/plugins.git', directory: 'packages/a' }, keywords: ['alpha', '', 'alpha'] }),
           'locale/en.json': JSON.stringify({ meta: { title: 'Alpha' } }),
-          'locale/zh.json': JSON.stringify({ meta: { title: '甲' } }),
           'locale/x_y.json': '{}',
           'icon.png': new Uint8Array(100),
           'node_modules/dep/package.json': '{}',
@@ -143,7 +142,7 @@ it('lists every bundle version from the registry document that is neither deprec
   expect(first.index).toMatchObject({ format: 1, title: 'Test Market', description: 'For tests' })
   expect(first.index.plugins).toEqual([
     {
-      name: 'orbit-a', title: { en: 'Alpha', zh: '甲' }, icon: expect.stringMatching(/^icons\/[0-9a-f]{16}\.png$/u) as string, author: 'Jane Doe', homepage: 'https://example.com/orbit-a',
+      name: 'orbit-a', title: 'Alpha', icon: expect.stringMatching(/^icons\/[0-9a-f]{16}\.png$/u) as string, author: 'Jane Doe', homepage: 'https://example.com/orbit-a',
       repository: { url: 'https://github.com/jane/plugins', directory: 'packages/a' },
       metadata: { keywords: ['alpha', '', 'alpha'] },
       versions: [
@@ -294,7 +293,7 @@ it('refreshes optional metrics outside source caches and keeps plugins on metric
   expect(first.failures).toEqual([])
   expect(first.index.metadata?.sortKeys).toEqual(actual.METRIC_DECLARATIONS)
   expect(first.index.plugins[0]?.metadata).toEqual({ keywords: ['tools'], sortKeys: { github_stars: 0, npm_weekly_downloads: 42 } })
-  expect(metricUrls).toContain('https://api.npmjs.org/downloads/point/last-week/%40scope%2Fdsh-a')
+  expect(metricUrls).toContain('https://api.npmjs.org/downloads/point/last-week/%40scope%2Forbit-a')
   vi.mocked(metricReader).mockImplementationOnce(actual.metricReader)
   const { githubToken: _token, ...withoutToken } = opts
   const disabled = await generate(withoutToken)

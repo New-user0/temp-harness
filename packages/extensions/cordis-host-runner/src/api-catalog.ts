@@ -2995,8 +2995,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'inspector',
-    summary: 'Shared Host/Client service façade over the realm\'s source publisher.',
-    description: 'Shared Host/Client service façade over the realm\'s source publisher.',
+    summary: 'Shared Host/Client service facade over the realm\'s source publisher.',
+    description: 'Shared Host/Client service facade over the realm\'s source publisher.',
     methods: [
       {
         signature: 'publish(topic: string, payload: InspectorJsonValue, monotonicMs?: number): void',

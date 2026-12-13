@@ -1784,8 +1784,8 @@ describe('desktop main startup', () => {
   })
 
   it.each([
-    ['win32', 'zh-CN'], ['win32', 'en-US'], ['darwin', 'zh-CN'], ['darwin', 'en-US'],
-  ] as const)('records the restart confirmation on %s in %s', async (platform, language) => {
+    ['win32', 'en-US'], ['darwin', 'en-US'],
+  ] as const)('records the English restart confirmation on %s in %s', async (platform, language) => {
     vi.stubGlobal('process', { ...process, platform })
     vi.spyOn(harness.app, 'getPreferredSystemLanguages').mockReturnValue([language])
     await readyForUpdate()

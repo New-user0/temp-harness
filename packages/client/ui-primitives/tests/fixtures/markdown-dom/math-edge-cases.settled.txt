@@ -37,14 +37,14 @@
                   <semantics>
                     <mrow>
                       <mi>
-                        #text "θ"
+                        #text "\u03b8"
                     <annotation encoding="application/x-tex">
                       #text "\\theta"
               <span aria-hidden="true" class="katex-html">
                 <span class="katex-base">
                   <span class="katex-strut" style="height: 0.6944em;">
                   <span class="mord mathnormal" style="margin-right: 0.0278em;">
-                    #text "θ"
+                    #text "\u03b8"
           <td>
             <span class="katex">
               <span class="katex-mathml">

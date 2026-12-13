@@ -50,7 +50,7 @@ it('keeps the subagent marker when its parent id is absent or cannot be sent ver
   const ctx = await harness()
   const warnings: unknown[][] = []
   ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args) } })
-  for (const [index, parent] of ([undefined, '', ' leading', 'trailing\t', 'a\r\nb', '父'] as const).entries()) {
+  for (const [index, parent] of ([undefined, '', ' leading', 'trailing\t', 'a\r\nb', '€'] as const).entries()) {
     const child = await createLiveSession(ctx, {
       id: brandString<SessionId>(`subagent-headers-parent-${String(index)}`),
       meta: { origin: 'subagent', ...parent === undefined ? {} : { parentSession: brandString<SessionId>(parent) } },

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-04-windows-cua-window-input-gaps.zh.md)
-
 ## Problem
 
 An observed window can change because another Agent operates it or someone clicks or scrolls in it. A separate decision is whether an action can interrupt the desktop now: showing a window, foregrounding an application and sending system input have different costs.

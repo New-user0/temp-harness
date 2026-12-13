@@ -11,7 +11,7 @@ import {
 const CHAT: ImChat = {
   key: ImChatKey('lark:cli_a', 'oc_1'),
   bot: 'lark:cli_a',
-  ref: { id: 'oc_1', type: 'group', name: '群' },
+  ref: { id: 'oc_1', type: 'group', name: 'Group' },
   source: ImSourceId('main'),
 }
 
@@ -23,7 +23,7 @@ function message(content: Element<'message'>, seq = 12, chat: ImChat = CHAT): Im
     key: ImMessageKey(chat.bot, `m_${seq}`),
     seq,
     chat,
-    sender: sender('张三'),
+    sender: sender('Alex'),
     content,
     text: '',
     mentions: { self: false, all: false, users: [] },
@@ -123,17 +123,17 @@ function mediaStore(ctx: Context, configuration: ImConfig): ImMediaStore {
 describe('mediaRefs', () => {
   it('collects every media element in content order', () => {
     const content = media(
-      h('p', '看这张 ', h('img', { src: 'https://cdn/1.png', alt: '猫' })),
+      h('p', 'See this ', h('img', { src: 'https://cdn/1.png', alt: 'Cat' })),
       h('p', h('img', { src: 'https://cdn/2.png' })),
       h('file', { src: 'https://cdn/report.pdf', name: 'report.pdf' }),
-      h('audio', { src: 'https://cdn/voice.opus', name: '语音.opus' }),
+      h('audio', { src: 'https://cdn/voice.opus', name: 'Audio.opus' }),
       h('video', { src: 'https://cdn/clip.mp4', name: 'clip.mp4' }),
     )
     expect(mediaRefs(message(content))).toEqual([
-      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 1, kind: 'image', src: 'https://cdn/1.png', name: '猫' },
+      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 1, kind: 'image', src: 'https://cdn/1.png', name: 'Cat' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 2, kind: 'image', src: 'https://cdn/2.png' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 3, kind: 'file', src: 'https://cdn/report.pdf', name: 'report.pdf' },
-      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 4, kind: 'audio', src: 'https://cdn/voice.opus', name: '语音.opus' },
+      { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 4, kind: 'audio', src: 'https://cdn/voice.opus', name: 'Audio.opus' },
       { message: 'lark:cli_a|m_12', chat: 'lark:cli_a|oc_1', seq: 12, index: 5, kind: 'video', src: 'https://cdn/clip.mp4', name: 'clip.mp4' },
     ])
   })
@@ -166,17 +166,17 @@ describe('mediaLabel', () => {
     ({ message: 'b|m' as never, chat: 'b|c' as never, seq, index, kind, src: 's', ...name ? { name } : {} })
 
   it('labels every kind by its stable id', () => {
-    expect(mediaLabel(ref('image'))).toBe('[图片 #12.1]')
-    expect(mediaLabel(ref('file', 'report.pdf', 12, 2))).toBe('[文件 #12.2 report.pdf]')
-    expect(mediaLabel(ref('audio', '语音.opus'))).toBe('[语音 #12.1 语音.opus]')
-    expect(mediaLabel(ref('video', 'clip.mp4', 7, 3))).toBe('[视频 #7.3 clip.mp4]')
+    expect(mediaLabel(ref('image'))).toBe('[Image #12.1]')
+    expect(mediaLabel(ref('file', 'report.pdf', 12, 2))).toBe('[File #12.2 report.pdf]')
+    expect(mediaLabel(ref('audio', 'Audio.opus'))).toBe('[Audio #12.1 Audio.opus]')
+    expect(mediaLabel(ref('video', 'clip.mp4', 7, 3))).toBe('[Video #7.3 clip.mp4]')
   })
 
   it('collapses whitespace and bounds a long name', () => {
-    expect(mediaLabel(ref('file', 'a\n b\t c '))).toBe('[文件 #12.1 a b c]')
-    expect(mediaLabel(ref('file', '   '))).toBe('[文件 #12.1]')
-    expect(mediaLabel(ref('file', 'x'.repeat(50)))).toBe(`[文件 #12.1 ${'x'.repeat(39)}…]`)
-    expect(mediaLabel(ref('file', '😀'.repeat(41)))).toBe(`[文件 #12.1 ${'😀'.repeat(39)}…]`)
+    expect(mediaLabel(ref('file', 'a\n b\t c '))).toBe('[File #12.1 a b c]')
+    expect(mediaLabel(ref('file', '   '))).toBe('[File #12.1]')
+    expect(mediaLabel(ref('file', 'x'.repeat(50)))).toBe(`[File #12.1 ${'x'.repeat(39)}…]`)
+    expect(mediaLabel(ref('file', '😀'.repeat(41)))).toBe(`[File #12.1 ${'😀'.repeat(39)}…]`)
   })
 })
 
@@ -216,14 +216,14 @@ describe('ImMediaStore.admit', () => {
   it('admits an image through http into a durable attachment', async () => {
     const attachments = attachmentsSaving()
     const store = mediaStore(fakeContext({ http: httpServing(PNG_BYTES), attachments }), config())
-    const [item] = await store.admit([imageRef(1, 'https://cdn/1.png', '猫.png')])
+    const [item] = await store.admit([imageRef(1, 'https://cdn/1.png', 'Cat.png')])
     expect(item).toEqual({
-      ref: imageRef(1, 'https://cdn/1.png', '猫.png'),
-      image: { type: 'image', attachment: { attachmentId: 'att_0', mediaType: 'image/png', bytes: 11, width: 1, height: 1, name: '猫.png' } },
+      ref: imageRef(1, 'https://cdn/1.png', 'Cat.png'),
+      image: { type: 'image', attachment: { attachmentId: 'att_0', mediaType: 'image/png', bytes: 11, width: 1, height: 1, name: 'Cat.png' } },
       mime: 'image/png',
       bytes: 11,
     })
-    expect(attachments.saved).toEqual([{ data: PNG_BYTES, mediaType: 'image/png', name: '猫.png' }])
+    expect(attachments.saved).toEqual([{ data: PNG_BYTES, mediaType: 'image/png', name: 'Cat.png' }])
   })
 
   it('admits an inline data: source without the http service', async () => {
@@ -433,11 +433,11 @@ describe('ImMediaStore.admit', () => {
 })
 
 const imageMessage = (seq: number): ImMessage =>
-  message(media(h('p', '图：', h('img', { src: 'https://cdn/1.png' }))), seq)
+  message(media(h('p', 'Image：', h('img', { src: 'https://cdn/1.png' }))), seq)
 const mixedMessage = (seq: number): ImMessage =>
   message(media(h('p', h('img', { src: 'https://cdn/1.png' }), h('file', { src: 'https://cdn/r.pdf' }))), seq)
 const fileMessage = (seq: number): ImMessage =>
-  message(media(h('p', '看报告 ', h('file', { src: 'https://cdn/r.pdf', name: 'r.pdf' }))), seq)
+  message(media(h('p', 'Read report ', h('file', { src: 'https://cdn/r.pdf', name: 'r.pdf' }))), seq)
 
 /** A store over one fixed history, with the doubles a read scenario needs. */
 function storeWith(

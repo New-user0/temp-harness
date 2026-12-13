@@ -3,52 +3,52 @@ import { expect, it } from 'vitest'
 import { speechText } from '../src/speech-text.ts'
 
 it('turns headings, paragraphs, quotes and list items into one line each', () => {
-  expect(speechText('# 标题\n\n第一段。\n\n> 引用的话\n\n- 甲\n- 乙\n\n1. 丙\n')).toBe('标题\n第一段。\n引用的话\n甲\n乙\n丙')
+  expect(speechText('# Heading\n\nFirst paragraph.\n\n> Quoted text\n\n- One\n- Two\n\n1. Three\n')).toBe('Heading\nFirst paragraph.\nQuoted text\nOne\nTwo\nThree')
 })
 
 it('keeps the text of emphasis, links and inline code and drops markup the parser left unpaired', () => {
-  expect(speechText('运行 `pnpm test`，见 [文档](https://example.com)，这很 **重要**、*强调*、~~删除~~。')).toBe('运行 pnpm test，见 文档，这很 重要、强调、删除。')
-  expect(speechText('未闭合的 **标记 和 __init__ 以及 ~~波浪')).toBe('未闭合的 标记 和 init 以及 波浪')
-  expect(speechText('参见 [引用][ref]。\n\n[ref]: https://example.com')).toBe('参见 引用。')
+  expect(speechText('Run `pnpm test`, see [docs](https://example.com), this is **important**, *emphasized*, ~~removed~~.')).toBe('Run pnpm test, see docs, this is important, emphasized, removed.')
+  expect(speechText('Unclosed **markup and __init__ plus ~~tilde')).toBe('Unclosed markup and init plus tilde')
+  expect(speechText('See [reference][ref].\n\n[ref]: https://example.com')).toBe('See reference.')
 })
 
 it('leaves out code blocks, tables, images, HTML, rules, block formulas and footnotes', () => {
   const markdown = [
-    '开头。', '```sh\nrm -rf build\n```', '| 列 | 值 |\n| --- | --- |\n| a | 1 |', '![图](a.png)', '<details>隐藏</details>', '---',
-    '$$\nE = mc^2\n$$', '结尾[^1]。', '[^1]: 脚注内容',
+    'Start.', '```sh\nrm -rf build\n```', '| Key | Value |\n| --- | --- |\n| a | 1 |', '![Photo](a.png)', '<details>Hidden</details>', '---',
+    '$$\nE = mc^2\n$$', 'End[^1].', '[^1]: Footnote',
   ].join('\n\n')
-  expect(speechText(markdown)).toBe('开头。\n结尾。')
+  expect(speechText(markdown)).toBe('Start.\nEnd.')
   expect(speechText('```ts\nconst a = 1\n```')).toBe('')
 })
 
 it('reads a short inline formula as written and skips a long one', () => {
-  expect(speechText('质能方程 $E = mc^2$ 很短。')).toBe('质能方程 E = mc^2 很短。')
-  expect(speechText('这个 $\\int_0^1 x^2 \\, dx = \\frac{1}{3}$ 很长。')).toBe('这个  很长。')
+  expect(speechText('The equation $E = mc^2$ is short.')).toBe('The equation E = mc^2 is short.')
+  expect(speechText('This $\\int_0^1 x^2 \\, dx = \\frac{1}{3}$ is long.')).toBe('This  is long.')
   // Punctuation inside a kept formula is no markup: the underscores and asterisks are read, not paired.
-  expect(speechText('下标 $a_1 * b_2 * c_3$ 照读。')).toBe('下标 a_1 * b_2 * c_3 照读。')
-  expect(speechText('行内 $$E = mc^2$$ 也按块级公式略过。')).toBe('行内  也按块级公式略过。')
+  expect(speechText('Subscripts $a_1 * b_2 * c_3$ read aloud.')).toBe('Subscripts a_1 * b_2 * c_3 read aloud.')
+  expect(speechText('Inline $$E = mc^2$$ also omitted.')).toBe('Inline  also omitted.')
 })
 
 it('reads a dollar as a formula delimiter only outside code and HTML, and only in pairs', () => {
-  expect(speechText('运行 `echo $HOME $PATH` 即可。')).toBe('运行 echo $HOME $PATH 即可。')
-  expect(speechText('```sh\necho $A $B\n```\n\n价格是 \\$5 和 \\$10。')).toBe('价格是 $5 和 $10。')
-  expect(speechText('只有一个 $ 符号。\n\n下一段还有一个 $ 符号。')).toBe('只有一个 $ 符号。\n下一段还有一个 $ 符号。')
-  expect(speechText('<kbd>$x$</kbd> 之后 $y$ 照读。')).toBe('x 之后 y 照读。')
-  expect(speechText('<div>\n$x$\n</div>\n\n之后 $y$ 照读。')).toBe('之后 y 照读。')
+  expect(speechText('Run `echo $HOME $PATH` now.')).toBe('Run echo $HOME $PATH now.')
+  expect(speechText('```sh\necho $A $B\n```\n\nPrices are \\$5 and \\$10.')).toBe('Prices are $5 and $10.')
+  expect(speechText('Only one $ sign.\n\nAnother $ sign.')).toBe('Only one $ sign.\nAnother $ sign.')
+  expect(speechText('<kbd>$x$</kbd> then $y$ read aloud.')).toBe('x then y read aloud.')
+  expect(speechText('<div>\n$x$\n</div>\n\nthen $y$ read aloud.')).toBe('then y read aloud.')
 })
 
 it('keeps amounts of money as text and still finds a formula beside them', () => {
   const plans = 'Plan A costs $20 per month while plan B costs $35.'
   expect(speechText(plans)).toBe(plans)
-  expect(speechText('套餐 A 每月 $20，套餐 B 每月 $35。')).toBe('套餐 A 每月 $20，套餐 B 每月 $35。')
+  expect(speechText('Plan A costs $20, Plan B costs $35.')).toBe('Plan A costs $20, Plan B costs $35.')
   expect(speechText('Between $5-$10 each, or US$5 and CA$7.')).toBe('Between $5-$10 each, or US$5 and CA$7.')
   expect(speechText('It costs $5 and the formula $x$ shows it.')).toBe('It costs $5 and the formula x shows it.')
   // Dollars padded with spaces on the inside delimit no formula.
-  expect(speechText('写成 $ x + y $ 时照原样读。')).toBe('写成 $ x + y $ 时照原样读。')
+  expect(speechText('Write $ x + y $ literally.')).toBe('Write $ x + y $ literally.')
 })
 
 it('treats a source line break as spacing and a hard break as a new line', () => {
-  expect(speechText('第一行\n第二行')).toBe('第一行 第二行')
-  expect(speechText('第一行  \n第二行')).toBe('第一行\n第二行')
+  expect(speechText('First line\nSecond line')).toBe('First line Second line')
+  expect(speechText('First line  \nSecond line')).toBe('First line\nSecond line')
   expect(speechText('\n\n')).toBe('')
 })

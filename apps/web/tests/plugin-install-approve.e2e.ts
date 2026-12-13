@@ -66,7 +66,7 @@ it('offers approval for blocked install scripts and installs once they are allow
       await approval.getByRole('button', { name: 'Allow these scripts and retry', exact: true }).click()
       // The Host saved the permission before running pnpm again, and the installed screen says so.
       await dialog.getByRole('button', { name: 'Enable now', exact: true }).waitFor({ timeout: 20_000 })
-      await dialog.getByText('已允许运行安装脚本：native-package', { exact: true }).waitFor()
+      await dialog.getByText('Install scripts allowed for native-package', { exact: true }).waitFor()
       expect(await readFile(policyPath, 'utf8')).toMatch(/native-package: true/)
       expect(JSON.parse(await readFile(join(profile, 'package.json'), 'utf8'))).toMatchObject({ dependencies: { 'native-package': '1.0.0' } })
       expect(tripwire.pageErrors).toEqual([])

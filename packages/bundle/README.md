@@ -5,8 +5,6 @@ kind: "package-group"
 
 # bundle/ — profile plugin bundles
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This group maps the installable patch layers used by `orbit-harness --profile`. Each package declares `orbit.bundle.patch`; the launcher stacks those patch documents to assemble a named profile. The `web`, `headless`, `acp`, `sdk`, and `sdk-preset` profiles build on `orbit-base`, while `sdk-minimal` supplies its complete tree in one bundle. Domain packages can declare additional layers outside this directory.

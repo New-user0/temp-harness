@@ -12,7 +12,7 @@ import type { SessionListState } from '@orbit/api-session-controller/client'
 import type { SessionId } from '@orbit/session/types'
 import type { SettingsRootComponentProps } from '../src/client/shell-contract.ts'
 import { SettingsRoot } from '../src/client/SettingsRoot.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { DesktopUpdateView } from '../src/types.ts'
 import { Modal } from '@orbit/client-ui-primitives/client'
 import { brandString } from '@orbit/brand'
@@ -77,7 +77,7 @@ function mount({
 }: {
   shortcuts?: readonly ShortcutCatalogEntry[]
   wide?: boolean
-  dictionary?: typeof en | typeof zh
+  dictionary?: typeof en
   connectionState?: ConnectionSnapshot
   desktopUpdate?: DesktopUpdateView
   onboardingActive?: boolean
@@ -199,20 +199,18 @@ function openPanel() {
 describe('SettingsRoot trigger', () => {
   it('shows installation instead of expected backend reconnection and restores connection feedback after failure', () => {
     const presentation = { phase: 'installing' as const, version: '1.0.1' }
-    const f = mount({ dictionary: zh, connectionState: 'connecting',
+    const f = mount({ dictionary: en, connectionState: 'connecting',
       desktopUpdate: { failed: false, opening: false, presentation } })
-    expect(screen.getByRole('button', { name: '正在准备重启…' })).toBeTruthy()
-    expect(screen.queryByText('重新连接中')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Preparing to restart…' })).toBeTruthy()
+    expect(screen.queryByText('Reconnecting')).toBeNull()
     f.setDesktopUpdate({ failed: false, opening: false,
       presentation: { phase: 'error', version: presentation.version, failure: 'install' } })
-    expect(screen.queryByRole('button', { name: '重试更新' })).toBeNull()
-    expect(screen.getByText('重新连接中')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Retry update' })).toBeNull()
+    expect(screen.getByText('Reconnecting')).toBeTruthy()
   })
   it.each([
     { column: 'expanded English', wide: true, dictionary: en, name: 'Settings' },
     { column: 'collapsed English', wide: false, dictionary: en, name: 'Settings' },
-    { column: 'expanded Chinese', wide: true, dictionary: zh, name: '设置' },
-    { column: 'collapsed Chinese', wide: false, dictionary: zh, name: '设置' },
   ])('uses the locale name and accepts keyboard-style activation for the $column trigger', ({
     wide, dictionary, name,
   }) => {
@@ -261,23 +259,23 @@ describe('SettingsRoot trigger', () => {
 
   it('keeps the attempt label steady through the hold and confirms for the full window', () => {
     vi.useFakeTimers()
-    const mounted = mount({ dictionary: zh })
+    const mounted = mount({ dictionary: en })
     mounted.setConnectionState('connecting')
-    const attempt = screen.getByRole('button', { name: '连接中断，正在重试，点击立即重连' })
-    expect(attempt.textContent).toContain('重新连接中')
+    const attempt = screen.getByRole('button', { name: 'Reconnecting, reconnect now' })
+    expect(attempt.textContent).toContain('Reconnecting')
     fireEvent.click(attempt)
     expect(mounted.reconnect).toHaveBeenCalledOnce()
-    expect(attempt.textContent).toContain('重新连接中')
+    expect(attempt.textContent).toContain('Reconnecting')
     // An attempt that resolves mid-hold keeps its label until the hold ends.
     act(() => { vi.advanceTimersByTime(100) })
     mounted.setConnectionState('connected')
-    expect(screen.getByRole('button', { name: '连接中断，正在重试，点击立即重连' }).textContent)
-      .toContain('重新连接中')
+    expect(screen.getByRole('button', { name: 'Reconnecting, reconnect now' }).textContent)
+      .toContain('Reconnecting')
     act(() => { vi.advanceTimersByTime(700) })
-    expect(screen.getByRole('status', { name: '连接成功' })).toBeTruthy()
+    expect(screen.getByRole('status', { name: 'Connected' })).toBeTruthy()
     // The full two-second confirmation follows the delayed appearance.
     act(() => { vi.advanceTimersByTime(1_999) })
-    expect(screen.getByRole('status', { name: '连接成功' })).toBeTruthy()
+    expect(screen.getByRole('status', { name: 'Connected' })).toBeTruthy()
     act(() => { vi.advanceTimersByTime(1) })
     act(() => { vi.advanceTimersByTime(150) })
     expect(screen.queryByRole('status')).toBeNull()

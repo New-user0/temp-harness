@@ -60,7 +60,7 @@ async function measure(
 describe('buildWindow retention', () => {
   it.each([
     ['whole-file ASCII lines', 'a'.repeat(200), 'whole', READ_MAX_LINE_LENGTH],
-    ['whole-file two-byte lines', '中'.repeat(200), 'whole', READ_MAX_LINE_LENGTH],
+    ['whole-file two-byte lines', '€'.repeat(200), 'whole', READ_MAX_LINE_LENGTH],
     ['streamed lines', 'c'.repeat(200), 'stream', READ_MAX_LINE_LENGTH],
     ['lines that span chunks', 'd'.repeat(200), 'mid-line', READ_MAX_LINE_LENGTH],
     ['truncated lines', 'e'.repeat(5000), 'whole', 100],

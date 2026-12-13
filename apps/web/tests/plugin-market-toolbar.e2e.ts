@@ -54,7 +54,7 @@ function validLayout(layout: Awaited<ReturnType<typeof measure>>): boolean {
 }
 
 async function checkSourceForm(page: Page, toolbar: Locator): Promise<void> {
-  await toolbar.getByRole('button', { name: /^切换插件索引/u }).click()
+  await toolbar.getByRole('button', { name: /^Switch plugin index/u }).click()
   await page.getByRole('menuitem', { name: 'Manage index sources…', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Index sources', exact: true })
   const address = dialog.getByRole('textbox', { name: 'Source address', exact: true })

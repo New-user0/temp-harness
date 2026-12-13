@@ -54,7 +54,7 @@ function message(seq: number, patch: Partial<ImMessage> = {}): ImMessage {
     key: ImMessageKey('fake:bot', `m${seq}`),
     seq,
     chat: chatOf(CHAT),
-    sender: { id: 'user-1', name: '张三', self: false },
+    sender: { id: 'user-1', name: 'Alex', self: false },
     content: h('message', h.text(`hello ${seq}`)),
     text: `hello ${seq}`,
     mentions: { self: false, all: false, users: [] },
@@ -343,7 +343,7 @@ describe('im tool registration', () => {
     expect(text).toContain(`Publishing chats: ${CHAT}`)
     expect(text).toContain('Only im_send, im_reply and im_send_file reach the chat')
     expect(text).not.toContain('Answer in your own reply text')
-    expect(text).toContain('[图片 #12.1]')
+    expect(text).toContain('[Image #12.1]')
   })
 
   it('tells a session with a registered renderer to answer in its reply text', async () => {
@@ -388,7 +388,7 @@ describe('im_read and im_history', () => {
   it('reads a message by seq, by key and by bare platform id', async () => {
     const mounted = await mount()
     const bySeq = value(await mounted.call('im_read', { message: '#2' }))
-    expect(bySeq.message).toMatchObject({ seq: 2, key: 'fake:bot|m2', sender: '张三', text: 'hello 2', media: [] })
+    expect(bySeq.message).toMatchObject({ seq: 2, key: 'fake:bot|m2', sender: 'Alex', text: 'hello 2', media: [] })
     expect(value(await mounted.call('im_read', { message: 'fake:bot|m3' })).message).toMatchObject({ seq: 3 })
     expect(value(await mounted.call('im_read', { message: 'm1' })).message).toMatchObject({ seq: 1 })
   })
@@ -400,11 +400,11 @@ describe('im_read and im_history', () => {
     // The host read is where a stored reference gains the entries the platform returns; a seq must not shortcut it.
     mounted.im.expansions.set('m6', {
       ...bare,
-      content: h('message', h('forward', { id: 'm6' }, h.text('user-1: 原文'))),
-      text: 'user-1: 原文',
+      content: h('message', h('forward', { id: 'm6' }, h.text('user-1: Original'))),
+      text: 'user-1: Original',
     })
     const read = value(await mounted.call('im_read', { message: '6' }))
-    expect((read.message as { text: string }).text).toBe('user-1: 原文')
+    expect((read.message as { text: string }).text).toBe('user-1: Original')
   })
 
   it('shows thread, quote and media labels of a read message', async () => {
@@ -412,36 +412,36 @@ describe('im_read and im_history', () => {
     mounted.im.history.messages.push(message(4, {
       thread: { id: 't-1' },
       quote: { key: ImMessageKey('fake:bot', 'm1'), text: 'hello 1' },
-      content: h('message', h.text('look'), h('img', { src: 'https://example.com/a.png', alt: '猫' })),
+      content: h('message', h.text('look'), h('img', { src: 'https://example.com/a.png', alt: 'Cat' })),
       text: 'look',
     }))
     const read = value(await mounted.call('im_read', { message: '4' }))
-    expect(read.message).toMatchObject({ thread: 't-1', quote: 'fake:bot|m1', media: ['[图片 #4.1 猫]'] })
+    expect(read.message).toMatchObject({ thread: 't-1', quote: 'fake:bot|m1', media: ['[Image #4.1 Cat]'] })
   })
 
   it('reports the people a read message mentioned, without the bot itself', async () => {
     const mounted = await mount()
     mounted.im.history.messages.push(message(4, {
-      mentions: { self: true, all: false, users: [{ id: 'fake:bot', name: 'bot' }, { id: 'ou_a', name: '张三' }] },
+      mentions: { self: true, all: false, users: [{ id: 'fake:bot', name: 'bot' }, { id: 'ou_a', name: 'Alex' }] },
     }))
     const read = value(await mounted.call('im_read', { message: '4' }))
-    expect(read.message).toMatchObject({ mentions: [{ id: 'ou_a', name: '张三' }] })
+    expect(read.message).toMatchObject({ mentions: [{ id: 'ou_a', name: 'Alex' }] })
   })
 
   it('lists a chat\'s members with the markdown that mentions each of them', async () => {
     const mounted = await mount()
-    mounted.im.membersByChat.set(CHAT, [{ id: 'ou_a', name: '张三' }, { id: 'ou_b' }])
+    mounted.im.membersByChat.set(CHAT, [{ id: 'ou_a', name: 'Alex' }, { id: 'ou_b' }])
     expect(value(await mounted.call('im_members', {}))).toMatchObject({
       chat: CHAT,
       total: 2,
       more: false,
       members: [
-        { id: 'ou_a', name: '张三', mention: '<at user_id="ou_a">张三</at>' },
+        { id: 'ou_a', name: 'Alex', mention: '<at user_id="ou_a">Alex</at>' },
         { id: 'ou_b', mention: '<at user_id="ou_b"></at>' },
       ],
     })
     // The query narrows the answer to the members a session is looking for, in the platform's own order.
-    expect((value(await mounted.call('im_members', { query: '张' })).members as unknown[])).toHaveLength(1)
+    expect((value(await mounted.call('im_members', { query: 'Al' })).members as unknown[])).toHaveLength(1)
   })
 
   it('reports a platform that cannot list the members of a chat', async () => {
@@ -455,9 +455,9 @@ describe('im_read and im_history', () => {
     // A roster that never ends: without a page limit one unmatched query would read it for ever.
     mounted.im.members = async (_chat: ImChatKey, cursor?: string): Promise<MembersPage> => {
       reads++
-      return { data: [{ id: `ou_${cursor ?? 0}`, name: '李四' }], next: String(Number(cursor ?? 0) + 1) }
+      return { data: [{ id: `ou_${cursor ?? 0}`, name: 'Sam' }], next: String(Number(cursor ?? 0) + 1) }
     }
-    expect(value(await mounted.call('im_members', { query: '张' }))).toMatchObject({ members: [], total: 0, more: true })
+    expect(value(await mounted.call('im_members', { query: 'Al' }))).toMatchObject({ members: [], total: 0, more: true })
     expect(reads).toBe(10)
 
     const custom = await mount({
@@ -470,9 +470,9 @@ describe('im_read and im_history', () => {
     let customReads = 0
     custom.im.members = async (_chat: ImChatKey, cursor?: string): Promise<MembersPage> => {
       customReads++
-      return { data: [{ id: `ou_${cursor ?? 0}`, name: '李四' }], next: String(Number(cursor ?? 0) + 1) }
+      return { data: [{ id: `ou_${cursor ?? 0}`, name: 'Sam' }], next: String(Number(cursor ?? 0) + 1) }
     }
-    expect(value(await custom.call('im_members', { query: '张' }))).toMatchObject({ members: [], total: 0, more: true })
+    expect(value(await custom.call('im_members', { query: 'Al' }))).toMatchObject({ members: [], total: 0, more: true })
     expect(customReads).toBe(3)
   })
 
@@ -489,7 +489,7 @@ describe('im_read and im_history', () => {
       limits.push(limit)
       const pageIndex = Number(cursor ?? 0)
       const size = limit ?? 20
-      const data = Array.from({ length: size }, (_, offset) => ({ id: `ou_${pageIndex}_${offset}`, name: '王五' }))
+      const data = Array.from({ length: size }, (_, offset) => ({ id: `ou_${pageIndex}_${offset}`, name: 'Pat' }))
       return { data, ...pageIndex < 9 ? { next: String(pageIndex + 1) } : {} }
     }
     expect(value(await large.call('im_members', {}))).toMatchObject({ total: 600, more: true })
@@ -504,9 +504,9 @@ describe('im_read and im_history', () => {
       },
     })
     small.im.members = async (): Promise<MembersPage> => ({
-      data: [{ id: 'ou_1', name: '张一' }, { id: 'ou_2', name: '张二' }, { id: 'ou_3', name: '张三' }],
+      data: [{ id: 'ou_1', name: 'Albert' }, { id: 'ou_2', name: 'Ally' }, { id: 'ou_3', name: 'Alex' }],
     })
-    expect(value(await small.call('im_members', { query: '张' }))).toMatchObject({ total: 2, more: true })
+    expect(value(await small.call('im_members', { query: 'Al' }))).toMatchObject({ total: 2, more: true })
   })
 
   it('reports an unknown message as a declared error', async () => {
@@ -542,12 +542,12 @@ describe('im_read and im_history', () => {
     const mounted = await mount()
     mounted.im.history.messages.push(message(5, {
       sender: { id: 'user-9', self: false },
-      mentions: { self: false, all: false, users: [{ id: 'user-nameless' }, { id: 'user-named', name: '李四' }] },
+      mentions: { self: false, all: false, users: [{ id: 'user-nameless' }, { id: 'user-named', name: 'Sam' }] },
     }))
     const read = value(await mounted.call('im_read', { message: '5' }))
     expect((read.message as { sender: string }).sender).toBe('user-9')
     expect((read.message as { mentions: unknown[] }).mentions)
-      .toEqual([{ id: 'user-nameless' }, { id: 'user-named', name: '李四' }])
+      .toEqual([{ id: 'user-nameless' }, { id: 'user-named', name: 'Sam' }])
   })
 
   it('pages history backward, forward and by default within the configured bound', async () => {

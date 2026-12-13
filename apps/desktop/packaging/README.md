@@ -4,8 +4,6 @@ description: "Build Desktop installers locally or through GitHub Actions on Wind
 
 # Desktop packaging
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Build Desktop installers locally or through GitHub Actions on Windows, macOS, or Linux, choose deployment and signing mode, and retrieve artifacts and diagnostics. This guide keeps build operations separate from publishing and installed-application qualification. Platform signing details and shared-runner risks must be checked before using hardware credentials.

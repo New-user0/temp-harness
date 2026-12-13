@@ -52,16 +52,16 @@ export interface LarkWsConfig extends WsClientConfig {
 }
 
 export const WsConfig: z<LarkWsConfig> = z.object({
-  retryTimes: z.natural().description('初次连接时的最大重试次数。').default(6),
-  retryInterval: z.natural().role('ms').description('初次连接时的重试时间间隔。').default(5 * 1000),
-  retryLazy: z.natural().role('ms').description('连接关闭后的重试时间间隔。').default(60 * 1000),
-  maxFrameBytes: z.natural().min(1).default(1024 * 1024).description('单个长连接帧的最大字节数。'),
-  maxFrameParts: z.natural().min(1).default(128).description('单条消息最多拆分的帧数。'),
-  maxPendingFrames: z.natural().min(1).default(64).description('同时重组的消息上限。'),
-  maxPendingEvents: z.natural().min(1).default(64).description('已接收但尚未入库的事件上限。'),
-  frameTimeoutMs: z.natural().min(1).role('ms').default(30_000).description('未完成消息的重组超时。'),
-  pongTimeoutMs: z.natural().min(1).role('ms').default(30_000).description('心跳发出后等待网关 pong 的超时时间。'),
-}).description('长连接设置')
+  retryTimes: z.natural().description('Retry limit for the initial connection.').default(6),
+  retryInterval: z.natural().role('ms').description('Time between initial connection attempts.').default(5 * 1000),
+  retryLazy: z.natural().role('ms').description('Time before retrying a closed connection.').default(60 * 1000),
+  maxFrameBytes: z.natural().min(1).default(1024 * 1024).description('Maximum bytes in a single connection frame.'),
+  maxFrameParts: z.natural().min(1).default(128).description('Maximum frames per message.'),
+  maxPendingFrames: z.natural().min(1).default(64).description('Maximum messages to reassemble at once.'),
+  maxPendingEvents: z.natural().min(1).default(64).description('Maximum received events awaiting storage.'),
+  frameTimeoutMs: z.natural().min(1).role('ms').default(30_000).description('Time limit for reassembling incomplete messages.'),
+  pongTimeoutMs: z.natural().min(1).role('ms').default(30_000).description('Time to wait for the gateway pong after a heartbeat.'),
+}).description('Connection settings')
 
 /** Adapter configuration. */
 export interface LarkConfig {
@@ -89,17 +89,17 @@ export interface LarkConfig {
 }
 
 export const Config: z<LarkConfig> = z.object({
-  platform: z.union(['feishu', 'lark'] as const).default('feishu').description('平台：feishu 或 lark。'),
-  appId: z.string().required().description('机器人的应用 ID (App ID)。'),
-  appSecret: z.string().role('secret').required().description('机器人的应用密钥 (App Secret)。'),
-  baseUrl: z.string().role('url').description('OpenAPI 根地址；默认按平台选择。'),
-  cardStreaming: z.boolean().default(true).description('卡片模式下随状态流式编辑同一条卡片消息；关闭后缓冲状态，结束只发一次 PATCH。'),
-  callbacks: z.boolean().default(true).description('接收 card.action.trigger 卡片回调。'),
+  platform: z.union(['feishu', 'lark'] as const).default('feishu').description('Use feishu or lark.'),
+  appId: z.string().required().description('Bot application ID.'),
+  appSecret: z.string().role('secret').required().description('Bot application secret.'),
+  baseUrl: z.string().role('url').description('OpenAPI base URL. Defaults to the selected platform.'),
+  cardStreaming: z.boolean().default(true).description('Update one card as its state changes. Disable to buffer changes and send one final PATCH.'),
+  callbacks: z.boolean().default(true).description('Receive card.action.trigger callbacks.'),
   callbackAnswerMs: z.natural().max(2_500).role('ms').default(1_500)
-    .description('卡片回调等待监听器应答（如 toast）的最长时间；超时后回复空应答。平台要求 3 秒内应答。'),
-  allowAtAll: z.boolean().description('是否声明 @所有人 提及；默认开启，显式设为 false 时 @所有人 降级为文本。'),
+    .description('Time to wait for a listener response before sending an empty acknowledgment. The platform requires a reply within three seconds.'),
+  allowAtAll: z.boolean().description('Enable @all mentions. Disable to render them as plain text.'),
   ws: WsConfig,
-}).description('飞书 / Lark 适配器设置')
+}).description('Feishu and Lark adapter settings')
 
 /**
  * OpenAPI root actually used, ending in `/`.

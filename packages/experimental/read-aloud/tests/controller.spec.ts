@@ -17,8 +17,8 @@ const providerId = 'tone' as SynthesisProviderId
 const never = new AbortController().signal
 const stored = 'stored' as SessionId, live = 'live' as SessionId
 const first = 'm-first' as MessageId
-/** Two sentences of 3.5 s each: with a 3 s target they are two segments, and the line break between them is in neither. */
-const MARKDOWN = '**第一句**话在这里说完整了十五个字。\n\n```sh\nskip me\n```\n\n第二句话也在这里说完整了十五个字。'
+/** Two sentences longer than 3 s: with a 3 s target they are two segments, and the line break between them is in neither. */
+const MARKDOWN = '**123**456789012345.\n\n```sh\nskip me\n```\n\n1234567890123456.'
 const SEGMENTS = [{ start: 0, end: 16 }, { start: 17, end: 34 }]
 
 interface Options {
@@ -149,11 +149,11 @@ it('speaks exactly the planned segment in the plan\'s voice and frames the audio
   const { api, spoken, voices } = fixture()
   const request = { sessionId: stored, messageId: first, seq: 1, voice: 'high' }
   const audio = await frames(api.synthesize({ ...request, ...SEGMENTS[1]! }, never))
-  expect(spoken).toEqual(['第二句话也在这里说完整了十五个字。'])
+  expect(spoken).toEqual(['1234567890123456.'])
   expect(audio.map(frame => frame.byteLength)).toEqual([400, 400, 200])
   expect(new Uint8Array(Buffer.concat(audio))).toEqual(Uint8Array.from({ length: 1000 }, (_unused, index) => index % 251))
   await frames(api.synthesize({ ...request, ...SEGMENTS[0]! }, never))
-  expect(spoken[1]).toBe('第一句话在这里说完整了十五个字。')
+  expect(spoken[1]).toBe('123456789012345.')
   expect(voices).toEqual(['high', 'high'])
 })
 
@@ -224,17 +224,14 @@ it('saves the voice through the synthesis registry', async () => {
   expect(configure).toHaveBeenCalledExactlyOnceWith({ voice: 'high' })
 })
 
-it('speaks the Host\'s sample sentence in the requested voice and language', async () => {
+it('speaks the Host\'s English sample in the requested voice regardless of language', async () => {
   const { api, spoken, voices } = fixture()
-  const audio = await frames(api.sample({ voice: 'high', language: 'zh' }, never))
+  const audio = await frames(api.sample({ voice: 'high', language: 'en' }, never))
   expect(audio.map(frame => frame.byteLength)).toEqual([400, 400, 200])
-  await frames(api.sample({ voice: 'low', language: 'ja' }, never))
-  // A language without a sentence of its own, and a name inherited from Object, hear the English sentence.
-  await frames(api.sample({ voice: 'low', language: 'de' }, never))
+  await frames(api.sample({ voice: 'low', language: 'en-US' }, never))
+  await frames(api.sample({ voice: 'low', language: 'unknown' }, never))
   await frames(api.sample({ voice: 'low', language: 'constructor' }, never))
-  expect(spoken).toEqual([
-    '你好，这是语音朗读的试听。', 'こんにちは、読み上げの試聴です。', 'Hello, this is how read aloud sounds.', 'Hello, this is how read aloud sounds.',
-  ])
+  expect(spoken).toEqual(Array.from({ length: 4 }, () => 'Hello, this is how read aloud sounds.'))
   expect(voices).toEqual(['high', 'low', 'low', 'low'])
 })
 

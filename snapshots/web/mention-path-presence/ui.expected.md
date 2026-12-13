@@ -1,5 +1,5 @@
 - banner:
-  - navigation "Session hierarchy": "@ceshi @随便写点文字 @LICENSE @doc"
+  - navigation "Session hierarchy": "@ceshi @sampleText @LICENSE @doc"
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
@@ -7,7 +7,7 @@
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: "@ceshi @随便写点文字"
+- text: "@ceshi @sampleText"
 - button "LICENSE"
 - text: docs mail@host {{clock}}
 - button "Copy"

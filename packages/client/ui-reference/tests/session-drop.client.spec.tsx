@@ -9,7 +9,7 @@ import { SessionInputShell } from '@orbit/client-ui-conversation/src/client/inpu
 import { createDocumentPortal } from '@orbit/client-ui-renderer/src/client/document-portal.tsx'
 import type { HostObservable } from '@orbit/client-ui-slots/client'
 import type { SessionId } from '@orbit/session/types'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { registerSessionDrop, trackSessionDrops } from '../src/client/session-drop.ts'
 import {
   ComposerDrop, SessionDropZone,
@@ -219,7 +219,7 @@ describe('Session drop registration', () => {
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
     runtime.ctx.provide('locale', locale)
-    runtime.ctx.effect(() => locale.register('reference', { en, zh }))
+    runtime.ctx.effect(() => locale.register('reference', { en }))
     locale.setLocale('en')
     await runtime.declare({
       'conversation.input.overlay': { kind: 'list', scope: 'session' },

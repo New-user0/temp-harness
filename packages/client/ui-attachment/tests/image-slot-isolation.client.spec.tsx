@@ -10,7 +10,7 @@ import type { SessionId } from '@orbit/session/types'
 import { SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { UiConversation } from '@orbit/client-ui-conversation/src/client/conversation/assembly.ts'
-import { en, zh } from '@orbit/client-ui-conversation/src/client/locales.ts'
+import { en } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import type { MessageImagesOwnerProps } from '@orbit/client-ui-conversation/client'
 import * as attachmentPlugin from '../src/client/index.ts'
 
@@ -25,7 +25,7 @@ async function bench() {
   const runtime = await SlotTestRuntime.create()
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
-  locale.register('conversation', { en, zh })
+  locale.register('conversation', { en })
   locale.setLocale('en')
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)

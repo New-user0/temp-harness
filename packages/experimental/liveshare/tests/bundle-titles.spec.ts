@@ -5,7 +5,7 @@ describe('bundleTitleMap', () => {
   it('maps a component row to its bundle identity and marks profile bundles as core', () => {
     const bundles: BundleTitleBundle[] = [
       { name: '@orbit/base', meta: { title: 'ORBIT_HARNESS' }, rows: [{ moduleName: '@fixture/base-component' }] },
-      { name: '@fixture/forge-bundle', meta: { title: { zh: '变更请求与工作树', en: 'Change requests' } },
+      { name: '@fixture/forge-bundle', meta: { title: { en: 'Change requests' } },
         rows: [{ moduleName: '@orbit/experimental-client-ui-forge' }] },
     ]
     const titles = bundleTitleMap(bundles)
@@ -72,8 +72,8 @@ describe('bundleTitleMap', () => {
 
   it('keeps only the non-empty string entries of a localized title and drops one left with none', () => {
     const titles = bundleTitleMap([
-      { name: '@fixture/mixed-title', meta: { title: { en: 'Mixed', zh: '' } }, rows: [{ moduleName: '@fixture/mixed' }] },
-      { name: '@fixture/unusable-title', meta: { title: { zh: 3 } }, rows: [{ moduleName: '@fixture/unusable' }] },
+      { name: '@fixture/mixed-title', meta: { title: { en: 'Mixed', other: '' } }, rows: [{ moduleName: '@fixture/mixed' }] },
+      { name: '@fixture/unusable-title', meta: { title: { other: 3 } }, rows: [{ moduleName: '@fixture/unusable' }] },
     ])
     expect(titles.get('@fixture/mixed')).toEqual({
       name: '@fixture/mixed-title',

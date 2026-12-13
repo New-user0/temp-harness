@@ -21,7 +21,7 @@
       "root_id": "om_root",
       "parent_id": "om_root",
       "thread_id": "omt_thread",
-      "content": "{\"text\":\"这条属于话题\"}"
+      "content": "{\"text\":\"Part of this thread\"}"
     }
   }
 }

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/llm-hosted-api-key
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Register authentication, model discovery, and the official model listing for `hosted-official`. This plugin shares the [Messages transport](../llm-hosted/README.md) and owns credential resolution, catalog availability, and model admission.

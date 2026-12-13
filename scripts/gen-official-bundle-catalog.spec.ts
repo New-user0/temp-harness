@@ -32,7 +32,6 @@ function fixture(): string {
     write(root, `${dir}/must-not-run.js`, "throw new Error('metadata must not evaluate a provider')")
     write(root, `${dir}/icon.svg`, '<svg xmlns="http://www.w3.org/2000/svg"/>')
     write(root, `${dir}/locale/en.json`, { meta: { title: 'Native agent', description: 'Delegate a task.' } })
-    write(root, `${dir}/locale/zh.json`, { meta: { title: '原生智能体', description: '委派任务。' } })
   }
   write(root, output, '')
   return root

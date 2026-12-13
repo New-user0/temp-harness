@@ -77,15 +77,15 @@ describe('text and its mentions', () => {
     expect(message.sender).toEqual({ id: 'ou_user' })
     expect(message.time).toBe(1_700_000_000_000)
     // The bot itself and `@all` are the reader's business, not the renderer's.
-    expect(message.mentions).toEqual({ self: true, all: true, users: [{ id: SELF_ID, name: '小助手' }] })
+    expect(message.mentions).toEqual({ self: true, all: true, users: [{ id: SELF_ID, name: 'Helper' }] })
     // A hyperlink arrives as markdown text; inbound text stays literal instead of being interpreted as markup.
-    expect(toText(message.content).trim()).toBe('@小助手 看一下 @all 这条 [看板](https://example.com/board)')
+    expect(toText(message.content).trim()).toBe('@Helper Review @all this [board](https://example.com/board)')
     const paragraph = message.content.children[0]!
     expect(paragraph.type).toBe('p')
     expect(paragraph.children.map(child => child.type)).toEqual(['at', 'text', 'at', 'text'])
-    expect(attrs(paragraph.children[0])).toEqual({ type: 'user', id: SELF_ID, name: '小助手' })
-    expect(attrs(paragraph.children[1])).toEqual({ content: ' 看一下 ' })
-    expect(attrs(paragraph.children[2])).toEqual({ type: 'all', name: '所有人' })
+    expect(attrs(paragraph.children[0])).toEqual({ type: 'user', id: SELF_ID, name: 'Helper' })
+    expect(attrs(paragraph.children[1])).toEqual({ content: ' Review ' })
+    expect(attrs(paragraph.children[2])).toEqual({ type: 'all', name: 'all' })
     // Duplicate deliveries are documented, so the intake dedupes on the message id.
     expect(sessions[0]!.event.id).toBe('om_text_mentions')
   })
@@ -113,7 +113,7 @@ describe('post', () => {
     const content = message.content
     const [title] = content.children
     expect(title!.type).toBe('title')
-    expect(toText(title!)).toBe('周报')
+    expect(toText(title!)).toBe('Weekly report')
     const paragraphs = collection(content, 'p')
     expect(paragraphs.map(paragraph => paragraph.children.map(child => child.type))).toEqual([
       ['text', 'a'],
@@ -142,14 +142,14 @@ describe('post', () => {
   it('reads the markdown of `content_v2` instead of flattening it again', async () => {
     const { message } = await decode('post-content-v2')
     const content = message.content
-    expect(toText(collection(content, 'h2')[0])).toBe('进展')
+    expect(toText(collection(content, 'h2')[0])).toBe('Progress')
     const list = collection(content, 'ul')[0]!
-    expect(collection(list, 'li').map(item => toText(item).trim())).toEqual(['• 完成 A', '• 完成 B'])
+    expect(collection(list, 'li').map(item => toText(item).trim())).toEqual(['• Completed A', '• Completed B'])
     // An `md` node that only holds phrasing content stays inside its paragraph.
     const paragraph = content.children[content.children.length - 1]!
     expect(paragraph.type).toBe('p')
     expect(paragraph.children.map(child => child.type)).toEqual(['text', 'b'])
-    expect(toText(paragraph)).toBe('行内 重点')
+    expect(toText(paragraph)).toBe('Inline emphasis')
   })
 })
 
@@ -195,7 +195,7 @@ describe('kinds without a direct element become raw or forward', () => {
     expect(message.content.children.map(child => child.type)).toEqual(['raw'])
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'sticker' })
-    expect(toText(raw)).toBe('[表情]')
+    expect(toText(raw)).toBe('[Sticker]')
   })
 
   it('decodes a merged forward as an identity reference', async () => {
@@ -210,7 +210,7 @@ describe('kinds without a direct element become raw or forward', () => {
     const { message } = await decode('unknown-location')
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'location', data: { latitude: '31.2' } })
-    expect(toText(raw)).toBe('上海办公室')
+    expect(toText(raw)).toBe('Shanghai office')
   })
 
   it('never decodes to empty content', async () => {
@@ -219,7 +219,7 @@ describe('kinds without a direct element become raw or forward', () => {
     expect(message.content.children).not.toHaveLength(0)
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'text' })
-    expect(toText(raw)).toBe('[空消息]')
+    expect(toText(raw)).toBe('[Empty message]')
   })
 
   it('keeps a system message template', async () => {
@@ -232,14 +232,14 @@ describe('kinds without a direct element become raw or forward', () => {
         chat_type: 'group',
         message_type: 'system',
         create_time: '1700000000000',
-        content: '{"template":"{from_user} 邀请 {to_chusers} 加入群聊"}',
+        content: '{"template":"{from_user} invited {to_chusers} to the group"}',
       },
     }
     const [session] = await bot.decodeEvent(raw)
     const message = messageOf([session!])
     const element = collection(message.content, 'raw')[0]!
     expect(attrs(element)).toMatchObject({ platform: 'lark', type: 'system' })
-    expect(toText(element)).toBe('{from_user} 邀请 {to_chusers} 加入群聊')
+    expect(toText(element)).toBe('{from_user} invited {to_chusers} to the group')
   })
 
   it('keeps a shared chat and a shared contact as raw elements', async () => {
@@ -262,12 +262,12 @@ describe('kinds without a direct element become raw or forward', () => {
     const shared = messageOf(await bot.decodeEvent(event('share_chat', '{"chat_id":"oc_shared"}', 'om_share_chat')))
     const sharedRaw = collection(shared.content, 'raw')[0]!
     expect(attrs(sharedRaw)).toMatchObject({ platform: 'lark', type: 'share_chat', data: { chat_id: 'oc_shared' } })
-    expect(toText(sharedRaw)).toBe('[群名片]')
+    expect(toText(sharedRaw)).toBe('[Group card]')
 
     const contact = messageOf(await bot.decodeEvent(event('share_user', '{"user_id":"ou_alice"}', 'om_share_user')))
     const contactRaw = collection(contact.content, 'raw')[0]!
     expect(attrs(contactRaw)).toMatchObject({ platform: 'lark', type: 'share_user' })
-    expect(toText(contactRaw)).toBe('[个人名片]')
+    expect(toText(contactRaw)).toBe('[Contact card]')
     // A direct chat is readable from the payload alone, so no chat probe is needed to decode its message.
     const direct = await bot.decodeEvent(event('text', '{"text":"hi"}', 'om_direct', 'p2p'))
     expect(direct[0]!.event.message?.chat).toEqual({ id: 'oc_chat', type: 'direct' })
@@ -280,14 +280,14 @@ describe('interactive cards', () => {
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'interactive' })
     const text = toText(raw)
-    expect(text).toContain('构建结果')
-    expect(text).toContain('分支 main 通过')
+    expect(text).toContain('Build results')
+    expect(text).toContain('Branch main passed')
     // The card's own `at` element names the mention by its message-scoped key.
-    expect(text).toContain('@小助手')
-    expect(text).toContain('查看日志')
-    expect(text).toContain('[image: 趋势图]')
-    expect(text).toContain('重试')
-    expect(text).toContain('机器人自动推送')
+    expect(text).toContain('@Helper')
+    expect(text).toContain('View logs')
+    expect(text).toContain('[image: Trend chart]')
+    expect(text).toContain('Retry')
+    expect(text).toContain('Posted by bot')
     // A target the card links to survives as a real link, not as a placeholder.
     expect(attrs(collection(raw, 'a')[0])).toEqual({ href: 'https://example.com/log' })
     expect(text).toContain('[link] https://example.com/log')
@@ -297,9 +297,9 @@ describe('interactive cards', () => {
     const { message } = await decode('interactive-card-json')
     const raw = collection(message.content, 'raw')[0]!
     const text = toText(raw)
-    expect(text).toContain('发布提醒')
-    expect(text).toContain('**v1.2.0** 已上线')
-    expect(text).toContain('打开链接')
+    expect(text).toContain('Release reminder')
+    expect(text).toContain('**v1.2.0** is live')
+    expect(text).toContain('Open link')
     expect(text).toContain('[link] https://example.com/release')
   })
 })
@@ -383,7 +383,7 @@ describe('a message read back', () => {
       msg_type: 'text',
       create_time: '1700000009000',
       sender: { id: 'ou_user', id_type: 'open_id', sender_type: 'user' },
-      body: { content: '{"text":"@_user_1 你好"}' },
+      body: { content: '{"text":"@_user_1 Hello"}' },
       mentions: [{ key: '@_user_1', id: 'ou_alice', id_type: 'open_id', name: 'Alice' }],
       ...overrides,
     } as Lark.Message
@@ -396,7 +396,7 @@ describe('a message read back', () => {
     expect(message.chat).toEqual(CHAT)
     expect(message.sender).toEqual({ id: 'ou_user' })
     expect(message.time).toBe(1_700_000_009_000)
-    expect(toText(message.content).trim()).toBe('@Alice 你好')
+    expect(toText(message.content).trim()).toBe('@Alice Hello')
     // A read carries the mention id as a plain string (`id_type`), which resolves the same way.
     expect(attrs(collection(message.content, 'at')[0])).toEqual({ type: 'user', id: 'ou_alice', name: 'Alice' })
     expect(referrerOf(message.referrer)).toEqual({
@@ -421,7 +421,7 @@ describe('a message read back', () => {
     const message = await bot.decodeMessage(read({ deleted: true, body: { content: '' } }), CHAT)
     const raw = collection(message.content, 'raw')[0]!
     expect(attrs(raw)).toMatchObject({ platform: 'lark', type: 'deleted' })
-    expect(toText(raw)).toBe('[消息已撤回]')
+    expect(toText(raw)).toBe('[Message recalled]')
   })
 
   it('keeps the thread and the quoted parent of a read message', async () => {
@@ -467,7 +467,7 @@ describe('a message read back', () => {
     expect(lines[0]).toBe('ou_user: hello')
     expect(lines[1]).toContain('ou_user: ')
     // A forward nested in the answer keeps its own identity on a line of its own.
-    expect(lines[2]).toBe('[合并转发 #om_entry_3]')
+    expect(lines[2]).toBe('[Forwarded messages #om_entry_3]')
     expect(lines[3]).toBe('ou_user: http_trace_id 3a96fa')
     // The entry's picture is served by the container: the platform answers `File not in msg` for the entry's own id.
     expect(attrs(collection(forward, 'img')[0])).toMatchObject({ src: resourceUrl('om_forward', 'img_v2_1', 'image') })
@@ -494,7 +494,7 @@ describe('a message read back', () => {
     const forward = collection(message.content, 'forward')[0]!
     expect(toText(forward).split('\n')).toEqual([
       'ou_user: om_t1',
-      '[合并转发 #om_inner]',
+      '[Forwarded messages #om_inner]',
       '  ou_user: om_g1',
       'ou_user: om_t2',
     ])

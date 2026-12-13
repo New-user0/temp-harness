@@ -6,7 +6,7 @@
           #text "ts"
         <div class="_action_3f7d3d">
           <button class="_copyButton_3f7d3d" type="button">
-            #text "复制"
+            #text "Copy"
     <div class="_content_3f7d3d" data-code-block-content="true">
       <pre class="shiki css-variables" style="background-color: var(--shiki-background); color: var(--shiki-foreground);" tabindex="0">
         <code>
@@ -29,7 +29,7 @@
         <div class="_infostring_3f7d3d" data-text-interaction-exclude="">
         <div class="_action_3f7d3d">
           <button class="_copyButton_3f7d3d" type="button">
-            #text "复制"
+            #text "Copy"
     <div class="_content_3f7d3d" data-code-block-content="true">
       <pre class="_plain_3f7d3d">
         <code>
@@ -41,7 +41,7 @@
           #text "unknown-lang"
         <div class="_action_3f7d3d">
           <button class="_copyButton_3f7d3d" type="button">
-            #text "复制"
+            #text "Copy"
     <div class="_content_3f7d3d" data-code-block-content="true">
       <pre class="_plain_3f7d3d">
         <code>
@@ -53,7 +53,7 @@
           #text "ts"
         <div class="_action_3f7d3d">
           <button class="_copyButton_3f7d3d" type="button">
-            #text "复制"
+            #text "Copy"
     <div class="_content_3f7d3d" data-code-block-content="true">
       <pre class="shiki css-variables" style="background-color: var(--shiki-background); color: var(--shiki-foreground);" tabindex="0">
         <code>
@@ -74,7 +74,7 @@
         <div class="_infostring_3f7d3d" data-text-interaction-exclude="">
         <div class="_action_3f7d3d">
           <button class="_copyButton_3f7d3d" type="button">
-            #text "复制"
+            #text "Copy"
     <div class="_content_3f7d3d" data-code-block-content="true">
       <pre class="_plain_3f7d3d">
         <code>

@@ -25,13 +25,13 @@ it('retains a prefix and gives the completion priority within the combined cap',
 it.each([4, 8, 40, 80])('bounds multibyte output and diagnostics without losing failure kinds at %s bytes', (maxBytes) => {
   const ledger = new OutputLedger(maxBytes)
   const output: PtcOutput[] = []
-  ledger.admit({ type: 'text', text: '你好🙂'.repeat(50) }, output)
+  ledger.admit({ type: 'text', text: 'Hello🙂'.repeat(50) }, output)
   const success = ledger.success(output)
   expect(success.error).toBeUndefined()
   expect(success.outputTruncated).toBe(true)
   expect(bytes(success)).toBeLessThanOrEqual(maxBytes)
   for (const kind of ['exception', 'timeout', 'abort', 'protocol', 'worker-exit'] as const) {
-    const failure = ledger.failure(output, { kind, message: '失败🙂'.repeat(50) })
+    const failure = ledger.failure(output, { kind, message: 'Failed🙂'.repeat(50) })
     expect(failure.error?.kind).toBe(kind)
     expect(failure.outputTruncated).toBe(true)
     expect(bytes(failure)).toBeLessThanOrEqual(maxBytes)

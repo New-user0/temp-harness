@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { call, CONTENT_OUTPUT_CODE, dummyTool, mount, setup, text } from './helpers.ts'
 
 /**
- * The sandbox context façade is a whitelist, not a pass-through proxy. A running
+ * The sandbox context facade is a whitelist, not a pass-through proxy. A running
  * host half reaches only registration/eventing verbs, timer helpers, guarded
  * tools, and injected services. Framework members that expose an unguarded
  * context are denied because they could bypass marker checks and host-realm
@@ -19,7 +19,7 @@ async function runTouching(harness: Awaited<ReturnType<typeof setup>>, expr: str
   throw new Error('expected the host half to fail')
 }
 
-describe('sandbox context façade — escape surface is closed', () => {
+describe('sandbox context facade — escape surface is closed', () => {
   it.each([
     ['ctx.root', 'const c = ctx.root'],
     ['ctx.parent', 'const c = ctx.parent'],
@@ -78,7 +78,7 @@ describe('sandbox context façade — escape surface is closed', () => {
     expect(harness.ctx.tools.get('smuggled_via_root_key')).toBeUndefined()
   })
 
-  it('rejects assignment to the façade rather than silently dropping it', async () => {
+  it('rejects assignment to the facade rather than silently dropping it', async () => {
     const harness = await setup()
     await expect(mount(harness, 'return { name: \'writer\', apply(ctx) { ctx.stash = 1 } }'))
       .rejects.toThrow('sandbox ctx is read-only')
@@ -86,7 +86,7 @@ describe('sandbox context façade — escape surface is closed', () => {
 
   it('denies a service whose method returns a Context (the .ctx escape), registering nothing', async () => {
     // A cordis Service instance carries `.ctx` (a real Context), so
-    // `ctx.systemPrompt.ctx[Context.root].tools.register(…)` would escape the façade; service-return
+    // `ctx.systemPrompt.ctx[Context.root].tools.register(…)` would escape the facade; service-return
     // guards reject that Context before the registration lands.
     const harness = await setup()
     const message = await (async (): Promise<string> => {
@@ -161,7 +161,7 @@ describe('sandbox context façade — escape surface is closed', () => {
   })
 })
 
-describe('sandbox context façade — inject gate on services', () => {
+describe('sandbox context facade — inject gate on services', () => {
   it('denies an undeclared live service (property access), naming the inject fix', async () => {
     // `systemPrompt` is a live global service in the setup harness, but this
     // host half does not declare it — reaching it would let the package depend
@@ -198,7 +198,7 @@ describe('sandbox context façade — inject gate on services', () => {
 
   it('a cross-package consumer must declare the provider — the undeclared path is refused, not left as a zombie tool', async () => {
     // Without declared inject, Cordis cannot park the consumer when its provider stops. The
-    // façade refuses access up front instead of leaving a zombie tool.
+    // facade refuses access up front instead of leaving a zombie tool.
     const harness = await setup()
     await mount(harness, 'return { name: \'greeter-provider\', apply(ctx) { ctx.provide(\'greeter\', { greet: (n) => \'hi \' + n }) } }')
     await mount(harness, `
@@ -225,7 +225,7 @@ describe('sandbox context façade — inject gate on services', () => {
   })
 })
 
-describe('sandbox tools façade — get is a read-only schema view', () => {
+describe('sandbox tools facade — get is a read-only schema view', () => {
   it('ctx.tools.get returns a schema, not the live ToolDefinition with execute', async () => {
     // The finding: returning the raw ToolDefinition hands package code the tool's execute
     // function, letting it bypass ToolsService.execute (and its pre/post hooks). get now

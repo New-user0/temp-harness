@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSnapshotStore } from '@orbit/client-store'
 import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import { RemoteError, type RemoteResult } from '@orbit/typert-protocol'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import type { PanelSnapshot } from '../src/client/source.ts'
 import type { WorktreeRequestResult } from '../src/client/WorktreeNameDialog.tsx'
 import { WorktreeToggle, type WorktreeToggleInjected } from '../src/client/WorktreeToggle.tsx'
@@ -167,7 +167,6 @@ describe('WorktreeToggle checkbox', () => {
 
   it.each([
     ['en', en, 'Current branch: main', 'Not on a branch · 0a1b2c3'],
-    ['zh', zh, '当前分支：main', '未在分支上 · 0a1b2c3'],
   ] as const)('names the branch and detached checkout in an informational tooltip (%s)', (_locale, copy, branchLabel, detachedLabel) => {
     const b = option(editable(), makeTranslate(copy))
     const chip = b.view.getByRole('button', { name: branchLabel })
@@ -429,8 +428,8 @@ describe('WorktreeToggle branch name', () => {
     expect(b.request).toHaveBeenCalledTimes(1)
   })
 
-  it('shows a chosen name in Chinese copy', () => {
-    const b = option(editable({ request: { from: 'refs/heads/main', name: 'fix/login' } }), makeTranslate(zh))
-    expect(b.base()?.textContent).toBe('fix/login · 基于 main')
+  it('shows a chosen name in English copy', () => {
+    const b = option(editable({ request: { from: 'refs/heads/main', name: 'fix/login' } }), makeTranslate(en))
+    expect(b.base()?.textContent).toBe('fix/login · From main')
   })
 })

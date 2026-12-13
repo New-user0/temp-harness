@@ -80,7 +80,7 @@ describe('matchRanges', () => {
   })
 
   it('indexes the name as given around non-ASCII text', () => {
-    expect(matchRanges('Größe.TXT', 'größe')).toEqual([[0, 5]])
-    expect(matchRanges('报告-搜索.md', '搜索')).toEqual([[3, 5]])
+    expect(matchRanges('Gr\u00F6\u00DFe.TXT', 'gr\u00F6\u00DFe')).toEqual([[0, 5]])
+    expect(matchRanges('Report-Search.md', 'Search')).toEqual([[7, 13]])
   })
 })

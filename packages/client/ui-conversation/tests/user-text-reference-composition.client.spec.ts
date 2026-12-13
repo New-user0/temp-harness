@@ -29,7 +29,7 @@ function references(text: string, nodes: readonly UserTextNode[]) {
 describe('original-text reference competition', () => {
   it('keeps an earlier complete file instead of a Session label inside its path', () => {
     const { evaluate } = setup()
-    const text = '参照 @types 修复 @src/@types/react/index.d.ts'
+    const text = 'See @types Fix @src/@types/react/index.d.ts'
     expect(references(text, evaluate({ text, facts: { sessionLabels: ['types'] } }))).toEqual([
       ['session', '@types', { label: 'types' }],
       ['file', '@src/@types/react/index.d.ts', { path: 'src/@types/react/index.d.ts', label: 'index.d.ts' }],
@@ -38,9 +38,9 @@ describe('original-text reference competition', () => {
 
   it('keeps an earlier complete file instead of a wire Session inside its path', () => {
     const { evaluate } = setup()
-    const text = '@src/@[会话一](orbit-session:x)'
+    const text = '@src/@[Session](orbit-session:x)'
     expect(references(text, evaluate({ text, facts: {} }))).toEqual([
-      ['file', text, { path: 'src/@[会话一](orbit-session:x)', label: '@[会话一](orbit-session:x)' }],
+      ['file', text, { path: 'src/@[Session](orbit-session:x)', label: '@[Session](orbit-session:x)' }],
     ])
   })
 
@@ -54,21 +54,21 @@ describe('original-text reference competition', () => {
   })
 
   it.each([
-    ['@会话一@src/a.ts', '@src/a.ts'], ['@会话一/plan', '/plan'],
+    ['@Session one@src/a.ts', '@src/a.ts'], ['@Session one/plan', '/plan'],
   ])('does not turn the suffix into an original word boundary in %s', (text, tail) => {
     const { evaluate } = setup()
-    expect(evaluate({ text, facts: { sessionLabels: ['会话一'], skillNames: ['plan'] } })).toEqual([
-      { id: 'session', start: 0, end: 4, data: { label: '会话一' } },
-      { id: 'text', start: 4, end: text.length, data: { text: tail } },
+    expect(evaluate({ text, facts: { sessionLabels: ['Session one'], skillNames: ['plan'] } })).toEqual([
+      { id: 'session', start: 0, end: 12, data: { label: 'Session one' } },
+      { id: 'text', start: 12, end: text.length, data: { text: tail } },
     ])
   })
 
   it('preserves real whitespace boundaries and stable same-start Session precedence', () => {
     const { evaluate } = setup()
-    const facts = { sessionLabels: ['会话一', 'types'], skillNames: ['plan'] }
-    const text = '@会话一 @src/a.ts /plan'
+    const facts = { sessionLabels: ['Session one', 'types'], skillNames: ['plan'] }
+    const text = '@Session one @src/a.ts /plan'
     expect(references(text, evaluate({ text, facts }))).toEqual([
-      ['session', '@会话一', { label: '会话一' }], ['file', '@src/a.ts', { path: 'src/a.ts', label: 'a.ts' }],
+      ['session', '@Session one', { label: 'Session one' }], ['file', '@src/a.ts', { path: 'src/a.ts', label: 'a.ts' }],
       ['skill', '/plan', { name: 'plan' }],
     ])
     expect(evaluate({ text: '@types/react/index.d.ts', facts })).toEqual([
@@ -94,15 +94,15 @@ describe('original-text reference competition', () => {
   it('matches a new evaluator through additions and withdrawals of multiple business Facts', () => {
     const { evaluate, registry } = setup()
     const texts = [
-      '🙂 @会话一 @src/@types/react/index.d.ts /review @docs/',
+      '🙂 @Session one @src/@types/react/index.d.ts /review @docs/',
       '/review @"docs /review notes.md" @types/react/index.d.ts',
-      '@会话一@src/a.ts @会话一/plan @src/@[会话一](orbit-session:x)',
-      '@多词 /review @src/a.ts /goal',
+      '@Session one@src/a.ts @Session one/plan @src/@[Session](orbit-session:x)',
+      '@Multiple words /review @src/a.ts /goal',
     ]
     const factsList: readonly Partial<UserTextFacts>[] = [
-      {}, { sessionLabels: ['会话一', 'types'] }, { skillNames: ['review', 'plan'] },
-      { sessionLabels: ['会话一', 'types'], skillNames: ['review', 'plan'] },
-      { sessionLabels: ['多词 /review', '会话一'], skillNames: ['review'], commands: [{ start: 0, end: 7, name: 'review' }] },
+      {}, { sessionLabels: ['Session one', 'types'] }, { skillNames: ['review', 'plan'] },
+      { sessionLabels: ['Session one', 'types'], skillNames: ['review', 'plan'] },
+      { sessionLabels: ['Multiple words /review', 'Session one'], skillNames: ['review'], commands: [{ start: 0, end: 7, name: 'review' }] },
       {},
     ]
     for (const text of texts) for (const facts of factsList) {

@@ -10,7 +10,7 @@ import type { TerminalViewState } from '@orbit/api-terminal-controller/client'
 import type { TerminalHandBackOutcome, WebTerminalId } from '@orbit/api-terminal-controller/types'
 import { TerminalBody, type TerminalBodyProps } from '../src/client/terminal.tsx'
 import { TerminalTitle } from '../src/client/TerminalTitle.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 const fake = vi.hoisted(() => ({
   terminals: [] as FakeTerminal[],
@@ -174,9 +174,9 @@ it('keeps one emulator across rename and locale updates, applies snapshots and o
   h.update({ ...snapshot, render: { revision: 2, frame: { type: 'output', sequence: 1, data: 'duplicate' } } })
   expect(terminal.write).toHaveBeenCalledTimes(2)
   h.update({ ...snapshot, info: { ...info, title: 'Development' } })
-  h.view.rerender(<TerminalBody {...h.props} t={makeTranslate(zh)} />)
+  h.view.rerender(<TerminalBody {...h.props} t={makeTranslate(en)} />)
   expect(fake.terminals).toHaveLength(1)
-  expect(terminal.textarea?.getAttribute('aria-label')).toBe(zh.title)
+  expect(terminal.textarea?.getAttribute('aria-label')).toBe(en.title)
   h.view.unmount()
   expect(terminal.dispose).toHaveBeenCalledOnce()
   expect(terminal.disposeInput).toHaveBeenCalledTimes(2)
@@ -229,7 +229,7 @@ function imeInsert(textarea: HTMLTextAreaElement, init: { data?: string | null; 
 }
 const flushTimers = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, 0) })
 
-it('delivers IME text the emulator drops, as iOS Chinese input methods report the commit', async () => {
+it('delivers IME text the emulator drops, as iOS input methods report the commit', async () => {
   const h = mount({ ...idle, info, phase: 'connected', writable: true })
   const terminal = fake.terminals[0]!
   // xterm.js leaves this commit to its deferred helper-textarea diff: the keydown reports the
@@ -323,7 +323,7 @@ it('leaves composing, empty and non-text input events to the emulator', async ()
   const h = mount({ ...idle, info, phase: 'connected', writable: true })
   const terminal = fake.terminals[0]!
   imeInsert(terminal.textarea!, { data: 'n', isComposing: true })
-  imeInsert(terminal.textarea!, { data: '你', inputType: 'insertCompositionText' })
+  imeInsert(terminal.textarea!, { data: 'You', inputType: 'insertCompositionText' })
   imeInsert(terminal.textarea!, { data: '' })
   imeInsert(terminal.textarea!, { data: null })
   imeInsert(terminal.textarea!, { data: '', inputType: 'deleteContentBackward' })
@@ -389,24 +389,24 @@ it('offers hand-back only for a running Agent terminal the person controls and i
 })
 
 it('hands a terminal back at once at the shell prompt and after the person confirms otherwise', async () => {
-  const h = mount({ ...idle, info: takenOver, phase: 'connected', writable: true }, zh)
-  const action = h.view.getByRole('button', { name: zh['handBack.action'] })
+  const h = mount({ ...idle, info: takenOver, phase: 'connected', writable: true }, en)
+  const action = h.view.getByRole('button', { name: en['handBack.action'] })
   fireEvent.click(action)
   await waitFor(() => { expect(h.model.handBack).toHaveBeenCalledExactlyOnceWith(false) })
   expect(h.view.queryByRole('dialog')).toBeNull()
 
   h.model.handBack.mockResolvedValueOnce('needs-confirmation')
   fireEvent.click(action)
-  const dismissed = await h.view.findByRole('dialog', { name: zh['handBack.confirmTitle'] })
-  expect(dismissed.textContent).toContain(zh['handBack.confirmBody'])
-  fireEvent.click(within(dismissed).getByRole('button', { name: zh['handBack.cancel'] }))
+  const dismissed = await h.view.findByRole('dialog', { name: en['handBack.confirmTitle'] })
+  expect(dismissed.textContent).toContain(en['handBack.confirmBody'])
+  fireEvent.click(within(dismissed).getByRole('button', { name: en['handBack.cancel'] }))
   expect(h.view.queryByRole('dialog')).toBeNull()
   expect(h.model.handBack).toHaveBeenCalledTimes(2)
 
   h.model.handBack.mockResolvedValueOnce('needs-confirmation')
   fireEvent.click(action)
   const confirmed = await h.view.findByRole('dialog')
-  fireEvent.click(within(confirmed).getByRole('button', { name: zh['handBack.action'] }))
+  fireEvent.click(within(confirmed).getByRole('button', { name: en['handBack.action'] }))
   await waitFor(() => { expect(h.model.handBack).toHaveBeenLastCalledWith(true) })
   await waitFor(() => { expect(h.view.queryByRole('dialog')).toBeNull() })
 })
@@ -641,13 +641,13 @@ it.each(titleSurfaces)('handles Escape, unchanged names and IME composition whil
   fireEvent.blur(input)
   expect(h.model.rename).not.toHaveBeenCalled()
   input = edit()
-  fireEvent.change(input, { target: { value: '开发' } })
+  fireEvent.change(input, { target: { value: 'Development' } })
   fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
   fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
   expect(title.getByRole('textbox', { name: en.rename })).toBe(input)
   expect(h.model.rename).not.toHaveBeenCalled()
   fireEvent.blur(input)
-  expect(h.model.rename).toHaveBeenCalledWith('开发')
+  expect(h.model.rename).toHaveBeenCalledWith('Development')
 })
 
 it.each(titleSurfaces)('removes the native $name listener when its title unmounts', (surface) => {
@@ -676,7 +676,7 @@ it('starts a recovered screen with no local history when environment discovery i
 })
 
 
-it.each([en, zh])('translates known terminal failures while retaining unknown Host diagnostics', (dictionary) => {
+it.each([en])('translates known terminal failures while retaining unknown Host diagnostics', (dictionary) => {
   const h = mount(idle, dictionary)
   for (const issue of ['missingTerminal', 'inputFull', 'attachmentEnded', 'invalidOutput', 'terminalLimit'] as const) {
     h.update({ ...idle, phase: 'failed', issue, error: 'raw diagnostic' })
@@ -687,7 +687,7 @@ it.each([en, zh])('translates known terminal failures while retaining unknown Ho
   expect(h.view.getByRole('alert').textContent).toContain('Host permission denied')
 })
 
-it.each([en, zh])('offers an explicit new terminal for missing instances without retrying the lost process', (dictionary) => {
+it.each([en])('offers an explicit new terminal for missing instances without retrying the lost process', (dictionary) => {
   const h = mount({ ...idle, phase: 'failed', issue: 'missingTerminal', error: 'raw Host diagnostic' }, dictionary)
   expect(h.view.getByRole('alert').textContent).toBe(dictionary.missingTerminal)
   expect(h.view.queryByRole('button', { name: dictionary.reconnect })).toBeNull()

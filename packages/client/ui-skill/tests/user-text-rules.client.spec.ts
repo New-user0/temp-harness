@@ -40,7 +40,7 @@ describe('skillReferenceRule', () => {
 
   it('recognizes only names explicitly resolved for this message', () => {
     const evaluate = setup()
-    const text = '用 /review 再 /test-skill\n/review'
+    const text = 'Use /review again /test-skill\n/review'
     const input = Object.freeze({ text, facts: Object.freeze({ skillNames: Object.freeze(['review', 'test-skill', 'review']) }) })
     const nodes = evaluate(input)
     expect(nodes.filter(node => node.id === 'skill').map(node => ({ raw: text.slice(node.start, node.end), data: node.data }))).toEqual([

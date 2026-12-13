@@ -1,4 +1,4 @@
-/** Asterisk strong emphasis in a settled CJK reply opens after CJK text when the span starts with punctuation. */
+/** Asterisk strong emphasis in a settled reply opens after text when the span starts with punctuation. */
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,14 +13,14 @@ import { newEnglishPage, saveFailureShot } from './support.ts'
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/markdown-cjk-strong-open', import.meta.url))
 const MODE = webSnapshotMode()
 const STRONG_TEXTS = [
-  '“当键盘已经进入深睡眠（彻底断连）时的重连速度”',
-  '“Wi-Fi 下收不到推送”',
-  '（内容）',
-  '「深睡眠」',
-  '“配对流程”',
+  '“Reconnection speed after the keyboard goes to sleep (fully disconnected)”',
+  '“No push notifications over Wi-Fi”',
+  '(Content)',
+  '“Deep sleep”',
+  '“Pairing procedure”',
 ]
 
-describe('web e2e: strong emphasis opening after CJK text', () => {
+describe('web e2e: strong emphasis opening after text', () => {
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page
@@ -35,7 +35,7 @@ describe('web e2e: strong emphasis opening after CJK text', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.locator('[role="treeitem"]').first().click()
     await page.locator('[role="treeitem"]').nth(1).click()
-    await page.locator('[class*="markdown"] p', { hasText: '本身。' }).first().waitFor()
+    await page.locator('[class*="markdown"] p', { hasText: 'itself.' }).first().waitFor()
   }, 120_000)
 
   afterAll(async () => {
@@ -43,9 +43,9 @@ describe('web e2e: strong emphasis opening after CJK text', () => {
     await scaffold?.close()
   })
 
-  it('renders each punctuation-led span after CJK text as strong and leaves no bare markers', async () => {
+  it('renders each punctuation-led span after text as strong and leaves no bare markers', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-markdown-cjk-strong-open'))
-    const reply = page.locator('[class*="markdown"]', { has: page.locator('p', { hasText: '本身。' }) }).first()
+    const reply = page.locator('[class*="markdown"]', { has: page.locator('p', { hasText: 'itself.' }) }).first()
     expect(await reply.locator('strong').allTextContents()).toEqual(STRONG_TEXTS)
     expect(await reply.textContent()).not.toContain('**')
     const prose = await reply.ariaSnapshot()

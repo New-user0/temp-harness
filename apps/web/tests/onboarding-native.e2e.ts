@@ -49,10 +49,10 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
       credentialWrites.push(key)
     })
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    const welcome = page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.zh.title })
+    const welcome = page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title })
     if (!desktop) {
       await welcome.waitFor()
-      await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.zh.continueLabel }).click()
+      await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.en.continueLabel }).click()
       await welcome.waitFor({ state: 'detached' })
     }
 
@@ -71,7 +71,7 @@ describe.skipIf(MODE === 'record').each([false, true])('web e2e: native credenti
       const menu = page.getByRole('menu')
       await menu.waitFor()
       expect(await menu.getByRole('menuitem').count()).toBe(3)
-      for (const name of ['设置', '意见反馈', '登录']) {
+      for (const name of ['Settings', 'Feedback', 'Sign in']) {
         expect(await menu.getByRole('menuitem', { name, exact: true }).count()).toBe(1)
       }
       const menuBox = (await menu.boundingBox())!

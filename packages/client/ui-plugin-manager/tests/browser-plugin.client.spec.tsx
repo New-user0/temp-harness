@@ -19,7 +19,7 @@ import type { PluginManagerFace } from '../src/client/manager-store.ts'
 import type { createNavigationStore } from '../src/client/navigation-store.ts'
 import type { ClientSyncFace } from '../src/client/PluginManagerPage.tsx'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 beforeEach(() => { localStorage.clear() })
 afterEach(cleanup)
 
@@ -300,7 +300,7 @@ describe('ui-plugin-manager browser plugin', () => {
     expect(overlayFace.dismissNotice).toBe(face.dismissNotice)
     expect(Object.keys(overlayFace).sort()).toEqual(['dismissNotice', 'hooks'])
     expect(Object.keys(overlayFace.hooks)).toEqual(['pluginManager'])
-    const text = { en: 'Local tools', zh: '本地工具' }
+    const text = { en: 'Local tools', zh: 'Regional tools' }
     expect(face.resolveText(text)).toBe('Local tools')
     b.locale.setLocale('en')
     expect(face.resolveText(text)).toBe('Local tools')

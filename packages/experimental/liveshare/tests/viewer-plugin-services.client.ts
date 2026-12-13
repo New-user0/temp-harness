@@ -14,7 +14,7 @@ import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
 import type { ConnectionState } from '@orbit/client-connection/client'
 import type { RemoteAccessFrame, TypertResourceKind } from '@orbit/api-remote-access/client'
 import { ClientAccessState } from '@orbit/api-remote-access/src/client/state.ts'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 
 /** Scripted access snapshot of one viewer page. */
 export interface ViewerRemoteAccess {
@@ -71,7 +71,7 @@ export function provideViewerConnection(ctx: Context): SnapshotStore<ConnectionS
 export function provideViewerLocale(ctx: Context, language: 'zh' | 'en' = 'zh'): LocaleRuntime {
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(NS, { zh, en })
+  locale.register(NS, { en })
   locale.setLocale(language)
   return locale
 }

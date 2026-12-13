@@ -7,7 +7,7 @@ import Testing
     let range = try TextSelection.range(in: "a😀 target / b😀 target", text: "target", prefix: "b😀 ", suffix: nil, mode: "text")
     #expect(range.location == 17)
     #expect(range.length == 6)
-    let emoji = try TextSelection.range(in: "😀中😀中", text: "😀", prefix: "中", suffix: nil, mode: "text")
+    let emoji = try TextSelection.range(in: "😀x😀x", text: "😀", prefix: "x", suffix: nil, mode: "text")
     #expect(emoji.location == 3)
     #expect(emoji.length == 2)
 }
@@ -36,7 +36,7 @@ func rejectsMissingOrAmbiguousText(_ value: String, _ text: String, _ code: Stri
         try TextSelection.range(in: "prefix gap target", text: "target", prefix: "prefix", suffix: nil, mode: "text")
     }
     #expect(throws: NativeFailure.self) {
-        try TextSelection.range(in: "e\u{301}", text: "é", prefix: nil, suffix: nil, mode: "text")
+        try TextSelection.range(in: "e\u{301}", text: "\u{00E9}", prefix: nil, suffix: nil, mode: "text")
     }
     #expect(throws: NativeFailure.self) {
         try TextSelection.range(in: "hello", text: "", prefix: nil, suffix: nil, mode: "text")

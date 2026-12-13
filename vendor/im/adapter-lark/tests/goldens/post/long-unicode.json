@@ -1,0 +1,17 @@
+[
+  {
+    "msg_type": "post",
+    "content": {
+      "zh_cn": {
+        "content": [
+          [
+            {
+              "tag": "md",
+              "text": "This longer text checks that line wrapping, punctuation (including parentheses), and emoji 😀🎉 survive rendering. Unsupported tables, lists, and code blocks should remain readable as plain text."
+            }
+          ]
+        ]
+      }
+    }
+  }
+]

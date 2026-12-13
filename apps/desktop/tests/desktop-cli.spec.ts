@@ -14,7 +14,7 @@ afterEach(() => {
 
 it.each(['system-bin', undefined])('dispatches with bundled pnpm when PATH is %s', async (path) => {
   vi.stubEnv('PATH', path)
-  const support = join('Application 中文 with spaces', 'resources', 'runtime')
+  const support = join('Application Test🚀 with spaces', 'resources', 'runtime')
 
   await runDesktopCli(support)
 
@@ -33,7 +33,7 @@ it.each(['system-bin', undefined])('dispatches with bundled pnpm when PATH is %s
 })
 
 it('locates the archive of an ASAR-contained runtime and leaves a prepared runtime without one', () => {
-  const resources = join('Application 中文', 'resources')
+  const resources = join('Application Test🚀', 'resources')
   expect(runtimeArchivePath(join(resources, 'app.asar', 'orbit'))).toBe(join(resources, 'app.asar'))
   expect(runtimeArchivePath(join(resources, 'app.asar.unpacked', 'orbit'))).toBeUndefined()
   expect(runtimeArchivePath(join(resources, 'orbit'))).toBeUndefined()

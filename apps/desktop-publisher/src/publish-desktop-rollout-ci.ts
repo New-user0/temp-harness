@@ -148,23 +148,23 @@ export async function publishDesktopRolloutCi(mode: 'check' | 'apply' | 'website
     }
     if (env.GITHUB_STEP_SUMMARY && !env.DESKTOP_ROLLOUT_APPROVAL) {
       const targetLine = rolloutRequested
-        ? `${target}%（执行时从 COS 核对当前比例，不允许降低比例）`
-        : '不适用（仅发布官网安装包）'
+        ? `${target}% (checked against COS at run time, decreases are prohibited)`
+        : 'Not applicable (website installer only)'
       const websiteNote = website
-        ? '官网安装包面向所有下载用户，不受自动更新放量比例限制，也不要求先行发布自动更新渠道或放量达到 100%。固定下载地址无防降级保护，发布较早版本会替换较新安装包。'
+        ? ' The website installer is available to everyone, regardless of rollout percentage. It does not require a channel release or full rollout. The fixed download URL has no downgrade protection. Publishing an older version replaces the newer installer.'
         : ''
       const checkLine = rolloutRequested
-        ? '已按所选渠道确认首次 COS 发布记录；不重新计算全部安装包哈希或校验签名。'
-        : '仅官网发布跳过渠道首次发布记录校验；执行上传时校验生产安装包大小与 SHA-512。'
+        ? 'Initial COS release records confirmed for the selected channels. This check skips full installer hash and signature verification.'
+        : 'Website-only releases skip the initial channel release record check. The upload verifies the size and SHA-512 of the production installer.'
       await appendFile(env.GITHUB_STEP_SUMMARY, [
-        '## 桌面放量与官网发布确认',
+        '## Review the desktop rollout and website release',
         '',
-        `打包运行：${route.runId} / 第 ${route.attempt} 次；版本：${manifest.source.version}；平台：${route.target}；环境：${route.preset}；`
-          + `包内渠道标记：${manifest.source.channel}；放量目标渠道：${rolloutRequested ? channels.join('、') : '不调整渠道（仅发布官网）'}。`,
+        `Packaging run ${route.runId} / attempt ${route.attempt}, version ${manifest.source.version}, platform ${route.target}, environment ${route.preset}.`
+          + ` Packaged channel ${manifest.source.channel}, target channels ${rolloutRequested ? channels.join(', ') : 'unchanged (website only)'}.`,
         '',
-        `目标放量比例：${targetLine}。`,
+        `Target rollout ${targetLine}.`,
         '',
-        `官网：${website ? `${desktopWebsiteInstallerUrl(route.target)}（上传安装包并刷新缓存）` : '不变'}。${websiteNote}`,
+        `Website ${website ? `${desktopWebsiteInstallerUrl(route.target)} (upload the installer and refresh the cache)` : 'unchanged'}.${websiteNote}`,
         '',
         checkLine,
         '',

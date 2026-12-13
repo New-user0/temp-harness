@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/domain-mcp
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Each plugin instance registers one source with `@orbit/domain-orchestrator` in a worker dedicated to one authenticated user. No source connects by default. The connector exposes no MCP tools or instructions directly to agents.

@@ -122,12 +122,12 @@ describe.skipIf(!supported)('Desktop sink bridge of the built frame-forwarding r
     receiver.setDeliverable(open())
     try {
       await connected(context)
-      context.render({ ...frame('tile-α', 3, 2), extra: true })
+      context.render({ ...frame('tile-€', 3, 2), extra: true })
       await context.submitted(2)
       await vi.waitFor(() => { expect(context.presented()).toHaveLength(1) })
       const [presented] = context.presented()
       expect(Object.entries(JSON.parse(presented!.metadata) as object)).toEqual(Object.entries({
-        requestId: 'tile-α', generation: 3, revision: 2, rx, connectionId: 1, frameId: 2, width: 64, height: 64,
+        requestId: 'tile-€', generation: 3, revision: 2, rx, connectionId: 1, frameId: 2, width: 64, height: 64,
       }))
       expect({ ...presented, id: undefined, metadata: undefined, handle: undefined })
         .toEqual({ width: 64, height: 64, timeoutMs: 5000, pixelFormat: 0 })
@@ -281,7 +281,7 @@ describe.skipIf(!supported)('Desktop sink bridge of the built frame-forwarding r
         expect(() => { receiver.attachSink('rx', other.sink, 5000) }).toThrow('Unsupported Desktop shared-texture sink ABI')
       expect(refused.map(other => fakes.references(other.native).retains)).toEqual([0, 0, 0])
       expect(() => { receiver.attachSink('rx', {}, 5000) }).toThrow('Expected a Desktop shared-texture sink external')
-      for (const rx of ['', 'x'.repeat(129), 'rx-é', 'rx\n'])
+      for (const rx of ['', 'x'.repeat(129), 'rx-¢', 'rx\n'])
         expect(() => { receiver.attachSink(rx, fake.sink, 5000) }).toThrow('Expected an rx of 1 to 128 printable ASCII characters')
       for (const timeout of [0, 30_001, 1.5, Number.NaN])
         expect(() => { receiver.attachSink('rx', fake.sink, timeout) }).toThrow('Expected a presentation timeout of 1 to 30000 ms')

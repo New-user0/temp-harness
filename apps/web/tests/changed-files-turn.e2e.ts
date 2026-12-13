@@ -20,12 +20,12 @@ import { openSettings, connectFreshWorkspaceZh, expandOwningTurnProcess, ZH_BROW
 const DIR = fileURLToPath(new URL('../../../snapshots/web/changed-files-turn', import.meta.url))
 const FIXTURE = join(DIR, 'session.v3.jsonl')
 const MODE = webSnapshotMode()
-const PROMPT = '不用先查看目录，直接做四件事：把 intro.md 里的标题「示例项目」改成「项目说明」，新建 src/util.ts 导出一个两数相加的 add 函数，新建 app.local 写一行 mode=demo，最后用 bash 在 notes.txt 末尾追加一行 done。'
+const PROMPT = 'Make four changes without listing the directory first. Change the heading in intro.md from Sample project to Project description. Create src/util.ts exporting an add function that sums two numbers. Write mode=demo to a new app.local file. Finally use bash to append done on a new line in notes.txt.'
 
 /** Seed a committed repository so the turn's own edits are the only difference between its snapshots; `*.local` stays ignored. */
 async function seedRepository(cwd: string): Promise<void> {
   await mkdir(cwd, { recursive: true })
-  await writeFile(join(cwd, 'intro.md'), '# 示例项目\n\n一个用于演示的仓库。\n')
+  await writeFile(join(cwd, 'intro.md'), '# Sample project\n\nA repository for demonstrations.\n')
   await writeFile(join(cwd, 'notes.txt'), 'start\n')
   await writeFile(join(cwd, '.gitignore'), '*.local\n')
   const git = (...args: string[]) => execFileSync('git', ['-c', 'user.email=seed@example.com', '-c', 'user.name=seed', '-c', 'commit.gpgsign=false', ...args], { cwd, stdio: 'ignore' })
@@ -213,12 +213,12 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     await header.getByRole('tablist').waitFor({ state: 'visible' })
     expect(await header.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(compactHeight)
     await card.waitFor({ state: 'visible' })
-    expect(await card.getByText('已编辑 4 个文件', { exact: true }).count()).toBe(1)
+    expect(await card.getByText('Edited 4 files', { exact: true }).count()).toBe(1)
     expect(await card.getByRole('listitem').count()).toBe(4)
-    expect(await card.getByRole('button', { name: '展开全部 4 个改动文件' }).count()).toBe(0)
+    expect(await card.getByRole('button', { name: 'Show all 4 changed files' }).count()).toBe(0)
     // The header and every row open the turn's review in the Sidebar, with or without a Host desktop.
     expect(await card.getByRole('button', { name: 'Review this turn’s changes in the sidebar' }).count()).toBe(1)
-    expect(await card.getByRole('button', { name: '查看 notes.txt 的改动' }).count()).toBe(1)
+    expect(await card.getByRole('button', { name: 'View changes to notes.txt' }).count()).toBe(1)
     const geometry = await card.evaluate((element) => {
       const requiredElement = <T extends Element>(value: T | null | undefined, name: string): T => {
         if (value === null || value === undefined) throw new Error(`changed-files layout is missing ${name}`)
@@ -272,7 +272,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
 
   it('previews a single column with a scrollable path and no file notes or hunk headers', async () => {
     const card = page.locator('[data-changed-files]')
-    const row = card.getByRole('button', { name: '查看 notes.txt 的改动' })
+    const row = card.getByRole('button', { name: 'View changes to notes.txt' })
     const preview = page.locator('[data-changes-hover-preview]')
     const entrance = hoverOpacityTransition(page, false)
     await row.hover()
@@ -315,7 +315,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     const review = page.locator('[data-changes-review]')
     await review.locator('[data-review-file="notes.txt"]').waitFor({ state: 'visible' })
     await review.locator('[data-review-view="unified"]').waitFor({ state: 'visible' })
-    await card.getByRole('button', { name: '查看 src/util.ts 的改动' }).hover()
+    await card.getByRole('button', { name: 'View changes to src/util.ts' }).hover()
     await preview.locator('[data-diff-code]').first().waitFor({ state: 'visible' })
     expect(await preview.locator('[data-review-view="unified"]').count()).toBe(1)
     expect(await preview.locator('[data-diff-note]').isVisible()).toBe(false)
@@ -349,9 +349,9 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     // The header lands on the first listed file; a row lands on its own.
     await card.getByRole('button', { name: 'Review this turn’s changes in the sidebar' }).click()
     await review.locator('[data-review-file="app.local"]').waitFor({ state: 'visible' })
-    await card.getByRole('button', { name: '查看 notes.txt 的改动' }).click()
+    await card.getByRole('button', { name: 'View changes to notes.txt' }).click()
     await review.locator('[data-review-file="notes.txt"]').waitFor({ state: 'visible' })
-    expect(await column.locator('[data-dockkit-tab]').filter({ hasText: '第 1 轮改动' }).count()).toBe(1)
+    expect(await column.locator('[data-dockkit-tab]').filter({ hasText: 'Review · turn 1' }).count()).toBe(1)
     await review.locator('[data-review-view="unified"]').waitFor({ state: 'visible' })
     const compareTool = review.locator('[data-review-tool="split"]')
     const wrapTool = review.locator('[data-review-tool="wrap"]')
@@ -464,9 +464,9 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     expect(await compareTool.getAttribute('aria-pressed')).toBe('true')
     expect(await review.getByText('Created in this turn').count()).toBe(1)
     // A mixed comparison uses the tab's retained split preference.
-    await card.getByRole('button', { name: '查看 intro.md 的改动' }).click()
+    await card.getByRole('button', { name: 'View changes to intro.md' }).click()
     await review.locator('[data-review-file="intro.md"]').waitFor({ state: 'visible' })
-    expect(await column.locator('[data-dockkit-tab]').filter({ hasText: '第 1 轮改动' }).count()).toBe(1)
+    expect(await column.locator('[data-dockkit-tab]').filter({ hasText: 'Review · turn 1' }).count()).toBe(1)
     await review.locator('[data-review-view="split"]').waitFor({ state: 'visible' })
     expect(await compareTool.getAttribute('aria-pressed')).toBe('true')
     const deletedLine = review.locator('[data-diff-side="left"] [data-diff-line="del"]').first()
@@ -503,8 +503,8 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     expect(await compareTool.locator('svg').evaluate(icon => getComputedStyle(icon).transform)).toBe('none')
     await compareTool.click()
     await review.locator('[data-review-view="split"]').waitFor({ state: 'visible' })
-    await expect.poll(() => drawn(review.locator('[data-diff-side="left"]'))).toEqual(['del:1# 示例项目', 'context:2', 'context:3一个用于演示的仓库。'])
-    expect(await drawn(review.locator('[data-diff-side="right"]'))).toEqual(['del:1# 项目说明', 'context:2', 'context:3一个用于演示的仓库。'])
+    await expect.poll(() => drawn(review.locator('[data-diff-side="left"]'))).toEqual(['del:1# Sample project', 'context:2', 'context:3A repository for demonstrations.'])
+    expect(await drawn(review.locator('[data-diff-side="right"]'))).toEqual(['del:1# Project description', 'context:2', 'context:3A repository for demonstrations.'])
     // Constrain the recorded three-row diff to exercise unequal horizontal ranges and classic scrollbars.
     const scrollLayout = await page.addStyleTag({ content: `
       [data-changes-review] { height: 120px !important; }
@@ -542,9 +542,9 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     } finally {
       await scrollLayout.evaluate(element => element.parentNode!.removeChild(element))
     }
-    await review.getByRole('button', { name: '自动换行' }).click()
+    await review.getByRole('button', { name: 'Wrap lines' }).click()
     await review.locator('[data-review-view][data-review-wrap]').waitFor({ state: 'visible' })
-    await expect.poll(() => drawn(review)).toEqual(['del:1# 示例项目1# 项目说明', 'context:22', 'context:3一个用于演示的仓库。3一个用于演示的仓库。'])
+    await expect.poll(() => drawn(review)).toEqual(['del:1# Sample project1# Project description', 'context:22', 'context:3A repository for demonstrations.3A repository for demonstrations.'])
     const wrappedAddition = review.locator('[data-diff-line="del"] > span').nth(1)
     const wrappedAdditionRule = await wrappedAddition.evaluate((cell) => {
       const number = cell.children[0]
@@ -567,7 +567,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
 
   it.skipIf(MODE === 'record')('keeps the file menu aligned while dragging the floating review', async () => {
     const column = page.locator('[data-rightbar-col]')
-    const tab = column.locator('[data-dockkit-tab]').filter({ hasText: '第 1 轮改动' })
+    const tab = column.locator('[data-dockkit-tab]').filter({ hasText: 'Review · turn 1' })
     const tabBox = await tab.boundingBox()
     if (tabBox === null) throw new Error('review tab is not rendered')
     await page.mouse.move(tabBox.x + 6, tabBox.y + tabBox.height / 2)
@@ -615,7 +615,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
 
   it('keeps edge gestures inside either diff column and accepts reverse scrolling', async () => {
     const review = page.locator('[data-changes-review]')
-    await review.getByRole('button', { name: '自动换行' }).click()
+    await review.getByRole('button', { name: 'Wrap lines' }).click()
     const body = review.locator('[data-review-view="split"]:not([data-review-wrap])')
     await body.waitFor({ state: 'visible' })
     // A scrollable parent makes escaped edge gestures observable without native trackpad rebound. The overrides
@@ -629,7 +629,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     onTestFinished(async () => {
       await layout.evaluate(element => element.parentNode!.removeChild(element))
       await body.evaluate((element) => { element.scrollTo(0, 0) })
-      await review.getByRole('button', { name: '自动换行' }).click()
+      await review.getByRole('button', { name: 'Wrap lines' }).click()
     })
     const input = await page.context().newCDPSession(page)
     try {
@@ -685,7 +685,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
       hunks: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 2, lines: ['-before', '+after', '+extra'] }],
     } }))
     await preview.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await preview.locator('[data-changed-files]').getByRole('button', { name: '查看 notes.txt 的改动' }).click()
+    await preview.locator('[data-changed-files]').getByRole('button', { name: 'View changes to notes.txt' }).click()
     const review = preview.locator('[data-changes-review]')
     await review.locator('[data-review-view="split"]').waitFor({ state: 'visible' })
     const emptyRowLayout = await preview.addStyleTag({ content: `
@@ -723,7 +723,7 @@ describe('web e2e: a git workspace turn ends with its changed files', () => {
     }
   })
 
-  it.skipIf(MODE === 'record')('replays the workspace and the Chinese conversation', async () => {
+  it.skipIf(MODE === 'record')('replays the workspace and the English conversation', async () => {
     await assertFinalWorkspaceSnapshot(DIR, cwd, { ignoredRootEntries: ['.git'] })
     const aria = await captureExpandedTurnProcessAria(page, '[data-chat-flow]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(join(DIR, 'ui.expected.md'), aria, MODE)

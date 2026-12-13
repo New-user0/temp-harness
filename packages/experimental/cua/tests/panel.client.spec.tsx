@@ -7,7 +7,7 @@ import type { CuaApplicationId, CuaApplicationState, CuaSystemPermissionState } 
 import { afterEach, expect, it, vi } from 'vitest'
 import { PermissionPanel, PermissionSetup, PermissionToast, type PermissionPanelProps } from '../src/client/PermissionPanel.tsx'
 import type { PermissionView } from '../src/client/controller.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(() => { cleanup(); vi.useRealTimers() })
 const value: CuaApplicationState & { system: Extract<CuaSystemPermissionState, { platform: 'darwin' }> } = { system: { platform: 'darwin' as const, accessibility: false, screenRecording: true,
@@ -186,7 +186,7 @@ it('shows query failures as unknown while retaining previously displayed apps', 
   expect(screen.queryByRole('button', { name: en.revoke })).toBeNull()
 })
 
-it.each([en, zh])('waits for platform identification before offering system permission actions', (dictionary) => {
+it.each([en])('waits for platform identification before offering system permission actions', (dictionary) => {
   const f = fixture()
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)
   expect(screen.queryByRole('group', { name: dictionary.accessibility })).toBeNull()
@@ -338,7 +338,7 @@ it.each<CuaSystemPermissionState>([value.system,
   expect(screen.queryByText(en.noApps)).toBeNull()
 })
 
-it.each([en, zh])('shows system permissions with the target application beside each system permission', (dictionary) => {
+it.each([en])('shows system permissions with the target application beside each system permission', (dictionary) => {
   const f = fixture()
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)
   const application = { name: 'Visual Studio Code.app', path: '/Applications/Visual Studio Code.app', icon: 'data:image/png;base64,aWNvbg==' }
@@ -525,7 +525,7 @@ it('retains a known query failure throughout management and refresh', () => {
   expect(f.state.getSnapshot().changing).toBe(true)
 })
 
-it.each([en, zh])('shows the intro caution above the PTC recommendation and outside the system permissions section', (dictionary) => {
+it.each([en])('shows the intro caution above the PTC recommendation and outside the system permissions section', (dictionary) => {
   const f = fixture()
   f.publish({ ...observe(value) })
   render(<PermissionPanel {...f.props} t={makeTranslate(dictionary)} />)

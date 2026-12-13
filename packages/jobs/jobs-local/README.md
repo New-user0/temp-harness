@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/jobs-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-jobs-local` runs background jobs inside the harness process while the agent continues. The owning agent can read, wait on, list, and cancel its jobs; mounting `orbit-tool-jobs` also delivers completion notices in-session. Configurable concurrency and output-retention limits bound resource use. Producers can supply output for periodic reading or append it directly; users can observe retained output without consuming the agent's unread output. Jobs end when their owner or the harness shuts down.

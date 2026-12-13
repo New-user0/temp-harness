@@ -37,7 +37,7 @@ declare module '@orbit/client-ui-slots/client' {
   }
 }
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const ROOT = 'root-1' as SessionId
 
@@ -640,11 +640,11 @@ describe('Conversation inject API', () => {
     const composer = b.composerApi(ROOT)
     const editor = composer.keyboard!.editor
     const { state, actions } = b.inputApi(ROOT)
-    actions.setDraft('读取')
+    actions.setDraft('Read')
     editor.update(() => {
       const text = $getRoot().getAllTextNodes()[0]
       if (text === undefined || !$isTextNode(text)) throw new Error('expected text selection')
-      text.select(0, 2)
+      text.select(0, 4)
     }, { discrete: true })
     const off = registerComposerKeymap(editor, {
       arbitrate: () => 'pass', space: () => false, dismissPopup: () => {}, recallHistory: () => false,
@@ -662,7 +662,7 @@ describe('Conversation inject API', () => {
     } })
     editor.update(() => { editor.dispatchCommand(PASTE_COMMAND, event) }, { discrete: true })
     // The Session works in `/proj`; each path still stays absolute, so it names the same file after the Session moves.
-    expect(state.getSnapshot().draft).toBe('读取 @/proj/a.txt @"/proj/my project/" @/proj/b.txt ')
+    expect(state.getSnapshot().draft).toBe('Read @/proj/a.txt @"/proj/my project/" @/proj/b.txt ')
     const renderText = createUserTextFixture()
     const view = render(<div>{renderText({ text: state.getSnapshot().draft, facts: {} })}</div>)
     expect(view.container.querySelector('[data-ref-chip="folder"]')?.textContent).toBe('my project')

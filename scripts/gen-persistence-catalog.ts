@@ -1,3 +1,4 @@
+import type { PersistenceArtifact } from './persistence-artifacts.ts'
 /**
  * Generate `docs/persistence-catalog.md` from every `SessionEventMap` merge and
  * the owning event-envelope types. This is the durable-record vocabulary, not
@@ -16,7 +17,6 @@ import {
 } from './persistence-catalog-source.ts'
 import { extractPersistenceSchema } from './persistence-schema.ts'
 import { persistenceCatalogText, type PersistenceCatalogLocale } from './persistence-catalog-text.ts'
-import { renderPersistencePair, type PersistenceArtifact } from './persistence-artifacts.ts'
 import { collectPluginRecords, type PluginRecordEntry } from './plugin-record-catalog.ts'
 
 export { annotateSurface, collectEventEnvelopeTypes, collectLogEvents, collectSurfaceEventTypes } from './persistence-catalog-source.ts'
@@ -68,7 +68,7 @@ function typeLinks(payload: string, locale: PersistenceCatalogLocale): string {
   if (seen.size === 0) return ''
   const links = Object.entries(LINK_MAP).filter(([name]) => seen.has(name)).sort(([left], [right]) => left.localeCompare(right))
     .map(([name, path]) => {
-      return `[${name}](${locale === 'zh' ? path.replace(/\.md$/u, '.zh.md') : path})`
+      return `[${name}](${path})`
     })
   return `${persistenceCatalogText[locale].types}${links.join(' · ')}`
 }
@@ -104,10 +104,6 @@ export function renderPluginRecordCatalog(records: readonly PluginRecordEntry[],
     '',
     `# ${text.pluginRecords}`,
     '',
-    locale === 'en'
-      ? 'English | [中文](experimental-persistence-catalog.zh.md)'
-      : '[English](experimental-persistence-catalog.md) | 中文',
-    '',
     text.pluginRecordsIntro,
     '',
     text.pluginRecordsGeneration,
@@ -138,7 +134,6 @@ export function render(
     '',
     `# ${text.title}`,
     '',
-    ...(locale === 'zh' ? ['[English](persistence-catalog.md) | 中文', ''] : []),
     text.intro,
     '',
     text.pluginRecordsLink,
@@ -222,8 +217,8 @@ export function persistenceCatalogArtifacts(scanRoot: string, schema: Persistenc
   const envelope = collectEventEnvelopeTypes(scanRoot)
   const pluginRecords = collectPluginRecords(scanRoot)
   return [
-    ...renderPersistencePair(scanRoot, OUT, render(events, envelope, schema), render(events, envelope, schema, 'zh')),
-    ...renderPersistencePair(scanRoot, OUT_PLUGIN_RECORDS, renderPluginRecordCatalog(pluginRecords), renderPluginRecordCatalog(pluginRecords, 'zh')),
+    { path: OUT, content: render(events, envelope, schema) },
+    { path: OUT_PLUGIN_RECORDS, content: renderPluginRecordCatalog(pluginRecords) },
     { path: OUT_RUNTIME_TYPES, content: renderKnownEventTypes(events) },
     { path: OUT_SCHEMA, content: encodePersistenceSnapshot(schema) },
   ]

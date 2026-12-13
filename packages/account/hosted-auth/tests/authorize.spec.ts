@@ -50,7 +50,7 @@ describe('the API key', () => {
       + ' (the web Models page writes it) or export it in the launching environment',
     ],
     [
-      'sk-你好', 'llm-hosted',
+      'sk-€', 'llm-hosted',
       'llm-hosted: the API key resolved from HOSTED_API_KEY contains characters no HTTP header can carry;'
       + ' set HOSTED_API_KEY to the raw key alone (the web Models page writes it)',
     ],

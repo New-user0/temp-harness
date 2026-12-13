@@ -20,7 +20,7 @@
       "chat_type": "group",
       "message_type": "location",
       "create_time": "1700000020000",
-      "content": "{\"name\":\"上海办公室\",\"latitude\":\"31.2\",\"longitude\":\"121.4\"}"
+      "content": "{\"name\":\"Shanghai office\",\"latitude\":\"31.2\",\"longitude\":\"121.4\"}"
     }
   }
 }

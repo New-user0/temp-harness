@@ -43,7 +43,7 @@ export function keyboardButton(el: Element<'button'>, label: string): QqKeyboard
   const shown = truncateLabel(label)
   const button: QqKeyboardButton = {
     render_data: { label: shown, visited_label: shown, style: STYLE[attrs.theme ?? 'default'] ?? 0 },
-    action: { type: 0, permission: { type: 2 }, data: '', unsupport_tips: `${label}（当前 QQ 版本不支持此按钮）` },
+    action: { type: 0, permission: { type: 2 }, data: '', unsupport_tips: `${label} (this QQ version does not support this button)` },
   }
   const action = button.action!
   switch (attrs.type) {

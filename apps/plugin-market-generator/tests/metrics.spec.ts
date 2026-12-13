@@ -107,7 +107,7 @@ it('skips GitHub without a token while keeping npm downloads', async () => {
   expect((await read(plugin())).metadata?.sortKeys).toEqual({ npm_weekly_downloads: 42 })
   const git = plugin('git-only', { type: 'git', url: 'https://github.com/team/plugins' })
   expect(await read(git)).toEqual(git)
-  expect(fetch).toHaveBeenCalledExactlyOnceWith('https://api.npmjs.org/downloads/point/last-week/%40team%2Fdsh-test', expect.any(Object))
+  expect(fetch).toHaveBeenCalledExactlyOnceWith('https://api.npmjs.org/downloads/point/last-week/%40team%2Forbit-test', expect.any(Object))
   expect(warn).not.toHaveBeenCalled()
 })
 

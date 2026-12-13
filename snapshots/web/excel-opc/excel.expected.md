@@ -1,22 +1,22 @@
 # Independent-writer Excel previews
 
-- comments.xlsx: 数据 opened; Item copied
-- table.xlsx: 数据 opened; Item copied
-- prefix.xlsx: 数据 opened; Item copied
-- part-name.xlsx: 数据 opened; Item copied
-- relative.xlsx: 数据 opened; Item copied
-- combined.xlsx: 数据 opened; Item copied
-- strict.xlsx: 数据 opened; Item copied
-- case-root.xlsx: 数据 opened; Item copied
-- case-parts.xlsx: 数据 opened; Item copied
-- orphan-drawing.xlsx: 数据 opened; Item copied
-- rich.xlsx: 数据 opened; Item copied
-- utf16-sheet.xlsx: 数据 opened; Item copied
-- utf16-metadata.xlsx: 数据 opened; Item copied
-- workbook-path.xlsx: 数据 opened; Item copied
-- styles-path.xlsx: 数据 opened; Item copied
-- strings-path.xlsx: 数据 opened; Item copied
-- cdata.xlsx: 数据 opened; Item copied
-- parts-path.xlsx: 数据 opened; Item copied
+- comments.xlsx: Data opened; Item copied
+- table.xlsx: Data opened; Item copied
+- prefix.xlsx: Data opened; Item copied
+- part-name.xlsx: Data opened; Item copied
+- relative.xlsx: Data opened; Item copied
+- combined.xlsx: Data opened; Item copied
+- strict.xlsx: Data opened; Item copied
+- case-root.xlsx: Data opened; Item copied
+- case-parts.xlsx: Data opened; Item copied
+- orphan-drawing.xlsx: Data opened; Item copied
+- rich.xlsx: Data opened; Item copied
+- utf16-sheet.xlsx: Data opened; Item copied
+- utf16-metadata.xlsx: Data opened; Item copied
+- workbook-path.xlsx: Data opened; Item copied
+- styles-path.xlsx: Data opened; Item copied
+- strings-path.xlsx: Data opened; Item copied
+- cdata.xlsx: Data opened; Item copied
+- parts-path.xlsx: Data opened; Item copied
 - Relocated workbook: hidden sheet omitted
 - Relocated workbook notice: This preview does not support charts, images, shapes, conditional formatting in this workbook. Open it in a system application for the full experience.

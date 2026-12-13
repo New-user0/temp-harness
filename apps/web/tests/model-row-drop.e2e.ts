@@ -17,14 +17,14 @@ it('drops a model directly into the middle of an inactive row gap', async () => 
   await dialog.getByRole('button', { name: 'Add model provider' }).click()
   await dialog.getByLabel('Provider', { exact: true }).selectOption('minimax-cn')
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-  await dialog.getByRole('button', { name: '编辑 minimax-cn' }).click()
+  await dialog.getByRole('button', { name: 'Edit minimax-cn' }).click()
   for (let position = 1; position <= 3; position++) {
     await dialog.getByRole('button', { name: 'Add model', exact: true }).click()
-    await dialog.getByLabel(`模型 ID ${String(position)}`, { exact: true }).fill(`gap-model-${String(position)}`)
+    await dialog.getByLabel(`Model ID ${String(position)}`, { exact: true }).fill(`gap-model-${String(position)}`)
   }
   // An added row starts unfolded, and only a folded row is dragged.
   for (let position = 1; position <= 3; position++) {
-    await dialog.getByRole('button', { name: `模型选项 ${String(position)}`, exact: true }).click()
+    await dialog.getByRole('button', { name: `Model options ${String(position)}`, exact: true }).click()
   }
   const rows = dialog.locator('[data-row-key]')
   const source = rows.first().getByText('gap-model-1', { exact: true })

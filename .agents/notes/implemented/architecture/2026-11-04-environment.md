@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-04-environment.zh.md)
-
 ## Problem
 
 A tool that needs files or programs on another machine can only run against a Session-wide remote world: the [SSH provider family](../../../../packages/ssh/README.md) replaces `ctx.fs` and `ctx.subprocess` for everything. Each filesystem or process operation then costs one network round trip, so a tool that walks a directory or reads many files pays for every step. A remote environment should also stay small: adding, removing or updating Harness plugins must not require installing anything new on the remote machine.

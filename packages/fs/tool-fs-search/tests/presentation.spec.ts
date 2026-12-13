@@ -63,8 +63,8 @@ describe('grepSearchMeta', () => {
   })
 
   it('carries the per-line preview budget (UTF-8 boundary) the retention pass applied', () => {
-    const meta = grepSearchMeta(retainGrepMatches([match('a.txt', 1, 'aéaéaéaé')], 10, 7), WIDE)
-    expect(meta).toMatchObject({ shape: 'matches', files: [{ path: 'a.txt', matches: [{ lineNumber: 1, line: 'aéaéa (line truncated)' }] }] })
+    const meta = grepSearchMeta(retainGrepMatches([match('a.txt', 1, 'a£a£a£a£')], 10, 7), WIDE)
+    expect(meta).toMatchObject({ shape: 'matches', files: [{ path: 'a.txt', matches: [{ lineNumber: 1, line: 'a£a£a (line truncated)' }] }] })
   })
 
   it('drops trailing file groups until the serialized meta fits the byte cap, marking it truncated', () => {

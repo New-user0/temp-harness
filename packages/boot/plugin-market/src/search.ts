@@ -7,7 +7,7 @@ import type { MarketQuery } from './types.ts'
 
 /**
  * Letters, marks, and digits used by CJK scripts, which write words without spaces between them; script extensions
- * include shared characters such as the prolonged sound mark ー and the iteration mark 々.
+ * include shared characters such as the prolonged sound mark and the iteration mark.
  */
 const CJK = String.raw`[[\p{scx=Han}\p{scx=Hira}\p{scx=Kana}\p{scx=Hang}]&&[\p{L}\p{M}\p{N}]]`
 /** A run of CJK characters, or a run of other letters, marks, and digits. */

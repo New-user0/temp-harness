@@ -101,9 +101,9 @@ export function apply(ctx) {
   }
 
   async function uninstallThroughPage(panel: Locator): Promise<void> {
-    await panel.getByRole('button', { name: `查看 ${NAME}`, exact: true }).click()
-    await panel.getByRole('button', { name: `卸载 ${NAME}`, exact: true }).click()
-    await page.getByRole('dialog', { name: `卸载「${NAME}」？` }).getByRole('button', { name: 'Uninstall', exact: true }).click()
+    await panel.getByRole('button', { name: `View ${NAME}`, exact: true }).click()
+    await panel.getByRole('button', { name: `Uninstall ${NAME}`, exact: true }).click()
+    await page.getByRole('dialog', { name: `Uninstall "${NAME}"?` }).getByRole('button', { name: 'Uninstall', exact: true }).click()
     // The page leaves the removed package's details for the list.
     await panel.getByRole('heading', { name: 'Plugins', exact: true }).waitFor({ timeout: 30_000 })
     await expect.poll(() => panel.locator(`[data-plugin-package="${NAME}"]`).count(), { timeout: 30_000 }).toBe(0)
@@ -138,7 +138,7 @@ export function apply(ctx) {
     const v1 = await version('v1')
     const panel = await installThroughPage(`file:${v1}`)
     await traced(['start:v1'])
-    const toggle = panel.getByRole('switch', { name: `启用 ${NAME}`, exact: true })
+    const toggle = panel.getByRole('switch', { name: `Enable ${NAME}`, exact: true })
     await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('true')
     await toggle.click()
     await traced(['stop:v1'])
@@ -153,7 +153,7 @@ export function apply(ctx) {
     expect(upgraded, JSON.stringify(upgraded)).toMatchObject({ application: 'applied' })
     await traced(['stop:v1', 'start:v2'])
     // The page reads the upgrade from the Host's change announcement.
-    await panel.getByRole('button', { name: `查看 ${NAME}`, exact: true }).click()
+    await panel.getByRole('button', { name: `View ${NAME}`, exact: true }).click()
     await panel.getByText('v2.0.0', { exact: true }).waitFor({ timeout: 10_000 })
     await panel.getByRole('button', { name: 'Back to plugins' }).click()
   }, 90_000)
@@ -166,12 +166,12 @@ export function apply(ctx) {
     await traced(['stop:v2'])
     // Switching the broken plugin off and on again loads the same files, and the page names the missing dependency.
     const panel = await openPanel()
-    const toggle = panel.getByRole('switch', { name: `启用 ${NAME}`, exact: true })
+    const toggle = panel.getByRole('switch', { name: `Enable ${NAME}`, exact: true })
     await toggle.click()
     await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('false')
     await toggle.click()
     await alertWith(page, 'e2e-hmr-missing-dependency').waitFor({ timeout: 10_000 })
-    expect(await alertWith(page, 'e2e-hmr-missing-dependency').textContent()).not.toContain('重启')
+    expect(await alertWith(page, 'e2e-hmr-missing-dependency').textContent()).not.toContain('Restart')
     await traced([])
     const fixed = await version('v4')
     expect(await reinstall(`file:${fixed}`)).toMatchObject({ application: 'applied' })
@@ -213,7 +213,7 @@ export function apply(ctx) {
     const moved = await version('v9')
     expect(await reinstall(moved)).toMatchObject({ application: 'applied' })
     await traced(['stop:v8', 'start:v9'])
-    expect(await alertWith(page, '重启').count()).toBe(0)
+    expect(await alertWith(page, 'Restart').count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 90_000)
 })
@@ -243,7 +243,7 @@ describe('web e2e: plugin installation without HMR', () => {
       const dialog = page.getByRole('dialog')
       await dialog.getByRole('textbox', { name: 'Package name or address' }).fill(`file:${dir}`)
       await dialog.getByRole('button', { name: 'Install', exact: true }).click()
-      await dialog.getByText('已安装，请重启 ORBIT_HARNESS 加载它。这个 profile 只在启动时应用更改。', { exact: true }).waitFor({ timeout: 30_000 })
+      await dialog.getByText('Installed; restart Orbit to load it. This profile applies changes only at startup.', { exact: true }).waitFor({ timeout: 30_000 })
     } finally {
       await browser?.close()
       await scaffold?.close()

@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @orbit/sdk-client
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-sdk-client` lets TypeScript programs drive a complete Orbit runtime over stdio JSON-RPC. Use `run()` for ordinary text, supported slash commands, and image content blocks, and `onNotification` to observe its notifications. `OrbitClient` provides direct protocol access. Callers may provide `orbitBin`; otherwise the client resolves the same-version `@orbit/cli` executable. The client owns the subprocess, reports typed failures, and reaps it on `close()` or `await using`.

@@ -65,7 +65,7 @@ describe('OrbitPortal', () => {
     const { socket } = start()
     const input = screen.getByRole('textbox', { name: 'Ask Orbit' })
     expect(input.closest('[lang]')?.getAttribute('lang')).toBe('en')
-    const question = '¿Qué cambió en la versión más reciente?'
+    const question = 'What changed in the latest version?'
     fireEvent.change(input, { target: { value: question } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(socket.sent.at(-1)).toEqual({ type: 'send', text: question })

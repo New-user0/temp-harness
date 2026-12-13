@@ -160,7 +160,7 @@ foreach (var query in new string?[] { "", null, " \t\n", "Editor" })
 Refuses(() => NativeRequest.Parse(WireJson.Parse("""{"id":"search","method":"findApps","params":{"maxAppMatches":1}}""")), "INVALID_ARGUMENT");
 Refuses(() => WireJson.Parse("""{"id":"one","id":"two"}"""), "INVALID_REQUEST");
 Refuses(() => WireJson.Parse("""{"params":{"x":1,"x":2}}"""), "INVALID_REQUEST");
-foreach (var path in new[] { @"C:\Tools\Editor.exe", @"D:\Portable Apps\编辑器.exe", @"\\server\tools\Editor.exe" })
+foreach (var path in new[] { @"C:\Tools\Editor.exe", @"D:\Portable Apps\Editor-€.exe", @"\\server\tools\Editor.exe" })
 {
     var selection = NativeRequest.Parse(WireJson.Parse(System.Text.Json.JsonSerializer.Serialize(new
     {
@@ -420,9 +420,9 @@ foreach (var (x, y, inside) in new[] { (0d, 0d, true), (299.5, 199.5, true), (30
     }
 }
 
-var bytes = Encoding.UTF8.GetBytes("你好\nnext\n");
+var bytes = Encoding.UTF8.GetBytes("€€\nnext\n");
 var reader = new FrameReader(new MemoryStream(bytes));
-Check(await reader.ReadAsync(7, CancellationToken.None) == "你好", "Frame limits count UTF-8 bytes including newline");
+Check(await reader.ReadAsync(7, CancellationToken.None) == "€€", "Frame limits count UTF-8 bytes including newline");
 Check(await reader.ReadAsync(5, CancellationToken.None) == "next", "Buffered next frames remain readable");
 Check(await reader.ReadAsync(1, CancellationToken.None) is null, "Clean EOF is distinct from a partial frame");
 try { await new FrameReader(new MemoryStream(bytes)).ReadAsync(6, CancellationToken.None); throw new Exception("Oversized frame accepted"); }
@@ -438,10 +438,10 @@ Refuses(() => TextSelection.Find("repeat", "other", null, null), "TEXT_NOT_FOUND
 Refuses(() => TextSelection.Find("text", "", null, null), "INVALID_ARGUMENT");
 Check(TextSelection.Find("aaaa", "aa", "aa", null) == new TextMatch(2, 2), "Overlapping literal matches retain adjacent context");
 
-var html = HtmlClipboard.Encode("<b>你好😀</b>");
+var html = HtmlClipboard.Encode("<b>€€😀</b>");
 var header = Encoding.UTF8.GetString(html);
 int Offset(string name) => int.Parse(header.Split('\n').Single(line => line.StartsWith(name + ':')).Split(':')[1].Trim());
-Check(Encoding.UTF8.GetString(html, Offset("StartFragment"), Offset("EndFragment") - Offset("StartFragment")) == "<b>你好😀</b>", "CF_HTML byte offsets preserve Unicode");
+Check(Encoding.UTF8.GetString(html, Offset("StartFragment"), Offset("EndFragment") - Offset("StartFragment")) == "<b>€€😀</b>", "CF_HTML byte offsets preserve Unicode");
 Check(Offset("EndHTML") == html.Length - 1, "CF_HTML excludes the terminating NUL");
 
 Check(KeyChord.ModifiersForPress("+", []).Length == 0, "Bare plus has no modifier");
@@ -458,20 +458,20 @@ Refuses(() => KeyChord.ModifiersForPress("a", ["fn"]), "UNSUPPORTED");
 foreach (var modifier in new[] { "option", "command", "unknown" })
     Refuses(() => KeyChord.ModifiersForPress("a", [modifier]), "INVALID_ARGUMENT");
 
-var button = new AccessibilityNode { ControlType = "Button", Name = "保存", HelpText = "保存当前文档", AutomationId = "saveButton" };
+var button = new AccessibilityNode { ControlType = "Button", Name = "Save", HelpText = "Save this document", AutomationId = "saveButton" };
 foreach (var details in new[] { false, true })
 {
-    Check(AccessibilityText.Format(button, "1/2/3", details) == "- [1/2/3] Button \"保存\" helpText=\"保存当前文档\" automationId=\"saveButton\"",
+    Check(AccessibilityText.Format(button, "1/2/3", details) == "- [1/2/3] Button \"Save\" helpText=\"Save this document\" automationId=\"saveButton\"",
         "Name, HelpText and AutomationId are available in both detail modes");
-    Check(AccessibilityText.Format(button with { Enabled = false }, "1/2/3", details) == "- [1/2/3] Button disabled \"保存\" helpText=\"保存当前文档\" automationId=\"saveButton\"",
+    Check(AccessibilityText.Format(button with { Enabled = false }, "1/2/3", details) == "- [1/2/3] Button disabled \"Save\" helpText=\"Save this document\" automationId=\"saveButton\"",
         "Disabled controls retain RuntimeId and metadata");
-    Check(AccessibilityText.Format(new() { ControlType = "Text", Name = "说明" }, "42/-7/9", details) == "- [42/-7/9] Text \"说明\"",
+    Check(AccessibilityText.Format(new() { ControlType = "Text", Name = "Help" }, "42/-7/9", details) == "- [42/-7/9] Text \"Help\"",
         "Controls without patterns also expose their RuntimeId");
-    Check(AccessibilityText.Format(button with { HelpText = "保存" }, "1/2/3", details).Contains("helpText=\"保存\""),
+    Check(AccessibilityText.Format(button with { HelpText = "Save" }, "1/2/3", details).Contains("helpText=\"Save\""),
         "Nonempty HelpText is retained even when it equals Name");
-    Check(AccessibilityText.Format(button with { HelpText = "", AutomationId = "" }, "1/2/3", details) == "- [1/2/3] Button \"保存\"",
+    Check(AccessibilityText.Format(button with { HelpText = "", AutomationId = "" }, "1/2/3", details) == "- [1/2/3] Button \"Save\"",
         "Empty optional metadata is omitted");
-    Check(AccessibilityText.Format(button with { HelpText = null, AutomationId = null }, "1/2/3", details) == "- [1/2/3] Button \"保存\"",
+    Check(AccessibilityText.Format(button with { HelpText = null, AutomationId = null }, "1/2/3", details) == "- [1/2/3] Button \"Save\"",
         "Missing optional metadata is omitted");
 }
 Check(AccessibilityText.Retain(new() { ControlType = "Group", AutomationId = "toolbar" }), "AutomationId keeps otherwise empty containers visible");

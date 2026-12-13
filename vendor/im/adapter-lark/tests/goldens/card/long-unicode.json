@@ -1,0 +1,31 @@
+{
+  "payloads": [
+    {
+      "msg_type": "interactive",
+      "content": {
+        "schema": "2.0",
+        "config": {
+          "update_multi": true
+        },
+        "body": {
+          "elements": [
+            {
+              "tag": "markdown",
+              "element_id": "eaupnw23uehnjbwd",
+              "content": "This longer text checks that line wrapping, punctuation (including parentheses), and emoji 😀🎉 survive rendering. Unsupported tables, lists, and code blocks should remain readable as plain text.",
+              "text_align": "left"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "report": {
+    "degraded": [],
+    "moved": [],
+    "split": 0,
+    "folded": 0,
+    "dropped": [],
+    "fallbacks": []
+  }
+}

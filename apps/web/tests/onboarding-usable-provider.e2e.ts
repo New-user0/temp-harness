@@ -19,7 +19,7 @@ import { openSettings, ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/onboarding-usable-provider', import.meta.url))
 const DISMISSED_EXPECTED = join(SNAPSHOT_DIR, 'dismissed.expected.md')
 const MODE = webSnapshotMode()
-const CREDENTIAL_STEP = '添加一个 API Key 开始使用'
+const CREDENTIAL_STEP = 'Add an API key to get started'
 
 describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-run onboarding', () => {
   let scaffold: WebScaffold
@@ -30,7 +30,6 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
   beforeAll(async () => {
     scaffold = await launchWebScaffold({ hostedMissingCredential: true })
     browser = await chromium.launch()
-    // The scenario asserts the shipped Chinese copy, so the browser asks for it.
     page = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale: ZH_BROWSER_LOCALE })
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
@@ -49,7 +48,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     await signIn.getByRole('button', { name: 'Add API Key', exact: true }).click()
     const credentialStep = page.getByRole('dialog', { name: CREDENTIAL_STEP })
     await credentialStep.waitFor({ timeout: 15_000 })
-    await credentialStep.getByRole('button', { name: '稍后配置' }).click()
+    await credentialStep.getByRole('button', { name: 'Configure later' }).click()
     await credentialStep.waitFor({ state: 'detached', timeout: 15_000 })
 
     await openSettings(page, 'zh')
@@ -80,7 +79,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
       async () => settings.getByRole('textbox', { name: 'API key', exact: true }).count(),
       { timeout: 10_000 },
     ).toBe(1)
-    await settings.getByRole('button', { name: '编辑 Hosted API (hosted-official)' }).waitFor({ timeout: 10_000 })
+    await settings.getByRole('button', { name: 'Edit Hosted API (hosted-official)' }).waitFor({ timeout: 10_000 })
     const dismissed = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(DISMISSED_EXPECTED, dismissed, MODE)
 
@@ -93,7 +92,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByRole('textbox', { name: 'API key', exact: true }).fill('sk-e2e-minimax')
     await settings.getByRole('button', { name: 'Save', exact: true }).click()
-    await settings.getByText('已保存 minimax-cn。', { exact: true }).waitFor({ timeout: 15_000 })
+    await settings.getByText('Saved minimax-cn.', { exact: true }).waitFor({ timeout: 15_000 })
 
     // Only minimax-cn is reachable; Hosted still holds no credential.
     const document = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
@@ -119,7 +118,7 @@ describe.skipIf(MODE === 'record')('web e2e: another usable provider ends first-
     await openSettings(page, 'zh')
     await settings.waitFor({ timeout: 10_000 })
     await settings.getByRole('button', { name: 'Models', exact: true }).click()
-    await settings.getByRole('button', { name: '编辑 Hosted API (hosted-official)' }).waitFor({ timeout: 10_000 })
+    await settings.getByRole('button', { name: 'Edit Hosted API (hosted-official)' }).waitFor({ timeout: 10_000 })
     expect(await settings.getByRole('textbox', { name: 'API key', exact: true }).count()).toBe(0)
 
     expect((await page.content()).includes('sk-e2e-minimax')).toBe(false)

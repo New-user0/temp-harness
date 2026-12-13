@@ -183,7 +183,7 @@ describe('LarkBot shell', () => {
       '/open-apis/im/v1/chats/oc_probe/members': () => Response.json({
         code: 0,
         data: {
-          items: [{ member_id: 'ou_a', name: '张三', member_id_type: 'open_id' }, { name: 'no id' }],
+          items: [{ member_id: 'ou_a', name: 'Alex', member_id_type: 'open_id' }, { name: 'no id' }],
           has_more: true,
           page_token: 'p2',
         },
@@ -191,7 +191,7 @@ describe('LarkBot shell', () => {
     })
     const page = await bot.members({ id: 'oc_probe', type: 'group' })
     // The id a mention addresses is the `open_id`, and a member reported without one addresses nobody.
-    expect(page.data).toEqual([{ id: 'ou_a', name: '张三' }])
+    expect(page.data).toEqual([{ id: 'ou_a', name: 'Alex' }])
     expect(page.next).toBe('p2')
     expect(calls.filter(call => call.path.endsWith('/members'))).toHaveLength(1)
   })

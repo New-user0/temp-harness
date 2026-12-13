@@ -44,7 +44,7 @@ describe('portable task-tree checkpoints', () => {
   it('rejects an export whose acknowledged task details exceed the portable file limit', () => {
     const file = Checkpoint.fromJson({
       format: checkpoint.format, version: 1, title: 'Large plan',
-      tasks: Array.from({ length: 400 }, (_, index) => ({ id: `task-${index}`, title: 'Work', details: '测'.repeat(2000) })),
+      tasks: Array.from({ length: 400 }, (_, index) => ({ id: `task-${index}`, title: 'Work', details: '€'.repeat(2000) })),
     })
     expect(() => file.toString()).toThrow('2 MiB')
   })
@@ -142,7 +142,7 @@ describe('portable task-tree checkpoints', () => {
     expect(() => Checkpoint.fromJson(value)).toThrow()
   })
   it('bounds UTF-8 file bytes and ignores only inert optional metadata', () => {
-    expect(() => Checkpoint.fromString('中'.repeat(CHECKPOINT_BYTES / 2))).toThrow('2 MiB')
+    expect(() => Checkpoint.fromString('€'.repeat(CHECKPOINT_BYTES / 2))).toThrow('2 MiB')
     expect(
       Checkpoint.fromJson({ ...checkpoint, metadata: { futureDescription: 'Informational only.' } }).toJson(),
     ).not.toHaveProperty('metadata')

@@ -511,7 +511,7 @@ it('registers browser-provided device details for Token, QR and pairing over HTT
   const settings = await openRemoteSettings(owner)
   const row = settings.getByRole('region', { name: 'Device management', exact: true })
     .getByRole('listitem', { name: 'Pixel 9', exact: true })
-  const signOut = row.getByRole('button', { name: /退出登录/ })
+  const signOut = row.getByRole('button', { name: /Sign out/ })
   await row.getByText('Pairing', { exact: true }).waitFor()
   expect(await signOut.count()).toBe(0)
   const screenshots = process.env['ORBIT_HARNESS_REMOTE_CONNECTION_SCREENSHOTS']
@@ -536,8 +536,8 @@ it('updates the device directory in a second browser after a desktop-mode iPad r
   const { owner, browser, fixture } = await remoteBrowsers(false, ZH_BROWSER_LOCALE)
   const settings = await openRemoteSettings(owner)
   const directory = settings.getByRole('region', { name: 'Device management', exact: true })
-  const desktopRow = directory.getByRole('listitem', { name: 'macOS 上的 Safari', exact: true })
-  const tabletRow = directory.getByRole('listitem', { name: 'iOS 上的 Safari', exact: true })
+  const desktopRow = directory.getByRole('listitem', { name: 'Safari on macOS', exact: true })
+  const tabletRow = directory.getByRole('listitem', { name: 'Safari on iOS', exact: true })
   const tablet = await browser.newPage({
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15',
     hasTouch: true,
@@ -682,8 +682,8 @@ it('withdraws the login link from an idle settings panel when another browser si
 
   const manager = await openRemoteSettings(owner)
   const row = manager.getByRole('region', { name: 'Device management' }).getByRole('listitem', { name: 'Pixel 7', exact: true })
-  await row.getByRole('button', { name: /退出登录/ }).click()
-  await owner.getByRole('dialog', { name: '退出 Pixel 7 的登录？' }).getByRole('button', { name: 'Sign out', exact: true }).click()
+  await row.getByRole('button', { name: /Sign out/ }).click()
+  await owner.getByRole('dialog', { name: 'Sign out on Pixel 7?' }).getByRole('button', { name: 'Sign out', exact: true }).click()
   await row.waitFor({ state: 'detached' })
 
   await expect.poll(() => socket.isClosed()).toBe(true)
@@ -733,8 +733,8 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   await self.getByText('This device', { exact: true }).waitFor()
   expect(await self.getByRole('button').count()).toBe(0)
   const row = directory.getByRole('listitem', { name: 'Pixel 7', exact: true })
-  const signOut = row.getByRole('button', { name: /退出登录/ })
-  const confirmation = owner.getByRole('dialog', { name: '退出 Pixel 7 的登录？' })
+  const signOut = row.getByRole('button', { name: /Sign out/ })
+  const confirmation = owner.getByRole('dialog', { name: 'Sign out on Pixel 7?' })
   const confirmSignOut = confirmation.getByRole('button', { name: 'Sign out', exact: true })
   const address = settings.getByRole('region', { name: 'Access address', exact: true }).locator('code')
   await row.getByText('Online', { exact: true }).waitFor()
@@ -785,7 +785,7 @@ it('manages a second browser from Remote connection settings on wide and narrow 
 
   const phoneSettings = await openRemoteSettings(target)
   const phoneDirectory = phoneSettings.getByRole('region', { name: 'Device management', exact: true })
-  const phoneSignOut = phoneDirectory.getByRole('button', { name: /退出登录/ })
+  const phoneSignOut = phoneDirectory.getByRole('button', { name: /Sign out/ })
   expect(await target.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
   await expect.poll(() => phoneSignOut.isEnabled()).toBe(true)
   await phoneSignOut.scrollIntoViewIfNeeded()
@@ -810,7 +810,7 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   await expect.poll(() => signOut.isEnabled()).toBe(true)
   await signOut.press('Enter')
   await confirmSignOut.press('Enter')
-  const message = '已退出 Pixel 7 的相关登录'
+  const message = 'Signed out associated sessions on Pixel 7'
   const toast = owner.getByRole('alert').filter({ hasText: message })
   await toast.waitFor()
   expect(await row.getByText(message).count()).toBe(0)

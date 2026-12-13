@@ -130,7 +130,6 @@ describe('profile package metadata service', () => {
     }))
     file(join(packageDir, 'index.js'), 'throw new Error("must not execute")\n')
     file(join(packageDir, 'locale', 'en.json'), '{"meta":{"title":"Local plugin"}}')
-    file(join(packageDir, 'locale', 'zh.json'), '{"meta":{"title":"本地插件"}}')
     const ctx = new Context()
     contexts.push(ctx)
     await ctx.plugin(PluginPackages)

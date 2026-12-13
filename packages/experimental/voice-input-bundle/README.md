@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @orbit/experimental-voice-input-bundle
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This optional bundle composes a speech Service Definition, Hosted cloud and local SenseVoice providers, authenticated Remote and browser microphone control. Shipped profiles leave it disabled.

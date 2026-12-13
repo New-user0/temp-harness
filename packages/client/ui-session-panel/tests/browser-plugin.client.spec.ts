@@ -158,7 +158,7 @@ describe('ui-session-panel browser half', () => {
     expect(listener).not.toHaveBeenCalled()
     expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment', kind: 'slot' }])
 
-    const jobs = activityFixture('jobs', { order: 300, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Jobs' : '后台任务' })
+    const jobs = activityFixture('jobs', { order: 300, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Jobs' : 'Background jobs' })
     const disposeJobs = ctx.sessionPanelActivities.register(jobs.activity)
     expect(roster.getSnapshot()).toEqual([
       { id: 'environment', label: 'Environment', kind: 'slot' },
@@ -494,7 +494,7 @@ describe('ui-session-panel browser half', () => {
   it('shows no count for an activity that reports no number, and reads each title in the active locale', async () => {
     const { ctx } = await bench()
     const toggle = faceOf(ctx, 'conversation.session.header.utilities', 'session-panel') as SessionPanelToggleInjected
-    const shell = activityFixture('shell', { uncounted: true, title: () => ctx.locale.getSnapshot().active === 'en' ? 'Terminal' : '终端' })
+    const shell = activityFixture('shell', { uncounted: true, title: () => 'Terminal' })
     const dispose = ctx.sessionPanelActivities.register(shell.activity)
     const release = toggle.watchIsland(SID)
     expect(toggle.hooks.island.getSnapshot().get(SID)).toEqual([{ id: 'shell', title: 'Terminal', count: 0 }])

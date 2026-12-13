@@ -1,13 +1,13 @@
 ---
 name: Task
-about: 明确的非 Feature、非 Bug 工作
+about: Track a specific task outside feature requests and bug reports
 type: Task
 ---
 
 ## Summary
 
-<!-- 简要说明需要完成的工作。 -->
+<!-- Summarize the work to be done. -->
 
 ## Deliverables
 
-<!-- 列出需要提交或更新的代码、文档、配置或结论。 -->
+<!-- List the code, documentation, configuration or findings to deliver or update. -->

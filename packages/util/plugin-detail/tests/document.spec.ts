@@ -47,16 +47,13 @@ it('decodes Markdown without a byte order mark or a leading front matter block',
 
 it('reads only the English locale document and fails on a missing named file', async () => {
   const files = memory({
-    'locale/zh.json': JSON.stringify({ meta: { title: '无详情' } }),
     'locale/en.json': JSON.stringify({ meta: { detail: 'guide/DETAIL.md' } }),
-    'locale/zh-CN.json': JSON.stringify({ meta: { detail: 'guide/详情.md' } }),
     'guide/DETAIL.md': '# Detail',
-    'guide/详情.md': '# 详情',
     'README.md': '# Readme',
   })
-  expect(await readPackageDocument(files, '', ['zh', 'en'], 100, signal)).toEqual({ origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Detail' })
+  expect(await readPackageDocument(files, '', ['en'], 100, signal)).toEqual({ origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Detail' })
   expect(await readPackageDocument(files, '', languageChain('zh-CN'), 100, signal)).toMatchObject({ origin: 'locale', markdown: '# Detail' })
-  expect(files.reads.filter(path => path.includes('zh'))).toEqual([])
+  expect(files.reads.filter(path => path.startsWith('locale/'))).toEqual(['locale/en.json', 'locale/en.json'])
   const missing = memory({ 'locale/en.json': JSON.stringify({ meta: { detail: 'GONE.md' } }) })
   await expectRejection(readPackageDocument(missing, '', ['en'], 100, signal), { reason: 'invalid' }, 'GONE.md')
 })

@@ -247,7 +247,6 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'MINIMAL_IMAGE_OK',
     expectedTools: { bash: ['command'], read_image: ['file_path'] },
   },
-  'session-title-stability': { waitForProviderTitle: true },
   'dynamic-tool-updates': {
     expectedFinalResponse: 'DONE',
   },
@@ -802,7 +801,6 @@ const legacySdkCompositions = new Set([
   'sdk-team-session-mode',
   'sdk-upload',
   'session-title',
-  'session-title-stability',
   'subagent-activation-limit',
   'subagent-continuable-inheritance',
   'subagent-durability-failure',

@@ -294,12 +294,12 @@ func launchRejectsInstallationsWhoseBundleMetadataChanged(change: String) throws
     let installed = InstalledApplication(path: "/Fixture/Calculator.app", executablePath: canonical,
                                         name: "Calculator", bundleID: "test.orbit.calculator")
     func process(_ pid: Int32, executablePath: String) -> ApplicationInfo {
-        ApplicationInfo(pid: pid, name: "计算器", bundleID: installed.bundleID, path: nil,
+        ApplicationInfo(pid: pid, name: "Calculator Plus", bundleID: installed.bundleID, path: nil,
                         executablePath: executablePath, regular: true)
     }
     let running = process(getpid(), executablePath: executable)
     let otherCopy = process(42, executablePath: "/Other/Calculator.app/Contents/MacOS/Calculator")
-    let accessory = ApplicationInfo(pid: 44, name: "计算器", bundleID: installed.bundleID, path: nil,
+    let accessory = ApplicationInfo(pid: 44, name: "Calculator Plus", bundleID: installed.bundleID, path: nil,
                                     executablePath: executable, regular: false)
     let unnamed = ApplicationInfo(pid: 45, name: nil, bundleID: installed.bundleID, path: nil,
                                   executablePath: executable, regular: true)

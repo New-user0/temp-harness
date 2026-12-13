@@ -211,7 +211,7 @@ export class QQBot extends Adapter<QQConfig, QQModes> {
  * @returns the driver, or `undefined` for `final`.
  */
   override streamDriver(_mode: string, target: Target): StreamDriver | undefined {
- // `stream_messages` refuses 群消息, so a group buffers and publishes once at close.
+ // `stream_messages` refuses group messages, so a group buffers and publishes once at close.
     if (!this.config.stream || target.chat.type !== 'direct') return undefined
     return (this._stream ??= createStreamDriver(this))
   }

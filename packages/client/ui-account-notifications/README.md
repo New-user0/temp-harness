@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/client-ui-account-notifications
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Show server-authored account notifications above the account menu. Displayed cards survive later list omissions and refresh their content when the interface language changes.

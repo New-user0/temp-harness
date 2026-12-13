@@ -8,7 +8,7 @@ import { makeTranslate, SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import type { ToolResultNode } from '@orbit/client-ui-chat/client'
-import { en, zh } from '@orbit/client-ui-conversation/src/client/locales.ts'
+import { en } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import { PartialArguments } from '@orbit/util-values'
 import type { AttachmentId, ImageAttachmentRef } from '@orbit/attachment/types'
 import { brandString } from '@orbit/brand'
@@ -56,7 +56,7 @@ describe('SourceCodeRow', () => {
     const runtime = await SlotTestRuntime.create()
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
-    locale.register('conversation', { en, zh })
+    locale.register('conversation', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     const fiber = await runtime.mount(sourceCodeToolview)

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-21-im-bot-commands.zh.md)
-
 ## Problem
 
 A chat participant who wants to cancel a running turn or reset a conversation needs a command that executes immediately without becoming model input. If `/stop` or `/clear` is delivered to the session inbox like an ordinary message, a running turn only sees it at the next step or after the turn finishes.

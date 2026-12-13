@@ -9,7 +9,7 @@ import { onTestFinished, vi } from 'vitest'
 export function mockHostedDomain(baseURL: string): string {
   const local = new URL(baseURL)
   const remote = new URL(baseURL)
-  remote.hostname = 'unconfigured.invalid'
+  remote.hostname = 'test.hosted.com'
   const original = globalThis.fetch
   const spy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : input)

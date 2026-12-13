@@ -12,7 +12,7 @@
       "username": "",
       "bot": false
     },
-    "content": "你好，今天有什么推荐的活动吗？",
+    "content": "Hello, what activities do you recommend today?",
     "message_type": 0,
     "message_scene": {
       "source": "default",

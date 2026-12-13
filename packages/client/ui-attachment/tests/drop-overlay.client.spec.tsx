@@ -13,31 +13,31 @@ const Portal = createDocumentPortal(document)
 describe('DropOverlay', () => {
   it('portals the invitation with its title and limits desc to the body', () => {
     const view = render(
-      <DropOverlay Portal={Portal} disabled={false} labels={{ title: '图片拖动到此处即可添加', desc: '最多 20 张，每张 5MB' }} />,
+      <DropOverlay Portal={Portal} disabled={false} labels={{ title: 'Drop images here to attach', desc: 'Up to 20 items, each 5MB' }} />,
     )
     const overlay = view.getByRole('status')
     expect(view.container.contains(overlay)).toBe(false)
     expect(document.body.contains(overlay)).toBe(true)
-    expect(overlay.textContent).toContain('图片拖动到此处即可添加')
-    expect(overlay.textContent).toContain('最多 20 张，每张 5MB')
+    expect(overlay.textContent).toContain('Drop images here to attach')
+    expect(overlay.textContent).toContain('Up to 20 items, each 5MB')
   })
 
   it('omits the desc line when none is resolved', () => {
-    const view = render(<DropOverlay Portal={Portal} disabled={false} labels={{ title: '图片拖动到此处即可添加' }} />)
-    expect(view.getByRole('status').textContent).toBe('图片拖动到此处即可添加')
+    const view = render(<DropOverlay Portal={Portal} disabled={false} labels={{ title: 'Drop images here to attach' }} />)
+    expect(view.getByRole('status').textContent).toBe('Drop images here to attach')
   })
 
   it('drops the desc and switches the illustration while disabled', () => {
     const enabled = render(
-      <DropOverlay Portal={Portal} disabled={false} labels={{ title: '拖入', desc: '限制' }} />,
+      <DropOverlay Portal={Portal} disabled={false} labels={{ title: 'Drop', desc: 'Limit' }} />,
     )
     const enabledSvg = enabled.getByRole('status').querySelector('svg')!.innerHTML
     enabled.unmount()
     const disabled = render(
-      <DropOverlay Portal={Portal} disabled labels={{ title: '当前无法添加图片', desc: '限制' }} />,
+      <DropOverlay Portal={Portal} disabled labels={{ title: 'Cannot add images now', desc: 'Limit' }} />,
     )
     const overlay = disabled.getByRole('status')
-    expect(overlay.textContent).toBe('当前无法添加图片')
+    expect(overlay.textContent).toBe('Cannot add images now')
     expect(overlay.querySelector('svg')!.innerHTML).not.toBe(enabledSvg)
   })
 })

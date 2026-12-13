@@ -210,11 +210,11 @@ describe('SDK command dispatch', () => {
   })
 
   it.each([
-    ['compact', '@orbit/command-compact', '/compact', '/压缩'],
-    ['permission', '@orbit/permission-presets', '/permission read-only', '/权限 read-only'],
-    ['plan', '@orbit/plan-mode', '/plan', '/计划'],
-    ['goal', '@orbit/command-goal', '/goal', '/目标'],
-  ])('accepts the %s English and Chinese aliases and delivers their lifecycle before resolution', async (name, definitionId, line, alias) => {
+    ['compact', '@orbit/command-compact', '/compact'],
+    ['permission', '@orbit/permission-presets', '/permission read-only'],
+    ['plan', '@orbit/plan-mode', '/plan'],
+    ['goal', '@orbit/command-goal', '/goal'],
+  ])('delivers each %s command lifecycle before resolving repeated requests', async (name, definitionId, line) => {
     const input = new PassThrough()
     const output = new PassThrough()
     const serverWire = new JsonRpcLineTransport(input, output)
@@ -248,7 +248,7 @@ describe('SDK command dispatch', () => {
       .resolves.toMatchObject({ kind: 'command', execution: { result: { kind: 'success', text: 'native outcome' } } })
     expect(handler).toHaveBeenCalledOnce()
     received.length = 0
-    const result = await client.request('session/query', { sessionId, contentBlocks: [{ type: 'text', text: alias }] })
+    const result = await client.request('session/query', { sessionId, contentBlocks: [{ type: 'text', text: line }] })
     expect(handler).toHaveBeenCalledTimes(2)
     const commandId = handler.mock.calls[1]![0].commandId
     expect(result).toMatchObject({ kind: 'command', execution: { commandId, result: { kind: 'success', text: 'native outcome' } } })
@@ -261,11 +261,11 @@ describe('SDK command dispatch', () => {
   })
 
   it.each([
-    ['compact', '@orbit/command-compact', '压缩', ''],
-    ['permission', '@orbit/permission-presets', '权限', ' read-only'],
-    ['plan', '@orbit/plan-mode', '计划', ' task'],
-    ['goal', '@orbit/command-goal', '目标', ' task'],
-  ])('dispatches the renamed %s definition through its registered name and aliases', async (name, id, alias, args) => {
+    ['compact', '@orbit/command-compact', ''],
+    ['permission', '@orbit/permission-presets', ' read-only'],
+    ['plan', '@orbit/plan-mode', ' task'],
+    ['goal', '@orbit/command-goal', ' task'],
+  ])('dispatches the renamed %s definition through its registered name and builtin alias', async (name, id, args) => {
     const h = await setup()
     await h.initialize()
     const registered = `renamed-${name}`
@@ -274,16 +274,16 @@ describe('SDK command dispatch', () => {
       name: registered, definitionId: brandString<CommandDefinitionId>(id), description: 'Renamed builtin', handler,
     }))
     const sessionId = brandString<SessionId>('renamed')
-    for (const token of [name, alias, registered]) {
+    for (const token of [name, registered]) {
       await expect(h.server.handleRequest('session/query', {
         sessionId, contentBlocks: [{ type: 'text', text: `/${token}${args}` }],
       })).resolves.toMatchObject({ kind: 'command', execution: { result: { kind: 'success' } } })
     }
-    expect(handler).toHaveBeenCalledTimes(3)
-    expect(handler.mock.calls.map(([invocation]) => invocation.rawInput)).toEqual(Array.from({ length: 3 }, () => args))
+    expect(handler).toHaveBeenCalledTimes(2)
+    expect(handler.mock.calls.map(([invocation]) => invocation.rawInput)).toEqual([args, args])
     const events = h.ctx.agents.get(sessionId)!.session.snapshotEvents()
     expect(events.filter(event => event.type === 'command/run').map(event => event.data.name))
-      .toEqual(Array.from({ length: 3 }, () => registered))
+      .toEqual([registered, registered])
     expect(events.every(event => event.type === 'command/run' || event.type === 'command/done')).toBe(true)
   })
 
@@ -368,11 +368,11 @@ describe('SDK command dispatch', () => {
 
   it.each([
     ['/plan\u3000Inspect\u3000the\nchange', 'plan', '@orbit/plan-mode', ' Inspect\u3000the\nchange'],
-    ['/计划\u00a0\t设计\u00a0方案', 'plan', '@orbit/plan-mode', ' \t设计\u00a0方案'],
+    ['/plan\u00a0\tDesign\u00a0Proposal', 'plan', '@orbit/plan-mode', ' \tDesign\u00a0Proposal'],
     ['/goal\u2003Finish\u3000the task', 'goal', '@orbit/command-goal', ' Finish\u3000the task'],
-    ['/目标\u3000\u00a0完成任务', 'goal', '@orbit/command-goal', ' \u00a0完成任务'],
+    ['/goal\u3000\u00a0Finish task', 'goal', '@orbit/command-goal', ' \u00a0Finish task'],
     ['/permission\u00a0read-only', 'permission', '@orbit/permission-presets', ' read-only'],
-    ['/权限\u202f\tread-only', 'permission', '@orbit/permission-presets', ' \tread-only'],
+    ['/permission\u202f\tread-only', 'permission', '@orbit/permission-presets', ' \tread-only'],
   ])('executes Unicode-separated input %j through its native handler', async (line, name, definitionId, rawInput) => {
     const h = await setup()
     await h.initialize()
@@ -550,7 +550,7 @@ describe('SDK query dispatch', () => {
     expect(agent.session.snapshotEvents().map(event => event.type)).toEqual(['command/run', 'command/done'])
   })
 
-  it.each(['/feedback inspect', '/model', '/file', '/export', '/permission', ' \n/权限\t '])('preserves existing prompt behavior for unimplemented input %s', async (text) => {
+  it.each(['/feedback inspect', '/model', '/file', '/export', '/permission', ' \n/Access\t '])('preserves existing prompt behavior for unimplemented input %s', async (text) => {
     const h = await setup()
     const model = new TextModel()
     h.ctx.effect(() => h.ctx.llm.registerAdapter(['query-model'], model))

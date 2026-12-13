@@ -30,7 +30,7 @@ it.each(languages)('keeps plugin metadata and settings in English with a %s brow
   const metadata = JSON.parse(await readFile(new URL('../../../packages/experimental/auto-review/locale/en.json', import.meta.url), 'utf8')) as { meta: { title: string; description: string } }
   await panel.getByText(metadata.meta.title, { exact: true }).waitFor()
   await panel.getByText(metadata.meta.description, { exact: true }).waitFor()
-  await compareOrRefreshGolden(fileURLToPath(new URL(`./expected/additional-locales/${id}.expected.md`, import.meta.url)),
+  await compareOrRefreshGolden(fileURLToPath(new URL('./expected/additional-locales/en.expected.md', import.meta.url)),
     await captureStableAria(page, `[data-plugin-panel] li:has-text(${JSON.stringify(metadata.meta.title)})`, scaffold.workspaceCwd), webSnapshotMode())
   await openSettings(page, 'en')
   const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })

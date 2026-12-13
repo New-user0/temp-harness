@@ -63,9 +63,9 @@ it.each(['network', 'timeout'] as const)('offers a mirror after a GitHub %s, the
   await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   await page.getByRole('button', { name: 'Add plugin', exact: true }).click()
   const spec = 'https://github.com/example/orbit-plugin.git'
-  const title = failure === 'timeout' ? '连接 GitHub 超时' : '无法访问 GitHub'
+  const title = failure === 'timeout' ? 'GitHub connection timed out' : 'Cannot access GitHub'
   let dialog = page.getByRole('dialog', { name: 'Add plugin', exact: true })
-  await dialog.getByRole('button', { name: '安装源 npm 官方源', exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Registry Official npm registry', exact: true }).waitFor()
   await dialog.getByRole('textbox', { name: 'Package name or address' }).fill(spec)
   expect(await page.getByText(title, { exact: true }).count()).toBe(0)
   await dialog.getByRole('button', { name: 'Install', exact: true }).click()
@@ -89,7 +89,7 @@ it.each(['network', 'timeout'] as const)('offers a mirror after a GitHub %s, the
   expect(await input.inputValue()).toBe('')
   expect(await input.evaluate(element => element === document.activeElement)).toBe(true)
   expect(await dialog.getByRole('button', { name: 'Install', exact: true }).isDisabled()).toBe(true)
-  await dialog.getByRole('button', { name: '安装源 中国大陆镜像源', exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Registry Mainland China mirror', exact: true }).waitFor()
   await compareOrRefreshGolden(
     fileURLToPath(new URL('./expected/plugin-install-github/mirror.expected.md', import.meta.url)),
     await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode(),
@@ -177,12 +177,12 @@ it("shows the failed check's Git run and complete log in the installation detail
   await dialog.getByRole('button', { name: 'Install', exact: true }).click()
   dialog = page.getByRole('dialog', { name: 'The plugin could not be installed', exact: true })
   await dialog.waitFor()
-  expect(await dialog.getByText('无法连接 github.com', { exact: false }).count()).toBe(1)
+  expect(await dialog.getByText('Unreachable github.com', { exact: false }).count()).toBe(1)
   // The details carry the failed check's own Git run and the complete log, not an empty terminal.
   await dialog.getByRole('button', { name: 'Show install details', exact: true }).click()
   await dialog.getByText(/git -c credential\.helper= ls-remote -- https:\/\/github\.com\/example\/orbit-plugin\.git HEAD/).waitFor()
   await dialog.getByText(/fatal: unable to access/).waitFor()
-  expect(await dialog.getByText(/^完整日志：.*github-connection-.*git\.log$/).count()).toBe(1)
+  expect(await dialog.getByText(/^Full log: .*github-connection-.*git\.log$/).count()).toBe(1)
   expect(await readFile(attempts, 'utf8')).toBe('')
   expect(tripwire.pageErrors).toEqual([])
 })

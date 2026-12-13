@@ -1,7 +1,5 @@
 # Extensions
 
-English | [中文](extensions.zh.md)
-
 The extensions subsystem lets an agent define versioned Cordis packages, run their host and browser halves, and query approved runtime metadata before writing code. Package lifecycle and sandbox behavior belong to the [`packages/extensions`](../../packages/extensions/README.md) package group.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
@@ -265,7 +263,7 @@ Source: [`packages/extensions/cordis-host-runner/src/index.ts`](../../packages/e
 
 ### `ctx.inspector` — `InspectorService`
 
-Shared Host/Client service façade over the realm's source publisher.
+Shared Host/Client service facade over the realm's source publisher.
 
 ```ts cordis-catalog
 /**

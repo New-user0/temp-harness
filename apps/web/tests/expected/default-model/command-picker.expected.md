@@ -1,6 +1,6 @@
-- textbox "筛选选项":
-  - /placeholder: 搜索模型…
-- listbox "/model 匹配项":
+- textbox "Filter options":
+  - /placeholder: Search models…
+- listbox "/model matches":
   - group "Hosted":
     - text: Hosted
     - option "Hosted-V4-Flash"

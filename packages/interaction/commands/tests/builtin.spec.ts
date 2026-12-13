@@ -18,7 +18,7 @@ describe('builtin command resolution', () => {
       name: `renamed-${name}`, definitionId: brandString<CommandDefinitionId>(id), description: 'Renamed command',
     }
     expect(builtinCommandName(descriptor)).toBe(name)
-    for (const token of [builtinCommandTokens.en[name], builtinCommandTokens.zh[name], descriptor.name]) {
+    for (const token of [builtinCommandTokens.en[name], descriptor.name]) {
       expect(resolveCommand(token, [descriptor])).toBe(descriptor)
     }
   })
@@ -32,7 +32,8 @@ describe('builtin command resolution', () => {
     }
     expect(resolveCommand('plan', [builtin, replacement])).toBe(replacement)
     expect(builtinCommandName(replacement)).toBeUndefined()
-    expect(resolveCommand('计划', [builtin, replacement])).toBe(builtin)
+    expect(resolveCommand('planning', [builtin, replacement])).toBe(builtin)
+    expect(resolveCommand('plan', [builtin])).toBe(builtin)
     expect(resolveCommand('missing', [builtin])).toBeUndefined()
     expect(resolveCommand('plan', [])).toBeUndefined()
   })

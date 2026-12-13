@@ -221,7 +221,7 @@ describe.skipIf(!supported || !existsSync(ingressAddon) || !existsSync(hopAddon)
 
   it('delivers a presentation with every field and returns each reply kind to the Host', async () => {
     const { main, host, tag } = await startPair()
-    const metadata = JSON.stringify({ frame: 7, label: 'π' })
+    const metadata = JSON.stringify({ frame: 7, label: '©' })
     const first = await presentOne(host, tag, { width: 640, height: 480, pixelFormat: 'rgba', metadata, timeoutMs: 5000 })
     const frame = await frameWith(main, metadata)
     const requestId = frame.requestId!

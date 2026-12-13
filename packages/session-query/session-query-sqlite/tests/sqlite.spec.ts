@@ -615,12 +615,12 @@ describe('SQLite session search', () => {
     const ctx = await liveContext({ path: ':memory:', snippetChars: 14 })
     const session = await createLiveSession(ctx, {
       id: brandString<SessionId>('snippet'),
-      seed: messageEvents('long long long—café,\nnext value', 10),
+      seed: messageEvents('long long long—caf\u00e9,\nnext value', 10),
     })
 
     const page = await ctx.sessionQuery.searchEvents({ sessionId: session.id, query: 'CAFE' })
     expect(page.items).toHaveLength(1)
-    expect(page.items[0]!.snippet).toContain('café')
+    expect(page.items[0]!.snippet).toContain('caf\u00e9')
     expect(page.items[0]!.snippet).toContain('—')
     expect(page.items[0]!.snippet).not.toContain('\n')
     expect(Array.from(page.items[0]!.snippet).length).toBeLessThanOrEqual(14)

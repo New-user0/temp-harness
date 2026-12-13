@@ -898,8 +898,8 @@ describe('web e2e: agent teamwork panel', () => {
   it.skipIf(MODE === 'record')('keeps the fixture inventory closed', async () => {
     await assertFixtureInventory(SNAPSHOT_DIR, [
       'task.expected.md', 'resize.expected.md', 'info.expected.md', 'task-only.expected.md',
-      'disable-confirmation.expected.md', 'collaboration.zh.expected.md',
-      'command-error.en.expected.md', 'command-error.zh.expected.md',
+      'disable-confirmation.expected.md', 'collaboration.expected.md',
+      'command-error.en.expected.md',
     ])
   })
 })
@@ -1016,7 +1016,7 @@ it.each(RECEIPT_LOCALES)('renders historical Team failures in $language without 
       return `## Failed receipt\n\n${collapsed}\n\n## Raw error\n\n${expanded}`
     }
     const failure = await captureFailure()
-    await compareOrRefreshGolden(join(SNAPSHOT_DIR, `command-error.${locale.code}.expected.md`), failure, MODE)
+    await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'command-error.en.expected.md'), failure, MODE)
     await scaffold.ctx.sessions.flush(agent.session)
     const warningStart = tripwire.warnings.length
     await page.reload({ waitUntil: 'load' })
@@ -1025,15 +1025,15 @@ it.each(RECEIPT_LOCALES)('renders historical Team failures in $language without 
   })
 })
 
-it('shows the Chinese Shared tasks section without subagents', async () => {
+it('shows the Shared tasks section without subagents', async () => {
   await withTeamReceiptPage(RECEIPT_LOCALES[1], async (page, scaffold) => {
     const agent = scaffold.ctx.agents.list()[0]!
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     await scaffold.ctx.agentTeams.createTask(agent, {
-      subject: '准备协作', description: '先准备共享任务，再创建子智能体。',
+      subject: 'Prepare to collaborate', description: 'Set up shared tasks before creating subagents.',
     })
     const section = await showSharedTasksSection(page)
-    await section.getByText('准备协作', { exact: true }).waitFor()
+    await section.getByText('Prepare to collaborate', { exact: true }).waitFor()
     expect(await section.getByRole('heading', { level: 2 }).textContent()).toBe('Shared tasks')
     expect(await section.locator('[data-activity-badge="total"] [aria-hidden="true"]').textContent()).toBe('1')
     expect(await section.locator('h2 button:not([data-section-collapse]), h3 button').count()).toBe(0)
@@ -1052,14 +1052,14 @@ it('uses English on a Chinese browser in the switch and disable confirmation', a
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
     const agent = scaffold.ctx.agents.list()[0]
-    if (agent === undefined) throw new Error('Chinese Team fixture has no Agent')
+    if (agent === undefined) throw new Error('Team fixture has no Agent')
     const trigger = page.getByRole('button', { name: /^Select model/u })
     await trigger.click()
     await page.getByRole('menuitem', { name: 'Agent teamwork Off', exact: true }).waitFor()
     await closeModelMenu(page)
     await scaffold.ctx.agentTeams.setEnabled(agent, true)
     const selection = agent.model.current()
-    if (selection === undefined) throw new Error('Chinese Team fixture has no model')
+    if (selection === undefined) throw new Error('Team fixture has no model')
     agent.session.append('request/header', { header: { config: selection }, reason: 'initial' })
     await scaffold.ctx.sessions.flush(agent.session)
     await trigger.click()
@@ -1076,7 +1076,7 @@ it('uses English on a Chinese browser in the switch and disable confirmation', a
     await dialog.getByText('Disabling agent teamwork during a conversation stops the use of shared task tools and team coordination instructions.', { exact: true }).waitFor()
     await assertWarningDialogLayout(dialog)
     const confirmation = await captureStableAria(page, '[aria-modal="true"]', scaffold.workspaceCwd)
-    await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'collaboration.zh.expected.md'),
+    await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'collaboration.expected.md'),
       `## Menu\n\n${menu}\n\n## Confirmation\n\n${confirmation}`, MODE)
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     expect(scaffold.ctx.agentTeams.isEnabled(agent)).toBe(true)

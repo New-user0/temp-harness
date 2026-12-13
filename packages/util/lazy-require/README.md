@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @orbit/lazy-require
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-lazy-require` keeps a CommonJS-compatible Host dependency unloaded until its first real operation. Resolution remains relative to the consuming package, and one successful module value is reused for the rest of the process realm.

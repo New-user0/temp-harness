@@ -250,7 +250,7 @@ describe('execution host daemon', () => {
   it('provides timers and web utilities from the worker realm', async () => {
     const { peer } = await daemon()
     await expect(run(peer, async () => {
-      const bytes = new TextEncoder().encode('héllo')
+      const bytes = new TextEncoder().encode('h¢llo')
       const controller = new AbortController()
       controller.abort(new Error('stop'))
       const cleared = setTimeout(() => { throw new Error('cleared timers never fire') }, 0)
@@ -279,7 +279,7 @@ describe('execution host daemon', () => {
         sameRealm: bytes instanceof Uint8Array,
       }
     })).resolves.toEqual({
-      text: 'héllo', base64: Buffer.from('héllo').toString('base64'), ascii: 'ascii', url: 'https://example.test/path?q=1',
+      text: 'h¢llo', base64: Buffer.from('h¢llo').toString('base64'), ascii: 'ascii', url: 'https://example.test/path?q=1',
       search: 'a=1&b=two', clone: { nested: [1, { deep: true }] }, aborted: true, now: 'number', timer: 'timer',
       microtask: 'microtask', ticks: 3, sameRealm: false,
     })

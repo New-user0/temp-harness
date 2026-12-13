@@ -207,7 +207,7 @@ beforeAll(async () => {
   await file('.gitignore', '*.log\nbuild/\n!keep.log\n')
   await file('.ignore', 'skipped.ts\n')
   await file('src/a.ts')
-  await file('src/b.ts', 'needle\n\nNEEDLE\nnee-dle\nneedles\nαλφα needle\n')
+  await file('src/b.ts', 'needle\n\nNEEDLE\nnee-dle\nneedles\nalpha needle\n')
   await file('src/deep/c.ts')
   await file('a.log')
   await file('keep.log')

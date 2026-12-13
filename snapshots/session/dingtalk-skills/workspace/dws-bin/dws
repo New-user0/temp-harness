@@ -5,4 +5,4 @@ if (args !== 'auth status --readonly --format json') {
   process.stderr.write(`unexpected dws arguments: ${args}\n`)
   process.exit(1)
 }
-process.stdout.write(`${JSON.stringify({ success: true, authenticated: true, corp_name: '快照组织', user_name: '快照用户' }, null, 2)}\n`)
+process.stdout.write(`${JSON.stringify({ success: true, authenticated: true, corp_name: 'Snapshot Organization', user_name: 'Snapshot User' }, null, 2)}\n`)

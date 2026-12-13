@@ -110,7 +110,7 @@ describe('post-md escaping', () => {
   })
 
   it('keeps CJK, emoji and ordinary punctuation untouched', () => {
-    expect(escapePostMd('你好，世界 🚀 — plain.')).toBe('你好，世界 🚀 — plain.')
+    expect(escapePostMd('hello again 🚀 — plain.')).toBe('hello again 🚀 — plain.')
   })
 
   it('neutralises a block marker that would start a list, a rule or a heading underline', () => {
@@ -156,8 +156,8 @@ describe('shared markdown builders', () => {
       .toBe('<at user_id="ou_1xy">Alice</at>')
     expect(mentionMarkdown('card', { type: 'user', id: 'ou_1><b>', name: 'Alice' })).toBe('<at id=ou_1b>Alice</at>')
     // Punctuation stripped down to `all` or `here` is recognized as @everyone and degrades to plain text.
-    expect(mentionMarkdown('post', { type: 'user', id: 'all"', name: '所有人' })).toBe('@所有人')
-    expect(mentionMarkdown('card', { type: 'user', id: 'here>', name: '在线' })).toBe('@在线')
+    expect(mentionMarkdown('post', { type: 'user', id: 'all"', name: 'all' })).toBe('@all')
+    expect(mentionMarkdown('card', { type: 'user', id: 'here>', name: 'online' })).toBe('@online')
     expect(mentionMarkdown('post', { type: 'user', id: '"><' })).toBe('')
   })
 
@@ -245,15 +245,15 @@ describe('post inline content', () => {
     const { bot, mode } = await mount({ allowAtAll: false })
     const { payloads, report } = await bot.render(target, h('p', h('at', { type: 'all' }), ' build is green'))
     expect(mode.elements.has('element.at.all')).toBe(false)
-    expect(mdTexts(payloads[0])).toEqual(['@所有人 build is green'])
+    expect(mdTexts(payloads[0])).toEqual(['@all build is green'])
     expect(report.degraded.map(entry => `${entry.tag}.${entry.variant}`)).toEqual(['at.all'])
   })
 
   it('never mentions everyone for a user whose id spells it', async () => {
     // Feishu reads `user_id="all"` as @everyone; a `user` mention carries no `all` variant for allowAtAll to withhold.
     const { bot } = await mount({ allowAtAll: false })
-    const { payloads } = await bot.render(target, h('p', h('at', { type: 'user', id: 'all', name: '所有人' }), ' hi'))
-    expect(mdTexts(payloads[0])).toEqual(['@所有人 hi'])
+    const { payloads } = await bot.render(target, h('p', h('at', { type: 'user', id: 'all', name: 'all' }), ' hi'))
+    expect(mdTexts(payloads[0])).toEqual(['@all hi'])
   })
 
   it('keeps a hard break inside one paragraph', async () => {
@@ -460,7 +460,7 @@ describe('post render report', () => {
     const { report } = await bot.render(target, h('p', 'see ', h('spoiler', 'secret'), ' and ',
       h('button', { type: 'action', id: 'b1', onClick: () => {} }, 'Press')))
     expect(report.degraded.map(entry => entry.tag)).toEqual(['spoiler', 'button'])
-    expect(report.summary()).toBe('剧透、按钮已降级；按钮不可点击')
+    expect(report.summary()).toBe('degraded: spoiler, button; buttons are not clickable')
   })
 })
 

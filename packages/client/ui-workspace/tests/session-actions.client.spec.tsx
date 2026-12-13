@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 /**
  * The shipped Session row actions rendered directly with hand-built props:
  * the menu rows, hover buttons, dialogs, and global notices. Every action
@@ -33,13 +33,13 @@ import { PinSessionRowButton } from '../src/client/session-actions/PinSession.ts
 import { SessionRenameDialog } from '../src/client/session-actions/RenameSession.tsx'
 import { RowActionToast } from '../src/client/session-actions/RowActionToast.tsx'
 import { createWorkspaceViewStore } from '../src/client/stores.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
 // The seat's key domain is workspace ∪ common; the stub mirrors the real
 // lookup chain (namespace, then common vocabulary, then the key).
-const t: PropsLocale<'workspace'>['t'] = makeTranslate(zh, commonZh)
+const t: PropsLocale<'workspace'>['t'] = makeTranslate(en, commonEn)
 const tEn: PropsLocale<'workspace'>['t'] = makeTranslate(en, commonEn)
 
 const sid = (id: string) => id as SessionId
@@ -109,12 +109,12 @@ describe('pin action', () => {
   it('row button toggles the pin', () => {
     const pin = pinShare()
     const view = render(<PinSessionRowButton {...actionRow} {...pin} />)
-    fireEvent.click(screen.getByRole('button', { name: '置顶会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin session' }))
     expect(pin.pinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.unpinSession).not.toHaveBeenCalled()
 
     view.rerender(<PinSessionRowButton {...actionRow} {...pin} usePinned={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: '取消置顶' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin session' }))
     expect(pin.unpinSession).toHaveBeenCalledWith(sid('one'))
     expect(pin.pinSession).toHaveBeenCalledOnce()
   })
@@ -127,7 +127,7 @@ describe('pin action', () => {
     // A pinned row asks for its unpin endpoint instead.
     const pinned = render(<PinSessionRowButton {...actionRow} {...pinShare(['one'])} useSessionAccess={useSessionAccess} />)
     expect(useSessionAccess).toHaveBeenLastCalledWith(sid('one'), 'workspace/unpinSession')
-    expect(pinned.getByRole('button', { name: '取消置顶' })).toBeTruthy()
+    expect(pinned.getByRole('button', { name: 'Unpin session' })).toBeTruthy()
   })
 
   it('offers nothing on an archived Session', () => {
@@ -155,10 +155,10 @@ describe('archive action', () => {
   it('row button archives and restores', () => {
     const archive = archiveShare()
     const view = render(<ArchiveSessionRowButton {...actionRow} {...archive} />)
-    fireEvent.click(screen.getByRole('button', { name: '归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Archive session' }))
     expect(archive.archiveSession).toHaveBeenCalledWith(sid('one'))
     view.rerender(<ArchiveSessionRowButton {...actionRow} {...archive} useArchived={hook(idSet('one'))} />)
-    fireEvent.click(screen.getByRole('button', { name: '取消归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Unarchive session' }))
     expect(archive.unarchiveSession).toHaveBeenCalledWith(sid('one'))
     expect(archive.archiveSession).toHaveBeenCalledOnce()
   })
@@ -198,7 +198,7 @@ describe('SessionRenameDialog', () => {
     composer.setSelectionRange(5, 9)
 
     ask('one', 'Session title')
-    const firstInput = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const firstInput = screen.getByLabelText<HTMLInputElement>('Session name')
     expect(document.activeElement).toBe(firstInput)
     expect([firstInput.selectionStart, firstInput.selectionEnd]).toEqual([0, 'Session title'.length])
     fireEvent.keyDown(firstInput, { key: 'Escape' })
@@ -208,7 +208,7 @@ describe('SessionRenameDialog', () => {
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'Session title')
-    const secondInput = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const secondInput = screen.getByLabelText<HTMLInputElement>('Session name')
     expect(document.activeElement).toBe(secondInput)
     fireEvent.change(secondInput, { target: { value: 'Renamed session' } })
     await act(async () => { fireEvent.keyDown(secondInput, { key: 'Enter' }) })
@@ -223,24 +223,24 @@ describe('SessionRenameDialog', () => {
     const pending = Promise.withResolvers<undefined>()
     const renameSession = vi.fn(() => pending.promise)
     const { settleSessionRename, ask } = renameDialog(renameSession)
-    ask('one', '旧标题')
-    expect(screen.getByRole('dialog', { name: '重命名会话' })).toBeTruthy()
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
-    expect(input.value).toBe('旧标题')
+    ask('one', 'Old title')
+    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
+    expect(input.value).toBe('Old title')
     // Confirming the current title is allowed (that gesture pins an automatic
     // title); a blank draft is not, by button or by Enter.
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '重命名' }).disabled).toBe(false)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Rename' }).disabled).toBe(false)
     fireEvent.change(input, { target: { value: '   ' } })
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: '重命名' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Rename' }).disabled).toBe(true)
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(renameSession).not.toHaveBeenCalled()
-    fireEvent.change(input, { target: { value: '  新标题  ' } })
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
-    expect(renameSession).toHaveBeenCalledWith(sid('one'), '新标题')
+    fireEvent.change(input, { target: { value: '  New title  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
+    expect(renameSession).toHaveBeenCalledWith(sid('one'), 'New title')
     // While the Host call is pending the input locks and closing is blocked.
     expect(input.disabled).toBe(true)
     fireEvent.keyDown(document, { key: 'Escape' })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionRename).not.toHaveBeenCalled()
     await act(async () => { pending.resolve(undefined) })
     expect(settleSessionRename).toHaveBeenCalledOnce()
@@ -251,7 +251,7 @@ describe('SessionRenameDialog', () => {
     const renameSession = vi.fn(async () => {})
     const { ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
     fireEvent.change(input, { target: { value: 'New' } })
     // Enter that commits a composition must not submit.
     fireEvent.compositionStart(input)
@@ -269,39 +269,39 @@ describe('SessionRenameDialog', () => {
       .mockRejectedValueOnce('denied')
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    const input = screen.getByLabelText<HTMLInputElement>('会话名称')
+    const input = screen.getByLabelText<HTMLInputElement>('Session name')
     fireEvent.change(input, { target: { value: 'New' } })
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('title write failed') })
     expect(input.disabled).toBe(false)
     expect(settleSessionRename).not.toHaveBeenCalled()
     fireEvent.change(input, { target: { value: 'Newer' } })
     expect(screen.queryByRole('alert')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('denied') })
-    expect(screen.getByRole('dialog', { name: '重命名会话' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Rename session' })).toBeTruthy()
   })
 
   it('Cancel, Escape, and Close settle without renaming; a request for another Session starts a fresh draft', () => {
     const renameSession = vi.fn(async () => {})
     const { settleSessionRename, ask } = renameDialog(renameSession)
     ask('one', 'Old')
-    fireEvent.change(screen.getByLabelText('会话名称'), { target: { value: 'Draft' } })
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Draft' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionRename).toHaveBeenCalledOnce()
     expect(screen.queryByRole('dialog')).toBeNull()
     ask('one', 'Old')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(settleSessionRename).toHaveBeenCalledTimes(2)
     ask('one', 'Old')
-    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(settleSessionRename).toHaveBeenCalledTimes(3)
     expect(renameSession).not.toHaveBeenCalled()
 
     ask('one', 'First')
-    fireEvent.change(screen.getByLabelText('会话名称'), { target: { value: 'Edited' } })
+    fireEvent.change(screen.getByLabelText('Session name'), { target: { value: 'Edited' } })
     ask('two', 'Second')
-    expect(screen.getByLabelText<HTMLInputElement>('会话名称').value).toBe('Second')
+    expect(screen.getByLabelText<HTMLInputElement>('Session name').value).toBe('Second')
   })
 })
 
@@ -340,20 +340,20 @@ describe('SessionArchiveConfirmDialog', () => {
       { kind: 'job', items: [{ id: 'bash-1', label: 'pnpm run build' }] },
       { kind: 'schedule', items: [{ id: 'schedule-1', label: 'check the build' }] },
     ])
-    const dialog = screen.getByRole('dialog', { name: '停止并归档此会话？' })
-    expect(dialog.textContent).toContain('“Busy session”仍有正在进行的工作')
-    const lines = [...screen.getByRole('list', { name: '将被停止的工作' }).querySelectorAll('li')].map(li => li.textContent)
+    const dialog = screen.getByRole('dialog', { name: 'Stop and archive this session?' })
+    expect(dialog.textContent).toContain('“Busy session” still has work in progress')
+    const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
     expect(lines).toEqual([
-      '进行中的回合',
-      '2 个运行中的子智能体：reviewer、child-2',
-      '1 个后台任务：pnpm run build',
-      '1 条定时提醒：check the build',
+      'The turn in progress',
+      '2 running subagents: reviewer, child-2',
+      '1 background job: pnpm run build',
+      '1 scheduled reminder: check the build',
     ])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     expect(stopAndArchiveSession).toHaveBeenCalledWith(sid('one'))
     // While the Host call is pending, closing is blocked and the status shows.
-    expect(screen.getByRole('status').textContent).toBe('正在停止并归档…')
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(screen.getByRole('status').textContent).toBe('Stopping and archiving…')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionArchive).not.toHaveBeenCalled()
     await act(async () => { pending.resolve(undefined) })
     expect(settleSessionArchive).toHaveBeenCalledOnce()
@@ -365,10 +365,10 @@ describe('SessionArchiveConfirmDialog', () => {
       .mockRejectedValueOnce(new Error('stop exploded'))
     const { settleSessionArchive, ask } = archiveDialog(stopAndArchiveSession)
     ask([{ kind: 'turn' }])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     await waitFor(() => { expect(screen.getByRole('alert').textContent).toBe('stop exploded') })
     expect(settleSessionArchive).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(settleSessionArchive).toHaveBeenCalledOnce()
     expect(stopAndArchiveSession).toHaveBeenCalledOnce()
   })
@@ -379,7 +379,7 @@ describe('SessionArchiveConfirmDialog', () => {
       .mockReturnValueOnce(pending.promise)
     const { settleSessionArchive, ask } = archiveDialog(stopAndArchiveSession)
     ask([{ kind: 'turn' }])
-    fireEvent.click(screen.getByRole('button', { name: '停止并归档' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and archive' }))
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(settleSessionArchive).not.toHaveBeenCalled()
     await act(async () => { pending.reject('plain failure') })
@@ -391,8 +391,8 @@ describe('SessionArchiveConfirmDialog', () => {
   it('describes a family merged by another provider with the generic line', () => {
     const { ask } = archiveDialog(vi.fn(async () => {}))
     ask([{ kind: 'probe', items: [{ id: 'probe-1' }] }])
-    const lines = [...screen.getByRole('list', { name: '将被停止的工作' }).querySelectorAll('li')].map(li => li.textContent)
-    expect(lines).toEqual(['1 项其他工作（probe）'])
+    const lines = [...screen.getByRole('list', { name: 'Work that will be stopped' }).querySelectorAll('li')].map(li => li.textContent)
+    expect(lines).toEqual(['1 other item of work (probe)'])
   })
 
   it('selects the singular or plural English line by item count', () => {
@@ -462,7 +462,7 @@ describe('RowActionToast', () => {
     onTestFinished(() => runtime.dispose())
     const locale = new LocaleRuntime(runtime.ctx)
     locale.setLocale(translate === tEn ? 'en' : 'zh')
-    locale.register('workspace', { en, zh })
+    locale.register('workspace', { en })
     runtime.ctx.provide('locale', locale)
     runtime.slots.installLocale(locale)
     await runtime.root.declare({ 'shell.overlay': { kind: 'list', scope: 'root' } }, ToastFrame)
@@ -609,10 +609,10 @@ describe('RowActionToast', () => {
 
   it.each(['archived', 'stoppedAndArchived'] as const)('renders a %s follow-up in the same toast with undo', async (kind) => {
     const { notify, undoArchive } = await toastSurface()
-    notify({ kind, sessionId: sid('one'), message: '已归档，工作树将被清理', tone: 'success' })
+    notify({ kind, sessionId: sid('one'), message: 'Archived; the worktree will be cleaned up', tone: 'success' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
-    expect(screen.getByRole('alert').textContent).toContain('已归档，工作树将被清理')
-    notify({ kind, sessionId: sid('one'), message: '已归档，工作树清理失败', tone: 'warning' })
+    expect(screen.getByRole('alert').textContent).toContain('Archived; the worktree will be cleaned up')
+    notify({ kind, sessionId: sid('one'), message: 'Archived, Worktree cleanup failed', tone: 'warning' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))

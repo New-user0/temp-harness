@@ -226,7 +226,7 @@ describe('GitLab notes as activity entries', () => {
       [{ kind: 'review-requested', reviewer: 'l' }, { kind: 'other', text: 'removed review request for @zhou' }]],
     ['a withdrawn review request', 'reviewer', 'removed review request for @zhou',
       [{ kind: 'other', text: 'removed review request for @zhou' }]],
-    ['a review request in the language of the user who asked again', 'reviewer', '请求审核 @lin',
+    ['a review request using alternate wording', 'reviewer', 'asked for review from @lin',
       [{ kind: 'review-requested', reviewer: 'lin' }]],
     ['a reviewer note that names no account', 'reviewer', 'changed the reviewers', [{ kind: 'other', text: 'changed the reviewers' }]],
     ['a cleared draft mark', 'title', 'marked this merge request as **ready**', [{ kind: 'ready-for-review' }]],

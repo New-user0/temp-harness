@@ -20,9 +20,7 @@ import { apply as applyConversation, inject as injectConversation } from '@orbit
 import { PartialArguments } from '@orbit/util-values'
 import { apply as applyTool, inject as injectTool } from '../src/client/apply.ts'
 
-// The service reads its initial locale from the browser; these specs assert
-// the shipped Chinese copy, so they state the browser they assume.
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const SID = 's1' as SessionId
 // jsdom omits font loading events used by the resident composer.
@@ -47,9 +45,9 @@ beforeEach(() => {
   Object.defineProperty(document, 'fonts', { configurable: true, value: new EventTarget() })
 })
 const TODOS: TodoItem[] = [
-  { content: '梳理需求', status: 'completed' },
-  { content: '实现 fixture 样本', status: 'in_progress' },
-  { content: '浏览器验收', status: 'pending' },
+  { content: 'Gather requirements', status: 'completed' },
+  { content: 'Implement fixture Sample', status: 'in_progress' },
+  { content: 'Browser acceptance', status: 'pending' },
 ]
 
 const todoResult = (seq: number): ToolResultNode => ({

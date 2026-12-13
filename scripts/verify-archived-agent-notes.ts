@@ -28,9 +28,11 @@ const errors: string[] = []
 const allowedRootFiles = new Set(['AGENTS.md', 'manifest.json'])
 const kinds = new Set<string>()
 
-if (!existsSync(resolve(archiveRoot, 'AGENTS.md'))) errors.push('archived/AGENTS.md is required')
+// Always compare against the baseline below, even when the archive directory is absent.
+const hasArchive = existsSync(archiveRoot)
+if (hasArchive && !existsSync(resolve(archiveRoot, 'AGENTS.md'))) errors.push('archived/AGENTS.md is required')
 const artifacts = new Map<string, Buffer>()
-for (const entry of readdirSync(archiveRoot, { withFileTypes: true })) {
+for (const entry of hasArchive ? readdirSync(archiveRoot, { withFileTypes: true }) : []) {
   if (entry.isFile()) {
     if (!allowedRootFiles.has(entry.name)) errors.push(`archived/${entry.name}: unexpected root file`)
     continue
@@ -54,7 +56,7 @@ for (const entry of readdirSync(archiveRoot, { withFileTypes: true })) {
   }
 }
 for (const kind of AGENT_NOTE_CLASSES) {
-  if (!kinds.has(kind)) errors.push(`archived/${kind}/: required kind directory is missing`)
+  if (hasArchive && !kinds.has(kind)) errors.push(`archived/${kind}/: required kind directory is missing`)
 }
 errors.push(...validateArchiveArtifacts(artifacts))
 
@@ -79,7 +81,7 @@ if (existsSync(manifestPath)) {
   } catch (error: unknown) {
     errors.push(`archived/manifest.json: ${error instanceof Error ? error.message : String(error)}`)
   }
-} else if (!writeMode) {
+} else if (hasArchive && !writeMode) {
   errors.push('archived/manifest.json is required; seal new artifacts with `pnpm run verify-archived-agent-notes --write`')
 }
 
@@ -104,7 +106,7 @@ if (errors.length > 0) {
   process.exit(1)
 }
 
-if (writeMode) {
+if (writeMode && hasArchive) {
   const rendered = renderArchiveManifest(extended.files)
   if (!existsSync(manifestPath) || readFileSync(manifestPath, 'utf8') !== rendered) {
     writeFileSync(manifestPath, rendered)

@@ -11,14 +11,12 @@ import { createSnapshotStore } from '@orbit/client-store'
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, waitFor } from '@testing-library/react'
-import { commonZh, SlotTestRuntime, usePinnedBrowserLanguages } from '@orbit/client-test-runtime'
+import { SlotTestRuntime, usePinnedBrowserLanguages } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import { apply, inject } from '@orbit/client-ui-sidebar/client'
 
-// The service reads its initial locale from the browser; these specs assert
-// the shipped Chinese copy, so they state the browser they assume.
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 beforeEach(() => {
   vi.stubEnv('ORBIT_HARNESS_CLIENT_COMMIT_HASH', 'abc1234')
@@ -32,9 +30,7 @@ afterEach(() => {
 })
 
 /**
- * Boot the package over the slot test runtime. The default bench stays on
- * the service's default locale (zh — the fallback chain's base), pinning
- * what an untouched client shows; `locale: 'en'` pins the en copy instead.
+ * Boot the package over the slot test runtime.
  * The installed face backs the entry's standard `t` seat either way.
  */
 async function bench(options: { locale?: 'en' } = {}) {
@@ -43,7 +39,7 @@ async function bench(options: { locale?: 'en' } = {}) {
   runtime.ctx.provide('layout', { toggleSidebar: vi.fn() })
   runtime.ctx.provide('uiWorkspace', { startSession: vi.fn() } as never)
   const locale = new LocaleRuntime(runtime.ctx)
-  locale.register('common', { zh: commonZh, en: commonEn })
+  locale.register('common', { en: commonEn })
   if (options.locale === 'en') locale.setLocale('en')
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
@@ -53,7 +49,7 @@ async function bench(options: { locale?: 'en' } = {}) {
 }
 
 describe('sidebar shell snapshots', () => {
-  it('renders the expanded column in English with a Chinese browser preference', async () => {
+  it('renders the expanded column in English by default', async () => {
     const { runtime } = await bench()
     const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
     // Wordmark + capsule both start a session in the expanded state.
@@ -105,7 +101,7 @@ describe('sidebar shell snapshots', () => {
     expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
     act(() => { locale.setLocale('zh') })
     expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
-    expect(slot.view.queryByRole('button', { name: '新会话' })).toBeNull()
+    expect(slot.view.queryByRole('button', { name: 'New Session' })).toBeNull()
     await runtime.dispose()
   })
 

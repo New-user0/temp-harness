@@ -170,10 +170,10 @@ describe('incremental output', () => {
     terminal.output('', 'w')
     terminal.trim(2)
     expect(send.readOutput()).toEqual({ delta: '', truncated: true })
-    terminal.output('', '终端输出', '$')
+    terminal.output('', '€✓✓€', '$')
     terminal.foreground = { processGroupId: SHELL_PID, inputWaiting: false }
     await vi.advanceTimersByTimeAsync(1000)
-    expect(await send.done).toMatchObject({ viewport: '输出\n$', truncated: true })
+    expect(await send.done).toMatchObject({ viewport: '✓€\n$', truncated: true })
   })
 })
 

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/hosted-auth
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-hosted-auth` authenticates requests to Hosted APIs through `ctx.hostedAuth`. A consumer names the credential kinds its API accepts, the API key, the account sign-in, or both, and the billing its settings choose. The service orders the kinds, binds each to the deployment its credential belongs to, and releases the headers of the first kind that has a credential. The Hosted model routes, the Search and Fetch APIs, Messages search, and the experimental speech recognition provider use it. It stores nothing: keys come from the credential store or the launch environment, and the sign-in from the account service.

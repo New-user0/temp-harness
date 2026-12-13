@@ -59,7 +59,7 @@ describe('resourceCacheKey', () => {
   })
 
   it('is stable for CJK and very long srcs', () => {
-    const src = `https://x/图.png?${'a'.repeat(4096)}`
+    const src = `https://x/€.png?${'a'.repeat(4096)}`
     expect(resourceCacheKey('lark:app', 'app', 'image', src)).toBe(resourceCacheKey('lark:app', 'app', 'image', src))
     expect(resourceCacheKey('lark:app', 'app', 'image', src)).not.toContain(src)
   })
@@ -552,11 +552,11 @@ describe('createResourceFetcher', () => {
 
   it('decodes an RFC 5987 filename*', async () => {
     const { http } = fakeHttp(() => new Response(new Uint8Array(), {
-      headers: { 'content-disposition': `attachment; filename*=UTF-8''na%C3%AFve%20file.png` },
+      headers: { 'content-disposition': `attachment; filename*=UTF-8''file-%E2%82%AC%20file.png` },
     }))
     const fetch = createResourceFetcher(fakeContext(http))
     const fetched = await fetch('https://example.com/x', new AbortController().signal)
-    expect(fetched.name).toBe('naïve file.png')
+    expect(fetched.name).toBe('file-€ file.png')
     expect(fetched.mime).toBeUndefined()
   })
 

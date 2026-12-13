@@ -204,7 +204,7 @@ const SOURCE_JSON_LIMIT = 10 * 1024 * 1024
 
 it('limits source input to 10 MiB of UTF-8 JSON including quotes, escapes and Unicode', async () => {
   const test = await setup()
-  const prefix = 'x'.repeat(65_535) + '😀é界"\\\b\f\n\r\t\u0000\u001f\udc00\ud800'
+  const prefix = 'x'.repeat(65_535) + '😀£€"\\\b\f\n\r\t\u0000\u001f\udc00\ud800'
   const text = prefix + 'x'.repeat(SOURCE_JSON_LIMIT - Buffer.byteLength(JSON.stringify(prefix)))
   const json = JSON.stringify(text)
   expect(Buffer.byteLength(json)).toBe(SOURCE_JSON_LIMIT)

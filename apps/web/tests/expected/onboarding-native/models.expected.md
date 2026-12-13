@@ -1,32 +1,32 @@
-- dialog "设置":
-  - text: 设置
+- dialog "Settings":
+  - text: Settings
   - navigation:
-    - button "通用设置"
-    - button "模型"
-    - button "Agent 预设"
-    - button "远程连接"
-  - button "打开配置文件"
-  - button "关闭"
-  - heading "模型" [level=2]
-  - paragraph: 填入各提供商的 API 密钥即可使用其模型。
+    - button "General"
+    - button "Models"
+    - button "Agent presets"
+    - button "Remote connection"
+  - button "Open configuration file"
+  - button "Close"
+  - heading "Models" [level=2]
+  - paragraph: Enter your API keys to use models from the following providers.
   - list:
     - listitem:
-      - text: Hosted API hosted-official API 密钥
-      - button "认证说明": "?"
-      - textbox "API 密钥":
-        - /placeholder: 留空使用环境认证（HOSTED_API_KEY）
-      - paragraph: 未检测到环境变量。请填写 API 密钥，或设置环境变量 HOSTED_API_KEY。
-      - region "模型":
-        - button "模型" [expanded]
+      - text: Hosted API hosted-official API key
+      - button "Authentication details": "?"
+      - textbox "API key":
+        - /placeholder: Leave blank to use env as auth (HOSTED_API_KEY)
+      - paragraph: Env var not detected. Enter an API key, or configure HOSTED_API_KEY in your env.
+      - region "Models":
+        - button "Models" [expanded]
         - text: hosted-flash Hosted-V4.1-Flash
-        - button "模型选项 1"
-        - button "删除模型 1"
+        - button "Model options 1"
+        - button "Delete model 1"
         - text: hosted-v4-pro Hosted-V4-Pro
-        - button "模型选项 2"
-        - button "删除模型 2"
-        - button "添加模型"
-      - region "高级设置":
-        - button "高级设置"
-      - button "取消"
-      - button "保存"
-  - button "添加模型提供商"
+        - button "Model options 2"
+        - button "Delete model 2"
+        - button "Add model"
+      - region "Advanced settings":
+        - button "Advanced settings"
+      - button "Cancel"
+      - button "Save"
+  - button "Add model provider"

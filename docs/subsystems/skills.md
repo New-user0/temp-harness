@@ -1,7 +1,5 @@
 # Skills
 
-English | [中文](skills.zh.md)
-
 The [skill capability family](../../packages/skill) includes the Service Definition ([orbit-skill](../../packages/skill/skill), `ctx.skills`), the local Service Provider ([orbit-skill-filesystem](../../packages/skill/skill-filesystem)), optional packaged providers ([orbit-skill-badge](../../packages/experimental/skill-badge), [orbit-skill-office](../../packages/skill/skill-office), and the Windows ACL diagnosis provider in [orbit-sandbox-windows-acl](../../packages/sandbox/sandbox-windows-acl)), and the Consumer ([orbit-tool-skill](../../packages/skill/tool-skill)). The registry merges provider catalogs across its host and per-scope layers; providers contribute local or packaged skills; the Consumer owns the initial and replacement catalogs plus the model-facing `skill` tool. Skills are optional instructions, not session events, so their vocabulary lives here rather than in [core.md](core.md).
 
 Source: [`packages/skill/skill/src/index.ts`](../../packages/skill/skill/src/index.ts), [`packages/skill/skill-filesystem/src/index.ts`](../../packages/skill/skill-filesystem/src/index.ts), [`packages/experimental/skill-badge/src/index.ts`](../../packages/experimental/skill-badge/src/index.ts), [`packages/skill/skill-office/src/index.ts`](../../packages/skill/skill-office/src/index.ts), [`packages/sandbox/sandbox-windows-acl/src/acl-skill.ts`](../../packages/sandbox/sandbox-windows-acl/src/acl-skill.ts), and [`packages/skill/tool-skill/src/index.ts`](../../packages/skill/tool-skill/src/index.ts).

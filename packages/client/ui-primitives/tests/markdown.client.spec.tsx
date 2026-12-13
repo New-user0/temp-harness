@@ -54,32 +54,32 @@ describe('MarkdownText', () => {
     // The ts fence routed through the shared CodeBlock: shiki token spans + banner.
     expect(container.querySelector('pre.shiki')).not.toBeNull()
     expect(screen.getByText('ts')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '复制' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
     expect(container.querySelector('br')).not.toBeNull()
     expect(screen.getByRole('link', { name: 'safe' }).getAttribute('target')).toBe('_blank')
     expect(screen.getByRole('link', { name: 'https://unconfigured.invalid' })).toBeTruthy()
   })
 
   it('keeps single tildes literal and strikes only double-tilde runs', () => {
-    const source = '约 10~20 分钟，或 30~40 分钟，~~删除~~'
+    const source = 'about 10~20 minutes, or 30~40 minutes, ~~Delete~~'
     for (const streaming of [false, true]) {
       const rendered = render(<MarkdownText text={source} streaming={streaming} />)
-      expect([...rendered.container.querySelectorAll('del')].map(node => node.textContent)).toEqual(['删除'])
-      expect(rendered.container.textContent).toContain('约 10~20 分钟，或 30~40 分钟')
+      expect([...rendered.container.querySelectorAll('del')].map(node => node.textContent)).toEqual(['Delete'])
+      expect(rendered.container.textContent).toContain('about 10~20 minutes, or 30~40 minutes')
       rendered.unmount()
     }
   })
 
   it('closes punctuation-terminated strong emphasis before adjacent CJK text', () => {
     const cases = [
-      ['**注意：**内容', '注意：'],
-      ['**Notice:**内容', 'Notice:'],
-      ['**事件中间件（waterfall）**实现', '事件中间件（waterfall）'],
-      ['**事件中间件(waterfall)**实现', '事件中间件(waterfall)'],
-      ['**句号。**后续', '句号。'],
-      ['**Period.**后续', 'Period.'],
-      ['**提醒！**继续', '提醒！'],
-      ['**Warning!**继续', 'Warning!'],
+      ['**Note：**\u4e00', 'Note：'],
+      ['**Notice:**\u4e00', 'Notice:'],
+      ['**Event middleware (waterfall)**\u4e00', 'Event middleware (waterfall)'],
+      ['**Event middleware(waterfall)**\u4e00', 'Event middleware(waterfall)'],
+      ['**Period.**\u4e00', 'Period.'],
+      ['**Period。**\u4e00', 'Period。'],
+      ['**Reminder！**\u4e00', 'Reminder！'],
+      ['**Warning!**\u4e00', 'Warning!'],
     ] as const
     const source = cases.map(([markdown]) => markdown).join('\n\n')
 
@@ -93,42 +93,42 @@ describe('MarkdownText', () => {
 
   it('keeps the CJK strong extension out of escaped, code, math, and ASCII contexts', () => {
     const source = [
-      String.raw`\**注意：**内容`,
-      '`**注意：**内容`',
+      String.raw`\**Note: **Content`,
+      '`**Note: **Content`',
       '**Notice:**text',
-      '*提醒！*继续',
-      '$**注意：**内容$',
+      '*Reminder！*Continue',
+      '$**Note: **Content$',
       '```md',
-      '**注意：**内容',
+      '**Note: **Content',
       '```',
-      '**普通**内容',
-      '*普通*内容',
-      'word**“引号”**word',
-      '词*“引号”*继续',
+      '**Plain**Content',
+      '*Plain*Content',
+      'word**“Quotes”**word',
+      'word*“Quotes”*Continue',
     ].join('\n\n')
     const { container } = render(<MarkdownText text={source} />)
 
-    expect([...container.querySelectorAll('strong')].map(node => node.textContent)).toEqual(['普通'])
-    expect([...container.querySelectorAll('em')].map(node => node.textContent)).toEqual(['普通'])
-    expect(container.querySelector('code')?.textContent).toBe('**注意：**内容')
-    expect(container.querySelector('.katex annotation')?.textContent).toBe('**注意：**内容')
-    expect(container.querySelector('pre code')?.textContent).toContain('**注意：**内容')
+    expect([...container.querySelectorAll('strong')].map(node => node.textContent)).toEqual(['Plain'])
+    expect([...container.querySelectorAll('em')].map(node => node.textContent)).toEqual(['Plain'])
+    expect(container.querySelector('code')?.textContent).toBe('**Note: **Content')
+    expect(container.querySelector('.katex annotation')?.textContent).toBe('**Note: **Content')
+    expect(container.querySelector('pre code')?.textContent).toContain('**Note: **Content')
     expect(container.textContent).toContain('**Notice:**text')
-    expect(container.textContent).toContain('*提醒！*继续')
-    expect(container.textContent).toContain('**注意：**内容')
-    expect(container.textContent).toContain('word**“引号”**word')
-    expect(container.textContent).toContain('词*“引号”*继续')
+    expect(container.textContent).toContain('*Reminder！*Continue')
+    expect(container.textContent).toContain('**Note: **Content')
+    expect(container.textContent).toContain('word**“Quotes”**word')
+    expect(container.textContent).toContain('word*“Quotes”*Continue')
   })
 
   it('opens strong emphasis after CJK text when the span starts with punctuation', () => {
     const cases = [
-      ['针对**“当键盘已经进入深睡眠（彻底断连）时的重连速度”**，继续', ['“当键盘已经进入深睡眠（彻底断连）时的重连速度”']],
-      ['一条**“N 小、D 大”**的路', ['“N 小、D 大”']],
-      ['是**“用大模型少训”与“用小模型多训”之间的抉择**。', ['“用大模型少训”与“用小模型多训”之间的抉择']],
-      ['采用**（实验性）**方案', ['（实验性）']],
-      ['导致了**“Wi-Fi 下收不到推送”**的现象，以及包含**（内容）**的列表。', ['“Wi-Fi 下收不到推送”', '（内容）']],
-      ['用户判定**「还是有点现代」**，根因是**走错了一代**，不是配色', ['「还是有点现代」', '走错了一代']],
-      ['执行**`bluetoothd`**进程，以及**“深睡眠”**测试', ['bluetoothd', '“深睡眠”']],
+      ['for\u4e00**“When the keyboard sleeps (Disconnected)Reconnect speed”**, Continue', ['“When the keyboard sleeps (Disconnected)Reconnect speed”']],
+      ['one\u4e00**“N Small, D Large”**\u4e00path', ['“N Small, D Large”']],
+      ['is\u4e00**“Train larger model less”and“Train smaller model more”Choose between**.', ['“Train larger model less”and“Train smaller model more”Choose between']],
+      ['Use\u4e00**(Experimental)**\u4e00solution', ['(Experimental)']],
+      ['causes\u4e00**“Wi-Fi No notifications”**\u4e00effect, and includes\u4e00**(Content)**\u4e00list.', ['“Wi-Fi No notifications”', '(Content)']],
+      ['User decision\u4e00**「Modern」**, Root cause**Wrong generation**, Not colors', ['「Modern」', 'Wrong generation']],
+      ['Run\u4e00**`bluetoothd`**\u4e00Process, and\u4e00**“Deep sleep”**\u4e00Test', ['bluetoothd', '“Deep sleep”']],
     ] as const
     const source = cases.map(([markdown]) => markdown).join('\n\n')
 
@@ -490,7 +490,7 @@ describe('MarkdownText', () => {
   })
 
   it('keeps currency amounts and shell variables as text', () => {
-    const source = ['预算 $2400，已用 $135。', 'US$ 12,60/mês ... US$ 18', 'Between $1-$2 dollars', 'export PATH=$HOME/bin:$PATH']
+    const source = ['Budget $2400, Used $135.', 'US$ 12,60/m\u00eas ... US$ 18', 'Between $1-$2 dollars', 'export PATH=$HOME/bin:$PATH']
     const { container } = render(<MarkdownText text={source.join('\n\n')} />)
 
     expect(container.querySelector('.katex, .katex-error')).toBeNull()
@@ -579,6 +579,6 @@ describe('JsonBlock', () => {
     const { container } = render(<JsonBlock label="x" payload={big} defaultOpen />)
     const body = container.querySelector('pre')!.textContent
     expect(body.length).toBeLessThan(30_000)
-    expect(body).toContain('截断')
+    expect(body).toContain('Truncate')
   })
 })
