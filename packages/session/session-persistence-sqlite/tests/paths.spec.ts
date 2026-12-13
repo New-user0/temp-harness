@@ -11,7 +11,7 @@ it('escapes unsafe identifiers and rejects empty path components', () => {
   expect(encodeSegment('\ud800')).toBe('~D800')
   expect(() => projectKey('')).toThrow('empty project path')
   expect(projectKey('/')).toBe('--root--')
-  expect(projectKey('/开发/~agent')).toBe('--~5F00~53D1-~007Eagent--')
+  expect(projectKey('/€€/~agent')).toBe('--~20AC~20AC-~007Eagent--')
   expect(projectKey('C:\\work\\agent')).toBe('--C-work-agent--')
   expect(sessionDir('/root', undefined, SessionId('id'))).toBe('/root/_no-cwd/id'.replaceAll('/', process.platform === 'win32' ? '\\' : '/'))
 })

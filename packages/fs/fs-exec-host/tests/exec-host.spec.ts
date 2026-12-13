@@ -203,12 +203,12 @@ describe.each([
     })
 
     it('reads and streams text', async () => {
-      await writeFile(file('a.txt'), 'héllo\r\n')
+      await writeFile(file('a.txt'), 'h£llo\r\n')
       const target = await at('a.txt')
-      expect(await files.readText(target)).toBe('héllo\r\n')
+      expect(await files.readText(target)).toBe('h£llo\r\n')
       const chunks: string[] = []
       for await (const chunk of await files.streamText(target)) chunks.push(chunk)
-      expect(chunks).toEqual(['héllo\r\n'])
+      expect(chunks).toEqual(['h£llo\r\n'])
     })
 
     it('reads regular files in one compound operation across absent, non-file, stream, and size-limit cases', async () => {

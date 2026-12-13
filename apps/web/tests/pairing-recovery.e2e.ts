@@ -75,7 +75,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       const tokenPlaceholder = `${applicationUrl.origin}${applicationUrl.pathname}?token=xxx`
       expect(await applicant.locator('#token').getAttribute('placeholder')).toBe(tokenPlaceholder)
       await compareOrRefreshGolden(
-        fileURLToPath(new URL(`./expected/device-pairing/recovery-error.${language}.expected.md`, import.meta.url)),
+        fileURLToPath(new URL('./expected/device-pairing/recovery-error.en.expected.md', import.meta.url)),
         await captureStableAria(applicant, 'main', scaffold.workspaceCwd, {
           replacements: [[tokenPlaceholder, '{{application-url}}?token=xxx'], [replacement, '{{pairing-code}}']],
         }),

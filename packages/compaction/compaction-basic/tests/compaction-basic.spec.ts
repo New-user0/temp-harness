@@ -1449,7 +1449,7 @@ function memoryProvider(ctx: Context): MemorySessionDataService {
 
 describe('default one-shot summarizer', () => {
 
-  it.each([undefined, '', 'SYSTEM HEAD\n精确前缀\n'])('preserves the routed prefix through region summarization with system %j', async (system) => {
+  it.each([undefined, '', 'SYSTEM HEAD\nExact prefix\n'])('preserves the routed prefix through region summarization with system %j', async (system) => {
     const { adapter, compact, ctx } = await summarizerHarness([{ type: 'text', text: 'summary' }])
     const session = await conversation(ctx, 3, undefined, system)
     const tools = [{ name: 'do_thing', description: 'd', parameters: { type: 'object' } }]

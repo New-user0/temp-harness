@@ -76,7 +76,7 @@ describe('cross-package provide/inject', () => {
     expect(harness.ctx.tools.get('greet')).toBeUndefined()
 
     // The same definition, a new dispatch: the consumer's apply re-runs through
-    // a new façade rather than needing its own re-definition.
+    // a new facade rather than needing its own re-definition.
     await expect(harness.runner.run(
       AGENT_A, provider, latestPackage(harness, provider), 'run',
     )).resolves.toMatchObject({ ok: true })
@@ -96,7 +96,7 @@ describe('cross-package provide/inject', () => {
     expect(harness.ctx.get('greeter')).toBeDefined()
   })
 
-  it('a primitive (or null) provided value passes through the façade unwrapped, on both read paths', async () => {
+  it('a primitive (or null) provided value passes through the facade unwrapped, on both read paths', async () => {
     const harness = await setup()
     await mount(harness, `
       return {

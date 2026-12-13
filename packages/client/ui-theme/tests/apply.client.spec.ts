@@ -18,10 +18,6 @@ import type { Shortcuts, ShortcutContext, ShortcutFixedInput, ShortcutGesture, S
 import { bindingKey, normalizeBinding, presentBinding } from '@orbit/client-shortcuts/protocol'
 import { ShortcutRegistry } from '../../shortcuts/src/client/registry.ts'
 
-// These specs assert the shipped Chinese copy. The lane has no jsdom `window`,
-// so browser-language detection never runs and a fresh LocaleRuntime opens on
-// FALLBACK_LOCALE (en); bench stages zh explicitly on the locale instead.
-
 const SLOT = 'settings.general.item'
 
 function deferred<T>() {

@@ -29,7 +29,7 @@ it('keeps settings and expanded plugin dialogs clear of the Windows caption acro
       const settingsMask = settings.locator('..').locator(':scope > [aria-hidden="true"]')
       const permissionText = settings.getByText('Default session permission', { exact: true }).locator('..')
       expect(await permissionText.evaluate(el => getComputedStyle(el).paddingRight)).toBe('48px')
-      const cubes = settings.getByRole('button', { name: /浅色|深色|跟随系统/ })
+      const cubes = settings.getByRole('button', { name: /Light|Dark|System/ })
       const cubeBoxes = await cubes.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()))
       expect(cubeBoxes.every(box => box.width > 0 && box.height > 0)).toBe(true)
       expect(Math.round(cubeBoxes[0]!.width)).toBe(Math.round(cubeBoxes[2]!.width))
@@ -73,7 +73,7 @@ it('keeps settings and expanded plugin dialogs clear of the Windows caption acro
         expect(await plugin.getByRole('button', { name: 'Close', exact: true }).isVisible()).toBe(true)
         expect(await plugin.getByRole('button', { name: 'Install', exact: true }).isVisible()).toBe(true)
       }
-      await plugin.getByRole('button', { name: /^安装源/ }).click()
+      await plugin.getByRole('button', { name: /^Registry/ }).click()
       const registry = page.locator('[data-install-registry]')
       await registry.waitFor()
       const registryRect = await registry.boundingBox()

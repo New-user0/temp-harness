@@ -59,9 +59,9 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
   it('shows the failed provider beside healthy providers and keeps the add action usable', async () => {
     onTestFailed(() => saveFailureShot(page, 'models-settings-recovery'))
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    expect(await dialog.getByRole('button', { name: '编辑 openrouter', exact: true }).count()).toBe(1)
-    expect(await dialog.getByRole('button', { name: '编辑 zai', exact: true }).count()).toBe(1)
-    expect(await dialog.getByRole('button', { name: '编辑 acme-gateway', exact: true }).count()).toBe(1)
+    expect(await dialog.getByRole('button', { name: 'Edit openrouter', exact: true }).count()).toBe(1)
+    expect(await dialog.getByRole('button', { name: 'Edit zai', exact: true }).count()).toBe(1)
+    expect(await dialog.getByRole('button', { name: 'Edit acme-gateway', exact: true }).count()).toBe(1)
     expect(await dialog.getByText(CUSTOM_FAILURE, { exact: true }).count()).toBe(1)
     // Each stored failure is followed by the guide page written in the interface language.
     const guides = dialog.getByRole('link', { name: 'Model configuration guide', exact: true })
@@ -76,14 +76,14 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     expect(await dialog.getByRole('tab', { name: 'Custom model API' }).isEnabled()).toBe(true)
     await dialog.getByLabel('Provider', { exact: true }).selectOption('minimax-cn')
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-    await dialog.getByText('已保存 minimax-cn。', { exact: true }).waitFor()
+    await dialog.getByText('Saved minimax-cn.', { exact: true }).waitFor()
     expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toContain('minimax-cn: {}')
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(1)
   })
 
   it('rejects an invalid edit without persisting and accepts removal of the obsolete model', async () => {
     const dialog = page.getByRole('dialog', { name: 'Settings' })
-    await dialog.getByRole('button', { name: '编辑 openrouter', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Edit openrouter', exact: true }).click()
     await dialog.getByRole('button', { name: 'Advanced settings', exact: true }).click()
     await dialog.getByLabel('Base URL', { exact: true }).fill('https://gateway.example/v1')
     const before = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
@@ -92,7 +92,7 @@ describe('web e2e: repairs a stored provider after catalog drift', () => {
     expect(await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')).toBe(before)
     await dialog.getByRole('button', { name: 'Delete model 1', exact: true }).click()
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-    await dialog.getByText('已保存 openrouter。', { exact: true }).waitFor()
+    await dialog.getByText('Saved openrouter.', { exact: true }).waitFor()
     expect(await dialog.getByText(FAILURE, { exact: true }).count()).toBe(0)
     const repaired = await readFile(join(home, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(repaired).not.toContain('111')

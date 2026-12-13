@@ -1,7 +1,5 @@
 # Orbit Python SDK
 
-English | [中文](README.zh.md)
-
 Python subprocess SDK for driving Orbit over newline-delimited JSON-RPC on stdio. Install `orbit-harness-sdk`; it installs the exact same-version `orbit-harness-runtime-bin` wheel for the current platform.
 
 ```sh

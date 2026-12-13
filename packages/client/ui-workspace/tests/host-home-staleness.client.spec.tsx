@@ -18,7 +18,7 @@ import { LocaleRuntime } from '@orbit/client-locale/client'
 import { apply, inject } from '@orbit/client-ui-workspace/client'
 import { SECTION_HOOK_CONTEXT, SECTION_INJECT } from './section-scroller.client.ts'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 afterEach(cleanup)
 beforeEach(() => { localStorage.clear() })

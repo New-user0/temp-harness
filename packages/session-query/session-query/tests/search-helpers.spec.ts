@@ -228,7 +228,7 @@ describe('session-query document and filter helpers', () => {
       { kind: 'surface', values: ['shadowed'] },
       { kind: 'text', text: 'hello   (ai)+' },
     ])).toEqual([documents[0]])
-    expect(compileSessionTextFilter('CAFÉ').test('café')).toBe(true)
+    expect(compileSessionTextFilter('CAF\u00C9').test('caf\u00e9')).toBe(true)
     expect(filterSessionEventDocuments(documents)).toEqual(documents)
     expect(filterSessionEventDocuments(documents, [{ kind: 'surface', values: [] }])).toEqual([])
     expect(() => filterSessionEventDocuments(documents, [{ kind: 'surface', values: ['future' as never] }]))

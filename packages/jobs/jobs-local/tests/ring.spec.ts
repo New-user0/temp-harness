@@ -5,15 +5,15 @@ describe('OutputRing', () => {
   it('assigns absolute offsets by UTF-8 byte length and drops empty chunks silently', () => {
     const ring = new OutputRing()
     expect(ring.append('', undefined, 1024)).toBe(false)
-    expect(ring.append('héllo', { channel: 'stdout' }, 1024)).toBe(true)
-    expect(ring.append('wörld', { channel: 'stderr', gapBefore: true }, 1024)).toBe(true)
+    expect(ring.append('h£llo', { channel: 'stdout' }, 1024)).toBe(true)
+    expect(ring.append('€10!', { channel: 'stderr', gapBefore: true }, 1024)).toBe(true)
     expect(ring.total).toBe(12)
     expect(ring.earliest).toBe(0)
     expect(ring.retainedBytes).toBe(12)
     expect(ring.readFrom(0)).toEqual({
       chunks: [
-        { at: 0, text: 'héllo', channel: 'stdout' },
-        { at: 6, text: 'wörld', channel: 'stderr', gapBefore: true },
+        { at: 0, text: 'h£llo', channel: 'stdout' },
+        { at: 6, text: '€10!', channel: 'stderr', gapBefore: true },
       ],
       next: 12,
       lossy: false,
@@ -43,10 +43,10 @@ describe('OutputRing', () => {
   it('keeps a lone oversized chunk as a UTF-8-safe tail marked gapBefore', () => {
     const ring = new OutputRing()
     // 3 two-byte code points = 6 bytes; a 3-byte cap must not start inside a code point.
-    ring.append('ééé', undefined, 3)
+    ring.append('£££', undefined, 3)
     expect(ring.retainedBytes).toBe(2)
     expect(ring.earliest).toBe(4)
-    expect(ring.readFrom(0)).toEqual({ chunks: [{ at: 4, text: 'é', gapBefore: true }], next: 6, lossy: true })
+    expect(ring.readFrom(0)).toEqual({ chunks: [{ at: 4, text: '£', gapBefore: true }], next: 6, lossy: true })
   })
 
   it('re-trims to a smaller cap on demand and leaves total untouched', () => {

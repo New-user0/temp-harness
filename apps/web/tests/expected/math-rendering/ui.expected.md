@@ -14,12 +14,12 @@
 - heading "Math rendering" [level=2]
 - paragraph:
   - text: Inline dollar
-  - math: θ
+  - math: x
   - text: and backslash
   - math: 1 5
   - text: .
-- math: π 4 < θ < π 2
-- math: θ ∈ ( π 4 , π 2 ) . (1)
+- math: n 4 < x < n 2
+- math: x ∈ ( n 4 , n 2 ) . (1)
 - table:
   - rowgroup:
     - row "Symbol Value":
@@ -28,7 +28,7 @@
   - rowgroup:
     - row:
       - cell:
-        - math: θ
+        - math: x
       - cell:
         - math: 1 5
 - paragraph:

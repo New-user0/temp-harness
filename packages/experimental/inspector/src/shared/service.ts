@@ -6,7 +6,7 @@ import { createQueryCordisRuntimeTreeReader } from './bridge/query-reader.ts'
 import type { InspectorJsonValue } from './json.ts'
 import type { InspectorConnection } from './bridge/publisher.ts'
 
-/** Shared Host/Client service façade over the realm's source publisher. */
+/** Shared Host/Client service facade over the realm's source publisher. */
 export interface InspectorService {
   /**
    * Publish one JSON observation without waiting for Worker delivery.
@@ -24,7 +24,7 @@ export interface InspectorService {
 }
 
 /**
- * Create the shared service façade without exposing the carrier implementation.
+ * Create the shared service facade without exposing the carrier implementation.
  * @param connection - Realm-local observation and query transport.
  * @returns The Cordis service value.
  */

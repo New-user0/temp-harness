@@ -3,7 +3,7 @@ import { type JsonValue, PartialArguments } from '../src/index.ts'
 
 /** Complete, valid objects exercising strings, escapes, scalars, nested values, and whitespace. */
 const CLOSED_TEXTS = [
-  String.raw`{"file_path":"src/a.ts","content":"line 1\nline \"2\"\t\u4e2d\ud83d\ude00","n":-1.5e3,"t":true}`,
+  String.raw`{"file_path":"src/a.ts","content":"line 1\nline \"2\"\t\u20ac\ud83d\ude00","n":-1.5e3,"t":true}`,
   String.raw` { "skip" : "a\"}{b\\" , "todos" : [ { "content" : "x}" } , [ [ ] ] ] , "file_path" : "y" , "content" : "\u00E9" } `,
   String.raw`{"n":1 ,"content":"","m":null}`,
   String.raw`{"o":{"k":[1,2,{"s":"\u00e9]}"}]},"n":-0.5e1}`,
@@ -249,15 +249,15 @@ describe('PartialArguments', () => {
   describe('settlement', () => {
     it('seals matching chunks without joining and retains previously read values', () => {
       const view = new PartialArguments()
-      view.append(String.raw`{"command":"a\u4e`)
+      view.append(String.raw`{"command":"a\u20`)
       expect(view.text('command')).toBe('a')
       expect(view.stringLength('command')).toBe(1)
       expect(view.textPrefix('command', 2)).toBe('a')
       expect(view.complete('command')).toBe(false)
-      view.append('2d","todos":[1]}')
+      view.append('ac","todos":[1]}')
       const todos = view.value('todos')
       expect(todos).toEqual([1])
-      const finalText = String.raw`{"command":"a\u4e2d","todos":[1]}`
+      const finalText = String.raw`{"command":"a\u20ac","todos":[1]}`
       const join = vi.spyOn(Array.prototype, 'join')
       let settled: PartialArguments
       let joins: number
@@ -270,9 +270,9 @@ describe('PartialArguments', () => {
       expect(joins).toBe(0)
       expect(settled).toBe(view)
       expect(view).toEqual(PartialArguments.fromText(finalText))
-      expect(view.text('command')).toBe('a中')
+      expect(view.text('command')).toBe('a€')
       expect(view.stringLength('command')).toBe(2)
-      expect(view.textPrefix('command', 2)).toBe('a中')
+      expect(view.textPrefix('command', 2)).toBe('a€')
       expect(view.complete('command')).toBe(true)
       expect(view.value('todos')).toBe(todos)
       expect(view.closed()).toBe(true)
@@ -570,22 +570,22 @@ describe('PartialArguments', () => {
     })
 
     it('decodes \\uXXXX escapes in either hex case', () => {
-      const view = streamed([String.raw`{"file_path":"\u4E2D\u00e9"}`])
+      const view = streamed([String.raw`{"file_path":"\u20AC\u00a3"}`])
       expect(view.stringLength('file_path')).toBe(2)
-      expect(view.text('file_path')).toBe('中é')
+      expect(view.text('file_path')).toBe('€£')
     })
 
     it('decodes a \\uXXXX escape split across appends, whether the text was read before or only after', () => {
-      const chunkings = [[String.raw`{"file_path":"\u4e`, '2d"}'], ['{"file_path":"\\', 'u', '4', 'e2', 'd"}']]
+      const chunkings = [[String.raw`{"file_path":"\u20`, 'ac"}'], ['{"file_path":"\\', 'u', '2', '0a', 'c"}']]
       for (const chunks of chunkings) {
         const lazy = streamed(chunks)
-        expect(lazy.text('file_path')).toBe('中')
+        expect(lazy.text('file_path')).toBe('€')
         expect(lazy.stringLength('file_path')).toBe(1)
 
         const eager = new PartialArguments()
         expect(eager.text('file_path')).toBeUndefined()
         for (const chunk of chunks) appendAndRefresh(eager, chunk)
-        expect(eager.text('file_path')).toBe('中')
+        expect(eager.text('file_path')).toBe('€')
         expect(eager.stringLength('file_path')).toBe(1)
       }
     })
@@ -605,19 +605,19 @@ describe('PartialArguments', () => {
   describe('lazy text reads', () => {
     it('decodes the streamed prefix on first read, including complete escapes, then keeps it current', () => {
       const view = new PartialArguments()
-      view.append(String.raw`{"file_path":"a\n\u4e2d\"x`)
-      expect(view.text('file_path')).toBe('a\n中"x')
+      view.append(String.raw`{"file_path":"a\n\u20ac\"x`)
+      expect(view.text('file_path')).toBe('a\n€"x')
       expect(view.stringLength('file_path')).toBe(5)
       view.append('y"}')
-      expect(view.text('file_path')).toBe('a\n中"xy')
+      expect(view.text('file_path')).toBe('a\n€"xy')
       expect(view.complete('file_path')).toBe(true)
     })
 
     it.each<[string, string, string]>([
       // Plain strings: a raw template cannot end in a backslash without escaping its closing backtick.
       ['{"file_path":"a\\', 'n"}', 'a\n'],
-      ['{"file_path":"a\\u', '4e2d"}', 'a中'],
-      [String.raw`{"file_path":"a\u4e`, '2d"}', 'a中'],
+      ['{"file_path":"a\\u', '20ac"}', 'a€'],
+      [String.raw`{"file_path":"a\u20`, 'ac"}', 'a€'],
     ])('drops an escape still in flight from the first read of %j and completes it from %j', (head, tail, decoded) => {
       const view = new PartialArguments()
       view.append(head)
@@ -630,9 +630,9 @@ describe('PartialArguments', () => {
     })
 
     it('decodes a closed string in one step on first read', () => {
-      const view = PartialArguments.fromText(String.raw`{"file_path":"a\n\u4e2d\ud83d\ude00"}`)
-      expect(view.text('file_path')).toBe('a\n中😀')
-      expect(view.text('file_path')).toBe('a\n中😀')
+      const view = PartialArguments.fromText(String.raw`{"file_path":"a\n\u20ac\ud83d\ude00"}`)
+      expect(view.text('file_path')).toBe('a\n€😀')
+      expect(view.text('file_path')).toBe('a\n€😀')
       expect(view.stringLength('file_path')).toBe(5)
     })
 
@@ -884,9 +884,9 @@ describe('PartialArguments', () => {
     })
 
     it('bounds decoded prefixes across JSON escapes and parsed objects', () => {
-      expect(PartialArguments.fromText('{"command":"\\u4e2d tail"}').textPrefix('command', 1)).toBe('中')
+      expect(PartialArguments.fromText('{"command":"\\u20ac tail"}').textPrefix('command', 1)).toBe('€')
       expect(PartialArguments.EMPTY.textPrefix('missing', 4)).toBeUndefined()
-      expect(PartialArguments.fromText(String.raw`{"command":"a\n\u4e2d😀z"}`).textPrefix('command', 4)).toBe('a\n中\ud83d')
+      expect(PartialArguments.fromText(String.raw`{"command":"a\n\u20ac😀z"}`).textPrefix('command', 4)).toBe('a\n€\ud83d')
       expect(PartialArguments.fromObject({ command: 'abcdef' }).textPrefix('command', 3)).toBe('abc')
       expect(PartialArguments.fromObject({ command: 'abcdef' }).stringExceeds('command', 3)).toBe(true)
       expect(PartialArguments.fromObject({ command: 'abcdef' }).stringExceeds('command', 6)).toBe(false)
@@ -905,9 +905,9 @@ describe('PartialArguments', () => {
         ['00', '\ud83d', true, true],
         ['x"', '\ud83d', true, false],
         [',"command":"', '', false, true],
-        [String.raw`\u4e`, '', false, false],
-        ['2d', '中', false, true],
-        ['x"', '中', true, true],
+        [String.raw`\u20`, '', false, false],
+        ['ac', '€', false, true],
+        ['x"', '€', true, true],
         [',"command":0}', undefined, false, true],
       ] as const) {
         view.append(fragment)
@@ -1062,7 +1062,7 @@ describe('PartialArguments', () => {
         'import { a } from "./a.ts"',
         '',
         'export const x = `${a}\\n`\t// "quoted" and C:\\path',
-        'bell \u0007 中文 😀',
+        'bell \u0007 Sample 😀',
         '',
       ].join('\n')
       const text = JSON.stringify({ file_path: 'src/a.ts', content, overwrite: true })

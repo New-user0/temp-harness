@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/working-directory-context
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-working-directory-context` tells the model which directory it works in. Every request of an Agent carries the required runtime-context line `Current working directory: "<path>".`, which stays when optional runtime context is off and never enters the system prompt. Before each request the plugin validates the Session's directory through [`orbit-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `orbit-base` and `orbit-sdk-minimal` bundles mount it beside the directory service.

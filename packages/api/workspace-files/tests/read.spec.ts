@@ -63,9 +63,9 @@ describe('workspaceFiles.read — the happy path', () => {
   })
 
   it('accepts multi-byte UTF-8 and counts the file bytes, not its characters', async () => {
-    await writeFile(join(workspace, 'zh.txt'), '侧栏', 'utf8')
-    const result = await endpoint().read(harness.scope, 'zh.txt', {}, signal())
-    expect(result.text).toBe('侧栏')
+    await writeFile(join(workspace, 'wide.txt'), '€10!', 'utf8')
+    const result = await endpoint().read(harness.scope, 'wide.txt', {}, signal())
+    expect(result.text).toBe('€10!')
     expect(result.bytes).toBe(6)
   })
 })

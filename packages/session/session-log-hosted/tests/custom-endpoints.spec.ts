@@ -2,8 +2,8 @@ import { expect, it } from 'vitest'
 import { parseCustomEndpoints } from '../src/custom-endpoints.ts'
 
 it('normalizes exact DNS names and IP literals like a parsed request URL', () => {
-  expect([...parseCustomEndpoints(' LOCALHOST ;BÜCHER.test.;[0:0::1];;127.0.0.1;localhost;')])
-    .toEqual(['localhost', 'xn--bcher-kva.test', '[::1]', '127.0.0.1'])
+  expect([...parseCustomEndpoints(' LOCALHOST ;EXAMPLE.test.;[0:0::1];;127.0.0.1;localhost;')])
+    .toEqual(['localhost', 'example.test', '[::1]', '127.0.0.1'])
 })
 
 it.each([

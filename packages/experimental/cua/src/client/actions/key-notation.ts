@@ -57,7 +57,7 @@ const KEYPAD_KEYS: Readonly<Record<string, string>> = {
   separator: ',', equal: '=', clear: 'Clear',
 }
 
-/** Capitalize the first character unless its capital form is longer, as for `ß`. */
+/** Capitalize the first character unless its capital form is longer, as for U+00DF. */
 function capitalize(name: string): string {
   const [first = ''] = name
   const capital = first.toUpperCase()

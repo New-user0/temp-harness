@@ -140,14 +140,14 @@ describe('CliCommandExecutor', () => {
     subprocess.respond = process => writeStderr(process, [
       `${'e'.repeat(STDERR_TAIL_BYTES)}\n${'e'.repeat(STDERR_TAIL_BYTES + 1)}`,
       `e\n${'e'.repeat(3000)}`,
-      `${'e'.repeat(3000)}\nhttps://example.com/device\n${'汉'.repeat(1365)}\n${'汉'.repeat(1366)}`,
+      `${'e'.repeat(3000)}\nhttps://example.com/device\n${'€'.repeat(1365)}\n${'€'.repeat(1366)}`,
     ])
 
     await executor().run(['auth', 'login'], AbortSignal.timeout(5_000), {
       onLine: (stream, line) => { lines.push(`${stream}:${String(Buffer.byteLength(line))}:${line.slice(0, 3)}`) },
     })
 
-    expect(lines).toEqual(['stderr:4096:eee', 'stderr:26:htt', 'stderr:4095:汉汉汉'])
+    expect(lines).toEqual(['stderr:4096:eee', 'stderr:26:htt', 'stderr:4095:€€€'])
   })
 
   it('rejects with what onLine throws only after terminating the command and stopping its readers', async () => {
@@ -177,10 +177,10 @@ describe('CliCommandExecutor', () => {
   })
 
   it.each([
-    ['three-byte characters in one read', ['汉'.repeat(5000)], '汉'.repeat(1365)],
-    ['three-byte characters across reads', ['汉'.repeat(2000), '汉'.repeat(3000)], '汉'.repeat(1365)],
+    ['three-byte characters in one read', ['€'.repeat(5000)], '€'.repeat(1365)],
+    ['three-byte characters across reads', ['€'.repeat(2000), '€'.repeat(3000)], '€'.repeat(1365)],
     ['surrogate pairs', [`${'😀'.repeat(3000)}x`], `${'😀'.repeat(1023)}x`],
-    ['an exact fit', [`a${'é'.repeat(2048)}`], 'é'.repeat(2048)],
+    ['an exact fit', [`a${'£'.repeat(2048)}`], '£'.repeat(2048)],
   ])('keeps the last 4 KiB of stderr by UTF-8 bytes, cut at a character boundary: %s', async (_name, chunks, tail) => {
     subprocess.respond = process => writeStderr(process, chunks)
 

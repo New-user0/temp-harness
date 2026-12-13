@@ -38,7 +38,7 @@ switch (process.argv.slice(2).join(' ')) {
       process.stderr.write(JSON.stringify({ ok: false, error: { type: 'config', subtype: 'not_configured' } }))
       process.exitCode = 3
     } else if (!state.user) line({ appId: 'cli_e2e', identities: { user: { status: 'missing', available: false } } })
-    else line({ appId: 'cli_e2e', identities: { user: { status: 'ready', available: true, verified: true, userName: '测试用户', openId: 'ou_e2e' } } })
+    else line({ appId: 'cli_e2e', identities: { user: { status: 'ready', available: true, verified: true, userName: 'Test User', openId: 'ou_e2e' } } })
     break
   case 'config init --new':
     process.stderr.write('Open this link to create an app:\\n  ' + (existsSync(join(dir, 'setup-fails')) ? '${SETUP_URL}' : '${SETUP_RETRY_URL}') + '\\n')
@@ -107,7 +107,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
     onTestFailed(() => saveFailureShot(page, 'web-e2e-feishu-connection'))
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
-    await panel.getByRole('button', { name: '查看 飞书', exact: true }).click({ timeout: 20_000 })
+    await panel.getByRole('button', { name: 'View Feishu', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@orbit/feishu"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
     expect(await panel.locator('[data-plugin-detail]').getByText('Not connected', { exact: true }).count()).toBe(2)
@@ -119,7 +119,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
     await section.getByRole('alert').waitFor({ timeout: 20_000 })
     expect(await section.getAttribute('data-connector-account')).toBe('disconnected')
     expect(await section.getByRole('alert').innerText()).toContain('config-init · exit 5')
-    expect(await section.getByRole('alert').innerText()).toContain('已有应用')
+    expect(await section.getByRole('alert').innerText()).toContain('Existing app')
     expect(await section.innerText()).not.toContain('fixture-secret')
     expect(await section.innerText()).not.toContain('fixture-code')
     expect(await section.innerText()).not.toContain('/private/user')
@@ -132,7 +132,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Feishu plugin connection
     await section.getByRole('button', { name: 'Sign in to Feishu', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([SETUP_URL, SETUP_RETRY_URL, SIGN_IN_URL])
-    await section.getByText('已登录为 测试用户。可以在对话中直接请 Agent 使用飞书。', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as Test User. Ask the agent to use Feishu directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
     await page.getByText('Feishu connected', { exact: true }).waitFor({ timeout: 10_000 })
 
     await section.getByRole('button', { name: 'Sign out', exact: true }).click()

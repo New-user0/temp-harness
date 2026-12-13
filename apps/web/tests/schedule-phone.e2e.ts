@@ -112,11 +112,11 @@ it('keeps the automation page on screen with its text fields at the touch step',
       })
       const detail = phonePanel.getByRole('complementary', { name: 'Task details', exact: true })
       await expectEditorAlignment(detail.getByRole('textbox', { name: 'Automation task name', exact: true }))
-      await detail.getByRole('textbox', { name: 'Automation task name', exact: true }).fill('未保存的手机草稿')
+      await detail.getByRole('textbox', { name: 'Automation task name', exact: true }).fill('Unsaved mobile draft')
       const task = (await scaffold.ctx.schedule.catalog()).find(item => item.title === PHONE_TASK_TITLE)
       if (task === undefined) throw new Error('phone task was not retained')
       await scaffold.ctx.schedule.edit({ id: task.id, action: 'update', expectedUpdatedAt: task.updatedAt ?? null,
-        patch: { prompt: '其他窗口的最新内容' } })
+        patch: { prompt: 'Latest content from another window' } })
       const recovery = detail.getByRole('button', { name: 'Review with my edits', exact: true })
       await recovery.waitFor()
       await recovery.scrollIntoViewIfNeeded()
@@ -139,8 +139,8 @@ it('keeps the automation page on screen with its text fields at the touch step',
       expect(recoveryBox!.x + recoveryBox!.width).toBeLessThanOrEqual(noticeBox!.x + noticeBox!.width)
       expect(await detail.getByRole('button', { name: 'Save changes', exact: true }).isDisabled()).toBe(true)
       await recovery.click()
-      expect(await detail.getByRole('textbox', { name: 'Automation task name', exact: true }).inputValue()).toBe('未保存的手机草稿')
-      expect(await detail.getByRole('textbox', { name: 'Automation task instruction', exact: true }).inputValue()).toBe('其他窗口的最新内容')
+      expect(await detail.getByRole('textbox', { name: 'Automation task name', exact: true }).inputValue()).toBe('Unsaved mobile draft')
+      expect(await detail.getByRole('textbox', { name: 'Automation task instruction', exact: true }).inputValue()).toBe('Latest content from another window')
       expect((await viewFacts(phonePage)).documentWidth).toBe(PHONE_PAGE_WIDTH)
       expect(await scaffold.ctx.schedule.view({ id: task.id })).toMatchObject({ title: PHONE_TASK_TITLE })
       await detail.getByRole('button', { name: 'Discard', exact: true }).click()
@@ -158,7 +158,7 @@ it('keeps the automation page on screen with its text fields at the touch step',
         search: '16px',
         instruction: '16px',
       })
-      for (const name of ['放弃', '创建']) {
+      for (const name of ['Discard', 'Create']) {
         const button = creation.getByRole('button', { name, exact: true })
         await button.scrollIntoViewIfNeeded()
         const box = await button.boundingBox()
@@ -214,14 +214,6 @@ it.each([
     methods: 'Choose a creation method', manual: 'Create manually', title: 'Automation task name', discard: 'Discard',
     instruction: 'Automation task instruction', create: 'Create',
     repeat: /^Repeat /, frequencies: ['Every month', 'Weekly', 'Once'] },
-  { locale: 'zh-CN', tasks: '自动化任务', sidebar: '收起侧边栏', openSidebar: '打开侧边栏', close: '关闭详情',
-    methods: '选择创建方式', manual: '手动创建', title: '自动化任务名称', discard: '放弃',
-    instruction: '自动化任务内容', create: '创建',
-    repeat: /^重复 /, frequencies: ['每月', '每周', '仅一次'] },
-  { locale: 'fr-FR', tasks: "Tâches d'automatisation", sidebar: 'Réduire la barre latérale', openSidebar: 'Ouvrir la barre latérale', close: 'Fermer les détails',
-    methods: 'Choisir le mode de création', manual: 'Créer manuellement', title: "Nom de la tâche d'automatisation", discard: 'Abandonner',
-    instruction: "Instruction de tâche d'automatisation", create: 'Créer',
-    repeat: /^Répéter /, frequencies: ['Tous les mois', 'Hebdomadaire', 'Une fois'] },
 ] as const)('keeps both editor modes inside a narrow pane with the sidebar open ($locale)', async (copy) => {
   const scaffold = await launchWebScaffold()
   let browser: Browser | undefined

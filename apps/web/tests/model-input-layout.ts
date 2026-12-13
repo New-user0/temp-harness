@@ -18,7 +18,7 @@ export async function assertModelInputLayout(page: Page, editor: Locator): Promi
     const id = await editor.getByLabel('Model ID 1', { exact: true }).boundingBox()
     const name = await editor.getByRole('textbox', { name: 'Display name 1', exact: true }).boundingBox()
     const context = await editor.getByLabel('Context window 1', { exact: true }).boundingBox()
-    const output = await editor.getByLabel('最大输出 token 数 1', { exact: true }).boundingBox()
+    const output = await editor.getByLabel('Max output tokens 1', { exact: true }).boundingBox()
     const types = await editor.getByRole('group', { name: 'Input types 1' }).boundingBox()
     if (id === null || name === null || context === null || output === null || types === null) {
       throw new Error('Expanded model fields are not visible')

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/subagent
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `orbit-subagent` to delegate work through named providers and collect managed activation results. Local spawn and fork children retain durable sessions for later messages; ACP, ORBIT_HARNESS SDK, Codex, and Claude Code execute once. Every child shares admission, cancellation, ownership, and discovery. Compose the service with a provider and a delegation tool.

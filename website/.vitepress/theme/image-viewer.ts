@@ -3,7 +3,6 @@ import { labelButton, type MediaViewer, viewerButton } from './media-viewer.ts'
 
 const messages = {
   en: 'View image fullscreen: {alt}',
-  zh: '全屏查看图片：{alt}',
 }
 
 interface ImageEntry {
@@ -23,12 +22,12 @@ export class ImageViewer {
 
   /**
    * @param doc Browser document containing VitePress content.
-   * @param language Current VitePress language, read again when entries refresh.
+   * @param _language - Legacy caller argument. Current VitePress language, read again when entries refresh.
    * @param viewer Shared modal owner for images and diagrams.
    */
   constructor(
     private readonly doc: Document,
-    private readonly language: () => string,
+    _language: () => string,
     private readonly viewer: Pick<MediaViewer, 'open'>,
   ) {
     const root = doc.querySelector('#VPContent') ?? doc.body
@@ -87,7 +86,7 @@ export class ImageViewer {
         this.#remove(image, entry)
       }
     }
-    const copy = this.language().startsWith('zh') ? messages.zh : messages.en
+    const copy = messages.en
     for (const image of images) {
       const label = copy.replace('{alt}', () => image.alt)
       const existing = this.#entries.get(image)

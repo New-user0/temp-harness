@@ -282,7 +282,7 @@
 - text: Recorded result
 - list:
   - listitem:
-    - text: 工具卡片示例
+    - text: Tool card example
     - term: pluginId
     - definition: demo-tool-card
     - term: Current package
@@ -322,27 +322,27 @@
         - listitem:
           - paragraph: terminal_list
 - button "Inspect"
-- button "Run ralph loop 已检查详情区域的换行和工具名称显示。" [expanded]
+- button "Run ralph loop Checked wrapping and tool names in the details area." [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 已检查详情区域的换行和工具名称显示。 Worker reported completion
+    - text: Checked wrapping and tool names in the details area. Worker reported completion
     - term: Rounds
     - definition: "2"
     - list:
-      - listitem: 目标、任务清单和定时任务已逐项检查。
-      - listitem: 列表类工具仍显示原始输出。
+      - listitem: Checked goals, tasks and scheduled jobs.
+      - listitem: List tools still show raw output.
     - group:
       - text: Task
       - list:
         - listitem:
-          - paragraph: 检查并整理工具卡片的布局问题
+          - paragraph: Review tool card layout issues
 - button "Inspect"
 - 'button "Read event tool/call · #5" [expanded]'
 - text: Recorded result
 - list:
   - listitem:
-    - text: tool/call 任务清单变化示例 · todo-diff-demo
+    - text: tool/call Task list changes · todo-diff-demo
     - term: Event sequence
     - definition: "5"
     - term: Time
@@ -365,35 +365,35 @@
               - listitem:
                 - text: Result In progress
                 - term: Content
-                - definition: 实现紧凑详情
+                - definition: Implement compact details
   - listitem:
     - group:
       - text: Surrounding events
       - list:
         - listitem:
-          - paragraph: "Before: - seq 4 | assistant/message | {{timestamp}} 更新任务清单。 After: - seq 6 | tool/result | {{timestamp}} Updated todo list: 0 completed, 1 in progress, 0 pending."
+          - paragraph: "Before: - seq 4 | assistant/message | {{timestamp}} Update the task list. After: - seq 6 | tool/result | {{timestamp}} Updated todo list: 0 completed, 1 in progress, 0 pending."
 - button "Inspect"
 - button "Search events 2 matches" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: "重新设计任务清单工具卡片。 user/message · #1"
+    - text: "Redesign the task list card. user/message · #1"
     - term: Time
     - definition: Sep 10, 2026, 4:00 PM
     - term: Record status
     - definition: current
   - listitem:
-    - text: "工具卡片现在按新增、修改和删除显示。 assistant/message · #12"
+    - text: "Tool cards now group added, changed and removed items. assistant/message · #12"
     - term: Time
     - definition: Sep 10, 2026, 4:01 PM
     - term: Record status
     - definition: current
 - button "Inspect"
-- button "Trace event 任务清单变化示例" [expanded]
+- button "Trace event Task list changes" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 任务清单变化示例 todo-diff-demo
+    - text: Task list changes todo-diff-demo
     - term: Target event
     - definition: seq 12 | assistant/message | current | {{timestamp}}
     - term: Replaced by
@@ -411,8 +411,8 @@
 - text: Recorded result
 - list:
   - listitem:
-    - text: 任务清单变化示例 todo-diff-demo
-    - paragraph: 重新设计任务清单工具卡片。
+    - text: Task list changes todo-diff-demo
+    - paragraph: Redesign the task list card.
     - term: Time
     - definition: Sep 10, 2026, 4:00 PM
     - term: Parent
@@ -433,11 +433,11 @@
     - term: Best match
     - definition: seq 1 | user/message | current | {{timestamp}}
 - button "Inspect"
-- button "Trace session 任务清单变化示例" [expanded]
+- button "Trace session Task list changes" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 任务清单变化示例 todo-diff-demo
+    - text: Task list changes todo-diff-demo
     - term: Time
     - definition: Sep 10, 2026, 4:00 PM
     - term: Availability
@@ -461,7 +461,7 @@
     - text: hosted/hosted-reasoner
     - paragraph: Hosted Reasoner
 - button "Inspect"
-- button "Create subagent 检查工具卡片布局，并列出三个最值得改进的地方。" [expanded]
+- button "Create subagent Review the tool card layout and list the top three improvements." [expanded]
 - text: Recorded result
 - list:
   - listitem:
@@ -472,21 +472,21 @@
       - text: Task
       - list:
         - listitem:
-          - paragraph: 检查工具卡片布局，并列出三个最值得改进的地方。
+          - paragraph: Review the tool card layout and list the top three improvements.
 - button "Inspect"
 - button "List subagents 3 agents" [expanded]
 - text: Recorded result
 - list:
-  - listitem: 检查工具卡片布局 Running agent-demo-review
-  - listitem: 整理工具展示清单 Idle agent-demo-docs
-  - listitem: 检查状态图标 Ready agent-demo-icons
+  - listitem: Check tool card layout Running agent-demo-review
+  - listitem: Organize tool display inventory Idle agent-demo-docs
+  - listitem: Check status icons Ready agent-demo-icons
 - button "Inspect"
 - button "Send message agent-demo-review" [expanded]
 - text: Recorded result
 - list:
   - listitem:
     - text: agent-demo-review Message delivered
-    - paragraph: 请优先检查窄屏下的任务差异列表。
+    - paragraph: Check task changes on narrow screens first.
 - button "Inspect"
 - button "Interrupt agent agent-demo-review" [expanded]
 - text: Recorded result
@@ -523,7 +523,7 @@
 - list:
   - listitem:
     - text: job-demo-preview Cancellation requested
-    - paragraph: 演示检查已经结束
+    - paragraph: Demo review complete
 - button "Inspect"
 - button "Open terminal preview" [expanded]
 - text: Recorded result
@@ -632,7 +632,7 @@
 - list:
   - listitem:
     - text: ui-review Running
-    - paragraph: 检查工具卡片的可读性
+    - paragraph: Check tool card readability
     - term: ID
     - definition: agent-demo-review
     - term: Role
@@ -652,7 +652,7 @@
     - term: Role
     - definition: lead
   - listitem:
-    - text: 检查工具卡片的可读性 Running ui-review
+    - text: Check tool card readability Running ui-review
     - term: ID
     - definition: agent-demo-review
     - term: Role
@@ -662,7 +662,7 @@
     - term: Context
     - definition: fresh
   - listitem:
-    - text: 整理工具清单 Inactive docs
+    - text: Organize tool list Inactive docs
     - term: ID
     - definition: agent-demo-docs
     - term: Role
@@ -677,14 +677,14 @@
 - list:
   - listitem:
     - text: ui-review Message delivered
-    - paragraph: 请先检查新增、删除和状态变化的区分是否清楚。
+    - paragraph: Check that additions, removals and status changes look distinct.
 - button "Inspect"
-- button "Create team task 检查工具卡片的窄屏布局" [expanded]
+- button "Create team task Review tool cards at narrow widths" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 检查工具卡片的窄屏布局 Pending
-    - paragraph: 检查 360px 宽度下的换行、详情按钮和状态图标。
+    - text: Review tool cards at narrow widths Pending
+    - paragraph: Check wrapping, detail buttons and status icons at 360px.
     - term: ID
     - definition: task-demo-1
     - term: Revision
@@ -697,12 +697,12 @@
         - listitem:
           - paragraph: packages/client/ui-tool/src/client/tool/
 - button "Inspect"
-- button "Read team task 检查工具卡片的窄屏布局" [expanded]
+- button "Read team task Review tool cards at narrow widths" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 检查工具卡片的窄屏布局 Pending
-    - paragraph: 检查 360px 宽度下的换行、详情按钮和状态图标。
+    - text: Review tool cards at narrow widths Pending
+    - paragraph: Check wrapping, detail buttons and status icons at 360px.
     - term: ID
     - definition: task-demo-1
     - term: Revision
@@ -715,12 +715,12 @@
         - listitem:
           - paragraph: packages/client/ui-tool/src/client/tool/
 - button "Inspect"
-- button "Update team task 检查工具卡片的窄屏布局" [expanded]
+- button "Update team task Review tool cards at narrow widths" [expanded]
 - text: Recorded result
 - list:
   - listitem:
-    - text: 检查工具卡片的窄屏布局 In progress
-    - paragraph: 检查 360px 宽度下的换行、详情按钮和状态图标。
+    - text: Review tool cards at narrow widths In progress
+    - paragraph: Check wrapping, detail buttons and status icons at 360px.
     - term: ID
     - definition: task-demo-1
     - term: Revision
@@ -739,8 +739,8 @@
 - text: Recorded result
 - list:
   - listitem:
-    - text: 检查工具卡片的窄屏布局 In progress
-    - paragraph: 检查 360px 宽度下的换行、详情按钮和状态图标。
+    - text: Review tool cards at narrow widths In progress
+    - paragraph: Check wrapping, detail buttons and status icons at 360px.
     - term: ID
     - definition: task-demo-1
     - term: Revision
@@ -755,8 +755,8 @@
         - listitem:
           - paragraph: packages/client/ui-tool/src/client/tool/
   - listitem:
-    - text: 整理检查结论 Pending
-    - paragraph: 检查 360px 宽度下的换行、详情按钮和状态图标。
+    - text: Summarize findings Pending
+    - paragraph: Check wrapping, detail buttons and status icons at 360px.
     - term: ID
     - definition: task-demo-2
     - term: Revision

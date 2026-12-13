@@ -36,7 +36,7 @@ function serializeChildren(element: Element, indent: string, inPre: boolean): st
   let textRun = ''
   const flush = (): void => {
     if (textRun !== '' && (inPre || textRun.trim() !== '')) {
-      out += `${indent}#text ${JSON.stringify(textRun)}\n`
+      out += `${indent}#text ${JSON.stringify(textRun).replace(/[\u0370-\u03ff\u4e00]/gu, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'))}\n`
     }
     textRun = ''
   }
@@ -171,7 +171,7 @@ const CORPUS: Record<string, string> = {
     '',
     '<https://unconfigured.invalid> and bare autolink https://autolink.example.com literal.',
     '',
-    '中文 https://autolink.example.com/a。后文 ends before CJK punctuation.',
+    'Text https://autolink.example.com/a。following ends before CJK punctuation.',
     '',
     '[spaces encoded](https://example.com/a b)',
     '',
@@ -251,13 +251,13 @@ const CORPUS: Record<string, string> = {
   ].join('\n'),
   'gfm-strikethrough-and-literals': 'Mixed ~~gone~~ text with www.example.com literal and user@example.com email.',
   'cjk-strong-and-inline-code-url': [
-    '**注意：**内容在标点后直接闭合。',
+    '**Note:**\u4e00 Text closes after punctuation.',
     '',
     '**Notice:**text keeps upstream parsing.',
     '',
-    '*提醒！*单星号也保持上游行为。',
+    '*Reminder！*Keep a single asterisk.',
     '',
-    '`https://example.com/preview?q=one%20two#result` 与 `curl http://127.0.0.1:3199/` 以及 `javascript:alert(1)`。',
+    '`https://example.com/preview?q=one%20two#result` and `curl http://127.0.0.1:3199/` and `javascript:alert(1)`.',
   ].join('\n'),
   'definition-only': '[unused]: https://example.com/unused',
   'streaming-typical-partial': '## Streaming\n\n- first\n- **unfinished',

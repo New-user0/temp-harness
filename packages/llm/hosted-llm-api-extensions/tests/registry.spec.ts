@@ -234,7 +234,7 @@ describe('HostedLlmApiExtensionRegistry headers', () => {
     ctx.hostedLlmApiExtensions.registerHeader('x-orbit-harness-test-alpha', { value: () => { throw failure } })
     ctx.hostedLlmApiExtensions.registerHeader('x-orbit-harness-test-beta', { value: () => 'beta' })
     ctx.hostedLlmApiExtensions.registerHeader('x-orbit-harness-test-gamma', { value: request => request.sessionId })
-    for (const sessionId of ['', ' leading', 'trailing\t', 'a\r\nb', 'nul\u0000', '父', 'é']) {
+    for (const sessionId of ['', ' leading', 'trailing\t', 'a\r\nb', 'nul\u0000', '€', '£']) {
       expect(ctx.hostedLlmApiExtensions.headers({ sessionId })).toEqual({ 'x-orbit-harness-test-beta': 'beta' })
     }
     expect(ctx.hostedLlmApiExtensions.headers({ sessionId: 'inner space\tand tab' }))

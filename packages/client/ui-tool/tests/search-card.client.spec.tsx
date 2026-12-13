@@ -5,9 +5,10 @@ import { useDisclosure } from '@orbit/client-ui-chat/src/client/chat/use-disclos
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import type { StartedToolCall, ToolResultNode } from '@orbit/client-ui-chat/client'
 import type { SessionId } from '@orbit/session/types'
-import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
+import { makeTranslate } from '@orbit/client-test-runtime'
+import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import { CHAT_SEARCH_MAX_LINES, searchCardModel } from '../src/client/tool/models/search-card-model.ts'
-import { zh } from '@orbit/client-ui-conversation/src/client/locales.ts'
+import { en } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import { PartialArguments } from '@orbit/util-values'
 import { GenericToolCard, type GenericToolCardProps } from '../src/client/tool/toolviews/GenericToolCard.tsx'
 import { SearchRow, searchToolview } from '../src/client/tool/toolviews/search-row.tsx'
@@ -16,7 +17,7 @@ type SearchRowProps = Parameters<typeof SearchRow>[0]
 
 afterEach(cleanup)
 
-const t: GenericToolCardProps['t'] = makeTranslate(zh, commonZh)
+const t: GenericToolCardProps['t'] = makeTranslate(en, commonEn)
 
 /** The rendered search card's kind attribute, so a render site cannot silently drop it. */
 function searchKindOf(container: HTMLElement): string | null {
@@ -267,7 +268,7 @@ describe('SearchRow keyed card', () => {
 
   it('collapses to the summary row; expanding reveals the grep card', () => {
     const view = render(<SearchRow {...rowProps(settledGrep(), 'grep')} />)
-    expect(view.getByText('搜索文件内容')).toBeTruthy()
+    expect(view.getByText('Grep')).toBeTruthy()
     expect(view.queryByText('Search')).toBeNull()
     // Collapsed: the card is not in the DOM until the row is expanded.
     expect(searchKindOf(view.container)).toBeNull()
@@ -276,12 +277,12 @@ describe('SearchRow keyed card', () => {
     expect(searchRows(view.container)).toContain('12: const foo = 1')
     expect(searchKindOf(view.container)).toBe('matches')
     // The card's copy control lives inside the expanded body.
-    expect(view.getByText('复制')).toBeTruthy()
+    expect(view.getByText('Copy')).toBeTruthy()
   })
 
   it('expands to the glob path card', () => {
     const view = render(<SearchRow {...rowProps(settledGlob(), 'glob')} />)
-    expect(view.getByText('查找文件')).toBeTruthy()
+    expect(view.getByText('Glob')).toBeTruthy()
     expect(view.queryByText('Search')).toBeNull()
     expect(searchKindOf(view.container)).toBeNull()
     toggleRow(view)

@@ -6,9 +6,9 @@ The templates include a single-image detail document and a text-free example SVG
 
 ## Declare the document
 
-Set `meta.detail` in `locale/en.json` to `"docs/DETAIL.md"`, and supply a document in the user's language when it differs from English. For example, Japanese uses `"docs/DETAIL.ja.md"` in `locale/ja.json`; Chinese uses `"docs/DETAIL.zh.md"` in `locale/zh.json`. Update any template value that points to English. Preserve localized `meta.title` and `meta.description`, adding them when creating a locale file.
+Set `meta.detail` in `locale/en.json` to `"docs/DETAIL.md"`. Preserve `meta.title` and `meta.description`.
 
-Each path is relative to the package root, uses `/`, stays inside the package, and ends in `.md` or `.markdown`. Use `docs/` to publish the document and its images together; a subdirectory is a packaging convention, not a runtime path restriction. Other locales may omit `meta.detail` and fall back through the language chain to English, or explicitly point to the English document. The page uses the package README only when no locale in that chain declares a detail document.
+Each path is relative to the package root, uses `/`, stays inside the package, and ends in `.md` or `.markdown`. Use `docs/` to publish the document and its images together; a subdirectory is a packaging convention, not a runtime path restriction. The page uses the package README when no detail document is declared.
 
 Keep each image beside its document. Make `docs/DETAIL.md` exactly one image line with meaningful alternative text, adapted to the feature:
 
@@ -16,7 +16,7 @@ Keep each image beside its document. Make `docs/DETAIL.md` exactly one image lin
 ![Feature result](preview.svg)
 ```
 
-The user's localized document references its corresponding image, such as `preview.ja.svg` or `preview.zh.svg`, with localized alternative text. Put functionality and usage in `meta.description`, not headings, repeated descriptions, or installation instructions beneath the image. Use zero or one feature image per bundle; language variants are alternatives, not a gallery or carousel.
+Describe the feature in `meta.description` and use at most one feature image per bundle. Keep the document limited to the image and its alternative text.
 
 Include `"docs"` in the manifest's `files` array, preserving runtime files, the patch, and the icon; array order does not affect npm packaging. Include every declared document and its image. No `./detail` export is needed. For a published bundle, inspect the packed file list; for a linked local bundle, check the files directly. A declared document must exist: a missing file is an error, not a README fallback.
 

@@ -1,7 +1,5 @@
 # Official Hosted LLM API wire extensions
 
-English | [中文](hosted-llm-api-wire-extensions.zh.md)
-
 This reference defines every Orbit-specific HTTP header and additive JSON field sent by [`@orbit/llm-hosted`](../packages/llm/llm-hosted/README.md) on `hosted-official` and `hosted-account` Messages requests. It does not redefine fields owned by the upstream Hosted API. The provider-neutral LLM interface and `llm-pi-ai` do not implement these additions.
 
 The adapter sends eligible fields and headers to its resolved `baseURL`. By default, only `unconfigured.invalid` and its subdomains qualify for `orbit_session_log`. The launch variable `ORBIT_HARNESS_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS` extends eligibility to the exact hostnames in its semicolon-separated list. They remain outside `messages`, system prompts, and tool schemas, so they do not add model-input tokens or alter the model-visible prefix.

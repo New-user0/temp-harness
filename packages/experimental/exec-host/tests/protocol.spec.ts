@@ -460,7 +460,7 @@ describe('RpcPeer', () => {
   it('reassembles frames split across chunks and splits frames sharing a chunk', async () => {
     const { input, frames } = raw()
     const bytes = Buffer.concat([
-      frame({ type: 'request', id: 1, method: 'echo', params: 'é' }), frame({ type: 'request', id: 2, method: 'echo', params: 2 }),
+      frame({ type: 'request', id: 1, method: 'echo', params: '¢' }), frame({ type: 'request', id: 2, method: 'echo', params: 2 }),
     ])
     for (const [start, end] of [[0, 1], [1, 3], [3, 10], [10, 52], [52, bytes.length]]) {
       input.write(bytes.subarray(start, end))
@@ -468,7 +468,7 @@ describe('RpcPeer', () => {
       await new Promise(resolve => setImmediate(resolve))
     }
     await vi.waitFor(() => { expect(frames()).toHaveLength(2) })
-    expect(frames()).toEqual([{ type: 'result', id: 1, value: 'é' }, { type: 'result', id: 2, value: 2 }])
+    expect(frames()).toEqual([{ type: 'result', id: 1, value: '¢' }, { type: 'result', id: 2, value: 2 }])
   })
 
   it('accepts a frame of exactly maxFrameBytes and closes on an empty or larger one', async () => {
@@ -705,7 +705,7 @@ describe('RpcPeer', () => {
   it('refuses text chunks from a stream with an encoding', async () => {
     const { peer, input } = raw()
     input.setEncoding('utf8')
-    input.write(frame({ type: 'request', id: 1, method: 'echo', params: 'é' }))
+    input.write(frame({ type: 'request', id: 1, method: 'echo', params: '¢' }))
     expect((await peer.closed).message).toBe('Execution host channel delivered text; frames need a byte stream without an encoding')
   })
 })

@@ -37,7 +37,7 @@ import CoreGraphics
     }
     #expect(PointerObstruction.owner(hitWindowID: 9, hit: nil, bundleID: nil, selectedPID: 42) == .unknown(windowID: 9))
     #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 42, layer: 3), bundleID: nil, selectedPID: 42) == .selectedApplication(windowID: 9))
-    #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 5, layer: 20, name: "程序坞"), bundleID: "com.apple.dock", selectedPID: 42) == .dock)
+    #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 5, layer: 20, name: "Dock"), bundleID: "com.apple.dock", selectedPID: 42) == .dock)
     #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 5, layer: 25), bundleID: "com.apple.controlcenter", selectedPID: 42) == .aboveApplications(name: "Notes"))
     #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 5, layer: 0), bundleID: "com.apple.Notes", selectedPID: 42) == .application(name: "Notes"))
     #expect(PointerObstruction.owner(hitWindowID: 9, hit: window(pid: 5, layer: 0, name: ""), bundleID: nil, selectedPID: 42) == .application(name: "another process"))

@@ -5,8 +5,6 @@ kind: "package-library"
 
 # orbit-util-text-search
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 One search index for every in-memory search list in the Web client and for Host lists that feed it, such as `@` Session candidates. It implements the [client search rule](../../client/AGENTS.md#search-and-filter): results display in the current locale, matching covers every declared language and every field a user can identify an item by, and matching is fuzzy. Name matching uses [fuzzysort](https://github.com/farzher/fuzzysort), pinned to an exact version.
@@ -36,9 +34,9 @@ const keys = (row: Row): SearchKeys => ({
   substring: localizedValues(row.meta?.description),
 })
 
-const rows: readonly Row[] = [{ id: 'plugin-filter', meta: { title: { en: 'Plugin filter', zh: '插件筛选' } } }]
+const rows: readonly Row[] = [{ id: 'plugin-filter', meta: { title: { en: 'Plugin filter' } } }]
 const index = new TextSearchIndex(rows, keys)
-const shown = index.search('筛选')
+const shown = index.search('filter')
 
 const next = index.update([...rows, { id: 'session-search' }], keys)
 ```
@@ -60,7 +58,7 @@ Build the index when the list changes and call `search` on every keystroke; a Re
 
 Matching rules:
 
-- Both key kinds and the query are compared after NFKC normalization, removal of Latin-style diacritics (U+0300–U+036F) and letter strokes, and lowercasing, so `web` matches `ＷＥＢ` and `lodz` matches `Łódź`. Marks that change a letter in other scripts, such as kana voicing, stay. A query term made only of removed marks is ignored.
+- Both key kinds and the query are compared after NFKC normalization, removal of Latin-style diacritics (U+0300–U+036F) and letter strokes, and lowercasing, so `web` matches `ＷＥＢ`. Marks that change a letter in other scripts, such as kana voicing, stay. A query term made only of removed marks is ignored.
 - A **`fuzzy`** key matches when the term is a substring of it, or a fuzzysort subsequence of it that starts at a word start (after a separator, at a camel-case hump, or at any CJK character), so `cpt` matches `compact` but `fab` does not match `Refactor build`.
 - A **`substring`** key matches only when the term is a contiguous substring. A subsequence scattered across a sentence does not count, so `invoice` does not match an unrelated task prompt.
 - Each term scores by tier: `fuzzy`-key prefix, then `fuzzy`-key substring, then fuzzy subsequence by fuzzysort score, then `substring`-key hit; equal scores keep the build order.

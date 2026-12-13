@@ -14,7 +14,7 @@ import { compressZstdFrame, decompressZstdFrame, scanZstdFrames } from '../src/z
 import { brandString } from '@orbit/brand'
 
 const id = brandString<SessionId>('content-admission')
-const text = { type: 'text', text: 'Keep tool/code-dispatch and tools-code-mode literal. 图片' }
+const text = { type: 'text', text: 'Keep tool/code-dispatch and tools-code-mode literal. Image' }
 const unknown = { type: 'future-block', seq: 2, text: 'Do not discard this content.' }
 const prefix: readonly (SessionFormatJsonObject & { readonly type: string })[] = [
   { type: 'turn/start', data: { turn: 1 } },

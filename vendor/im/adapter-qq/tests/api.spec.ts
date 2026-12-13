@@ -164,15 +164,15 @@ describe('QqApi', () => {
   })
 
   it('turns a non-2xx answer into a QqApiError carrying code, status and body', async () => {
-    const { api } = createApi(() => ({ status: 400, body: { code: 40054010, message: '不允许发送URL' } }))
+    const { api } = createApi(() => ({ status: 400, body: { code: 40054010, message: 'URL not allowed' } }))
     const error = await api.sendMessage({ kind: 'group', id: 'G' }, { msg_type: 0 }).catch(error => error)
     expect(error).toBeInstanceOf(QqApiError)
     expect(error.code).toBe(40054010)
     expect(error.status).toBe(400)
-    expect(error.body).toEqual({ code: 40054010, message: '不允许发送URL' })
+    expect(error.body).toEqual({ code: 40054010, message: 'URL not allowed' })
     // The platform's own code and sentence reach the operator, so a refusal the table does not list still says what
     // was refused.
-    expect(error.message).toBe('POST /v2/groups/G/messages answered 400 (code 40054010: 不允许发送URL)')
+    expect(error.message).toBe('POST /v2/groups/G/messages answered 400 (code 40054010: URL not allowed)')
   })
 
   it('turns a code in a 2xx body into a failure', async () => {

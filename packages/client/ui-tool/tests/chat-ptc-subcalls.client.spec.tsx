@@ -16,7 +16,7 @@ import {
   ConversationEventRegistry, ConversationViewRegistry, EMPTY_CONVERSATION_SNAPSHOT, type ConvViewOwnerProps,
 } from '@orbit/client-ui-conversation/client'
 import { ConversationInteractionRegistry } from '@orbit/client-ui-conversation/src/client/conversation/interaction-registry.ts'
-import { en as conversationEn, NS as CONVERSATION_NS, zh as conversationZh } from '@orbit/client-ui-conversation/src/client/locales.ts'
+import { en as conversationEn, NS as CONVERSATION_NS } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import { apply as applyChat, inject as injectChat } from '@orbit/client-ui-chat/client'
 import type { ChatSettings, TranscriptViewMode } from '@orbit/client-ui-chat/src/chat-settings.ts'
 import { PartialArguments } from '@orbit/util-values'
@@ -155,7 +155,7 @@ async function bench(snapshot: ChatSnapshot, transcriptView?: TranscriptViewMode
   runtime.remote.provideNamespaces({ session: {}, desktopFiles: { open } })
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register(CONVERSATION_NS, { zh: conversationZh, en: conversationEn })
+  locale.register(CONVERSATION_NS, { en: conversationEn })
   runtime.slots.installLocale(locale)
   runtime.ctx.provide('shortcuts', { catalog: createSnapshotStore([]) })
   await runtime.mount({ inject: [...injectMenus], apply: applyMenus }, syncedConfig({ resolutionTimeoutMs: 1000 }))

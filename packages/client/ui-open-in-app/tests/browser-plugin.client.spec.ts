@@ -31,7 +31,7 @@ import { FileRouteAction } from '../src/client/FileRouteAction.tsx'
 import { ContextMenuApplicationIcon } from '../src/client/context-menus.tsx'
 import type { OpenInAppOutcome } from '../src/client/outcome.ts'
 import { OpenInAppToast, type OpenInAppToastProps, type OpenInAppToastSource } from '../src/client/open-toast.tsx'
-import { en, NS, zh } from '../src/client/locales.ts'
+import { en, NS } from '../src/client/locales.ts'
 
 vi.mock('@orbit/client-ui-primitives/client', async original => ({
   ...await original<typeof import('@orbit/client-ui-primitives/client')>(),
@@ -448,9 +448,6 @@ describe('open-in-app browser half', () => {
     expect(translate('path.more')).not.toBe(en['path.more'])
   })
 
-  it('keeps the English dictionary key-identical to the Chinese source of truth', () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(zh).sort())
-  })
 })
 
 describe('ui-open-in-app node half', () => {

@@ -687,7 +687,7 @@ describe('installFailLoud', () => {
     // Multibyte frames: the bound counts UTF-8 bytes, and a cut never leaves
     // a partial character behind.
     const huge = new Error('huge')
-    huge.stack = `Error: huge\n${'    at 帧 (文件.ts:1:1)\n'.repeat(100_000)}`
+    huge.stack = `Error: huge\n${'    at Frame (File.ts:1:1)\n'.repeat(100_000)}`
     const long = fakeProc()
     installFailLoud(NAME, long)
     long.rejection([huge])

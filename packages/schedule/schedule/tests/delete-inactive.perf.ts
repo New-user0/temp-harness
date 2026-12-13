@@ -68,7 +68,7 @@ function seedText(ended: number, active: number): string {
   return JSON.stringify({ unit: { name: 'schedule', version: 1 }, global: null, tables: { tasks } })
 }
 
-/** Backend façade counting how many deletions reach the medium. */
+/** Backend facade counting how many deletions reach the medium. */
 function counted(inner: StorageBackend): {
   backend: StorageBackend
   batches: () => number

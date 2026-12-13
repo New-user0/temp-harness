@@ -40,7 +40,7 @@ function load(name: string): GatewayDispatch {
 }
 
 /**
- * One `GROUP_MESSAGE_CREATE` frame: the full-mode event a bot with 接收所有消息 switched on receives for every group
+ * One `GROUP_MESSAGE_CREATE` frame: the full-mode event a bot with receive all messages switched on receives for every group
  * message. Unlike `GROUP_AT_MESSAGE_CREATE` the body keeps the `<@…>` mention in place.
  * @param content - message body as the platform sent it.
  * @param id - message id; the passive reply is addressed by it.
@@ -56,7 +56,7 @@ function fullModeFrame(content: string, id = 'ROBOT1.0_full'): GatewayDispatch {
       id,
       content,
       group_openid: 'B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5',
-      author: { member_openid: GROUP_MEMBER, username: '小明', member_role: 'member' },
+      author: { member_openid: GROUP_MEMBER, username: 'Alex', member_role: 'member' },
       timestamp: '2026-07-21T10:00:00+08:00',
     },
   }
@@ -75,7 +75,7 @@ async function mount(input: Record<string, unknown> = {}) {
   await ctx.plugin(QQBot, config)
   const bot = ctx.bots[0] as QQBot
   bot.selfId = SELF_ID
-  bot.user = { id: SELF_ID, name: '群pro测试机器人', isBot: true }
+  bot.user = { id: SELF_ID, name: 'Group test bot', isBot: true }
   const acknowledge = vi.spyOn(bot, 'acknowledgeInteraction').mockImplementation(async () => {})
   return { ctx, bot, acknowledge }
 }
@@ -122,7 +122,7 @@ function referrerOf(value: unknown): QQReferrer {
 }
 
 describe('QQ inbound messages', () => {
-  it('decodes a 群聊 @-message into a message session', async () => {
+  it('decodes a group @-message into a message session', async () => {
     const { bot } = await mount()
     const [session] = await bot.decodeDispatch(load('group-at-message'))
     const message = messageOf([session!])
@@ -131,36 +131,36 @@ describe('QQ inbound messages', () => {
     expect(message.chat).toEqual({ id: GROUP_ID, type: 'group' })
     expect(message.sender).toEqual({
       id: GROUP_MEMBER,
-      name: '小明',
+      name: 'Alex',
       isBot: false,
       role: 'member',
     })
-    expect(toText(message.content).trim()).toBe('/今日天气 上海')
+    expect(toText(message.content).trim()).toBe('/weather Shanghai')
     expect(message.content.type).toBe('message')
-    // A 群聊 event only reaches the bot when it was @-ed; the platform strips that mention from `content`.
+    // A group event only reaches the bot when it was @-ed; the platform strips that mention from `content`.
     expect(message.mentions).toEqual({ self: true, all: false, users: [] })
     expect(message.time).toBe(Date.parse('2026-07-21T10:00:00+08:00'))
     expect(message.quote).toBeUndefined()
   })
 
-  it('decodes a full-mode 群聊 message that mentions the bot as addressed', async () => {
+  it('decodes a full-mode group message that mentions the bot as addressed', async () => {
     const { bot } = await mount()
     vi.spyOn(bot.api, 'getSelf').mockResolvedValue({ id: SELF_ID, union_openid: SELF_UNION })
 
-    const message = messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> 在吗`)))
+    const message = messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> Are you there?`)))
 
     expect(message.chat).toEqual({ id: GROUP_ID, type: 'group' })
-    expect(toText(message.content)).toContain('在吗')
+    expect(toText(message.content)).toContain('Are you there?')
     // The platform's `mentions` array never carries the bot, so only the openid in the text identifies it.
     expect(message.mentions.self).toBe(true)
     expect(referrerOf(message.referrer).chatType).toBe('group')
   })
 
-  it('leaves a full-mode 群聊 message that does not mention the bot unaddressed', async () => {
+  it('leaves a full-mode group message that does not mention the bot unaddressed', async () => {
     const { bot } = await mount()
     bot.unionOpenid = SELF_UNION
 
-    const message = messageOf(await bot.decodeDispatch(fullModeFrame('今天天气不错')))
+    const message = messageOf(await bot.decodeDispatch(fullModeFrame('Nice weather today')))
 
     expect(message.mentions).toEqual({ self: false, all: false, users: [] })
   })
@@ -169,8 +169,8 @@ describe('QQ inbound messages', () => {
     const { bot } = await mount()
     const getSelf = vi.spyOn(bot.api, 'getSelf').mockResolvedValue({ id: SELF_ID, union_openid: SELF_UNION })
 
-    expect(messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> 一`, 'M1'))).mentions.self).toBe(true)
-    expect(messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> 二`, 'M2'))).mentions.self).toBe(true)
+    expect(messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> one`, 'M1'))).mentions.self).toBe(true)
+    expect(messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> two`, 'M2'))).mentions.self).toBe(true)
     expect(getSelf).toHaveBeenCalledTimes(1)
   })
 
@@ -178,7 +178,7 @@ describe('QQ inbound messages', () => {
     const { bot } = await mount()
     vi.spyOn(bot.api, 'getSelf').mockRejectedValue(new Error('offline'))
 
-    const message = messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> 在吗`)))
+    const message = messageOf(await bot.decodeDispatch(fullModeFrame(`<@${SELF_UNION}> Are you there?`)))
 
     // Answering a message that did not address the bot is worse than missing one.
     expect(message.mentions.self).toBe(false)
@@ -204,15 +204,15 @@ describe('QQ inbound messages', () => {
     expect(readQQReferrer('nope')).toBeUndefined()
   })
 
-  it('uses the sender of a 单聊 event as the conversation', async () => {
+  it('uses the sender of a direct event as the conversation', async () => {
     const { bot } = await mount()
     const [session] = await bot.decodeDispatch(load('c2c-message'))
     const message = messageOf([session!])
 
     expect(message.chat).toEqual({ id: C2C_USER, type: 'direct' })
     expect(message.sender).toEqual({ id: 'DD8246C68EC19CAF8D2AA76941180EA4', isBot: false })
-    expect(toText(message.content)).toBe('你好，今天有什么推荐的活动吗？')
-    // A 单聊 message is addressed by the chat type, not by a mention.
+    expect(toText(message.content)).toBe('Hello, what activities do you recommend today?')
+    // A direct message is addressed by the chat type, not by a mention.
     expect(message.mentions).toEqual({ self: false, all: false, users: [] })
     expect(referrerOf(message.referrer).chatType).toBe('direct')
   })
@@ -232,7 +232,7 @@ describe('QQ inbound messages', () => {
     const [session] = await bot.decodeDispatch(load('group-at-message-media'))
     const message = messageOf([session!])
 
-    expect(toText(message.content)).toContain('看看这张风景照')
+    expect(toText(message.content)).toContain('Look at this landscape')
 
     const [image] = collection(message.content, 'img')
     expect(attrs(image)).toMatchObject({
@@ -252,7 +252,7 @@ describe('QQ inbound messages', () => {
     const [file] = collection(message.content, 'file')
     expect(attrs(file)).toEqual({
       src: 'https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=file-01&rkey=rk03&spec=0',
-      name: '季度报告.pdf',
+      name: 'Quarterly report.pdf',
       size: 2097152,
     })
   })
@@ -264,8 +264,8 @@ describe('QQ inbound messages', () => {
 
     expect(message.quote).toBeDefined()
     expect(message.quote!.id).toBe('REFIDX_aaaaaaaaaaaaaaa==')
-    expect(toText(message.quote!.content!)).toBe('每天坚持阅读半小时，一个月后你会发现自己的变化')
-    expect(toText(message.content)).toBe('这个建议很有帮助，谢谢你！')
+    expect(toText(message.quote!.content!)).toBe('Read for thirty minutes every day for a month and track your progress')
+    expect(toText(message.content)).toBe('That was helpful, thank you!')
   })
 
   it('records message_scene.ext.msg_idx as an alias alongside message.id', async () => {
@@ -287,15 +287,15 @@ describe('QQ inbound messages', () => {
     expect(message.aliases).toEqual(['REFIDX_alias_1=='])
   })
 
-  it('decodes a quoted 聊天记录 that carries no message_type marker', async () => {
+  it('decodes a quoted chat history that carries no message_type marker', async () => {
     const { bot } = await mount()
     const [session] = await bot.decodeDispatch(load('group-at-message-quote'))
     const message = messageOf([session!])
 
     expect(message.quote!.id).toBe('TMP_bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')
-    expect(toText(message.quote!.content!)).toContain('今天的学习计划已完成')
+    expect(toText(message.quote!.content!)).toContain('Today’s study plan is complete')
     // The message body itself held only whitespace, so the tree says so instead of coming back empty.
-    expect(toText(message.content)).toContain('[空消息]')
+    expect(toText(message.content)).toContain('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:103')
   })
 
@@ -310,7 +310,7 @@ describe('QQ inbound messages', () => {
     expect(attrs(raw).data).toEqual((frame.d as { ark_data: unknown }).ark_data)
     // The platform already flattened the card into `content`, so the raw element carries no duplicate text.
     expect(raw!.children).toHaveLength(0)
-    expect(toText(message.content)).toContain('[卡片消息] 小程序')
+    expect(toText(message.content)).toContain('[Card] Mini app')
   })
 
   it('turns the text markup into at elements and flags @everyone', async () => {
@@ -321,12 +321,12 @@ describe('QQ inbound messages', () => {
       id: 'GROUP_AT_MESSAGE_CREATE:mentions',
       d: {
         id: 'ROBOT1.0_mentions',
-        author: { id: GROUP_MEMBER, member_openid: GROUP_MEMBER, username: '小明', bot: false },
+        author: { id: GROUP_MEMBER, member_openid: GROUP_MEMBER, username: 'Alex', bot: false },
         group_openid: 'B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5',
-        content: '<@!C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6> <@A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4> 你好 <qqbot-at-everyone/> <qqbot-at-user>',
+        content: '<@!C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6> <@A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4> Hello <qqbot-at-everyone/> <qqbot-at-user>',
         message_type: 0,
         timestamp: '2026-07-21T10:30:00+08:00',
-        mentions: [{ id: 'C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6', username: '小红', bot: false }],
+        mentions: [{ id: 'C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6', username: 'Sam', bot: false }],
       },
     }
     const message = messageOf(await bot.decodeDispatch(frame))
@@ -338,12 +338,12 @@ describe('QQ inbound messages', () => {
     ])
     expect(message.mentions.self).toBe(true)
     expect(message.mentions.all).toBe(true)
-    expect(message.mentions.users).toEqual([{ id: 'C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6', name: '小红', isBot: false }])
+    expect(message.mentions.users).toEqual([{ id: 'C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6', name: 'Sam', isBot: false }])
     // A malformed tag is literal text, never a lost mention.
     expect(toText(message.content)).toContain('<qqbot-at-user>')
   })
 
-  it('recognises a mention of the bot itself in a 单聊 message', async () => {
+  it('recognises a mention of the bot itself in a direct message', async () => {
     const { bot } = await mount()
     const frame: GatewayDispatch = {
       op: 0,
@@ -352,7 +352,7 @@ describe('QQ inbound messages', () => {
       d: {
         id: 'ROBOT1.0_self',
         author: { id: 'DD8246C68EC19CAF8D2AA76941180EA4', user_openid: 'DD8246C68EC19CAF8D2AA76941180EA4' },
-        content: `<qqbot-at-user id="${SELF_ID}" /> 在吗`,
+        content: `<qqbot-at-user id="${SELF_ID}" /> Are you there?`,
         message_type: 0,
         timestamp: '2026-07-21T10:31:00+08:00',
       },
@@ -362,21 +362,21 @@ describe('QQ inbound messages', () => {
     expect(message.mentions.self).toBe(true)
     expect(message.mentions.all).toBe(false)
     expect(collection(message.content, 'at').map(element => attrs(element))).toEqual([{ type: 'user', id: SELF_ID }])
-    expect(toText(message.content)).toContain('在吗')
+    expect(toText(message.content)).toContain('Are you there?')
   })
 
   it('never returns empty content', async () => {
     const { bot } = await mount()
     const message = messageOf(await bot.decodeDispatch(load('empty-message')))
 
-    expect(toText(message.content).trim()).toBe('[空消息]')
+    expect(toText(message.content).trim()).toBe('[Empty message]')
     expect(attrs(collection(message.content, 'raw')[0]).type).toBe('message_type:0')
     expect(message.sender.role).toBe('admin')
   })
 })
 
 describe('QQ interactions', () => {
-  it('acknowledges a 群聊 button click exactly once and publishes it as interaction/button', async () => {
+  it('acknowledges a group button click exactly once and publishes it as interaction/button', async () => {
     const { bot, acknowledge } = await mount()
     const frame = load('interaction-button-group')
     const [session] = await bot.decodeDispatch(frame)
@@ -463,7 +463,7 @@ describe('QQ interactions', () => {
     expect(referrerOf(button.referrer).messageId).toBe('ROBOT1.0_card')
   })
 
-  it('acknowledges a 快捷菜单 click but publishes no button session', async () => {
+  it('acknowledges a quick menu click but publishes no button session', async () => {
     const { bot, acknowledge } = await mount()
     const frame: GatewayDispatch = {
       op: 0,
@@ -550,7 +550,7 @@ describe('QQ decode robustness', () => {
     expect(acknowledge).not.toHaveBeenCalled()
   })
 
-  it('acknowledges a 频道 click but publishes nothing, because v1 serves only 群聊 and 单聊', async () => {
+  it('acknowledges a channel click but publishes nothing, because v1 serves only group and direct', async () => {
     const { bot, acknowledge } = await mount()
     const frame: GatewayDispatch = {
       op: 0,

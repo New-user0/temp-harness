@@ -47,7 +47,7 @@ interface Answer {
 }
 
 /** A 40054005 answer, i.e. `(msg_id, msg_seq)` already used . */
-const DEDUPE: Answer = { status: 400, body: { code: 40054005, message: '消息被去重' } }
+const DEDUPE: Answer = { status: 400, body: { code: 40054005, message: 'Duplicate message' } }
 
 /** Mount the adapter on a context whose only transport is the scripted `http/fetch` hook. */
 async function mount(
@@ -148,7 +148,7 @@ describe('sendMessagePayload — passive replies', () => {
 
   it('falls back to one active send when the platform refuses the event id', async () => {
     const { bot, calls } = await mount((_call, index) => index === 0
-      ? { status: 400, body: { code: INVALID_EVENT_ID_CODE, message: '请求参数event_id无效' } }
+      ? { status: 400, body: { code: INVALID_EVENT_ID_CODE, message: 'Invalid event_id' } }
       : { body: { id: 'ROBOT1.0_after_fallback' } })
     const part = await sendMessagePayload(bot, { msg_type: 0, content: 'pressed' }, {
       ...group,
@@ -195,7 +195,7 @@ describe('sendMessagePayload — passive replies', () => {
   it('names the spent window behind a refused active message', async () => {
     // 40034105 reads like a permission the chat was thought to grant; what the operator needs is why the reply could
     // not answer the inbound event it belongs to.
-    const { bot } = await mount(() => ({ status: 400, body: { code: 40034105, message: '主动消息失败, 无权限' } }))
+    const { bot } = await mount(() => ({ status: 400, body: { code: 40034105, message: 'Proactive message denied' } }))
     const stale = referrer({ receivedAt: Date.now() - 6 * 60 * 1000 })
     const error = await sendMessagePayload(bot, { msg_type: 0, content: 'late' }, { ...group, referrer: stale }, context())
       .catch(error => error)
@@ -208,7 +208,7 @@ describe('sendMessagePayload — passive replies', () => {
   })
 
   it('names the absent inbound event behind a refused active send', async () => {
-    const { bot } = await mount(() => ({ status: 400, body: { code: 40034105, message: '主动消息失败, 无权限' } }))
+    const { bot } = await mount(() => ({ status: 400, body: { code: 40034105, message: 'Proactive message denied' } }))
     const error = await sendMessagePayload(bot, { msg_type: 0, content: 'notice' }, group, context())
       .catch(error => error)
     expect(error.message).toContain('this reply answers no inbound event')

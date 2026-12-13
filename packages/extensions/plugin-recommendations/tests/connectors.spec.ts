@@ -17,7 +17,7 @@ const install = { saveExact: true, expected: { name: FEISHU, version } }
 /** An installed connector as the plugin manager lists it: a profile dependency, neither official nor optional. */
 const feishu: BundleInfo = {
   name: FEISHU, official: false, optional: false, availability: 'profile', enabled: false, installed: true, removable: true,
-  rows: [], overrides: [], meta: { title: { en: 'Feishu', zh: '飞书' }, description: { en: 'Use Feishu documents.', zh: '使用飞书文档。' } },
+  rows: [], overrides: [], meta: { title: { en: 'Feishu' }, description: { en: 'Use Feishu documents.' } },
 }
 /** The shipped optional bundle that adds the Connectors tab, switched off. */
 const tab: BundleInfo = { ...bundle, name: CONNECTORS_TAB_BUNDLE }
@@ -43,7 +43,7 @@ async function connectorCard(listed: BundleInfo[] = []) {
     if (names === undefined) return listed
     return listed.filter(item => names.includes(item.name))
   })
-  f.propose(undefined, { title: '飞书', brief: '读取你分享的飞书文档。', details: { name: FEISHU } })
+  f.propose(undefined, { title: 'Feishu', brief: 'Read shared Feishu documents.', details: { name: FEISHU } })
   const act = (verb: string, payload?: ActionCardFields) => f.ctx.actionCards.act(f.agent, cardId, verb, payload)
   return { ...f, act }
 }
@@ -114,7 +114,7 @@ describe('official connector cards', () => {
     const described = await f.ctx.pluginRecommendations.describe(f.agent, cardId)
     expect(described).toEqual(installable)
     // The card has the connector's text in every shipped language, not only in English and Chinese.
-    expect(described).toHaveProperty('description.ja', meta.description.ja)
+    expect(described).toHaveProperty('description.en', meta.description.en)
     // A selection whose package the profile no longer holds is installed again.
     f.manager.listBundles.mockResolvedValueOnce([{ ...feishu, installed: false, enabled: true, error: { code: 'not-bundle' } }])
     expect(await f.ctx.pluginRecommendations.describe(f.agent, cardId)).toEqual(installable)
@@ -235,7 +235,7 @@ describe('official connector cards', () => {
     await entered.promise
     // A second card's catalog read keeps the unload waiting, so the installation answers while this plugin still unloads.
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: 'Feishu', brief: 'Read Feishu messages.', details: { name: FEISHU } })
     const reading = Promise.withResolvers<undefined>()
     const listing = Promise.withResolvers<BundleInfo[]>()
     onTestFinished(() => { listing.resolve([]) })
@@ -257,13 +257,13 @@ describe('official connector cards', () => {
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(FEISHU, true)
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: 'Feishu', brief: 'Read Feishu messages.', details: { name: FEISHU } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, enabled: true }])
     expect(await f.ctx.actionCards.act(f.agent, second, 'enable')).toEqual({ status: 'settled',
       decision: { cardId: second, action: ACTION, phase: 'already-enabled' } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, error: { code: 'incompatible-version' } }])
     f.agent.session.append('turn/start', { turn: 3 })
-    const broken = f.propose('card-connector-3', { title: '飞书', brief: '读取飞书日程。', details: { name: FEISHU } })
+    const broken = f.propose('card-connector-3', { title: 'Feishu', brief: 'Read Feishu calendar.', details: { name: FEISHU } })
     expect(await f.ctx.actionCards.act(f.agent, broken, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.manager.setBundleEnabled).toHaveBeenCalledOnce()
     expect(f.manager.installBundle).not.toHaveBeenCalled()

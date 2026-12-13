@@ -44,13 +44,13 @@ it('opens a server\'s page under the Plugins page\'s crumb, adds a remote server
   const section = panel.locator('[data-custom-servers]')
   await section.getByText('No custom servers yet.').waitFor()
 
-  await panel.getByRole('button', { name: '添加 MCP 服务器', exact: true }).click()
+  await panel.getByRole('button', { name: 'Add MCP server', exact: true }).click()
   const serverPage = panel.locator('[data-custom-server-page]')
-  await serverPage.getByRole('heading', { name: '添加 MCP 服务器' }).waitFor()
+  await serverPage.getByRole('heading', { name: 'Add MCP server' }).waitFor()
   // The server's page stands in place of the Plugins page's title and tabs, under one crumb that names the tab.
   const pageTitle = panel.getByRole('heading', { name: 'Plugins', exact: true, level: 1 })
   const installedTab = panel.getByRole('tab', { name: 'Installed', exact: true })
-  const crumb = panel.getByRole('button', { name: '返回 连接器', exact: true })
+  const crumb = panel.getByRole('button', { name: 'Back to Connectors', exact: true })
   expect(await crumb.textContent()).toBe('Connectors')
   expect(await pageTitle.count()).toBe(0)
   expect(await installedTab.count()).toBe(0)
@@ -63,7 +63,7 @@ it('opens a server\'s page under the Plugins page\'s crumb, adds a remote server
   await section.getByText('No custom servers yet.').waitFor()
   expect(await panel.getByRole('tab', { name: 'Connectors', exact: true }).getAttribute('aria-selected')).toBe('true')
 
-  await panel.getByRole('button', { name: '添加 MCP 服务器', exact: true }).click()
+  await panel.getByRole('button', { name: 'Add MCP server', exact: true }).click()
   await serverPage.getByRole('textbox', { name: 'Name', exact: true }).fill('fixture')
   await serverPage.getByRole('textbox', { name: 'URL', exact: true }).fill(fixture.url)
   await serverPage.getByRole('tab', { name: 'Bearer token', exact: true }).click()
@@ -83,7 +83,7 @@ it('opens a server\'s page under the Plugins page\'s crumb, adds a remote server
   expect(await patched()).toEqual([added])
   expect(await home('.credentials.yaml')).toContain('MCP_FIXTURE_TOKEN: fixture-token')
 
-  const enabled = (checked: boolean) => row.getByRole('switch', { name: '启用 fixture', exact: true, checked })
+  const enabled = (checked: boolean) => row.getByRole('switch', { name: 'Enable fixture', exact: true, checked })
   await enabled(true).click()
   await enabled(false).waitFor()
   expect(await patched()).toEqual([added, { id: ROW, disabled: true }])
@@ -91,13 +91,13 @@ it('opens a server\'s page under the Plugins page\'s crumb, adds a remote server
   await enabled(true).waitFor()
   expect(await patched()).toEqual([added])
 
-  await row.getByRole('button', { name: 'fixture 的设置', exact: true }).click()
-  await serverPage.getByRole('button', { name: '测试连接', exact: true }).click()
-  await serverPage.getByText('连接成功，共 1 个工具').waitFor()
+  await row.getByRole('button', { name: 'Settings for fixture', exact: true }).click()
+  await serverPage.getByRole('button', { name: 'Test connection', exact: true }).click()
+  await serverPage.getByText('Connected, 1 tools').waitFor()
   expect(fixture.authorization).toContain('Bearer fixture-token')
 
   await serverPage.getByRole('button', { name: 'Delete', exact: true }).click()
-  await page.getByRole('dialog', { name: '删除 fixture？' }).getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Delete fixture?' }).getByRole('button', { name: 'Delete', exact: true }).click()
   await section.getByText('No custom servers yet.').waitFor()
   expect(await patched()).toEqual([])
   // The removal deletes the token after the row, so the list can be empty before the token is gone.

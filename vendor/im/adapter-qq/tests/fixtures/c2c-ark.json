@@ -12,16 +12,16 @@
       "username": "",
       "bot": false
     },
-    "content": "[卡片消息] 小程序\n摘要: [每日打卡]快来完成今日学习打卡",
+    "content": "[Card] Mini app\nSummary: [Daily check-in]Log your study time today",
     "message_type": 3,
     "ark_data": {
       "ark_type": "miniapp",
-      "ark_name": "小程序",
-      "prompt": "[每日打卡]快来完成今日学习打卡",
+      "ark_name": "Mini app",
+      "prompt": "[Daily check-in]Log your study time today",
       "fields": {
-        "title": "快来完成今日学习打卡",
-        "source": "学习助手",
-        "tag": "微信小程序",
+        "title": "Log your study time today",
+        "source": "Study assistant",
+        "tag": "WeChat app",
         "preview": "https://pubminishare-30161.picsz.qpic.cn/preview_a1b2c3d4",
         "source_logo": "https://miniapp.gtimg.cn/generated-icon/app_a1b2c3d4.png",
         "tag_icon": "https://miniapp.gtimg.cn/public/miniwx.png"

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/llm-hosted
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Provide the shared Hosted Messages transport, request configuration, and model capabilities. Compose [API-key](../llm-hosted-api-key/README.md) or [account](../llm-hosted-account/README.md) plugins for authentication, model discovery, and provider registration. Valid settings changes affect subsequent calls while in-flight calls retain their configuration. This package can run beside the [pi-ai adapter](../llm-pi-ai/README.md).

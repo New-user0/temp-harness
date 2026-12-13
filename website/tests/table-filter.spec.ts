@@ -55,7 +55,7 @@ function renderTable(count = 10) {
     const row = body.insertRow()
     row.innerHTML = index === 0
       ? '<td><code>ctx.llm</code></td><td><a href="/reference/llm">llm-hosted</a></td><td>Streams completions</td>'
-      : `<td>service-${index}</td><td>package-${index}</td><td>说明 ${index}</td>`
+      : `<td>service-${index}</td><td>package-${index}</td><td>Description ${index}</td>`
     for (const cell of row.cells) {
       // jsdom has no layout-backed innerText; these fixtures contain only visible text.
       Object.defineProperty(cell, 'innerText', { get: () => cell.textContent })
@@ -104,7 +104,7 @@ describe('documentation table filtering', () => {
   })
 
   it.each([
-    ['  CTX.LLM  ', 0], ['LLM-HOSTED', 0], ['streams', 0], ['说明 9', 9],
+    ['  CTX.LLM  ', 0], ['LLM-HOSTED', 0], ['streams', 0], ['Description 9', 9],
   ])('matches visible text across columns for %s', (query, index) => {
     const fixture = renderTable()
     install()
@@ -139,7 +139,7 @@ describe('documentation table filtering', () => {
     expect(clear.hidden).toBe(false)
   })
 
-  it.each(['en-US', 'zh-CN'])('renders accessible controls and an empty result in %s', async (locale) => {
+  it.each(['en-US'])('renders accessible controls and an empty result in %s', async (locale) => {
     language = locale
     const { section } = renderTable()
     install()
@@ -155,13 +155,13 @@ describe('documentation table filtering', () => {
     const owner = install()
     const input = filter(first.section, 'unmatched')
     filter(second.section, 'package-9')
-    language = 'zh-CN'
+    language = 'en-GB'
     owner.refresh()
     owner.refresh()
-    expect(getByRole(first.section, 'searchbox', { name: '筛选表格' })).toBe(input)
-    expect(getByRole(first.section, 'status').textContent).toBe('没有匹配的行。')
+    expect(getByRole(first.section, 'searchbox', { name: 'Filter table' })).toBe(input)
+    expect(getByRole(first.section, 'status').textContent).toBe('No matching rows.')
     expect(queryAllByRole(article, 'searchbox')).toHaveLength(2)
-    getByRole(first.section, 'button', { name: '清空' }).click()
+    getByRole(first.section, 'button', { name: 'Clear' }).click()
     expect(visible(first.table)).toEqual(first.rows)
     expect(visible(second.table)).toEqual([second.rows[9]])
   })

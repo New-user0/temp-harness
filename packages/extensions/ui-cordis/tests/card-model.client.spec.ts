@@ -6,7 +6,7 @@ import type { StartedToolCall, ToolResultNode } from '@orbit/client-ui-chat/clie
 import { PartialArguments } from '@orbit/util-values'
 import { cordisActionCard, cordisDefineCard } from '../src/client/card-model.ts'
 
-const ARGS = '{"name":"clock","purpose":"顶栏时钟","code":{"client":"return {}","host":"harness.handle(\'now\', () => Date.now())"}}'
+const ARGS = '{"name":"clock","purpose":"Header clock","code":{"client":"return {}","host":"harness.handle(\'now\', () => Date.now())"}}'
 
 function running(over: Partial<StartedToolCall> = {}): StartedToolCall {
   const argsRaw = over.argsRaw ?? ARGS
@@ -31,7 +31,7 @@ describe('cordisDefineCard', () => {
   it('reads name, purpose and both code halves off the call arguments', () => {
     const card = cordisDefineCard(running())
     expect(card).toMatchObject({
-      name: 'clock', purpose: '顶栏时钟', clientCode: 'return {}', state: 'running', output: null,
+      name: 'clock', purpose: 'Header clock', clientCode: 'return {}', state: 'running', output: null,
     })
     expect(card.hostCode).toContain('harness.handle')
     // The host mints the id during define, so an unsettled call has none and the
@@ -78,8 +78,8 @@ describe('cordisDefineCard', () => {
   })
 
   it('keeps the raw first line as the name when the arguments carry none', () => {
-    expect(cordisDefineCard(running({ argsRaw: '{"purpose":"顶栏时钟"}' })).name).toBe('{"purpose":"顶栏时钟"}')
-    expect(cordisDefineCard(running({ argsRaw: '{"name":"","purpose":"顶栏时钟"}' })).name).toBe('{"name":"","purpose":"顶栏时钟"}')
+    expect(cordisDefineCard(running({ argsRaw: '{"purpose":"Header clock"}' })).name).toBe('{"purpose":"Header clock"}')
+    expect(cordisDefineCard(running({ argsRaw: '{"name":"","purpose":"Header clock"}' })).name).toBe('{"name":"","purpose":"Header clock"}')
   })
 
   it('reports an unknown name when the event window cut the call head', () => {

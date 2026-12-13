@@ -23,8 +23,8 @@
  * falls back to one active send, which cannot duplicate anything because the refusal published nothing.
  *
  * Outside the passive window (`target.referrer` absent, window closed, or budget spent) the body simply carries no
- * passive field: that is a 主动 message, which the platform accepts under its own frequency quota and refuses with
- * `22009` / `40034100` / `40054002`, classified by `errors.ts`. A chat without the 主动消息 permission refuses it
+ * passive field: that is a proactive message, which the platform accepts under its own frequency quota and refuses with
+ * `22009` / `40034100` / `40054002`, classified by `errors.ts`. A chat without the proactive message permission refuses it
  * with `40034105`, and that failure names which case the reply was in (`PassiveManager.explain`): nothing answered, a
  * spent window or a spent budget — the platform's own answer says only "no permission".
  *
@@ -64,7 +64,7 @@ export const ACTIVE_MESSAGE_REFUSED_CODE = 40034105
 /**
  * Prefix the message body's `event_id` carries. The gateway reports the interaction as `d.id` (a bare uuid) and
  * `PUT /interactions/{id}` takes it verbatim, but a message that answers the click carries
- * `event_id: INTERACTION_CREATE:<d.id>`: the bare id is refused with `400 40034025 请求参数event_id无效`.
+ * `event_id: INTERACTION_CREATE:<d.id>`: the bare id is refused with `400 40034025 Invalid event_id`.
  */
 export const EVENT_ID_PREFIX = 'INTERACTION_CREATE:'
 

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/office-kit
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Render Office documents as PDFs or PNG images, convert them between formats, and recalculate workbooks on the Host computer. Previews accept DOC, DOCX, XLS, XLSX, PPT, and PPTX; operations also accept the OpenDocument formats, and image rendering accepts PDF, which it renders with Poppler's `pdftoppm` when the subprocess provider finds it. OOXML operations return missing-font names; binary Office operations return an empty list.

@@ -1,13 +1,14 @@
 /** Child-renderer stubs for component units; registry behavior uses the real runtime fixture. */
 import { createElement, type ComponentProps } from 'react'
-import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
+import { makeTranslate } from '@orbit/client-test-runtime'
+import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import type { PropsRenderFactories } from '@orbit/client-ui-slots/client'
 import type { ReasoningContentInput } from '../src/client/contract/slots.ts'
 import type { AssistantMarkdownProps } from '../src/client/chat/AssistantMarkdown.tsx'
 import { DefaultReasoningBody, ReasoningContent } from '../src/client/chat/ReasoningContent.tsx'
-import { zh } from '../src/client/locale.ts'
+import { en } from '../src/client/locale.ts'
 
-const t = makeTranslate(zh, commonZh)
+const t = makeTranslate(en, commonEn)
 
 /** Reject attachment loads in component fixtures without durable images. */
 export const unusedImageLoader: AssistantMarkdownProps['loadImage'] = async () => {

@@ -21,9 +21,8 @@ window.__ModuleLoader__.load({
       inject: ["slots", "locale"],
       apply(ctx) {
         const ns = "slotReprolegacy",
-          zh = { single: "旧槽位：插件单行（不自带线）", pairA: "同一注册返回两行：A", pairB: "同一注册返回两行：B", bordered: "插件自带底线（末尾）", detail: "仅用于分割线复现，勾选不会写入产品设置", group: "插件分割线实验" },
           en = { single: "Plugin row without a divider", pairA: "Fragment row A", pairB: "Fragment row B", bordered: "Trailing row with its own divider", detail: "Separator fixture only; local state does not save preferences", group: "Plugin divider experiment" }
-        ctx.effect(() => ctx.locale.register(ns, { zh, en }))
+        ctx.effect(() => ctx.locale.register(ns, { en }))
         ctx.slots.inject("settings.general.item", function* () {
           yield ctx.slots.register({ name: "settings.general.item", id: "repro-legacy-0", order: 100, locale: ns }, Single)
           yield ctx.slots.register({ name: "settings.general.item", id: "repro-legacy-1", order: 110, locale: ns }, Empty)

@@ -20,7 +20,7 @@ const spoofedSourceHeaders = {
 
 async function expectObservedSource(requests: Locator, authority: string): Promise<void> {
   const content = await requests.innerText()
-  expect(content).toContain('来源 IP')
+  expect(content).toContain('Source IP')
   expect(content).toContain('127.0.0.1')
   expect(content).not.toContain(authority)
   expect(content).not.toContain(spoofedSourceIp)
@@ -88,8 +88,8 @@ async function decideWithDelayedList(page: Page, requests: Locator, code: string
     expect(staleRead?.response).toMatchObject({ result: {
       ok: true, value: { requests: [{ code: code.replace(' ', '') }] },
     } })
-    await requests.getByRole('button', { name: decision === 'allow' ? '批准' : '拒绝', exact: true }).click()
-    const notice = page.getByRole('alert').filter({ hasText: decision === 'allow' ? '已批准申请' : '已拒绝申请' })
+    await requests.getByRole('button', { name: decision === 'allow' ? 'Approve' : 'Deny', exact: true }).click()
+    const notice = page.getByRole('alert').filter({ hasText: decision === 'allow' ? 'Request approved' : 'Request denied' })
     await notice.waitFor()
     expect(await requests.getByText(code, { exact: true }).count()).toBe(0)
     const snapshot = (await Promise.all([requests.ariaSnapshot(), notice.ariaSnapshot()])).join('\n')
@@ -308,7 +308,7 @@ it('lets a paired mobile browser approve another device and keeps denied or canc
         }
       })
       try {
-        await approvals.getByRole('button', { name: decision === 'allow' ? '批准' : '拒绝', exact: true }).click()
+        await approvals.getByRole('button', { name: decision === 'allow' ? 'Approve' : 'Deny', exact: true }).click()
         await decisionDropped.promise
         expect(routeErrors).toEqual([])
         expect(committedResponse).toMatchObject({ result: { ok: true, value: decision === 'allow' ? 'approved' : 'denied' } })
@@ -414,7 +414,7 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     expect(await section.getByRole('button', { name: 'Regenerate', exact: true }).isEnabled()).toBe(true)
     expect(await section.getByRole('button', { name: 'Cancel', exact: true }).isEnabled()).toBe(true)
     expect(await navigation.count()).toBe(1)
-    expect(await approvals.getByRole('button').allTextContents()).toEqual(['批准', '拒绝'])
+    expect(await approvals.getByRole('button').allTextContents()).toEqual(['Approve', 'Deny'])
     for (const width of [1440, 390]) {
       await owner.setViewportSize({ width, height: 1000 })
       await approvals.scrollIntoViewIfNeeded()
@@ -440,9 +440,9 @@ it('keeps one Remote connection panel, its QR invitation, and login link while a
     await owner.setViewportSize({ width: 1440, height: 1000 })
     await compareOrRefreshGolden(
       fileURLToPath(new URL('./expected/device-pairing/coexistence.expected.md', import.meta.url)),
-      (await captureStableAria(owner, 'section[aria-label="远程连接"]', fixture.root, {
+      (await captureStableAria(owner, 'section[aria-label="Remote connection"]', fixture.root, {
         replacements: [[fixture.authenticatedUrl, '{{access-address}}?token={{login-token}}'], [fixture.url, '{{access-address}}'], [code, '{{pairing-code}}']],
-      })).replace(/\d+ 秒后过期/gu, '{{seconds}} 秒后过期'), webSnapshotMode(),
+      })).replace(/Expires in \d+s/gu, 'Expires in {{seconds}}s'), webSnapshotMode(),
     )
 
     await approvals.getByRole('button', { name: 'Approve', exact: true }).click()

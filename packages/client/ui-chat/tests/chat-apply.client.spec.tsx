@@ -42,7 +42,7 @@ declare module '@orbit/client-ui-conversation/client' {
   }
 }
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const SID = 'session-1' as SessionId
 

@@ -8,9 +8,9 @@ function frame(body: string): Buffer {
 
 describe('encodeMessage', () => {
   it('prefixes a Content-Length header with the utf-8 byte length', () => {
-    const buffer = encodeMessage({ jsonrpc: '2.0', method: 'x', params: { s: 'é' } })
+    const buffer = encodeMessage({ jsonrpc: '2.0', method: 'x', params: { s: '£' } })
     const text = buffer.toString('utf8')
-    const body = '{"jsonrpc":"2.0","method":"x","params":{"s":"é"}}'
+    const body = '{"jsonrpc":"2.0","method":"x","params":{"s":"£"}}'
     expect(text).toBe(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`)
   })
 })

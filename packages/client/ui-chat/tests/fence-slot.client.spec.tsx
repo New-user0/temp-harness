@@ -17,7 +17,7 @@ import { SessionSeq, type SessionId } from '@orbit/session/types'
 import type { WorkspaceId } from '@orbit/workspace/types'
 import { CHAT_SETTINGS_NAMESPACE, type ChatSettings } from '../src/chat-settings.ts'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const SID = 'fence-session' as SessionId
 

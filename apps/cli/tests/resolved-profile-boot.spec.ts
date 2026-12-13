@@ -183,7 +183,7 @@ describe('profile User-Agent suffix', () => {
     ['web', 'web'],
     ['sdk-minimal', 'sdk-minimal'],
     ['my web/v2', 'my%20web%2Fv2'],
-    ['工作', '%E5%B7%A5%E4%BD%9C'],
+    ['Work🚀', 'Work%F0%9F%9A%80'],
     ['a(b)%', 'a%28b%29%25'],
   ])('encodes %j as %j', (name, encoded) => {
     expect(userAgentProfile(name)).toBe(encoded)

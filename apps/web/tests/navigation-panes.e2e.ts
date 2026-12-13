@@ -372,7 +372,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     await details.getByRole('button', { name: 'Close details' }).click()
   }, 60_000)
 
-  it.skipIf(MODE === 'record')('keeps trajectory folding and search usable at 390px in every locale', async () => {
+  it.skipIf(MODE === 'record')('keeps trajectory folding and search usable at 390px with legacy language preferences', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-trajectory-toolbar-narrow'))
     await ensureSeedOpen(page)
     await page.getByRole('tab', { name: 'Trajectory' }).click()

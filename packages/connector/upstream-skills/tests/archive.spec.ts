@@ -68,8 +68,8 @@ describe('readArchive', () => {
 
 describe('digestFiles', () => {
   it('hashes each file as its path, its byte length, and its content, in path order', () => {
-    const files = new Map([['skills/b.md', Buffer.from('é')], ['LICENSE', Buffer.from('x')]])
-    const expected = createHash('sha256').update('LICENSE\x001\x00').update('x').update('skills/b.md\x002\x00').update('é').digest('hex')
+    const files = new Map([['skills/b.md', Buffer.from('£')], ['LICENSE', Buffer.from('x')]])
+    const expected = createHash('sha256').update('LICENSE\x001\x00').update('x').update('skills/b.md\x002\x00').update('£').digest('hex')
     expect(digestFiles(files)).toBe(expected)
     expect(digestFiles(new Map([...files].toReversed()))).toBe(expected)
   })

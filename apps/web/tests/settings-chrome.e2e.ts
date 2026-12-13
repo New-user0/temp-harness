@@ -50,8 +50,6 @@ describe('web e2e: settings modal and General preferences', () => {
       extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
     })
     browser = await chromium.launch()
-    // Chinese browser: the shared page asserts the localized settings surface
-    // the client derives from it (the English default has its own spec below).
     page = await browser.newPage({ viewport: { width: 1680, height: 1000 }, locale: ZH_BROWSER_LOCALE })
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
@@ -936,7 +934,6 @@ describe('web e2e: settings modal and General preferences', () => {
       'dialog-no-browser.expected.md',
       'dialog.expected.md',
       'collapse-timing-en.expected.md',
-      'collapse-timing-zh.expected.md',
     ])
   })
 })
@@ -1034,7 +1031,7 @@ describe('web e2e: Host-backed collapse timing preference', () => {
     await page.getByRole('menuitem', { name: copy.nextInput, exact: true }).waitFor()
     expect(await page.getByRole('menuitem').allTextContents()).toEqual([copy.completion, copy.nextInput])
     await compareOrRefreshGolden(
-      join(SNAPSHOT_DIR, `collapse-timing-${copy.locale}.expected.md`),
+      join(SNAPSHOT_DIR, 'collapse-timing-en.expected.md'),
       await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd),
       MODE,
     )

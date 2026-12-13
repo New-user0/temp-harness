@@ -6,15 +6,15 @@
  * - `GROUP_AT_MESSAGE_CREATE` / `C2C_MESSAGE_CREATE` → one `message` session each. `content` is tokenized into
  * `text` / `at` (`<@openid>`, `<@!openid>`, `<qqbot-at-user id>`, `<qqbot-at-everyone/>`), `attachments` become
  * `img` / `audio` / `video` / `file` elements with their platform URL as `src`, `ark_data` becomes
- * `<raw platform="qq" type="ark">` because a structured card is a platform-only kind, 聊天记录
+ * `<raw platform="qq" type="ark">` because a structured card is a platform-only kind, chat history
  * (`msg_elements[].message_type = 102`) becomes
  * `<forward id>`, and a reply (`message_scene.ext.ref_msg_idx` plus the `message_type = 103` element) becomes
  * `InboundMessage.quote`. Content is never empty: an event the vocabulary cannot express is kept as
- * `<raw platform="qq" type="empty">[空消息]</raw>`.
- * - `GROUP_MESSAGE_CREATE` — every group message once 接收所有消息 is switched on — decodes identically, except that
+ * `<raw platform="qq" type="empty">[Empty message]</raw>`.
+ * - `GROUP_MESSAGE_CREATE` — every group message once receive all messages is switched on — decodes identically, except that
  * the body keeps the `<@…>` mention and only a body that mentions the bot is `mentions.self`.
  * - `INTERACTION_CREATE` type `11` → one `interaction/button` session, acknowledged before it is published (the QQ
- * client spins until the platform sees `PUT /interactions/{id}`). Type `12` (快捷菜单) is acknowledged too but
+ * client spins until the platform sees `PUT /interactions/{id}`). Type `12` (quick menu) is acknowledged too but
  * publishes no session, and every other interaction type (feedback, clear-session, authorizations …) needs no
  * acknowledgement at all.
  * - `GROUP_ADD_ROBOT` / `GROUP_DEL_ROBOT` / `FRIEND_ADD` / `FRIEND_DEL` → one `internal` session
@@ -67,7 +67,7 @@ export interface QQReferrer {
   event_id?: string
   /** When this process decoded the event (ms). The platform time is `InboundMessage.time` / `ButtonEvent.time`. */
   receivedAt: number
-  /** Chat kind, mirroring `ChatRef.type`: `group` = 群聊, `direct` = 单聊. */
+  /** Chat kind, mirroring `ChatRef.type`: `group` = group, `direct` = direct. */
   chatType: 'group' | 'direct'
   /** `ChatRef.id` of the chat (`group:<group_openid>` / `user:<user_openid>`). */
   chatId: string
@@ -123,7 +123,7 @@ export async function decodeDispatch(bot: QQBot, frame: GatewayDispatch, now = D
   switch (frame.t) {
     case 'GROUP_AT_MESSAGE_CREATE':
       return messageSession(bot, frame, 'group', now, false)
-    // A bot with "接收所有消息" switched on receives every group message as `GROUP_MESSAGE_CREATE` instead, and the
+    // A bot with "receive all messages" switched on receives every group message as `GROUP_MESSAGE_CREATE` instead, and the
     // body keeps the `<@…>` mention instead of stripping it. Only the messages that actually mention the bot are
     // addressed, so the mention has to be recognized rather than assumed.
     case 'GROUP_MESSAGE_CREATE':
@@ -168,7 +168,7 @@ async function fullGroupSession(bot: QQBot, frame: GatewayDispatch, now: number)
  *
  * @param bot - receiving bot.
  * @param frame - dispatch.
- * @param chatType - `group` for the 群聊 event, `direct` for the 单聊 one.
+ * @param chatType - `group` for the group event, `direct` for the direct one.
  * @param now - decode time.
  * @param fullMode - the body is a `GROUP_MESSAGE_CREATE`, which also carries messages that do not address the bot.
  * @returns one session, or none when the body has no message id or no chat.
@@ -196,7 +196,7 @@ function messageSession(
     sender: decodeUser(payload.author),
     content: decoded.content,
     mentions: {
- // A `GROUP_AT_MESSAGE_CREATE` only reaches the bot when it was @-ed, and 单聊 needs no mention at all. A
+ // A `GROUP_AT_MESSAGE_CREATE` only reaches the bot when it was @-ed, and direct needs no mention at all. A
  // full-mode body carries every group message, so there the text decides, and `@all` alone is not the bot.
       self: fullMode ? decoded.self : chatType === 'group' || decoded.self,
       all: decoded.all,
@@ -211,14 +211,14 @@ function messageSession(
   return [bot.session({ type: 'message', id, timestamp: time, message })]
 }
 
-/** The chat of a 群聊 event . */
+/** The chat of a group event . */
 function groupChatOf(payload: Dict): ChatRef | undefined {
   const openid = nonEmpty(payload.group_openid)
   if (!openid) return
   return { id: chatId('group', openid), type: 'group' }
 }
 
-/** The chat of a 单聊 event: the sender is the conversation (`user:<user_openid>`, ). */
+/** The chat of a direct event: the sender is the conversation (`user:<user_openid>`, ). */
 function directChatOf(payload: Dict): ChatRef | undefined {
   const author = isDict(payload.author) ? payload.author : {}
   const openid = nonEmpty(payload.user_openid)
@@ -299,7 +299,7 @@ function decodeContent(
     const element = decodeAttachment(attachment)
     if (element) nodes.push(element)
   }
-  // 聊天记录 (merged records): decode inline dump content when carried, else keep the identity reference.
+  // chat history (merged records): decode inline dump content when carried, else keep the identity reference.
   for (const [index, item] of forwardElements.entries()) {
     if (index === 0 && skipFirstForwardElement) continue
     const itemMsgIdx = nonEmpty(item.msg_idx)
@@ -316,14 +316,14 @@ function decodeContent(
  // A structured card is a platform-only kind; keep the payload and, when the platform did not already flatten
  // it into `content`, its prompt as the readable text.
     const raw = h('raw', { platform: 'qq', type: 'ark', data: ark })
-    if (!decoded.text && !split) raw.children.push(h.text(nonEmpty(ark.prompt) ?? nonEmpty(ark.ark_name) ?? '[卡片消息]'))
+    if (!decoded.text && !split) raw.children.push(h.text(nonEmpty(ark.prompt) ?? nonEmpty(ark.ark_name) ?? '[Card]'))
     nodes.push(raw)
   }
   let content = normalize(nodes)
   if (!content.children.length) {
  // Never empty : keep the body so nothing is lost and say so in the fallback text.
     const type = numberOr(payload.message_type)
-    content = normalize(h('raw', { platform: 'qq', type: type === undefined ? 'empty' : `message_type:${type}`, data: payload }, '[空消息]'))
+    content = normalize(h('raw', { platform: 'qq', type: type === undefined ? 'empty' : `message_type:${type}`, data: payload }, '[Empty message]'))
   }
   return { content, all: decoded.all, self: decoded.self }
 }
@@ -435,7 +435,7 @@ function decodeAttachment(value: unknown): Element | undefined {
  * The quoted message of a reply.
  *
  * QQ delivers a reply as a reference index (`message_scene.ext` `ref_msg_idx`) plus the quoted message as a
- * `msg_elements` entry of `message_type: 103`; there is no fetch-by-id route for 群聊/单聊 messages, so the tree is
+ * `msg_elements` entry of `message_type: 103`; there is no fetch-by-id route for group/direct messages, so the tree is
  * built from what the event carries (text only — the quoted attachments are not re-downloadable from here).
  *
  * @param payload - event body.
@@ -446,7 +446,7 @@ function decodeQuote(payload: Dict): InboundMessage['quote'] | undefined {
   const scene = isDict(payload.message_scene) ? parseSceneExt(payload.message_scene.ext) : {}
   const sceneId = nonEmpty(scene.ref_msg_idx)
   const marked = elements.find(item => numberOr(item.message_type) === 103)
- // A `message_type: 103` element is the quoted message. A quoted 聊天记录 arrives as its rendered text without that
+ // A `message_type: 103` element is the quoted message. A quoted chat history arrives as its rendered text without that
  // marker, so the referenced element is the first one whenever `ref_msg_idx` points at the event body itself.
   const quoted = marked ?? (sceneId ? elements[0] : undefined)
   const id = sceneId ?? nonEmpty(marked?.msg_idx)
@@ -471,8 +471,8 @@ function decodeQuote(payload: Dict): InboundMessage['quote'] | undefined {
 }
 
 /**
- * Tell a quoted merged-forward bundle apart from a single quoted reply chain (`=== 消息 1 ===` + `[消息类型] 引用消息`).
- * Unwraps a lone wrapper entry whose only payload is a nested forward (`[群聊的聊天记录]` + `[关联消息]`).
+ * Tell a quoted merged-forward bundle apart from a single quoted reply chain (`=== Message 1 ===` + `[Message type] Quote`).
+ * Unwraps a lone wrapper entry whose only payload is a nested forward (`[Chat history]` + `[Related messages]`).
  */
 function quotedForwardBundle(parsed: ParsedForward): ParsedForward | undefined {
   if (parsed.title !== undefined || parsed.entries.length > 1) return parsed
@@ -540,7 +540,7 @@ async function interactionSessions(bot: QQBot, frame: GatewayDispatch, now: numb
 
 /**
  * The chat a click happened in. `chat_type` and `scene` describe the same thing; the platform documents
- * `0`/`guild` (频道) as a third product that v1 does not serve.
+ * `0`/`guild` (channel) as a third product that v1 does not serve.
  */
 function interactionChat(payload: Dict): ChatRef | undefined {
   const chatType = numberOr(payload.chat_type)
@@ -558,7 +558,7 @@ function interactionChat(payload: Dict): ChatRef | undefined {
   return
 }
 
-/** The clicking user: `group_member_openid` in groups, `user_openid` in C2C, `resolved.user_id` in 频道. */
+/** The clicking user: `group_member_openid` in groups, `user_openid` in C2C, `resolved.user_id` in channel. */
 function interactionUser(payload: Dict, resolved: Dict): UserRef {
   const id = nonEmpty(payload.group_member_openid)
     ?? nonEmpty(payload.user_openid)

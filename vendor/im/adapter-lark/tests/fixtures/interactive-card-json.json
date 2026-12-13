@@ -20,7 +20,7 @@
       "chat_type": "group",
       "message_type": "interactive",
       "create_time": "1700000026000",
-      "content": "{\"schema\":\"2.0\",\"header\":{\"title\":{\"tag\":\"plain_text\",\"content\":\"发布提醒\"},\"template\":\"blue\"},\"body\":{\"elements\":[{\"tag\":\"markdown\",\"content\":\"**v1.2.0** 已上线\"},{\"tag\":\"button\",\"text\":{\"tag\":\"plain_text\",\"content\":\"打开链接\"},\"behaviors\":[{\"type\":\"open_url\",\"default_url\":\"https://example.com/release\"}]}]}}"
+      "content": "{\"schema\":\"2.0\",\"header\":{\"title\":{\"tag\":\"plain_text\",\"content\":\"Release reminder\"},\"template\":\"blue\"},\"body\":{\"elements\":[{\"tag\":\"markdown\",\"content\":\"**v1.2.0** is live\"},{\"tag\":\"button\",\"text\":{\"tag\":\"plain_text\",\"content\":\"Open link\"},\"behaviors\":[{\"type\":\"open_url\",\"default_url\":\"https://example.com/release\"}]}]}}"
     }
   }
 }

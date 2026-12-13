@@ -30,16 +30,16 @@ describe('extractTextContent', () => {
         { type: 'tool-call', id: brandString<ToolCallId>('call'), name: 'tool', arguments: '{}' },
         { type: 'text', text: '' },
         { type: 'tool-removal', toolName: 'removed' },
-        { type: 'text', text: 'β \r\n' },
+        { type: 'text', text: 'beta \r\n' },
       ],
     })
-    expect(extractTextContent(message.content)).toBe(' \talpha\nβ \r\n')
-    expect(extractTextContent(message.content, undefined)).toBe(' \talpha\nβ \r\n')
-    expect(extractTextContent(message.content, {})).toBe(' \talpha\nβ \r\n')
-    expect(extractTextContent(message.content, { separator: '' })).toBe(' \talpha\nβ \r\n')
-    expect(extractTextContent(message.content, { separator: '\n' })).toBe(' \talpha\n\n\nβ \r\n')
-    expect(extractTextContent(message.content, { separator: ' ' })).toBe(' \talpha\n  β \r\n')
-    expect(extractTextContent(message.content, { separator: '::' })).toBe(' \talpha\n::::β \r\n')
+    expect(extractTextContent(message.content)).toBe(' \talpha\nbeta \r\n')
+    expect(extractTextContent(message.content, undefined)).toBe(' \talpha\nbeta \r\n')
+    expect(extractTextContent(message.content, {})).toBe(' \talpha\nbeta \r\n')
+    expect(extractTextContent(message.content, { separator: '' })).toBe(' \talpha\nbeta \r\n')
+    expect(extractTextContent(message.content, { separator: '\n' })).toBe(' \talpha\n\n\nbeta \r\n')
+    expect(extractTextContent(message.content, { separator: ' ' })).toBe(' \talpha\n  beta \r\n')
+    expect(extractTextContent(message.content, { separator:'::' })).toBe(' \talpha\n::::beta \r\n')
     expect(Object.isFrozen(message.content)).toBe(true)
     expect(message.content[0]).toEqual({ type: 'text', text: ' \talpha\n' })
   })
@@ -60,10 +60,10 @@ describe('extractTextContent', () => {
       { type: 'text', text: '' },
       { type: 'reasoning', text: 'ignored' },
       { type: 'text', text: ' \n' },
-      { type: 'text', text: 'β  γ \r\n' },
+      { type: 'text', text: 'beta  gamma \r\n' },
     ]
-    expect(extractTextContent(content, { separator: '\n\n', trim: true })).toBe('alpha\n\nβ  γ')
-    expect(extractTextContent(content, { trim: true })).toBe('alphaβ  γ')
+    expect(extractTextContent(content, { separator: '\n\n', trim: true })).toBe('alpha\n\nbeta  gamma')
+    expect(extractTextContent(content, { trim: true })).toBe('alphabeta  gamma')
     expect(extractTextContent([{ type: 'text', text: ' ' }], { separator: '\n\n', trim: true })).toBe('')
   })
 })

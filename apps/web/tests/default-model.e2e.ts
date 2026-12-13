@@ -94,7 +94,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
   })
 
   it('exposes inline model labels with exact routes throughout the composer picker', async () => {
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Choose models/ })
     const label = '[data-provider-id][data-model-id]'
     const readLabels = (surface: Locator) => surface.locator(label).evaluateAll(nodes => nodes.map(node => ({
       provider: node.getAttribute('data-provider-id'), model: node.getAttribute('data-model-id'),
@@ -108,7 +108,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     await expect.poll(() => readLabels(trigger)).toEqual([current])
     try {
       await trigger.click()
-      const cell = page.getByRole('menuitem', { name: /^模型/ })
+      const cell = page.getByRole('menuitem', { name: /^Models/ })
       expect(await readLabels(cell)).toEqual([current])
       await cell.click()
       const menu = page.getByRole('menu', { name: 'Models', exact: true })
@@ -125,11 +125,11 @@ describe('web e2e: the composer model switch is the default for later sessions',
 
   it.each(['root', 'model'])('reanchors the %s menu when a label grows and shrinks without a window resize', async (pane) => {
     const viewport = page.viewportSize()!
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Choose models/ })
     try {
       await page.setViewportSize({ width: 390, height: 844 })
       await trigger.click()
-      if (pane === 'model') await page.getByRole('menuitem', { name: /^模型/ }).click()
+      if (pane === 'model') await page.getByRole('menuitem', { name: /^Models/ }).click()
       const surface = page.getByRole(pane === 'model' ? 'group' : 'menu', { name: 'Model and reasoning effort', exact: true })
       const label = surface.locator('[data-provider-id="origin-gateway"][data-model-id="origin-large"]')
       await label.waitFor()
@@ -167,11 +167,11 @@ describe('web e2e: the composer model switch is the default for later sessions',
     const composer = page.locator('[data-composer-input]').first()
     await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
     const commandMenuBounds = await page.locator('[data-trigger-menu]').boundingBox()
-    await page.getByRole('option', { name: /^模型/ }).click()
+    await page.getByRole('option', { name: /^Models/ }).click()
     const search = page.getByRole('textbox', { name: 'Filter options', exact: true })
     await search.waitFor()
     try {
-      const popupBounds = await page.locator('[aria-label="/model 选项"]').boundingBox()
+      const popupBounds = await page.locator('[aria-label="/model Options"]').boundingBox()
       expect(popupBounds).not.toBeNull()
       expect(commandMenuBounds).not.toBeNull()
       expect(popupBounds!.width).toBeCloseTo(commandMenuBounds!.width)
@@ -181,7 +181,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.getByRole('option', { name: 'Acme Large', exact: true }).hover()
       await compareOrRefreshGolden(
         fileURLToPath(new URL('./expected/default-model/command-picker.expected.md', import.meta.url)),
-        await captureStableAria(page, '[aria-label="/model 选项"]', scaffold.workspaceCwd),
+        await captureStableAria(page, '[aria-label="/model Options"]', scaffold.workspaceCwd),
         webSnapshotMode(),
       )
       await search.fill('no-model-matches')
@@ -226,7 +226,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await composer.waitFor()
       expect(await composer.evaluate(element => getComputedStyle(element).fontSize)).toBe(automatic ? '14px' : '16px')
       await composer.fill('/model')
-      await devicePage.getByRole('option', { name: /^模型/ }).click()
+      await devicePage.getByRole('option', { name: /^Models/ }).click()
       const search = devicePage.getByRole('textbox', { name: 'Filter options', exact: true })
       await search.waitFor()
       await devicePage.getByRole('option', { name: /Origin Large/ }).waitFor()
@@ -260,7 +260,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       const consoleWatch = watchConsole(devicePage)
       await devicePage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await devicePage.getByRole('textbox', { name: 'Choose workspace' }).click()
-      const trigger = devicePage.getByRole('button', { name: /^选择模型/ })
+      const trigger = devicePage.getByRole('button', { name: /^Choose models/ })
       const observations: string[] = []
       const observeFocus = async (action: string): Promise<void> => {
         const focused = await devicePage.evaluate(() => {
@@ -285,7 +285,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await expect.poll(() => search.evaluate(element => document.activeElement === element)).toBe(true)
       await observeFocus('Navigate models')
       await devicePage.keyboard.press('Escape')
-      const modelCell = devicePage.getByRole('menuitem', { name: /^模型/ })
+      const modelCell = devicePage.getByRole('menuitem', { name: /^Models/ })
       await expect.poll(() => modelCell.evaluate(element => document.activeElement === element)).toBe(true)
       await observeFocus('Return to root')
       await devicePage.keyboard.press('Escape')
@@ -326,8 +326,8 @@ describe('web e2e: the composer model switch is the default for later sessions',
       return stuck
     }
     try {
-      await page.getByRole('button', { name: /^选择模型/ }).click()
-      await page.getByRole('menuitem', { name: /^模型/ }).click()
+      await page.getByRole('button', { name: /^Choose models/ }).click()
+      await page.getByRole('menuitem', { name: /^Models/ }).click()
       const menu = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
       const menuSearch = page.getByRole('searchbox', { name: 'Search models…' })
       const order = await readGroups(menu, 'menuitemradio')
@@ -337,8 +337,8 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await menuSearch.press('Escape')
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
-      await page.getByRole('option', { name: /^模型/ }).click()
-      const popup = page.locator('[aria-label="/model 选项"]')
+      await page.getByRole('option', { name: /^Models/ }).click()
+      const popup = page.locator('[aria-label="/model Options"]')
       await popup.getByRole('option').first().waitFor()
       expect(await readGroups(popup, 'option')).toEqual(order)
       expect(await checkSticky(popup, popup.getByRole('listbox'))).toEqual(sticky)
@@ -354,7 +354,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
   })
 
   it('hides search only in the button menu when four models remain', async () => {
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Choose models/ })
     const search = page.getByRole('searchbox', { name: 'Search models…' })
     const setModels = (expanded: boolean) => scaffold.ctx.settings.update('llm-pi-ai', {
       providers: { [ROUTE]: {
@@ -366,7 +366,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     try {
       await setModels(false)
       await trigger.click()
-      await page.getByRole('menuitem', { name: /模型/ }).click()
+      await page.getByRole('menuitem', { name: /Models/ }).click()
       await expect.poll(() => page.getByRole('menuitemradio').count()).toBe(4)
       expect(await search.count()).toBe(0)
       const current = page.getByRole('menuitemradio', { name: 'Origin Large', exact: true })
@@ -379,7 +379,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await expect.poll(() => trigger.evaluate(node => node === node.ownerDocument.activeElement)).toBe(true)
       expect(await trigger.evaluate(node => getComputedStyle(node).boxShadow)).toBe('none')
       await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
-      await page.getByRole('option', { name: /^模型/ }).click()
+      await page.getByRole('option', { name: /^Models/ }).click()
       const commandSearch = page.getByRole('textbox', { name: 'Filter options', exact: true })
       await commandSearch.waitFor()
       expect(await commandSearch.getAttribute('placeholder')).toBe('Search models…')
@@ -391,7 +391,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await page.keyboard.press('Escape')
       await setModels(true)
       await trigger.click()
-      await page.getByRole('menuitem', { name: /模型/ }).click()
+      await page.getByRole('menuitem', { name: /Models/ }).click()
       await expect.poll(() => page.getByRole('menuitemradio').count()).toBe(5)
       await search.waitFor()
       await search.press('Escape')
@@ -407,12 +407,12 @@ describe('web e2e: the composer model switch is the default for later sessions',
       theme: document.body.getAttribute('data-ds-dark-theme'),
     }))
     const surface = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Choose models/ })
     const search = page.getByRole('searchbox', { name: 'Search models…' })
     try {
       await page.setViewportSize({ width: 1680, height: 220 })
       await trigger.click()
-      await page.getByRole('menuitem', { name: /模型/ }).click()
+      await page.getByRole('menuitem', { name: /Models/ }).click()
       const scroller = page.getByRole('menu', { name: 'Models', exact: true })
       const headings = surface.locator('section[role="group"] > div')
       const readPinned = () => headings.evaluateAll(nodes => nodes.map(node => node.hasAttribute('data-stuck')))
@@ -460,7 +460,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
       await search.press('Escape')
       await page.keyboard.press('Escape')
       await trigger.click()
-      await page.getByRole('menuitem', { name: /模型/ }).click()
+      await page.getByRole('menuitem', { name: /Models/ }).click()
       expect(await search.inputValue()).toBe('')
       await resetScroll()
     } finally {
@@ -486,14 +486,14 @@ describe('web e2e: the composer model switch is the default for later sessions',
       reason: 'initial',
     })
 
-    const trigger = page.getByRole('button', { name: /^选择模型/ })
+    const trigger = page.getByRole('button', { name: /^Choose models/ })
     await trigger.waitFor({ timeout: 15_000 })
     expect(await trigger.evaluate(element => getComputedStyle(element).fontWeight)).toBe('400')
     await trigger.click()
     const modelMenuBounds = await page.getByRole('menu', { name: 'Model and reasoning effort', exact: true }).boundingBox()
     const composerBounds = await page.locator('[data-composer-card]').first().boundingBox()
     expect(modelMenuBounds!.width).toBeLessThan(composerBounds!.width)
-    const modelCell = page.getByRole('menuitem', { name: /模型/ })
+    const modelCell = page.getByRole('menuitem', { name: /Models/ })
     await trigger.press('ArrowDown')
     expect(await modelCell.evaluate(element => element.matches(':focus-visible'))).toBe(true)
     expect(await modelCell.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none')
@@ -590,7 +590,7 @@ describe('web e2e: the composer model switch is the default for later sessions',
     expect(await page.getByRole('group', { name: 'Origin Gateway', exact: true }).count()).toBe(0)
     await compareOrRefreshGolden(
       fileURLToPath(new URL('./expected/default-model/search.expected.md', import.meta.url)),
-      await captureStableAria(page, '[role="group"][aria-label="模型与推理等级"]', scaffold.workspaceCwd),
+      await captureStableAria(page, '[role="group"][aria-label="Model and reasoning effort"]', scaffold.workspaceCwd),
       webSnapshotMode(),
     )
     const entered = Promise.withResolvers<undefined>()

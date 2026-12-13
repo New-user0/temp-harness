@@ -7,11 +7,6 @@ const messages = {
     close: 'Close', helpLabel: 'Viewer help',
     help: 'Scroll or pinch to zoom · Drag or use arrow keys to pan · Esc to close',
   },
-  zh: {
-    zoomIn: '放大', zoomOut: '缩小', fit: '适应窗口', original: '原始尺寸（100%），当前{scale}',
-    close: '关闭', helpLabel: '查看器帮助',
-    help: '滚轮或双指缩放 · 拖动或方向键平移 · Esc 关闭',
-  },
 } satisfies Record<string, Record<string, string>>
 
 const icons = {
@@ -70,9 +65,9 @@ export class MediaViewer {
 
   /**
    * @param doc Browser document containing the viewer's triggers.
-   * @param language Current VitePress language, read when opening the modal.
+   * @param _language - Legacy caller argument. Current VitePress language, read when opening the modal.
    */
-  constructor(private readonly doc: Document, private readonly language: () => string) {}
+  constructor(private readonly doc: Document, _language: () => string) {}
 
   /** Close the active modal and release its observers, listeners, and scroll lock. */
   close(): void {
@@ -89,7 +84,7 @@ export class MediaViewer {
   open(content: MediaContent, trigger: HTMLElement, onClose: () => void): () => void {
     this.close()
     const doc = this.doc
-    const copy = this.language().startsWith('zh') ? messages.zh : messages.en
+    const copy = messages.en
     const dialog = doc.createElement('dialog')
     dialog.className = 'orbit-media-viewer'
     dialog.setAttribute('aria-labelledby', 'orbit-media-title')

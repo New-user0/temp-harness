@@ -78,9 +78,8 @@ describe('plugin locale display metadata', () => {
     expect(readPluginMeta('localized', parentURL)).toBeUndefined()
   })
 
-  it('reads English fields and ignores other locale content', () => {
+  it('reads English fields', () => {
     dictionary('en', { meta: { title: 'Team', description: 'Work together', ignored: false }, other: { nested: [1] } })
-    dictionary('zh', { meta: { title: '团队' } })
     dictionary('pt-BR', { meta: { description: 'Trabalhar juntos' } })
     file(join(dir, 'locale', 'ignored.txt'), 'not JSON')
     expect(readPluginMeta('localized', parentURL)).toEqual({
@@ -93,15 +92,6 @@ describe('plugin locale display metadata', () => {
     dictionary('en', { meta: { title: '%title%', description: 'Plugin %name%' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: { en: '%title%' }, description: { en: 'Plugin %name%' },
-    })
-  })
-
-  it('ignores translated titles when only the English description exists', () => {
-    dictionary('en', { meta: { description: 'About it' } })
-    expect(readPluginMeta('localized', parentURL)).toEqual({ description: { en: 'About it' } })
-    dictionary('zh', { meta: { title: '标题' } })
-    expect(readPluginMeta('localized', parentURL)).toEqual({
-      description: { en: 'About it' },
     })
   })
 
@@ -125,23 +115,19 @@ describe('plugin locale display metadata', () => {
   it('falls back per field without replacing available English text', () => {
     manifest({ './locale/*.json': './locale/*.json', './package.json': './package.json' }, { description: 'Package introduction' })
     dictionary('en', { meta: { title: 'English title' } })
-    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: { en: 'English title' }, description: 'Package introduction',
     })
     dictionary('en', { meta: { description: 'English introduction' } })
-    dictionary('zh', { meta: { title: '中文标题' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: 'localized', description: { en: 'English introduction' },
     })
     dictionary('en', {})
-    dictionary('zh', {})
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: 'localized', description: 'Package introduction' })
   })
 
   it('omits absent English descriptions', () => {
     dictionary('en', { meta: { title: 'Plugin' } })
-    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: { en: 'Plugin' },
     })
@@ -389,7 +375,6 @@ describe('plugin locale display metadata', () => {
     file(join(dir, 'lib', 'review.js'), 'throw new Error("must not execute review")\n')
     dictionary('en', { meta: { title: 'Whole package' } })
     dictionary('en', { meta: { title: 'Search' } }, join(dir, 'resources', 'search'))
-    dictionary('zh', { meta: { title: '搜索' } }, join(dir, 'resources', 'search'))
     dictionary('en', { meta: { title: 'Review' } }, join(dir, 'resources', 'review'))
     expect(readPluginMeta('localized/search', parentURL)).toEqual({ title: { en: 'Search' } })
     expect(readPluginMeta('localized/review', parentURL)).toEqual({ title: { en: 'Review' } })
@@ -418,7 +403,6 @@ describe('plugin locale display metadata', () => {
   it('does not read unexported language files directly from the resolved English directory', () => {
     manifest({ './locale/en.json': './locale/en.json' })
     dictionary('en', { meta: { title: 'English' } })
-    dictionary('zh', { meta: { title: '中文' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: { en: 'English' } })
   })
 
@@ -450,7 +434,7 @@ describe('plugin locale display metadata', () => {
 
   it('ignores unrelated malformed files and rejects invalid English JSON', () => {
     dictionary('en', { meta: { title: 'English' } })
-    file(join(dir, 'locale', 'zh.json'), '{')
+    file(join(dir, 'locale', 'other.json'), '{')
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: { en: 'English' } })
     file(join(dir, 'locale', 'en.json'), '{')
     expect(readPluginMeta('localized', parentURL)?.error).toContain('en.json')

@@ -24,9 +24,7 @@ import { SlotTestRuntime, usePinnedBrowserLanguages } from '@orbit/client-test-r
 import { apply as applyMenus, inject as injectMenus } from '@orbit/client-ui-context-menu/client'
 import { apply, inject } from '@orbit/client-ui-workspace/client'
 
-// The service reads its initial locale from the browser; these specs assert
-// the shipped Chinese copy, so they state the browser they assume.
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 afterEach(cleanup)
 beforeEach(() => { localStorage.clear() })

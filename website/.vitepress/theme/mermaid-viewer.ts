@@ -3,7 +3,6 @@ import { labelButton, type MediaViewer, viewerButton } from './media-viewer.ts'
 
 const messages = {
   en: { open: 'View diagram fullscreen', title: 'Diagram viewer' },
-  zh: { open: '全屏查看图表', title: '图表查看器' },
 }
 
 /** Theme-owned resources; source SVG replacement automatically closes the current view. */
@@ -25,12 +24,12 @@ function dimensions(svg: SVGSVGElement): { width: number; height: number } | und
 /**
  * Enhance rendered Mermaid SVGs without modifying the canonical Markdown or renderer.
  * @param doc Browser document containing VitePress content.
- * @param language Current VitePress language, read again when entries refresh.
+ * @param _language - Legacy caller argument. Current VitePress language, read again when entries refresh.
  * @param viewer Shared modal owner for images and diagrams.
  * @returns Resources owned by the mounted theme.
  */
 export function installMermaidViewer(
-  doc: Document, language: () => string, viewer: Pick<MediaViewer, 'open'>,
+  doc: Document, _language: () => string, viewer: Pick<MediaViewer, 'open'>,
 ): MermaidViewer {
   const entries = new Map<Element, { svg: SVGSVGElement; button: HTMLButtonElement }>()
   let active: SVGSVGElement | undefined
@@ -41,7 +40,7 @@ export function installMermaidViewer(
     active = undefined
   }
   const scan = (): void => {
-    const copy = language().startsWith('zh') ? messages.zh : messages.en
+    const copy = messages.en
     const containers = new Set(doc.querySelectorAll('.vp-doc .mermaid'))
     for (const [container, entry] of entries) {
       if (!containers.has(container) || container.querySelector('svg:not(.orbit-media-icon)') !== entry.svg || !entry.button.isConnected) {
@@ -65,7 +64,7 @@ export function installMermaidViewer(
         closeActive()
         const size = dimensions(svg)
         if (!size) return
-        const copy = language().startsWith('zh') ? messages.zh : messages.en
+        const copy = messages.en
         close = viewer.open({
           element: svg.cloneNode(true) as SVGSVGElement,
           ...size,

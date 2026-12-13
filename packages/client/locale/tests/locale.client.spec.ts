@@ -26,7 +26,7 @@ it('ignores stored and native preferences and language packs without writing set
 
 it('preserves user text and always resolves package descriptions in English', () => {
   const locale = new LocaleRuntime(new Context())
-  const input = 'café · 東京'
+  const input = 'caf\u00e9 · Tokyo'
   expect(locale.resolveText(input)).toBe(input)
   expect(locale.resolveText({ en: 'Account', fr: 'Ignored' })).toBe('Account')
   expect(locale.resolveText({ en: '', fr: 'Ignored' })).toBe('')
@@ -38,7 +38,7 @@ it('binds a stable function to local and shared English dictionaries', () => {
   expect(locale.bind('feature')).toBe(t)
   locale.register('common', { en })
   locale.register('feature', 'en', { greeting: 'Welcome {name} {missing}', cancel: 'Dismiss', empty: '' })
-  expect(t('greeting', { name: 'Émile' })).toBe('Welcome Émile {missing}')
+  expect(t('greeting', { name: '\u00c9mile' })).toBe('Welcome \u00c9mile {missing}')
   expect(t('cancel')).toBe('Dismiss')
   expect(t('retry')).toBe('Retry')
   expect(t('empty')).toBe('')

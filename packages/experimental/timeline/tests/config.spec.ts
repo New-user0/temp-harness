@@ -87,7 +87,6 @@ describe('fixed report limits', () => {
       expect(liveConfig(Config({ language })).language).toBe(language)
       expect(liveConfig(Config({ language })).uiLanguage).toBe('en')
     }
-    expect(liveConfig(Config({ language: 'zh-CN' })).language).toBe('zh-CN')
     expect(liveConfig(Config({ language: 'ui' })).language).toBe('ui')
     expect(liveConfig(Config({ language: 'chat' })).language).toBe('chat')
     for (const progressDecimals of [0, 1, 2, 3] as const)

@@ -25,7 +25,7 @@ it('canonicalizes Git source options and keeps them out of the clone URL', () =>
     repository: 'ssh://git@github.com/team/plugins.git', path: 'market/index.json', ref: 'release/stable',
   })
   expect(gitMarketIndexSource('https://github.com/team/plugins/', 'index.json')).toBe('git+https://github.com/team/plugins.git')
-  expect(parseGitMarketIndexSource(gitMarketIndexSource('https://github.com/team/plugins', undefined, '发布@staging')).ref).toBe('发布@staging')
+  expect(parseGitMarketIndexSource(gitMarketIndexSource('https://github.com/team/plugins', undefined, 'Release@staging')).ref).toBe('Release@staging')
   expect(parseGitMarketIndexSource(gitMarketIndexSource('https://github.com/team/plugins', undefined, 'A'.repeat(40))).ref).toBe('a'.repeat(40))
 })
 

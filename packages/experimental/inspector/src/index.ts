@@ -35,7 +35,7 @@ export type {
   CordisTreeSnapshot,
 } from './shared/cordis/snapshot.ts'
 
-/** Shared Host/Client service façade over the realm's source publisher. */
+/** Shared Host/Client service facade over the realm's source publisher. */
 export interface InspectorService {
   /**
    * Publish one JSON observation without waiting for Worker delivery.

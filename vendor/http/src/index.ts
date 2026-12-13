@@ -217,16 +217,16 @@ export class Http extends Service<Http.Intercept> {
   }
 
   static Config: z<Http.Config> = z.object({
-    timeout: z.natural().role('ms').description('等待请求的最长时间。'),
-    keepAlive: z.boolean().description('是否保持连接。'),
-    proxyAgent: z.string().description('代理服务器地址。'),
+    timeout: z.natural().role('ms').description('Maximum request duration.'),
+    keepAlive: z.boolean().description('Keep the connection open between requests.'),
+    proxyAgent: z.string().description('Proxy server address.'),
   })
 
   Config: z<Http.Config> = z.object({
-    baseUrl: z.string().description('基础 URL。'),
-    timeout: z.natural().role('ms').description('等待请求的最长时间。'),
-    keepAlive: z.boolean().description('是否保持连接。'),
-    proxyAgent: z.string().description('代理服务器地址。'),
+    baseUrl: z.string().description('Base URL.'),
+    timeout: z.natural().role('ms').description('Maximum request duration.'),
+    keepAlive: z.boolean().description('Keep the connection open between requests.'),
+    proxyAgent: z.string().description('Proxy server address.'),
   })
 
   public isError = HttpError.is

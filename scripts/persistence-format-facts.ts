@@ -1,12 +1,12 @@
+import type { PersistenceArtifact } from './persistence-artifacts.ts'
 /** Render historical format references from complete, validated in-tree schemas. */
 
 import { readFileSync } from 'node:fs'
 import { basename, join, posix } from 'node:path'
-import { renderPersistencePair, type PersistenceArtifact } from './persistence-artifacts.ts'
 import type { PersistenceFormatEntry, PersistenceFormats } from './persistence-formats.ts'
 import { renderPersistenceSchemaDefinitions, renderPersistenceSchemaIndex } from './render-persistence-schema.ts'
 
-type Language = 'en' | 'zh'
+type Language = 'en'
 
 function replaceRegion(source: string, name: string, content: string, path: string): string {
   const start = `<!-- persistence-format-${name}:start -->`
@@ -20,34 +20,32 @@ function replaceRegion(source: string, name: string, content: string, path: stri
 
 function historicalSchema(entry: PersistenceFormatEntry, language: Language): string {
   const schema = basename(entry.schemaPath)
-  const introduction = language === 'en'
-    ? `The [complete machine inventory](${schema}) contains ${entry.inventory.roots.length} roots and ${entry.inventory.types.length} reachable types. Digests include all referenced fields; source names and paths describe the selected historical tree.`
-    : `[完整机器目录](${schema})包含 ${entry.inventory.roots.length} 个根类型和 ${entry.inventory.types.length} 种可达类型。摘要包含所有引用字段；源码名称和路径描述所选的历史源码树。`
+  const introduction = `The [complete machine inventory](${schema}) contains ${entry.inventory.roots.length} roots and ${entry.inventory.types.length} reachable types. Digests include all referenced fields; source names and paths describe the selected historical tree.`
   return [
     '<a id="schema"></a>',
-    language === 'en' ? '## Complete schemas' : '## 完整 schema',
+    '## Complete schemas',
     '',
     introduction,
     '',
     renderPersistenceSchemaIndex(entry.inventory, language, [], 3),
     '<details>',
-    language === 'en' ? '<summary>Complete resolved types</summary>' : '<summary>完整解析类型</summary>',
+    '<summary>Complete resolved types</summary>',
     '',
     renderPersistenceSchemaDefinitions(entry.inventory, language, () => undefined, 3),
     '</details>',
   ].join('\n')
 }
 
-function formatIndex(formats: PersistenceFormats, language: Language): string {
+function formatIndex(formats: PersistenceFormats): string {
   const path = (target: string): string => posix.relative('docs/persistence-changes/historical-formats',
-    language === 'zh' && target.endsWith('.md') ? target.replace(/\.md$/u, '.zh.md') : target)
+    target)
   return [
-    language === 'en' ? '| Format | Source | Reference | Machine schema | Roots / types |' : '| 格式 | 来源 | 参考文档 | 机器 schema | 根类型 / 类型 |',
+    '| Format | Source | Reference | Machine schema | Roots / types |',
     '|---|---|---|---|---|',
     ...formats.entries.map((entry) => {
-      const source = entry.source === undefined ? language === 'en' ? 'Current checkout' : '当前工作树'
+      const source = entry.source === undefined ? 'Current checkout'
         : 'tag' in entry.source ? `\`${entry.source.tag}\`` : `PR #${entry.source.pullRequest}`
-      const label = entry.version === formats.currentVersion ? language === 'en' ? 'Current catalog' : '当前目录' : `V${entry.version}`
+      const label = entry.version === formats.currentVersion ? 'Current catalog' : `V${entry.version}`
       return `| ${entry.version} | ${source} | [${label}](${path(entry.document)}) | [JSON](${path(entry.schemaPath)}) | ${entry.inventory.roots.length} / ${entry.inventory.types.length} |`
     }),
   ].join('\n')
@@ -55,24 +53,24 @@ function formatIndex(formats: PersistenceFormats, language: Language): string {
 
 /**
  * Refresh bounded schema regions and the format index, preserving authored evidence.
- * @param root - repository with both document languages and factual markers.
+ * @param root - repository with the reference documents and factual markers.
  * @param formats - complete validated versions through the current writer.
- * @returns paired references and consistency records without modifying files.
+ * @returns English format references without modifying files.
  */
 export function persistenceFormatFactArtifacts(root: string, formats: PersistenceFormats): PersistenceArtifact[] {
   const artifacts: PersistenceArtifact[] = []
   for (const entry of formats.entries.filter(entry => entry.version < formats.currentVersion)) {
     const render = (language: Language): string => {
-      const path = language === 'en' ? entry.document : entry.document.replace(/\.md$/u, '.zh.md')
+      const path = entry.document
       return replaceRegion(readFileSync(join(root, path), 'utf8'), 'schema', historicalSchema(entry, language), path)
     }
-    artifacts.push(...renderPersistencePair(root, entry.document, render('en'), render('zh')))
+    artifacts.push({ path: entry.document, content: render('en') })
   }
   const index = 'docs/persistence-changes/historical-formats/README.md'
-  const renderIndex = (language: Language): string => {
-    const path = language === 'en' ? index : index.replace(/\.md$/u, '.zh.md')
-    return replaceRegion(readFileSync(join(root, path), 'utf8'), 'index', formatIndex(formats, language), path)
+  const renderIndex = (): string => {
+    const path = index
+    return replaceRegion(readFileSync(join(root, path), 'utf8'), 'index', formatIndex(formats), path)
   }
-  artifacts.push(...renderPersistencePair(root, index, renderIndex('en'), renderIndex('zh')))
+  artifacts.push({ path: index, content: renderIndex() })
   return artifacts
 }

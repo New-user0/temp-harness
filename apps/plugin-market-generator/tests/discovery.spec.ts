@@ -22,7 +22,7 @@ async function readDisplay(files: PackageFiles, manifest: Manifest, inlineBytes 
 
 describe('parseSources', () => {
   it('reads package names and repository URLs, ignoring comments, blanks, and repeats', () => {
-    expect(parseSources('# market\n\n@scope/orbit-a\ndsh-b\nhttps://github.com/o/r.git\nhttps://github.com/o/r/\ndsh-b\nhttps://gitlab.example.com/g/sub/r\n')).toEqual([
+    expect(parseSources('# market\n\n@scope/orbit-a\norbit-b\nhttps://github.com/o/r.git\nhttps://github.com/o/r/\norbit-b\nhttps://gitlab.example.com/g/sub/r\n')).toEqual([
       { kind: 'npm', line: '@scope/orbit-a', name: '@scope/orbit-a' },
       { kind: 'npm', line: 'orbit-b', name: 'orbit-b' },
       { kind: 'git', line: 'https://github.com/o/r.git', url: 'https://github.com/o/r' },
@@ -157,7 +157,7 @@ describe('PackageFiles', () => {
 
 describe('readDisplayMetadata', () => {
   it.each([
-    { keywords: ['search', '', ' search ', 'search', '搜索'] },
+    { keywords: ['search', '', ' search ', 'search', 'lookup'] },
     { keywords: [] },
   ])('preserves manifest keywords $keywords', async ({ keywords }) => {
     const result = await readDisplay(tree({}), { name: 'orbit-a', keywords })
@@ -221,59 +221,59 @@ describe('readDisplayMetadata', () => {
   it('combines locale meta with manifest fallbacks, reports unusable locale files, and reads the author', async () => {
     const files = tree({
       'locale/en.json': JSON.stringify({ meta: { title: 'Alpha' } }),
-      'locale/fr.json': JSON.stringify({ meta: {} }),
-      'locale/zh.json': JSON.stringify({ meta: { title: '甲', description: '做甲' } }),
-      'locale/FR.json': JSON.stringify({ meta: { title: 'Alpha (fr)' } }),
+      'locale/en-gb.json': JSON.stringify({ meta: {} }),
+      'locale/en-us.json': JSON.stringify({ meta: { title: 'Alpha US', description: 'Does task A' } }),
+      'locale/EN-GB.json': JSON.stringify({ meta: { title: 'Alpha UK' } }),
       'locale/Bad_Name.json': '{}',
-      'locale/de.json': '{',
-      'locale/es.json': '[]',
-      'locale/it.json': JSON.stringify({ meta: 'x' }),
-      'locale/ja.json': JSON.stringify({ meta: { title: 1 } }),
-      'locale/ko.json': JSON.stringify({}),
+      'locale/en-au.json': '{',
+      'locale/en-ca.json': '[]',
+      'locale/en-ie.json': JSON.stringify({ meta: 'x' }),
+      'locale/en-in.json': JSON.stringify({ meta: { title: 1 } }),
+      'locale/en-nz.json': JSON.stringify({}),
       'locale/readme.md': 'not a locale',
     })
     const { display, warnings } = await readDisplay(files, { name: 'orbit-a', description: 'Does A', author: { name: 'Jane', email: 'j@example.com' } })
-    expect(display).toEqual({ title: { en: 'Alpha', fr: 'Alpha (fr)', zh: '甲' }, description: { en: 'Does A', zh: '做甲' }, author: 'Jane' })
+    expect(display).toEqual({ title: { en: 'Alpha', 'en-gb': 'Alpha UK', 'en-us': 'Alpha US' }, description: { en: 'Does A', 'en-us': 'Does task A' }, author: 'Jane' })
     expect(warnings).toEqual([
       'locale file locale/Bad_Name.json ignored: its name is not a language id',
-      expect.stringMatching(/^locale file locale\/de\.json ignored: SyntaxError/u) as string,
-      'locale file locale/es.json ignored: must be a JSON object',
-      'locale file locale/fr.json ignored: duplicates locale fr',
-      'locale file locale/it.json ignored: meta must be an object',
-      'locale file locale/ja.json ignored: meta.title must be a non-empty string',
+      expect.stringMatching(/^locale file locale\/en-au\.json ignored: SyntaxError/u) as string,
+      'locale file locale/en-ca.json ignored: must be a JSON object',
+      'locale file locale/en-gb.json ignored: duplicates locale en-gb',
+      'locale file locale/en-ie.json ignored: meta must be an object',
+      'locale file locale/en-in.json ignored: meta.title must be a non-empty string',
     ])
   })
 
   it('reads no locale directory without locale/en.json and returns plain strings without translations', async () => {
-    expect((await readDisplay(tree({ 'locale/zh.json': JSON.stringify({ meta: { title: '甲' } }) }), { name: 'orbit-a', author: 'Jane <j@example.com>' })).display)
+    expect((await readDisplay(tree({ 'locale/en-us.json': JSON.stringify({ meta: { title: 'Alpha US' } }) }), { name: 'orbit-a', author: 'Jane <j@example.com>' })).display)
       .toEqual({ title: 'orbit-a', author: 'Jane' })
     expect((await readDisplay(tree({ 'locale/en.json': JSON.stringify({ meta: { description: 'English only' } }) }), { name: 'orbit-a', author: { url: 'x' } })).display)
       .toEqual({ title: 'orbit-a', description: 'English only' })
-    expect((await readDisplay(tree({ 'locale/en.json': '{}', 'locale/zh.json': JSON.stringify({ meta: { description: '只有中文' } }) }), { name: 'orbit-a' })).display)
+    expect((await readDisplay(tree({ 'locale/en.json': '{}', 'locale/en-us.json': JSON.stringify({ meta: { description: 'Regional description only' } }) }), { name: 'orbit-a' })).display)
       .toEqual({ title: 'orbit-a' })
   })
 
   it('resolves locale files and the icon through the exports map', async () => {
     const files = tree({
       'dist/locale/en.json': JSON.stringify({ meta: { title: 'Alpha' } }),
-      'dist/locale/zh.json': JSON.stringify({ meta: { title: '甲' } }),
-      'dist/locale/fr.json': JSON.stringify({ meta: { title: 'Alpha (fr)' } }),
-      'other/fr.json': JSON.stringify({ meta: { title: 'elsewhere' } }),
+      'dist/locale/en-us.json': JSON.stringify({ meta: { title: 'Alpha US' } }),
+      'dist/locale/en-gb.json': JSON.stringify({ meta: { title: 'Alpha UK' } }),
+      'other/en-gb.json': JSON.stringify({ meta: { title: 'elsewhere' } }),
       'locale/en.json': JSON.stringify({ meta: { title: 'not exported' } }),
       'art/icon.svg': '<svg/>',
       'icon.svg': '<svg>unexported</svg>',
     })
     const { display, warnings } = await readDisplay(files, {
       name: 'orbit-a',
-      exports: { './locale/fr.json': './other/fr.json', './locale/*': './dist/locale/*', './icon': { types: './icon.d.ts', default: './art/icon.svg' } },
+      exports: { './locale/en-gb.json': './other/en-gb.json', './locale/*': './dist/locale/*', './icon': { types: './icon.d.ts', default: './art/icon.svg' } },
     })
-    expect(display).toEqual({ title: { en: 'Alpha', zh: '甲' }, icon: 'data:image/svg+xml;base64,PHN2Zy8+' })
-    expect(warnings).toEqual(['locale file dist/locale/fr.json ignored: ./locale/fr.json does not resolve into dist/locale'])
+    expect(display).toEqual({ title: { en: 'Alpha', 'en-us': 'Alpha US' }, icon: 'data:image/svg+xml;base64,PHN2Zy8+' })
+    expect(warnings).toEqual(['locale file dist/locale/en-gb.json ignored: ./locale/en-gb.json does not resolve into dist/locale'])
     expect((await readDisplay(files, { name: 'orbit-a', exports: { '.': './index.js' } })).display).toEqual({ title: 'orbit-a' })
-    const flat = tree({ 'en.json': JSON.stringify({ meta: { title: 'Alpha' } }), 'zh.json': JSON.stringify({ meta: { title: '甲' } }), 'package.json': '{}' })
-    expect((await readDisplay(flat, { exports: { './locale/*': './*' } })).display).toEqual({ title: { en: 'Alpha', zh: '甲' } })
+    const flat = tree({ 'en.json': JSON.stringify({ meta: { title: 'Alpha' } }), 'en-us.json': JSON.stringify({ meta: { title: 'Alpha US' } }), 'package.json': '{}' })
+    expect((await readDisplay(flat, { exports: { './locale/*': './*' } })).display).toEqual({ title: { en: 'Alpha', 'en-us': 'Alpha US' } })
     expect((await readDisplay(flat, {})).display).toEqual({})
-    expect((await readDisplay(files, { name: 'orbit-a', exports: { './locale/en.json': './../outside.json' } })).display).toEqual({ title: 'orbit-a' })
+    expect((await readDisplay(files, { name: 'orbit-a', exports: { './locale/en.json': './../outsien-au.json' } })).display).toEqual({ title: 'orbit-a' })
   })
 
   it('inlines small icons, returns larger ones as files, and prefers the manifest icon', async () => {

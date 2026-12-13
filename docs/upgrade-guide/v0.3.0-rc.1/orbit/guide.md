@@ -5,8 +5,6 @@ description: Orbit uses new package names, an isolated application directory, an
 
 # Set up Orbit
 
-English | [中文](guide.zh.md)
-
 ## Change
 
 Orbit uses the `orbit-harness` executable, the `@orbit` package scope, and the `orbit_harness` Python module. The high-level TypeScript and Python client is `Orbit`. Orbit stores its data in `~/.orbit-harness` and recognizes session files named `orbit-session.v4.jsonl`. Existing installations and their sessions remain separate. Orbit has no preselected model or bundled account login.

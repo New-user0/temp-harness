@@ -41,7 +41,7 @@ it('reports a failed install whose pnpm printed nothing with its command line, o
       await failure.getByRole('button', { name: 'Show install details', exact: true }).click()
       await failure.getByText('pnpm add silent-package', { exact: true }).waitFor()
       await failure.getByText(/Command failed with exit code 1:/).waitFor()
-      expect(await failure.getByText(/^完整日志：.*pnpm\.log$/).count()).toBe(1)
+      expect(await failure.getByText(/^Full log: .*pnpm\.log$/).count()).toBe(1)
       expect(await readFile(join(profile, 'package.json'), 'utf8')).not.toContain('silent-package')
       const snapshot = (await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd))
         .split(process.execPath).join('{{node}}')

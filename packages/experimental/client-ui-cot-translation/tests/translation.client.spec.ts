@@ -4,7 +4,7 @@ import { ReasoningTranslation, reasoningFragments, type TranslateText, type Tran
 
 function fixture(maxTextChars = 4000) {
   const states: TranslationState[] = []
-  const translate = vi.fn<TranslateText>(async ({ text }) => `译:${text}`)
+  const translate = vi.fn<TranslateText>(async ({ text }) => `Translated:${text}`)
   const controller = new ReasoningTranslation({ provider: 'google', targetLanguage: 'zh' }, maxTextChars, translate,
     (state) => { states.push(state) })
   return { controller, translate, states }
@@ -43,7 +43,7 @@ describe('reasoning translation', () => {
     const b = fixture(4)
     try {
       b.controller.update('abcdefghij', true)
-      await vi.waitFor(() => { expect(b.states.at(-1)).toEqual({ text: '译:abcd译:efghij', pending: false, failed: false }) })
+      await vi.waitFor(() => { expect(b.states.at(-1)).toEqual({ text: 'Translated:abcdTranslated:efghij', pending: false, failed: false }) })
       expect(b.translate.mock.calls.map(([request]) => request.text)).toEqual(['abcd', 'efgh'])
       b.controller.update('abcdefghij', false)
       await vi.waitFor(() => { expect(b.translate).toHaveBeenCalledTimes(3) })
@@ -59,12 +59,12 @@ describe('reasoning translation', () => {
       b.controller.update('First\n\nTail', true)
       b.controller.update('First\n\nTail continues', true)
       expect(b.translate).toHaveBeenCalledTimes(1)
-      pending.resolve('第一段')
-      await vi.waitFor(() => { expect(b.states.at(-1)?.text).toBe('第一段\n\nTail continues') })
+      pending.resolve('First translation')
+      await vi.waitFor(() => { expect(b.states.at(-1)?.text).toBe('First translation\n\nTail continues') })
       b.controller.update('First\n\nFirst\n\nTail continues', true)
       expect(b.translate).toHaveBeenCalledTimes(1)
-      expect(b.states.at(-1)?.text).toBe('第一段\n\n第一段\n\nTail continues')
-    } finally { pending.resolve('第一段'); b.controller.dispose() }
+      expect(b.states.at(-1)?.text).toBe('First translation\n\nFirst translation\n\nTail continues')
+    } finally { pending.resolve('First translation'); b.controller.dispose() }
   })
 
   it('keeps a repeated unfinished tail original until the paragraph completes', async () => {
@@ -72,12 +72,12 @@ describe('reasoning translation', () => {
     try {
       b.controller.update('First\n\nFirst', true)
       await vi.waitFor(() => { expect(b.states.at(-1)?.pending).toBe(false) })
-      expect(b.states.at(-1)?.text).toBe('译:First\n\nFirst')
+      expect(b.states.at(-1)?.text).toBe('Translated:First\n\nFirst')
       b.controller.update('First\n\nFirst words', true)
-      expect(b.states.at(-1)?.text).toBe('译:First\n\nFirst words')
+      expect(b.states.at(-1)?.text).toBe('Translated:First\n\nFirst words')
       expect(b.translate.mock.calls.map(([request]) => request.text)).toEqual(['First'])
       b.controller.update('First\n\nFirst words', false)
-      await vi.waitFor(() => { expect(b.states.at(-1)?.text).toBe('译:First\n\n译:First words') })
+      await vi.waitFor(() => { expect(b.states.at(-1)?.text).toBe('Translated:First\n\nTranslated:First words') })
       expect(b.translate.mock.calls.map(([request]) => request.text)).toEqual(['First', 'First words'])
     } finally { b.controller.dispose() }
   })
@@ -92,7 +92,7 @@ describe('reasoning translation', () => {
       expect(b.translate).toHaveBeenCalledTimes(1)
       expect(JSON.stringify(b.states)).not.toContain('sensitive')
       b.controller.retry()
-      await vi.waitFor(() => { expect(b.states.at(-1)).toEqual({ text: '译:First\n\n译:Second', failed: false, pending: false }) })
+      await vi.waitFor(() => { expect(b.states.at(-1)).toEqual({ text: 'Translated:First\n\nTranslated:Second', failed: false, pending: false }) })
       expect(b.translate).toHaveBeenCalledTimes(3)
     } finally { b.controller.dispose() }
   })

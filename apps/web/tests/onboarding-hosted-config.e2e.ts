@@ -38,7 +38,6 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
   beforeAll(async () => {
     scaffold = await launchWebScaffold({ hostedMissingCredential: true, welcomeNoticePending: true })
     browser = await chromium.launch()
-    // The scenario asserts the shipped Chinese copy, so the browser asks for it.
     page = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale: ZH_BROWSER_LOCALE })
     tripwire = watchConsole(page)
     page.on('console', message => browserConsole.push(message.text()))
@@ -53,14 +52,14 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
 
   it('stores a key write-only and observes configured state without restarting', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-onboarding-hosted-config'))
-    const welcome = page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.zh.title })
+    const welcome = page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title })
     await welcome.waitFor({ timeout: 15_000 })
     expect(await page.locator('#root').evaluate(root => (root as HTMLElement).inert)).toBe(true)
-    for (const paragraph of WELCOME_NOTICE_COPY.zh.body.split('\n\n')) {
+    for (const paragraph of WELCOME_NOTICE_COPY.en.body.split('\n\n')) {
       expect(await welcome.getByText(paragraph, { exact: true }).count()).toBe(1)
     }
     expect(await welcome.getByRole('button').allTextContents()).toEqual([
-      WELCOME_NOTICE_COPY.zh.continueLabel,
+      WELCOME_NOTICE_COPY.en.continueLabel,
     ])
     const welcomeAria = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(WELCOME_EXPECTED, welcomeAria, MODE)
@@ -72,7 +71,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     acknowledgeReloadConnectionLoss(tripwire, firstReloadWarnings)
     await welcome.waitFor({ timeout: 15_000 })
 
-    await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.zh.continueLabel }).click()
+    await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.en.continueLabel }).click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
 
     const signIn = page.getByRole('dialog', { name: 'Get started', exact: true })
@@ -116,7 +115,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await page.reload({ waitUntil: 'load' })
     acknowledgeReloadConnectionLoss(tripwire, secondReloadWarnings)
     await page.waitForSelector('[class*="frame"]', { timeout: 15_000 })
-    expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.zh.title }).count()).toBe(0)
+    expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title }).count()).toBe(0)
     expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
 
     // An old acknowledgement means materially revised copy: welcome returns,
@@ -128,7 +127,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await page.reload({ waitUntil: 'load' })
     acknowledgeReloadConnectionLoss(tripwire, thirdReloadWarnings)
     await welcome.waitFor({ timeout: 15_000 })
-    await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.zh.continueLabel }).click()
+    await welcome.getByRole('button', { name: WELCOME_NOTICE_COPY.en.continueLabel }).click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
     expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
 
@@ -157,9 +156,9 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
       ;(window as unknown as { __takeoverSightings: string[] }).__takeoverSightings = sightings
       setInterval(() => {
         if (document.querySelector(
-          '[role="dialog"][aria-label="预览版说明"], '
-          + '[role="dialog"][aria-label="开始使用"], '
-          + '[role="dialog"][aria-label="添加一个 API Key 开始使用"]',
+          '[role="dialog"][aria-label="Welcome to Orbit"], '
+          + '[role="dialog"][aria-label="Get started"], '
+          + '[role="dialog"][aria-label="Add an API key to get started"]',
         ) !== null) {
           sightings.push('chrome')
         }
@@ -196,7 +195,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     acknowledgeReloadConnectionLoss(tripwire, warningsBefore)
     expect(await page.evaluate(() =>
       (window as unknown as { __takeoverSightings: string[] }).__takeoverSightings)).toEqual([])
-    expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.zh.title }).count()).toBe(0)
+    expect(await page.getByRole('dialog', { name: WELCOME_NOTICE_COPY.en.title }).count()).toBe(0)
     expect(await page.getByRole('dialog', { name: 'Add an API key to get started' }).count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
@@ -217,8 +216,8 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await rows.nth(0).getByText('hosted-flash', { exact: true }).waitFor({ timeout: 10_000 })
     await rows.nth(0).getByText('Hosted-V4.1-Flash', { exact: true }).waitFor({ timeout: 10_000 })
     await rows.nth(1).getByText('hosted-v4-pro', { exact: true }).waitFor({ timeout: 10_000 })
-    expect(await settings.getByRole('textbox', { name: /^(模型 ID|显示名称) / }).count()).toBe(0)
-    expect(await settings.getByRole('button', { name: /删除模型/ }).count()).toBe(2)
+    expect(await settings.getByRole('textbox', { name: /^(Model ID|Display name) / }).count()).toBe(0)
+    expect(await settings.getByRole('button', { name: /Delete model/ }).count()).toBe(2)
     await settings.getByRole('button', { name: 'Model options 1' }).click()
     expect(await settings.getByLabel('Model ID 1').inputValue()).toBe('hosted-flash')
     expect(await settings.getByLabel('Display name 1').inputValue()).toBe('Hosted-V4.1-Flash')
@@ -231,7 +230,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await settings.getByRole('button', { name: 'Save', exact: true }).click()
     await settings.getByLabel('Model ID 1').waitFor({ state: 'detached', timeout: 15_000 })
     // The save notice settles the directory refresh before Edit clears it for the next draft.
-    await settings.getByText('已保存 Hosted API (hosted-official)。', { exact: true }).waitFor({ timeout: 15_000 })
+    await settings.getByText('Saved Hosted API (hosted-official).', { exact: true }).waitFor({ timeout: 15_000 })
     const savedDefaults = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(savedDefaults).toContain('id: hosted-flash')
     expect(savedDefaults).toContain('inputModalities:')
@@ -245,7 +244,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     })
     await hosted.locator('xpath=ancestor::li').getByRole('button', { name: 'Edit' }).click()
     for (let index = 0; index < 2; index++) {
-      await settings.getByRole('button', { name: /删除模型/ }).first().click()
+      await settings.getByRole('button', { name: /Delete model/ }).first().click()
     }
     await settings.getByRole('button', { name: 'Add model', exact: true }).click()
     const model = settings.locator('[data-row-key]')
@@ -254,7 +253,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await model.getByLabel('Display name 1').fill('Private Preview')
     expect(await settings.getByRole('button', { name: 'Model options 1' }).getAttribute('aria-expanded')).toBe('true')
     await model.getByLabel('Context window 1').fill('131072')
-    await model.getByLabel('最大输出 token 数 1').fill('64K')
+    await model.getByLabel('Max output tokens 1').fill('64K')
     expect(await settings.getByRole('group', { name: 'Input types 1' }).getByRole('checkbox', { name: 'Image' }).isChecked()).toBe(false)
     await settings.getByRole('group', { name: 'Input types 1' }).getByRole('checkbox', { name: 'Image' }).check()
 
@@ -263,7 +262,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run Hosted credential setup',
     await compareOrRefreshGolden(MODELS_EXPECTED, modelEditor, MODE)
     await settings.getByRole('button', { name: 'Save', exact: true }).click()
     await customModelId.waitFor({ state: 'detached', timeout: 15_000 })
-    await settings.getByText('已保存 Hosted API (hosted-official)。', { exact: true }).waitFor({ timeout: 15_000 })
+    await settings.getByText('Saved Hosted API (hosted-official).', { exact: true }).waitFor({ timeout: 15_000 })
 
     const document = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(document).toContain('id: private-preview')

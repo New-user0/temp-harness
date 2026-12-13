@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/tool-pwsh-persistent
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-tool-pwsh-persistent` gives each agent a `pwsh` tool that preserves its current directory, environment variables, functions, and background jobs across calls. Commands for one agent run sequentially, while different agents keep separate shell state. Choose it for multi-step PowerShell work; use `orbit-tool-pwsh` when every command should start clean, and use a terminal tool when commands require interactive stdin. Configure a pwsh-capable backend and per-command timeout; timeout or explicit `exit` discards the shell, so the next call starts fresh.

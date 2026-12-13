@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/web-hosted-api
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Search and fetch the web through the Hosted Search and Fetch APIs: one direct request per operation, without an auxiliary model request. The plugin registers `hosted-search-api` and `hosted-fetch-api`; each capability's billing chooses its Hosted credential: by default the conversation's account or API key on a Hosted model provider, otherwise the API key, then the signed-in account; it can also be fixed to either. YAML can give either capability its own base URL and key instead. Search returns titles, URLs, snippets, summaries, and dates; Fetch returns page Markdown. The model-facing tools live in `orbit-tool-web`; [legacy Messages search](../web-search-hosted/README.md) remains a separate provider.

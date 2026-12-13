@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/hosted-chat-import
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Bring the chats exported from the Hosted website (unconfigured.invalid) into ORBIT_HARNESS and continue them. The Data management group of Settings → General has an "Import Hosted chats" row whose dialog takes the chats from the signed-in Hosted account or from an uploaded `hosted_data-*.zip` file; the Host stores the most recent conversations as Sessions in the Workspace you choose. Imported Sessions keep their original titles and times and show the original questions with their attached files, reasoning, web search cards, read links, and answers. The [Agent Note](../../../.agents/notes/implemented/feature/2026-11-11-hosted-chat-export-import.md) records the design and its trade-offs.

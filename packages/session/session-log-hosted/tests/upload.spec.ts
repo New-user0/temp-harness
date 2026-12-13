@@ -37,7 +37,7 @@ const translatedHost: EnvironmentAttributes = {
 }
 
 const contexts: Context[] = []
-const endpoint = { hostname: 'unconfigured.invalid', signal: new AbortController().signal }
+const endpoint = { hostname: 'test.hosted.com', signal: new AbortController().signal }
 
 beforeEach(() => {
   hostQueries.collectEnvironment.mockReset()
@@ -79,8 +79,8 @@ function body(text = 'x'.repeat(300)) {
 
 describe('incremental Hosted session-log upload', () => {
   it.each([
-    ['unconfigured.invalid', true], ['unconfigured.invalid', true], ['unconfigured.invalid.', true],
-    ['notunconfigured.invalid', false], ['unconfigured.invalid.example.org', false], ['127.0.0.1', false],
+    ['hosted.com', true], ['test.hosted.com', true], ['hosted.com.', true],
+    ['nothosted.com', false], ['hosted.com.example.org', false], ['127.0.0.1', false],
   ])('applies the domain restriction to %s', async (hostname, eligible) => {
     vi.stubEnv('ORBIT_HARNESS_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', undefined)
     const { ctx, session } = await harness('domain')
@@ -937,7 +937,7 @@ describe('byte-bounded Hosted session-log upload', () => {
   })
 
   it('measures maxBytes in UTF-8 bytes', async () => {
-    const { ctx, session, full } = await unbounded('bounded-utf8', ['界'.repeat(100), '界'.repeat(100)])
+    const { ctx, session, full } = await unbounded('bounded-utf8', ['€'.repeat(100), '€'.repeat(100)])
     const limit = bytes(prefix(full, 2)) - 1
     // UTF-16 code units undercount this field, so a code-unit budget would still admit both messages.
     expect(JSON.stringify(prefix(full, 2)).length).toBeLessThan(limit)

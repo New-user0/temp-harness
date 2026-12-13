@@ -87,7 +87,7 @@ class DelayedSuccessAdapter extends LlmAdapter {
 
 const SCRIPT: StreamChunk[] = [
   { type: 'block-start', index: 0, blockType: 'text' },
-  { type: 'text-delta', index: 0, text: '  五个字标题  ' },
+  { type: 'text-delta', index: 0, text: '  Title  ' },
   { type: 'finish', reason: { kind: 'stop' } },
 ]
 
@@ -132,7 +132,7 @@ async function request(
     source: { kind: 'user' },
   }), { surfaceOp: 'append' })
   const second = session.append('user/message', createUserMessage({
-    content: [{ type: 'text', text: '第二个问题' }],
+    content: [{ type: 'text', text: 'Second question' }],
     source: { kind: 'user' },
   }), { surfaceOp: 'append' })
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -140,7 +140,7 @@ async function request(
     session,
     messages: [
       { seq: first.seq, text: 'first prompt' },
-      { seq: second.seq, text: '第二个问题' },
+      { seq: second.seq, text: 'Second question' },
     ],
     route: { provider: 'current-route', model: 'current-model' },
     signal,
@@ -196,7 +196,7 @@ describe('executeSessionTitleLlm', () => {
     ctx.llm.registerAdapter(['current-route'], adapter)
     const preparedRequest = prepared(providerRequest, {
       system: 'Provider-owned system instruction',
-      input: 'Provider-owned user payload with 第二个问题',
+      input: 'Provider-owned user payload with Second question',
       selectReasoningEffort: FLOOR_SELECTOR,
     })
 
@@ -208,7 +208,7 @@ describe('executeSessionTitleLlm', () => {
       preparedRequest,
     )
 
-    expect(result.blocks).toEqual([{ type: 'text', text: '  五个字标题  ' }])
+    expect(result.blocks).toEqual([{ type: 'text', text: '  Title  ' }])
     expect(result.finish).toEqual({ kind: 'stop' })
     expect(result.model).toEqual({ provider: 'current-route', model: 'current-model' })
     expect(requestWasLoggedAtDispatch).toBe(true)
@@ -281,7 +281,7 @@ describe('executeSessionTitleLlm', () => {
   it('enforces the exact multibyte input byte limit before logging or dispatch', async () => {
     const { ctx, adapter } = await withScript(SCRIPT)
     const providerRequest = await request(ctx)
-    const input = '标题输入："番茄"'
+    const input = 'Title input: "Tomato €1"'
     const inputBytes = Buffer.byteLength(input, 'utf8')
     expect(inputBytes).toBeGreaterThan(input.length)
 

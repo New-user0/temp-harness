@@ -337,7 +337,7 @@ describe('package payload constraints', () => {
   it.each([
     { exports: { './locale/*.json': './locale/*.json' }, resources: ['locale/*.json'] },
     { exports: { './search/locale/*.json': './resources/search/*.json' }, resources: ['resources/search/*.json'] },
-    { exports: { './locale/en.json': './locale/en.json', './locale/zh.json': './locale/zh.json' }, resources: ['locale/en.json', 'locale/zh.json'] },
+    { exports: { './locale/en.json': './locale/en.json', './locale/en-us.json': './locale/en-us.json' }, resources: ['locale/en-us.json', 'locale/en.json'] },
     { exports: { './locale/*.json': { default: './locale/*.json' } }, resources: ['locale/*.json'] },
     { exports: { './locale/*.json': './locale/*.json', './search/locale/*.json': './locale/*.json' }, resources: ['locale/*.json'] },
     { exports: { './search/locale/*.json': './z/*.json', './locale/*.json': './a/*.json' }, resources: ['a/*.json', 'z/*.json'] },
@@ -407,16 +407,10 @@ describe('package payload constraints', () => {
   it('publishes the directory of each locale detail document after the locale resources', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orbit-detail-files-'))
     onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
-    mkdirSync(join(dir, 'docs/guide'), { recursive: true })
+    mkdirSync(join(dir, 'docs'), { recursive: true })
     mkdirSync(join(dir, 'locale'))
     writeFileSync(join(dir, 'docs/DETAIL.md'), '')
-    writeFileSync(join(dir, 'docs/guide/DETAIL.zh.md'), '')
-    writeFileSync(join(dir, 'docs/DETAIL.fr.md'), '')
     writeFileSync(join(dir, 'locale/en.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/DETAIL.md' } }))
-    writeFileSync(join(dir, 'locale/zh.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/guide/DETAIL.zh.md' } }))
-    writeFileSync(join(dir, 'locale/fr.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/DETAIL.fr.md' } }))
-    writeFileSync(join(dir, 'locale/de.json'), JSON.stringify({ meta: { title: 'T' } }))
-    writeFileSync(join(dir, 'locale/ja.json'), '{')
     const detailFiles = detailDocumentFiles(dir)
     expect(detailFiles).toEqual(['docs'])
     expect(expectedOrbitPackageFiles({ exports: { './locale/*.json': './locale/*.json' } }, detailFiles)).toEqual([
@@ -458,8 +452,8 @@ describe('package payload constraints', () => {
         './config.json': './config.json',
         './locale/README.md': './locale/README.md',
         './locale/en.json': './metadata.js',
-        './locale/zh.json': null,
-        './locale/fr.json': { types: './locale/fr.d.ts' },
+        './locale/en-us.json': null,
+        './locale/en-gb.json': { types: './locale/en-gb.d.ts' },
       },
     })).toEqual(['lib/index.js', 'lib/types/**/*.d.ts', 'lib/types/**/*.d.ts.map', 'lib/**/*.js.map', 'src'])
   })

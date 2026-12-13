@@ -243,7 +243,7 @@ it.each(['list', 'content'] as const)('accepts a %s notification without a busin
   expect(notification).not.toHaveProperty('type')
 })
 
-it.each(['notice', '123', '', '产品公告/one?lang=zh&part=2#latest%'])('preserves the string ID %j across list, content, and events', async (value) => {
+it.each(['notice', '123', '', 'Notice/one?lang=en&part=2#latest%'])('preserves the string ID %j across list, content, and events', async (value) => {
   const f = await fixture()
   await f.grant('test-account-token')
   const id = value as AccountNotificationId
@@ -547,12 +547,12 @@ it('reads localized content of a consumed notification without listing or acknow
   const f = await fixture()
   await f.grant('test-account-token')
   f.notifications([])
-  f.content(wire(ORDER, { title: '产品公告', body: '新功能已上线', actions: [
-    { label: '知道了', style: 'secondary', target: { type: 'dismiss' } },
+  f.content(wire(ORDER, { title: 'Notice', body: 'New feature available', actions: [
+    { label: 'Got it', style: 'secondary', target: { type: 'dismiss' } },
   ] }))
   const content = await f.account.getNotificationContent(ORDER as AccountNotificationId, clientMetadata('zh'))
-  expect(content).toMatchObject({ id: ORDER, title: '产品公告', body: '新功能已上线',
-    actions: [{ label: '知道了', style: 'secondary', target: { type: 'dismiss' } }] })
+  expect(content).toMatchObject({ id: ORDER, title: 'Notice', body: 'New feature available',
+    actions: [{ label: 'Got it', style: 'secondary', target: { type: 'dismiss' } }] })
   expect(f.requests.map(request => request.url)).toEqual([
     `/api/v0/users/notifications/content?id=${ORDER}`,
   ])

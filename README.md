@@ -1,7 +1,5 @@
 # Orbit
 
-English | [中文](README.zh.md)
-
 Orbit is a plugin-based coding agent for the browser, desktop, and command line. Run it locally and connect it to a model provider or a self-hosted API.
 
 <a id="run-from-source"></a>

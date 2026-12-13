@@ -84,7 +84,7 @@
                 <mn>
                   #text "1"
                 <mi>
-                  #text "ρ"
+                  #text "\u03c1"
               <mi mathvariant="normal">
                 #text "∇"
               <mi>
@@ -163,7 +163,7 @@
                       <span class="pstrut" style="height: 3em;">
                       <span class="mord">
                         <span class="mord mathnormal">
-                          #text "ρ"
+                          #text "\u03c1"
                     <span style="top: -3.23em;">
                       <span class="pstrut" style="height: 3em;">
                       <span class="frac-line" style="border-bottom-width: 0.04em;">
@@ -235,18 +235,18 @@
             <mrow>
               <mfrac>
                 <mi>
-                  #text "π"
+                  #text "\u03c0"
                 <mn>
                   #text "4"
               <mo>
                 #text "<"
               <mi>
-                #text "θ"
+                #text "\u03b8"
               <mo>
                 #text "<"
               <mfrac>
                 <mi>
-                  #text "π"
+                  #text "\u03c0"
                 <mn>
                   #text "2"
             <annotation encoding="application/x-tex">
@@ -272,7 +272,7 @@
                       <span class="pstrut" style="height: 3em;">
                       <span class="mord">
                         <span class="mord mathnormal" style="margin-right: 0.0359em;">
-                          #text "π"
+                          #text "\u03c0"
                   <span class="vlist-s">
                     #text "​"
                 <span class="vlist-r">
@@ -286,7 +286,7 @@
         <span class="katex-base">
           <span class="katex-strut" style="height: 0.7335em; vertical-align: -0.0391em;">
           <span class="mord mathnormal" style="margin-right: 0.0278em;">
-            #text "θ"
+            #text "\u03b8"
           <span class="mspace" style="margin-right: 0.2778em;">
           <span class="mrel">
             #text "<"
@@ -311,7 +311,7 @@
                       <span class="pstrut" style="height: 3em;">
                       <span class="mord">
                         <span class="mord mathnormal" style="margin-right: 0.0359em;">
-                          #text "π"
+                          #text "\u03c0"
                   <span class="vlist-s">
                     #text "​"
                 <span class="vlist-r">

@@ -10,7 +10,7 @@ const LIMITS = {
   maxOutputBytes: 8_388_608, maxReviewThreads: 1_000, snapshotBatchSize: 8, briefBatchSize: 50,
   maxCommits: 250, maxViewedFiles: 3_000, maxViewerItems: 50,
 }
-const comment = { path: 'src/space name.ts', side: 'L' as const, startLine: 3, endLine: 5, body: 'Check `$(secret)`\n第二行' }
+const comment = { path: 'src/space name.ts', side: 'L' as const, startLine: 3, endLine: 5, body: 'Check `$(secret)`\nSecond line' }
 const single: ForgeReviewRequest = { kind: 'comment', headSha: head, comment }
 const success = { exitCode: 0, stdout: JSON.stringify({ html_url: 'https://github.com/octo/demo/pull/7#discussion_r1' }), stderr: '' }
 function fixture() {

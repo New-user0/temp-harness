@@ -40,8 +40,7 @@ const WIDE_GRAPHEME = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{
 const FOLD_WIDTH = 260
 
 /**
- * Fold omitted text without measuring layout; a wide grapheme counts twice so Chinese and English fold near the
- * same line. The full text is never altered.
+ * Fold the preview without measuring layout. Wide graphemes count twice. The full text stays intact.
  * @param props - text and its localized toggle labels.
  * @returns the paragraph and, when text was omitted, its toggle.
  */

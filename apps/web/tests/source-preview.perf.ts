@@ -111,7 +111,7 @@ function sourceLines(count: number): string[] {
     const id = String(index + 1).padStart(5, '0')
     const value = (index * 17) % 997
     if (index % 61 === 60) return `export const long_${id} = "${'synthetic_source_'.repeat(32)}";`
-    if (index % 4 === 1) return `// Synthetic row ${id}: 本地源码预览; deterministic workload; status=${value}.`
+    if (index % 4 === 1) return `// Synthetic row ${id}: Local source preview; deterministic workload; status=${value}.`
     if (index % 4 === 2) return `export function item_${id}(value: number): number { return value > ${value} ? value + 1 : 0; }`
     return `export const item_${id} = { id: ${value}, label: "PERF_NEEDLE_${id}", enabled: true, tags: ["source", "preview"] };`
   })

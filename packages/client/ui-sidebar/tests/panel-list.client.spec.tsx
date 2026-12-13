@@ -4,7 +4,7 @@ import { createSnapshotStore } from '@orbit/client-store'
 import type { Context } from '@orbit/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
-import { commonZh, SlotTestRuntime } from '@orbit/client-test-runtime'
+import { SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import { IconGlobeOutlineRegular } from '@orbit/client-ui-primitives/client'
@@ -56,9 +56,9 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
       ctx.provide('uiWorkspace', { startSession: vi.fn() } as never)
       ctx.provide('locale', locale)
       if (track !== undefined) ctx.provide('productAnalytics', { track } as never)
-      ctx.effect(() => locale.register('common', { zh: commonZh, en: commonEn }), 'panel test: common locale')
+      ctx.effect(() => locale.register('common', { en: commonEn }), 'panel test: common locale')
       ctx.effect(() => locale.register('sidebar-panel-test', {
-        zh: { alpha: '甲面板' }, en: { alpha: 'Alpha panel' },
+        en: { alpha: 'Alpha panel' },
       }), 'panel test: panel locale')
       ctx.slots.installLocale(locale)
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'conversation' }, () => (

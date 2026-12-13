@@ -52,15 +52,15 @@ async function mathFixture(): Promise<string> {
         text: [
           '## Math rendering',
           '',
-          'Inline dollar $\\theta$ and backslash \\(\\frac{1}{5}\\).',
+          'Inline dollar $x$ and backslash \\(\\frac{1}{5}\\).',
           '',
-          '\\[\\frac{\\pi}{4} < \\theta < \\frac{\\pi}{2}\\]',
+          '\\[\\frac{n}{4} < x < \\frac{n}{2}\\]',
           '',
-          '$$\\theta \\in \\left(\\frac{\\pi}{4}, \\frac{\\pi}{2}\\right). \\tag{1}$$',
+          '$$x \\in \\left(\\frac{n}{4}, \\frac{n}{2}\\right). \\tag{1}$$',
           '',
           '| Symbol | Value |',
           '| --- | --- |',
-          '| $\\theta$ | \\(\\frac{1}{5}\\) |',
+          '| $x$ | \\(\\frac{1}{5}\\) |',
           '',
           'Amounts such as $5 and $10 or US$18 stay text, and $$a^2 + b^2$$ within a line stays inline.',
           '',
@@ -187,7 +187,7 @@ describe('web e2e: settled Markdown math rendering', () => {
     })
     await page.keyboard.press('ControlOrMeta+C')
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'Inline dollar $\\theta$ and backslash $\\frac{1}{5}$.\n\n$$\\frac{\\pi}{4} < \\theta < \\frac{\\pi}{2}$$',
+      'Inline dollar $x$ and backslash $\\frac{1}{5}$.\n\n$$\\frac{n}{4} < x < \\frac{n}{2}$$',
     )
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])

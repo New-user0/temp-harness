@@ -216,7 +216,7 @@ describe('--json projection', () => {
         step: 1,
         callId: 'nested',
         name: 'bash',
-        arguments: JSON.stringify({ items: ['éééééé', null, true], n: 1 }),
+        arguments: JSON.stringify({ items: ['££££££', null, true], n: 1 }),
       },
     } as unknown as SessionEvent)
     const events = test.parsed()
@@ -225,7 +225,7 @@ describe('--json projection', () => {
       type: 'tool_call',
       callId: 'nested',
       tool: 'bash',
-      input: { items: ['ééééé', null, true], n: 1 },
+      input: { items: ['£££££', null, true], n: 1 },
       truncated: true,
     })
   })
@@ -273,8 +273,8 @@ describe('--json projection', () => {
 
   it('drops a split trailing multibyte character when truncating', () => {
     const test = harness({ maxStringBytes: 5 }, 's1')
-    test.emitSession(assistantMessage([{ type: 'text', text: 'ééé' }]))
-    expect(test.parsed()[1]).toEqual({ type: 'text', text: 'éé', truncated: true })
+    test.emitSession(assistantMessage([{ type: 'text', text: '£££' }]))
+    expect(test.parsed()[1]).toEqual({ type: 'text', text: '££', truncated: true })
   })
 
   it('normalizes empty tool arguments to an empty object like the executor', () => {

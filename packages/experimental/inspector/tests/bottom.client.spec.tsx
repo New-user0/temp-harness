@@ -205,7 +205,6 @@ it('retains English contributed labels after legacy language requests', async ()
   const { runtime, locale, body } = await setup()
   act(() => {
     locale.register('mockTabLabels', 'en', { title: 'Extra tab' })
-    locale.register('mockTabLabels', 'zh', { title: '额外标签' })
   })
   const t = locale.bind('mockTabLabels')
   await addTab(runtime, { id: 'extra', label: () => t('title') })
@@ -396,7 +395,7 @@ it('removes the command and frame on unload and starts a fresh closed panel on r
 it('keeps English panel and shortcut labels after a legacy language registration', async () => {
   const { runtime, locale, body } = await setup()
   act(() => {
-    locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' })
+    locale.addLanguage({ id: 'ja', label: 'Japanese', fallback: 'en' })
     locale.setLocale('ja')
   })
   press()

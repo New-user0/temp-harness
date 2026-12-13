@@ -32,7 +32,7 @@ function bundle(name: string, title?: { en: string; zh?: string }, description?:
 }
 
 function deps(bundles: readonly BundleInfo[] = [
-  bundle('@acme/plugin', { en: 'Acme', zh: '插件' }, { en: 'Acme plugin', zh: '插件说明' }),
+  bundle('@acme/plugin', { en: 'Acme', zh: 'Plugins' }, { en: 'Acme plugin', zh: 'About plugins' }),
   bundle('@acme/tool', { en: 'Tool' }),
 ]) {
   const openBundle = vi.fn(() => true)
@@ -72,7 +72,7 @@ describe('plugin reference source', () => {
       section: 'Plugins',
       value: '@[Acme](orbit-plugin:@acme/plugin)',
     })
-    const chinese = await source.candidates(session, { ...request, query: '插件' })
+    const chinese = await source.candidates(session, { ...request, query: 'Plugins' })
     expect(chinese.map(candidate => candidate.name)).toEqual(['@acme/plugin'])
     const abbreviation = await source.candidates(session, { ...request, query: 'TOOL' })
     expect(abbreviation.map(candidate => candidate.name)).toEqual(['@acme/tool'])

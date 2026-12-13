@@ -29,7 +29,7 @@ export const SELECTION: UpstreamSkillSelection = {
 export const KEPT: Readonly<Record<string, string>> = {
   'LICENSE': 'MIT License\n',
   'skills/alpha/SKILL.md': '# Alpha\n\nSee references/a.md.\n',
-  'skills/alpha/references/a.md': '多字节内容\n',
+  'skills/alpha/references/a.md': '€ sample\n',
   'skills/beta/SKILL.md': '# Beta\n',
 }
 

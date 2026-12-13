@@ -20,7 +20,7 @@ const LOGOUT = 'auth logout'
 const LOGIN_LINK = 'https://meeting.tencent.com/marketplace/tencentmeeting-cli-auth.html?code=fixture-code'
 
 const CONNECTED: CliReply = {
-  stdout: 'Logged in\n  OpenId:  ou_fixture\n  UserName:  测试 用户\n'
+  stdout: 'Logged in\n  OpenId:  ou_fixture\n  UserName:  Test User\n'
     + '  AccessToken:  valid (expires at 2026-11-01 10:00:00, remaining 15d 0h 6m)\n'
     + '  RefreshToken: valid (expires at 2027-01-01 10:00:00, remaining 76d 0h 6m)\n',
 }
@@ -86,7 +86,7 @@ describe('Tencent Meeting account operations', () => {
   beforeEach(() => load())
 
   it.each<[string, CliReply, TencentMeetingState['account']]>([
-    ['a stored sign-in that holds a user name', CONNECTED, { state: 'connected', userName: '测试 用户' }],
+    ['a stored sign-in that holds a user name', CONNECTED, { state: 'connected', userName: 'Test User' }],
     ['a stored sign-in without a user name', UNNAMED, { state: 'connected' }],
     ['no sign-in', NOT_LOGGED_IN, { state: 'signed-out' }],
     ['a sign-in whose refresh token expired', REFRESH_EXPIRED, { state: 'signed-out' }],
@@ -127,7 +127,7 @@ describe('Tencent Meeting account operations', () => {
     await vi.waitFor(() => { expect(account.snapshot().operation).toMatchObject({ phase: 'authorizing', authorizationUrl: LOGIN_LINK }) })
     authorizing.reply({ stdout: 'Login successful. Start managing your meetings using tmeet.\n' })
 
-    expect(await settled(id)).toEqual({ account: { state: 'connected', userName: '测试 用户' }, result: { id, kind: 'sign-in', outcome: 'succeeded' } })
+    expect(await settled(id)).toEqual({ account: { state: 'connected', userName: 'Test User' }, result: { id, kind: 'sign-in', outcome: 'succeeded' } })
     expect(commands()).toEqual([LOGIN, STATUS])
     expect(errors()).toEqual([])
   })
@@ -174,7 +174,7 @@ describe('Tencent Meeting account operations', () => {
   it('ends a sign-out without the logout command when tmeet already deleted the stored sign-in', async () => {
     script[STATUS] = [CONNECTED, NOT_LOGGED_IN]
     await settled(start('check'))
-    expect(account.snapshot().account).toEqual({ state: 'connected', userName: '测试 用户' })
+    expect(account.snapshot().account).toEqual({ state: 'connected', userName: 'Test User' })
 
     const id = start('sign-out')
     expect(await settled(id)).toEqual({ account: { state: 'signed-out' }, result: { id, kind: 'sign-out', outcome: 'succeeded' } })

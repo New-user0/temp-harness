@@ -26,7 +26,7 @@ export const presentationFiles = ['browser/index', 'browser/types', 'browser/pai
 export const payloadFiles = [
   ...presentationFiles,
   'index.mjs', 'index.d.ts', 'verify.mjs', 'verify.d.mts', 'receipt.json',
-  'LICENSE', 'README.md', 'README.zh.md', ...buildSources,
+  'LICENSE', 'README.md', ...buildSources,
   'scripts/verify-prebuilds.mjs',
 ];
 

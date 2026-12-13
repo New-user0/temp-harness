@@ -335,13 +335,13 @@ describe('SystemPrompt', () => {
   })
 
   it('breaks equal section orders by code-unit name regardless of registration order', async () => {
-    for (const names of [['äther', 'zeta'], ['zeta', 'äther']] as const) {
+    for (const names of [['€ther', 'zeta'], ['zeta', '€ther']] as const) {
       const ctx = new Context()
       await ctx.plugin(PersistedSessionDataService)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(SystemPrompt)
       for (const name of names) ctx.systemPrompt.section({ name, order: 10, text: name })
-      expect(contributed(await ctx.systemPrompt.assemble()).map(section => section.name)).toEqual(['zeta', 'äther'])
+      expect(contributed(await ctx.systemPrompt.assemble()).map(section => section.name)).toEqual(['zeta', '€ther'])
     }
   })
 

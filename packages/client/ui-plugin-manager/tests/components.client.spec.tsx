@@ -1099,8 +1099,8 @@ describe('PluginManagerPage', () => {
     ['@acme/orbit-local-tools', false],
   ] as const)('keeps English Host metadata for %s across cards, details, switches, and uninstall confirmation', (name, experimental) => {
     const meta = {
-      title: { en: 'Installed tools', zh: '已安装工具' },
-      description: { en: 'Tools on this host.', zh: '本机工具。' },
+      title: { en: 'Installed tools', zh: 'Regional installed tools' },
+      description: { en: 'Tools on this host.', zh: 'Regional host tools.' },
     }
     const title = meta.title.en
     const description = meta.description.en
@@ -1207,14 +1207,14 @@ describe('PluginManagerPage', () => {
   }>([
     {
       field: 'title',
-      meta: { title: { en: '@acme/orbit-sidebar', zh: '侧栏套件' }, description: 'Package description.' },
-      englishTitle: '@acme/orbit-sidebar', chineseTitle: '侧栏套件',
+      meta: { title: { en: '@acme/orbit-sidebar', zh: 'Sidebar bundle' }, description: 'Package description.' },
+      englishTitle: '@acme/orbit-sidebar', chineseTitle: 'Sidebar bundle',
       englishDescription: 'Package description.', chineseDescription: 'Package description.',
     },
     {
       field: 'description',
-      meta: { title: { en: 'English title' }, description: { en: '', zh: '中文套件说明。' } },
-      englishTitle: 'English title', chineseTitle: 'English title', chineseDescription: '中文套件说明。',
+      meta: { title: { en: 'English title' }, description: { en: '', zh: 'Alternative bundle description.' } },
+      englishTitle: 'English title', chineseTitle: 'English title', chineseDescription: 'Alternative bundle description.',
     },
   ])('resolves bundle $field independently and hides empty descriptions on cards and details', ({ meta, englishTitle, chineseTitle, englishDescription, chineseDescription }) => {
     const { setLanguage } = renderTab({ packages: [pkg({ name: '@acme/orbit-sidebar', meta })] })
@@ -1254,7 +1254,7 @@ describe('PluginManagerPage', () => {
       row({ moduleName: '@acme/orbit-sidebar/navigation', meta: { description: { en: 'Navigation description.' } } }),
       row({
         rowId: 'theme', entryId: 'include:theme' as PluginEntryId, moduleName: '@acme/orbit-theme/client',
-        meta: { title: { en: '@acme/orbit-theme', zh: '主题插件' }, description: { en: '', zh: '中文主题说明。' } },
+        meta: { title: { en: '@acme/orbit-theme', zh: 'Regional theme plugin' }, description: { en: '', zh: 'Alternative theme description.' } },
       }),
     ]
     const { actions, setLanguage } = renderTab(
@@ -1265,7 +1265,7 @@ describe('PluginManagerPage', () => {
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', 'Bundle title') }))
     expect(screen.getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/orbit-sidebar/navigation') })).toBeTruthy()
     expect(screen.getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/orbit-theme') })).toBeTruthy()
-    expect(screen.queryByText('中文主题说明。')).toBeNull()
+    expect(screen.queryByText('Alternative theme description.')).toBeNull()
     setLanguage('zh')
     const navigation = document.querySelector('[data-plugin-row="include:sidebar"]') as HTMLElement
     expect(within(navigation).getByText('Navigation description.')).toBeTruthy()
@@ -1273,30 +1273,30 @@ describe('PluginManagerPage', () => {
     expect(within(navigation).queryByText('Bundle description.')).toBeNull()
     fireEvent.click(within(navigation).getByRole('switch', { name: en.partToggle.replace('{name}', '@acme/orbit-sidebar/navigation') }))
     expect(actions.setRowEnabled).toHaveBeenCalledExactlyOnceWith('include:sidebar', false)
-    expect(screen.queryByText('中文主题说明。')).toBeNull()
+    expect(screen.queryByText('Alternative theme description.')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.configureRow.replace('{name}', '@acme/orbit-theme') }))
     expect(document.querySelector('[data-plugin-row-detail]')?.getAttribute('data-plugin-row-detail')).toBe('orbit-better-sidebar#theme')
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('@acme/orbit-theme')
-    expect(screen.queryByText('中文主题说明。')).toBeNull()
+    expect(screen.queryByText('Alternative theme description.')).toBeNull()
     setLanguage('en')
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('@acme/orbit-theme')
     expect(screen.getByText('@acme/orbit-theme/client')).toBeTruthy()
     expect(screen.getByText('theme')).toBeTruthy()
-    expect(screen.queryByText('中文主题说明。')).toBeNull()
+    expect(screen.queryByText('Alternative theme description.')).toBeNull()
     expect(screen.getByRole('form', { name: 'theme settings' })).toBeTruthy()
   })
 
   it('shows a row id only once when it is the localized title in lists and configuration pages', () => {
     const moduleName = '@acme/orbit-sidebar/navigation'
     const { setLanguage } = renderTab(
-      { packages: [pkg({ rows: [row({ moduleName, meta: { title: { en: 'sidebar', zh: '导航组件' } } })] })] },
+      { packages: [pkg({ rows: [row({ moduleName, meta: { title: { en: 'sidebar', zh: 'Navigation widget' } } })] })] },
       { rows: new Set(['orbit-better-sidebar#sidebar']) },
       { 'plugins.row.config:orbit-better-sidebar#sidebar': view => view === 'page' ? <form aria-label="sidebar settings" /> : null },
     )
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', 'orbit-better-sidebar') }))
     const listed = document.querySelector('[data-plugin-row="include:sidebar"]') as HTMLElement
     expect(within(listed).getByText('sidebar')).toBeTruthy()
-    expect(within(listed).queryByText('导航组件')).toBeNull()
+    expect(within(listed).queryByText('Navigation widget')).toBeNull()
     setLanguage('zh')
     expect(within(listed).getAllByText('sidebar')).toHaveLength(1)
     expect(within(listed).queryByText('sidebar', { selector: 'code' })).toBeNull()
@@ -1319,8 +1319,8 @@ describe('PluginManagerPage', () => {
     const localized = row({
       moduleName: '@acme/orbit-sidebar-widget',
       meta: {
-        title: { en: 'Sidebar component', zh: '导航组件' },
-        description: { en: 'Sidebar navigation', zh: '侧边导航' },
+        title: { en: 'Sidebar component', zh: 'Navigation widget' },
+        description: { en: 'Sidebar navigation', zh: 'Sidebar controls' },
         error,
       },
     })
@@ -1329,14 +1329,14 @@ describe('PluginManagerPage', () => {
       ...index === 0 ? { meta: { title: 'Plain extra row' } } : {},
     }))]
     const { actions, setLanguage } = renderTab(
-      { packages: [pkg({ meta: { title: { en: 'Personal tools', zh: '个人工具' } }, rows })] },
+      { packages: [pkg({ meta: { title: { en: 'Personal tools', zh: 'Regional personal tools' } }, rows })] },
       { rows: new Set(['orbit-better-sidebar#sidebar']) },
       { 'plugins.row.config:orbit-better-sidebar#sidebar': view => view === 'summary' ? 'Config summary' : <form aria-label="row settings" /> },
     )
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', 'Personal tools') }))
     setLanguage('zh')
     const search = screen.getByRole('searchbox', { name: en.partsFilter })
-    for (const query of ['导航组件', '侧边导航', 'sidebar', '@acme/orbit-sidebar-widget']) {
+    for (const query of ['Navigation widget', 'Sidebar controls', 'sidebar', '@acme/orbit-sidebar-widget']) {
       fireEvent.change(search, { target: { value: query } })
       expect(document.querySelectorAll('[data-plugin-row]')).toHaveLength(1)
       expect(screen.getByRole('button', { name: en.configureRow.replace('{name}', 'Sidebar component') })).toBeTruthy()
@@ -1362,7 +1362,7 @@ describe('PluginManagerPage', () => {
     expect(screen.getByText(en.partsFilterEmpty)).toBeTruthy()
     fireEvent.change(search, { target: { value: 'Sidebar component' } })
     setLanguage('en')
-    for (const query of ['导航组件', '侧边导航']) {
+    for (const query of ['Navigation widget', 'Sidebar controls']) {
       fireEvent.change(search, { target: { value: query } })
       expect(document.querySelectorAll('[data-plugin-row]')).toHaveLength(1)
       expect(screen.getByRole('button', { name: en.configureRow.replace('{name}', 'Sidebar component') })).toBeTruthy()

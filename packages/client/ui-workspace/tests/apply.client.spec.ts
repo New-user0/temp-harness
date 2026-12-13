@@ -164,9 +164,6 @@ async function bench(access: 'fake' | 'static' = 'fake') {
   Object.assign(new TestRemote(ctx), { directoryPicker })
   ctx.provide('remote.directoryPicker', directoryPicker as never)
   const locale = new LocaleRuntime(ctx)
-  // These specs assert the shipped Chinese copy. There is no jsdom `window`
-  // in this lane, so browser-language detection never runs and the locale
-  // comes from FALLBACK_LOCALE (en): state the asserted locale explicitly.
   locale.setLocale('zh')
   ctx.provide('locale', locale)
   return {
@@ -999,8 +996,8 @@ it('keeps one archive notice for queued cleanup and replaces it on failure', asy
   archive.archiveSession(sid('one'))
   await vi.waitFor(() => { expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived; the worktree will be cleaned up', seq: 1 }) })
   b.setWorkspaces(workspaceState([], [sid('one')]))
-  b.ctx.emit('workspace/archive-followup-failed', sid('one'), '已归档，工作树清理失败')
-  expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: '已归档，工作树清理失败', tone: 'warning', seq: 2 })
+  b.ctx.emit('workspace/archive-followup-failed', sid('one'), 'Archived, Worktree cleanup failed')
+  expect(toast.hooks.toast.getSnapshot()).toMatchObject({ kind: 'archived', message: 'Archived, Worktree cleanup failed', tone: 'warning', seq: 2 })
   b.setWorkspaces(workspaceState([]))
   b.ctx.emit('workspace/archive-followup-failed', sid('one'), 'late failure')
   expect(toast.hooks.toast.getSnapshot()?.seq).toBe(2)

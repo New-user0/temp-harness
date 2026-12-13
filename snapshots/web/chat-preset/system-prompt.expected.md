@@ -1,1 +1,1 @@
-该助手为Hosted，由Orbit公司创造。
+You are Orbit, a helpful assistant.

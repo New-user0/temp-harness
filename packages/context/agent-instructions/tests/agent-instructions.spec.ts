@@ -1242,7 +1242,7 @@ describe('workspace context rendering', () => {
 
   it('keeps compact truncation notices within budget when a multibyte display path is cut', () => {
     const rendered = renderAgentInstructions([
-      { absolutePath: '/repo/路径/AGENTS.md', displayPath: '路径/AGENTS.md', content: 'x'.repeat(1000) },
+      { absolutePath: '/repo/€€/AGENTS.md', displayPath: '€€/AGENTS.md', content: 'x'.repeat(1000) },
     ], { maxBytes: 51 })
 
     expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(51)
@@ -1602,24 +1602,24 @@ describe('workspace context rendering', () => {
 
   it('truncates multibyte content in both chains on code point boundaries near the limit', () => {
     const files = [
-      { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: '规'.repeat(400) },
+      { absolutePath: '/home/user/.orbit-harness/AGENTS.md', displayPath: '~/.orbit-harness/AGENTS.md', content: '€'.repeat(400) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: '😀'.repeat(300) },
     ]
 
-    const rendered = renderAgentInstructions(files, { maxBytes: 700 })
+    const rendered = renderAgentInstructions(files, { maxBytes: 720 })
 
     expect(rendered.truncated).toEqual([
       { displayPath: '~/.orbit-harness/AGENTS.md', originalBytes: 1200, includedBytes: 297 },
-      { displayPath: 'AGENTS.md', originalBytes: 1200, includedBytes: 312 },
+      { displayPath: 'AGENTS.md', originalBytes: 1200, includedBytes: 332 },
     ])
     expect(rendered.text).toContain([
       'Instructions from: ~/.orbit-harness/AGENTS.md',
       '',
-      '规'.repeat(99),
+      '€'.repeat(99),
       '',
       'Instructions from: AGENTS.md',
       '',
-      '😀'.repeat(78),
+      '😀'.repeat(83),
       '</system-reminder>',
     ].join('\n'))
     for (let maxBytes = 640; maxBytes <= 720; maxBytes += 1) {

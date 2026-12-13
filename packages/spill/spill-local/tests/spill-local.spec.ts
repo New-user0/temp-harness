@@ -96,9 +96,9 @@ describe('sessionDir', () => {
 
 describe('saveTextFile', () => {
   it('writes the content under the session dir and reports bytes', async () => {
-    const saved = await saveTextFile({ root, sessionId: 'sess-1', suggestedName: 'r.txt', content: 'héllo' })
-    expect(readFileSync(saved.path, 'utf8')).toBe('héllo')
-    expect(saved.bytes).toBe(Buffer.byteLength('héllo', 'utf8'))
+    const saved = await saveTextFile({ root, sessionId: 'sess-1', suggestedName: 'r.txt', content: 'h£llo' })
+    expect(readFileSync(saved.path, 'utf8')).toBe('h£llo')
+    expect(saved.bytes).toBe(Buffer.byteLength('h£llo', 'utf8'))
     expect(dirname(saved.path)).toBe(sessionDir(root, 'sess-1'))
     expect(basename(saved.path)).toMatch(/^[0-9a-f]{12}-r\.txt$/)
   })

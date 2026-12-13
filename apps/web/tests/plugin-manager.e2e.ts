@@ -72,8 +72,8 @@ describe('web e2e: plugin manager', () => {
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
     await panel.waitFor({ timeout: 10_000 })
-    while (await panel.getByRole('button', { name: /^返回/ }).count() > 0) {
-      await panel.getByRole('button', { name: /^返回/ }).first().click()
+    while (await panel.getByRole('button', { name: /^Back/ }).count() > 0) {
+      await panel.getByRole('button', { name: /^Back/ }).first().click()
     }
     await panel.getByRole('heading', { name: 'Plugins', exact: true }).waitFor({ timeout: 10_000 })
     return panel
@@ -91,143 +91,141 @@ describe('web e2e: plugin manager', () => {
     // view-installation button, which moves the wrap threshold.
     const headerScaffold = await launchWebScaffold()
     try {
-      // Pin the extremes; at intermediate widths, the rendered font and locale
+      // Pin the extremes; at intermediate widths, the rendered font metrics
       // determine whether the two intrinsic items fit beside each other. Narrow
       // widths shrink the actions to icons before they wrap; the collapsed-bar case
       // pins those widths.
       const PINNED_PLACEMENT: Record<number, 'beside' | 'below'> = { 1680: 'beside', 1024: 'beside' }
-      for (const language of ['en', 'zh'] as const) {
-        const context = await browser.newContext({
-          viewport: { width: 1680, height: 1000 }, locale: language === 'en' ? 'en-US' : ZH_BROWSER_LOCALE,
-          reducedMotion: 'reduce',
+      const context = await browser.newContext({
+        viewport: { width: 1680, height: 1000 }, locale: 'en-US',
+        reducedMotion: 'reduce',
+      })
+      try {
+        const probe = await context.newPage()
+        const consoleWatch = watchConsole(probe)
+        await probe.goto(headerScaffold.authenticatedUrl, { waitUntil: 'load' })
+        const title = 'Plugins'
+        await probe.getByRole('button', { name: title, exact: true }).click()
+        const panel = probe.locator('[data-plugin-panel]')
+        const header = panel.locator('[data-plugin-bar] > header')
+        await header.getByRole('heading', { name: title, exact: true }).waitFor()
+        await probe.evaluate(() => document.fonts.ready)
+        const add = header.getByRole('button', { name: 'Add plugin', exact: true })
+        await expect.poll(() => add.isEnabled()).toBe(true)
+        await add.focus()
+        const measure = () => header.evaluate((element) => {
+          const heading = element.firstElementChild!
+          const actions = element.querySelector('[data-plugin-toolbar]')!
+          const titleRect = heading.querySelector('h1')!.getBoundingClientRect()
+          const introRect = heading.querySelector('h1 + div')!.getBoundingClientRect()
+          const headingRect = {
+            right: Math.max(titleRect.right, introRect.right),
+            bottom: Math.max(titleRect.bottom, introRect.bottom),
+            width: Math.max(titleRect.right, introRect.right) - Math.min(titleRect.left, introRect.left),
+          }
+          const actionRect = actions.getBoundingClientRect()
+          const headerRect = element.getBoundingClientRect()
+          const intrinsicHeading = heading.cloneNode(true) as HTMLElement
+          intrinsicHeading.querySelectorAll('[data-plugin-header-part]').forEach((part) => {
+            part.removeAttribute('data-plugin-header-part')
+            part.removeAttribute('style')
+          })
+          Object.assign(intrinsicHeading.style, {
+            display: 'block', position: 'absolute', width: 'max-content', maxWidth: 'none', visibility: 'hidden', pointerEvents: 'none',
+          })
+          element.append(intrinsicHeading)
+          let intrinsicHeadingWidth: number
+          try {
+            intrinsicHeadingWidth = intrinsicHeading.getBoundingClientRect().width
+          } finally {
+            intrinsicHeading.remove()
+          }
+          const headerStyle = getComputedStyle(element)
+          const contentWidth = headerRect.width - Number.parseFloat(headerStyle.paddingLeft) - Number.parseFloat(headerStyle.paddingRight)
+          const fitsBeside = intrinsicHeadingWidth + actionRect.width + Number.parseFloat(headerStyle.columnGap) <= contentWidth + 1
+          const subtitle = heading.querySelector('h1 + div > span')!
+          const range = document.createRange()
+          range.selectNodeContents(subtitle)
+          const lastText = Array.from(range.getClientRects()).at(-1)!
+          const info = heading.querySelector('button')!.getBoundingClientRect()
+          const buttons = Array.from(actions.querySelectorAll('button'))
+          const singleLine = buttons.every((button) => {
+            const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+            const tops: number[] = []
+            while (walker.nextNode()) {
+              if (!walker.currentNode.textContent?.trim()) continue
+              range.selectNodeContents(walker.currentNode)
+              for (const rect of range.getClientRects()) tops.push(rect.top)
+            }
+            return tops.length === 0 || Math.max(...tops) - Math.min(...tops) < 1
+          })
+          return {
+            singleLine, fitsBeside,
+            diagnostic: { flexWrap: headerStyle.flexWrap, headingMaxWidth: getComputedStyle(heading).maxWidth,
+              introDisplay: getComputedStyle(heading.querySelector('h1 + div')!).display,
+              intrinsicHeadingWidth, headingWidth: headingRect.width, actionsWidth: actionRect.width,
+              contentWidth, gap: Number.parseFloat(headerStyle.columnGap),
+              subtitleRight: lastText.right, infoLeft: info.left,
+            },
+            placement: actionRect.left >= headingRect.right - 1
+              ? 'beside' as const
+              : actionRect.top >= headingRect.bottom - 1 ? 'below' as const : 'overlapping' as const,
+            contained: actionRect.left >= headerRect.left - 1 && actionRect.right <= headerRect.right + 1,
+            infoFollowsText: info.left >= lastText.right && info.left - lastText.right <= 5
+              && info.top < lastText.bottom && info.bottom > lastText.top,
+            focused: buttons.includes(document.activeElement as HTMLButtonElement),
+          }
+        })
+        const validLayout = (layout: Awaited<ReturnType<typeof measure>>) =>
+          layout.singleLine && layout.contained && layout.infoFollowsText && layout.focused
+          && layout.placement === (layout.fitsBeside ? 'beside' : 'below')
+        for (const width of [1680, 768, 520, 440, 390, 430, 1024]) {
+          await probe.setViewportSize({ width, height: 1000 })
+          await expect.poll(async () => {
+            const layout = await measure()
+            return validLayout(layout) ? true : layout
+          }, { message: `en ${width}px plugin header geometry` }).toBe(true)
+          const { placement } = await measure()
+          const pinned = PINNED_PLACEMENT[width]
+          if (pinned !== undefined) expect(placement).toBe(pinned)
+          facts.push(`en ${width}px: actions ${pinned === undefined ? 'beside or below (according to intrinsic fit)' : placement} the heading, single-line; contained; information follows subtitle; focus retained`)
+        }
+        // Force less room than even the icon actions need beside the heading.
+        await probe.setViewportSize({ width: 240, height: 1000 })
+        const previousWrap = await header.evaluate((element) => {
+          const style = element.style
+          const previous = { value: style.getPropertyValue('flex-wrap'), priority: style.getPropertyPriority('flex-wrap') }
+          element.parentElement!.removeAttribute('data-natural')
+          style.setProperty('flex-wrap', 'nowrap')
+          return previous
         })
         try {
-          const probe = await context.newPage()
-          const consoleWatch = watchConsole(probe)
-          await probe.goto(headerScaffold.authenticatedUrl, { waitUntil: 'load' })
-          const title = 'Plugins'
-          await probe.getByRole('button', { name: title, exact: true }).click()
-          const panel = probe.locator('[data-plugin-panel]')
-          const header = panel.locator('[data-plugin-bar] > header')
-          await header.getByRole('heading', { name: title, exact: true }).waitFor()
-          await probe.evaluate(() => document.fonts.ready)
-          const add = header.getByRole('button', { name: 'Add plugin', exact: true })
-          await expect.poll(() => add.isEnabled()).toBe(true)
-          await add.focus()
-          const measure = () => header.evaluate((element) => {
-            const heading = element.firstElementChild!
-            const actions = element.querySelector('[data-plugin-toolbar]')!
-            const titleRect = heading.querySelector('h1')!.getBoundingClientRect()
-            const introRect = heading.querySelector('h1 + div')!.getBoundingClientRect()
-            const headingRect = {
-              right: Math.max(titleRect.right, introRect.right),
-              bottom: Math.max(titleRect.bottom, introRect.bottom),
-              width: Math.max(titleRect.right, introRect.right) - Math.min(titleRect.left, introRect.left),
-            }
-            const actionRect = actions.getBoundingClientRect()
-            const headerRect = element.getBoundingClientRect()
-            const intrinsicHeading = heading.cloneNode(true) as HTMLElement
-            intrinsicHeading.querySelectorAll('[data-plugin-header-part]').forEach((part) => {
-              part.removeAttribute('data-plugin-header-part')
-              part.removeAttribute('style')
-            })
-            Object.assign(intrinsicHeading.style, {
-              display: 'block', position: 'absolute', width: 'max-content', maxWidth: 'none', visibility: 'hidden', pointerEvents: 'none',
-            })
-            element.append(intrinsicHeading)
-            let intrinsicHeadingWidth: number
-            try {
-              intrinsicHeadingWidth = intrinsicHeading.getBoundingClientRect().width
-            } finally {
-              intrinsicHeading.remove()
-            }
-            const headerStyle = getComputedStyle(element)
-            const contentWidth = headerRect.width - Number.parseFloat(headerStyle.paddingLeft) - Number.parseFloat(headerStyle.paddingRight)
-            const fitsBeside = intrinsicHeadingWidth + actionRect.width + Number.parseFloat(headerStyle.columnGap) <= contentWidth + 1
-            const subtitle = heading.querySelector('h1 + div > span')!
-            const range = document.createRange()
-            range.selectNodeContents(subtitle)
-            const lastText = Array.from(range.getClientRects()).at(-1)!
-            const info = heading.querySelector('button')!.getBoundingClientRect()
-            const buttons = Array.from(actions.querySelectorAll('button'))
-            const singleLine = buttons.every((button) => {
-              const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
-              const tops: number[] = []
-              while (walker.nextNode()) {
-                if (!walker.currentNode.textContent?.trim()) continue
-                range.selectNodeContents(walker.currentNode)
-                for (const rect of range.getClientRects()) tops.push(rect.top)
-              }
-              return tops.length === 0 || Math.max(...tops) - Math.min(...tops) < 1
-            })
-            return {
-              singleLine, fitsBeside,
-              diagnostic: { flexWrap: headerStyle.flexWrap, headingMaxWidth: getComputedStyle(heading).maxWidth,
-                introDisplay: getComputedStyle(heading.querySelector('h1 + div')!).display,
-                intrinsicHeadingWidth, headingWidth: headingRect.width, actionsWidth: actionRect.width,
-                contentWidth, gap: Number.parseFloat(headerStyle.columnGap),
-                subtitleRight: lastText.right, infoLeft: info.left,
-              },
-              placement: actionRect.left >= headingRect.right - 1
-                ? 'beside' as const
-                : actionRect.top >= headingRect.bottom - 1 ? 'below' as const : 'overlapping' as const,
-              contained: actionRect.left >= headerRect.left - 1 && actionRect.right <= headerRect.right + 1,
-              infoFollowsText: info.left >= lastText.right && info.left - lastText.right <= 5
-                && info.top < lastText.bottom && info.bottom > lastText.top,
-              focused: buttons.includes(document.activeElement as HTMLButtonElement),
-            }
-          })
-          const validLayout = (layout: Awaited<ReturnType<typeof measure>>) =>
-            layout.singleLine && layout.contained && layout.infoFollowsText && layout.focused
-            && layout.placement === (layout.fitsBeside ? 'beside' : 'below')
-          for (const width of [1680, 768, 520, 440, 390, 430, 1024]) {
-            await probe.setViewportSize({ width, height: 1000 })
-            await expect.poll(async () => {
-              const layout = await measure()
-              return validLayout(layout) ? true : layout
-            }, { message: `${language} ${width}px plugin header geometry` }).toBe(true)
-            const { placement } = await measure()
-            const pinned = PINNED_PLACEMENT[width]
-            if (pinned !== undefined) expect(placement).toBe(pinned)
-            facts.push(`${language} ${width}px: actions ${pinned === undefined ? 'beside or below (according to intrinsic fit)' : placement} the heading, single-line; contained; information follows subtitle; focus retained`)
-          }
-          // Force less room than even the icon actions need beside the heading.
-          await probe.setViewportSize({ width: 240, height: 1000 })
-          const previousWrap = await header.evaluate((element) => {
-            const style = element.style
-            const previous = { value: style.getPropertyValue('flex-wrap'), priority: style.getPropertyPriority('flex-wrap') }
-            element.parentElement!.removeAttribute('data-natural')
-            style.setProperty('flex-wrap', 'nowrap')
-            return previous
-          })
-          try {
-            const noWrap = await measure()
-            expect(noWrap.fitsBeside).toBe(false)
-            expect(noWrap.placement).not.toBe('below')
-            expect(validLayout(noWrap)).toBe(false)
-          } finally {
-            await header.evaluate((element, previous) => {
-              if (previous.value === '') element.style.removeProperty('flex-wrap')
-              else element.style.setProperty('flex-wrap', previous.value, previous.priority)
-              element.parentElement!.setAttribute('data-natural', '')
-            }, previousWrap)
-          }
-          await probe.setViewportSize({ width: 390, height: 1000 })
-          await expect.poll(async () => validLayout(await measure())).toBe(true)
-          const menuTrigger = header.getByRole('button', { name: 'Choose how to add a plugin' })
-          await menuTrigger.click()
-          await probe.getByRole('menu').waitFor()
-          await probe.keyboard.press('Escape')
-          await expect.poll(() => probe.getByRole('menu').count()).toBe(0)
-          expect(await menuTrigger.evaluate(element => element === document.activeElement)).toBe(true)
-          expect(consoleWatch.pageErrors).toEqual([])
+          const noWrap = await measure()
+          expect(noWrap.fitsBeside).toBe(false)
+          expect(noWrap.placement).not.toBe('below')
+          expect(validLayout(noWrap)).toBe(false)
         } finally {
-          await context.close()
+          await header.evaluate((element, previous) => {
+            if (previous.value === '') element.style.removeProperty('flex-wrap')
+            else element.style.setProperty('flex-wrap', previous.value, previous.priority)
+            element.parentElement!.setAttribute('data-natural', '')
+          }, previousWrap)
         }
+        await probe.setViewportSize({ width: 390, height: 1000 })
+        await expect.poll(async () => validLayout(await measure())).toBe(true)
+        const menuTrigger = header.getByRole('button', { name: 'Choose how to add a plugin' })
+        await menuTrigger.click()
+        await probe.getByRole('menu').waitFor()
+        await probe.keyboard.press('Escape')
+        await expect.poll(() => probe.getByRole('menu').count()).toBe(0)
+        expect(await menuTrigger.evaluate(element => element === document.activeElement)).toBe(true)
+        expect(consoleWatch.pageErrors).toEqual([])
+      } finally {
+        await context.close()
       }
       await compareOrRefreshGolden(
         join(SNAPSHOT_DIR, 'header-responsive.expected.md'),
-        `# Plugin header responsive layout\n\n${facts.join('\n')}\n\nA forced no-wrap layout at 240px fails the same measured layout check in both locales; restoring wrap and 390px passes.\nAdd menu dismisses on Escape and returns focus in both locales.`,
+        `# Plugin header responsive layout\n\n${facts.join('\n')}\n\nA forced no-wrap layout at 240px fails the same measured layout check; restoring wrap and 390px passes.\nAdd menu dismisses on Escape and returns focus.`,
         MODE,
       )
     } finally {
@@ -627,7 +625,7 @@ describe('web e2e: plugin manager', () => {
             expect(await panel.getByRole('alert').count()).toBe(0)
             expect(await panel.getByRole('button', { name: 'Retry', exact: true }).count()).toBe(0)
             const toasts = probe.locator('body > [role="alert"]')
-            await expect.poll(() => toasts.allTextContents()).toEqual(['刷新失败，请重试'])
+            await expect.poll(() => toasts.allTextContents()).toEqual(['Refresh failed. Please try again.'])
             await recordRefresh(`${outcome}: settled`)
           } finally {
             release.resolve(undefined)
@@ -722,7 +720,7 @@ describe('web e2e: plugin manager', () => {
       await probe.mouse.move(0, 843)
       // Tab moved focus to the icon-only Add plugin button, whose focus tooltip stays; the hovered ones leave.
       expect(await probe.getByRole('tooltip').filter({ hasText: 'Refresh' }).count()).toBe(0)
-      expect(await probe.getByRole('tooltip').filter({ hasText: '在这里配置官方插件' }).count()).toBe(0)
+      expect(await probe.getByRole('tooltip').filter({ hasText: 'Configure official plugins' }).count()).toBe(0)
       await input.detach()
       await probe.clock.resume()
       await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'touch-tooltips.expected.md'),
@@ -736,8 +734,8 @@ describe('web e2e: plugin manager', () => {
   it('starts with an unavailable selected bundle and lets the user clear its error', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-missing-bundle'))
     const panel = await openPluginsPanel()
-    await panel.getByRole('button', { name: '查看 @fixture/missing-bundle', exact: true }).click()
-    const toggle = panel.getByRole('switch', { name: '启用 @fixture/missing-bundle', exact: true })
+    await panel.getByRole('button', { name: 'View @fixture/missing-bundle', exact: true }).click()
+    const toggle = panel.getByRole('switch', { name: 'Enable @fixture/missing-bundle', exact: true })
     expect(await toggle.getAttribute('aria-checked')).toBe('true')
     expect(await toggle.isDisabled()).toBe(false)
     await panel.getByText(/cannot resolve profile bundle/).waitFor({ timeout: 10_000 })
@@ -821,9 +819,9 @@ describe('web e2e: plugin manager', () => {
     expect(await panel.locator('[data-plugin-group="bundles"] [data-plugin-package]').count()).toBe(2)
     expect(await panel.locator('[data-plugin-group="basic"] [data-plugin-item]').count()).toBe(4)
     expect(await panel.locator('[data-plugin-package="@orbit/experimental-inspector"]').count()).toBe(0)
-    expect(await panel.getByRole('switch', { name: '启用 语音输入', exact: true }).getAttribute('aria-checked')).toBe('false')
-    expect(await panel.getByRole('switch', { name: '启用 自定义插件索引', exact: true }).getAttribute('aria-checked')).toBe('false')
-    expect(await panel.getByRole('switch', { name: '启用 开发者工具', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable Voice input', exact: true }).getAttribute('aria-checked')).toBe('false')
+    expect(await panel.getByRole('switch', { name: 'Enable Custom plugin indexes', exact: true }).getAttribute('aria-checked')).toBe('false')
+    expect(await panel.getByRole('switch', { name: 'Enable Developer tools', exact: true }).count()).toBe(0)
     expect(await panel.getByText(/Cordis|Chrome DevTools/).count()).toBe(0)
     // A bundle the installation ships but the profile runs no row of stays out of both lists: the
     // LiveShare card appears only once its own plugins run (covered by the visibility scenario below).
@@ -833,7 +831,7 @@ describe('web e2e: plugin manager', () => {
     expect(await panel.getByText(experimentalBundleDescription('inspector-profile', 'zh'), { exact: true }).count()).toBe(1)
     const bundles = await scaffold.ctx.pluginManager.listBundles()
     expect(bundles.some(bundle => bundle.name === '@orbit/experimental-terminal-bundle')).toBe(true)
-    expect(await panel.getByRole('switch', { name: '启用 持久终端', exact: true }).getAttribute('aria-checked')).toBe('false')
+    expect(await panel.getByRole('switch', { name: 'Enable Persistent terminals', exact: true }).getAttribute('aria-checked')).toBe('false')
     await compareOrRefreshGolden(TERMINAL_EXPECTED, await captureStableAria(
       page, '[data-plugin-group="more"] [data-plugin-package="@orbit/experimental-terminal-bundle"]', scaffold.workspaceCwd,
     ), MODE)
@@ -883,10 +881,10 @@ describe('web e2e: plugin manager', () => {
     // A bundle that is off still shows the rows its patch declares, without switches.
     await panel.getByRole('button', { name: 'View @fixture/bundle' }).click()
     await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
-    expect(await panel.getByRole('switch', { name: '启用组件 @fixture/bundle' }).count()).toBe(0)
-    await panel.getByRole('button', { name: '卸载 @fixture/bundle' }).waitFor({ timeout: 5_000 })
+    expect(await panel.getByRole('switch', { name: 'Enable component @fixture/bundle' }).count()).toBe(0)
+    await panel.getByRole('button', { name: 'Uninstall @fixture/bundle' }).waitFor({ timeout: 5_000 })
     await panel.getByRole('button', { name: 'Back to plugins' }).click()
-    await expect.poll(() => panel.getByRole('button', { name: '卸载 @fixture/bundle' }).count(), { timeout: 5_000 }).toBe(0)
+    await expect.poll(() => panel.getByRole('button', { name: 'Uninstall @fixture/bundle' }).count(), { timeout: 5_000 }).toBe(0)
 
     const snapshot = normalizePluginPanelCuaSnapshot(await captureStableAria(page, '[data-plugin-panel]', scaffold.workspaceCwd))
     await compareOrRefreshGolden(MANAGER_EXPECTED, snapshot, MODE)
@@ -1022,8 +1020,8 @@ describe('web e2e: plugin manager', () => {
     const profileDir = join(scaffold.harnessHome, 'profiles', 'scaffold')
     const before = readProfileManifest('orbit', profileDir).dependencies
     for (const [name, title] of [
-      ['@orbit/experimental-session-search', '会话搜索'],
-      ['@orbit/experimental-ralph-bundle', 'Ralph 循环'],
+      ['@orbit/experimental-session-search', 'Session search'],
+      ['@orbit/experimental-ralph-bundle', 'Ralph loops'],
     ] as const) {
       const panel = await openPluginsPanel()
       expect(await panel.locator(`[data-plugin-package="${name}"]`).count()).toBe(0)
@@ -1031,7 +1029,7 @@ describe('web e2e: plugin manager', () => {
       const dialog = page.getByRole('dialog', { name: 'Add plugin', exact: true })
       await dialog.getByRole('textbox', { name: 'Package name or address', exact: true }).fill(name)
       await dialog.getByRole('button', { name: 'Install', exact: true }).click()
-      const ready = page.getByRole('dialog', { name: '插件已随 ORBIT_HARNESS 提供', exact: true })
+      const ready = page.getByRole('dialog', { name: 'Included with Orbit', exact: true })
       await ready.waitFor()
       expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(false)
       expect(await ready.getByText('Enable it without downloading another copy', { exact: true }).count()).toBe(1)
@@ -1040,7 +1038,7 @@ describe('web e2e: plugin manager', () => {
       await card.waitFor()
       expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
       expect(readProfileManifest('orbit', profileDir).dependencies).toEqual(before)
-      await card.getByRole('switch', { name: `启用 ${title}`, exact: true }).click()
+      await card.getByRole('switch', { name: `Enable ${title}`, exact: true }).click()
       await card.waitFor({ state: 'hidden' })
       expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(false)
     }
@@ -1079,7 +1077,7 @@ describe('web e2e: plugin manager', () => {
   it('keeps off-state switch thumbs light in both themes', async () => {
     // The off-state thumb must stay light so an operable toggle cannot read as
     // disabled, whose only other difference is reduced opacity.
-    for (const [theme, label] of [['light', '浅色'], ['dark', '深色']] as const) {
+    for (const [theme, label] of [['light', 'Light'], ['dark', 'Dark']] as const) {
       await openSettings(page, 'zh')
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       await settings.getByRole('button', { name: 'General', exact: true }).click()
@@ -1168,7 +1166,7 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-preview'))
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: 'More', exact: true }).click()
-    await panel.getByRole('button', { name: '查看 ORBIT_HARNESS 徽章技能', exact: true }).click()
+    await panel.getByRole('button', { name: 'View ORBIT_HARNESS badge skill', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail]')
     const preview = detail.locator('[data-detail-document]').getByRole('img', { name: 'ORBIT_HARNESS badge skill feature preview', exact: true })
     await preview.waitFor()
@@ -1188,7 +1186,7 @@ describe('web e2e: plugin manager', () => {
         replacements: [[badgeVersion, '{{version}}']],
       }), MODE)
     expect(await preview.getAttribute('src')).toBeTruthy()
-    await panel.getByRole('button', { name: '返回 实验性插件', exact: true }).click()
+    await panel.getByRole('button', { name: 'Back to Experimental plugins', exact: true }).click()
     await panel.getByRole('button', { name: 'Back to plugins', exact: true }).click()
     await panel.getByRole('button', { name: 'View @fixture/bundle', exact: true }).click()
     // A bundle without meta.detail still shows its README; this one has no images.
@@ -1249,7 +1247,7 @@ describe('web e2e: plugin manager', () => {
     await search.getByText('File Search', { exact: true }).waitFor()
     expect(await review.getByText('@fixture/bundle/review', { exact: true }).count()).toBeGreaterThan(0)
     expect(await search.getByText('Search package introduction.', { exact: true }).count()).toBe(0)
-    expect(await review.getByText('审查工作区中的改动。', { exact: true }).count()).toBe(0)
+    expect(await review.getByText('Review changes in the workspace.', { exact: true }).count()).toBe(0)
     await readmeHeading.waitFor()
     await compareOrRefreshGolden(EXPORTS_EN_EXPECTED, await captureStableAria(page, '[data-plugin-panel]', scaffold.workspaceCwd, {
       replacements: [[FIXTURE_PLUGINS, '{{fixtures}}']],
@@ -1272,9 +1270,9 @@ describe('web e2e: plugin manager', () => {
     await panel.getByRole('button', { name: 'Back to plugins' }).click()
     await panel.getByRole('button', { name: 'View Voice input', exact: true }).waitFor()
     expect(await panel.getByRole('switch', { name: 'Enable Voice input', exact: true }).count()).toBe(1)
-    // Schedule ships in the delivered composition, so no bundle card carries it in either language.
+    // Schedule ships in the delivered composition, so no bundle card carries it.
     expect(await panel.getByRole('button', { name: 'View Automation tasks', exact: true }).count()).toBe(0)
-    // The official configuration pages follow the language too, from their own dictionary.
+    // The official configuration pages follow their English dictionary.
     for (const title of ['Shell', 'Agent loop', 'Subagent', 'Web search and fetch']) {
       await panel.getByRole('button', { name: `View ${title}`, exact: true }).waitFor()
     }
@@ -1286,7 +1284,7 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-team'))
     onTestFinished(closeSettings)
     const panel = await openPluginsPanel()
-    expect(await panel.getByRole('switch', { name: '启用 智能体团队', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable Agent teams', exact: true }).count()).toBe(0)
     expect(await panel.locator('[data-plugin-package="@orbit/experimental-agent-team-profile"]').count()).toBe(0)
     expect([...scaffold.ctx.loader.entries()].filter(entry =>
       ['agent-team', 'tool-agent-team', 'ui-agent-team'].includes(entry.options.id)
@@ -1296,8 +1294,8 @@ describe('web e2e: plugin manager', () => {
     try {
       await teamPage.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await connectFreshWorkspaceZh(teamPage, scaffold.workspaceCwd)
-      await teamPage.getByRole('button', { name: /^选择模型/u }).click()
-      await teamPage.getByRole('menuitem', { name: '智能体团队协作 关闭', exact: true }).click()
+      await teamPage.getByRole('button', { name: /^Choose models/u }).click()
+      await teamPage.getByRole('menuitem', { name: 'Agent teamwork Close', exact: true }).click()
       const mode = teamPage.getByRole('switch', { name: 'Enable agent teamwork', exact: true })
       await mode.waitFor()
       expect(await mode.getAttribute('aria-checked')).toBe('false')
@@ -1319,8 +1317,8 @@ describe('web e2e: plugin manager', () => {
     // offers a switch for them.
     expect(scheduleRows()).toHaveLength(2)
     expect(scheduleRows().every(entry => entry.fiber?.state === FiberState.ACTIVE)).toBe(true)
-    expect(await panel.getByRole('button', { name: '查看 自动化任务', exact: true }).count()).toBe(0)
-    expect(await panel.getByRole('switch', { name: '启用 自动化任务', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('button', { name: 'View Automation tasks', exact: true }).count()).toBe(0)
+    expect(await panel.getByRole('switch', { name: 'Enable Automation tasks', exact: true }).count()).toBe(0)
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Automation tasks', exact: true }).waitFor()
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
@@ -1361,7 +1359,7 @@ describe('web e2e: plugin manager', () => {
         let field = specField
         const customRegistry = 'https://registry.example.test/'
         if (target === 'custom registry') {
-          const registryToggle = dialog.getByRole('button', { name: /^安装源/ })
+          const registryToggle = dialog.getByRole('button', { name: /^Registry/ })
           await registryToggle.click()
           const registry = probe.locator('[data-install-registry]')
           await registry.waitFor()
@@ -1377,7 +1375,7 @@ describe('web e2e: plugin manager', () => {
                 && Math.abs(rect.x - Math.max(12, Math.min(anchor.x + anchor.width - rect.width, width - rect.width - 12))) <= 1
             }).toBe(true)
           }
-          const offered = registry.getByRole('radio', { name: 'npm 官方源 registry.npmjs.org', exact: true })
+          const offered = registry.getByRole('radio', { name: 'Official npm registry registry.npmjs.org', exact: true })
           const custom = registry.getByRole('radio', { name: 'Custom address', exact: true })
           field = registry.getByRole('textbox', { name: 'Custom address', exact: true })
           expect(await offered.isChecked()).toBe(true)
@@ -1486,24 +1484,24 @@ describe('web e2e: plugin manager', () => {
     await dialog.waitFor({ state: 'hidden' })
     await panel.getByRole('button', { name: 'Choose how to add a plugin', exact: true }).click()
     const menu = page.getByRole('menu')
-    await menu.getByRole('menuitem', { name: /^安装第三方插件/ }).click()
+    await menu.getByRole('menuitem', { name: /^Install a third-party plugin/ }).click()
     await menu.waitFor({ state: 'hidden' })
     await dialog.waitFor({ state: 'visible' })
     await expect.poll(() => field.evaluate(element => document.activeElement === element)).toBe(true)
     const install = dialog.getByRole('button', { name: 'Install', exact: true })
     expect(await install.isDisabled()).toBe(true)
-    expect(await dialog.getByRole('note').textContent()).toContain('请确认插件来源可信')
-    expect(await dialog.getByRole('note').textContent()).toContain('按需安装的官方插件会在版本与 ORBIT_HARNESS 不同时提供“更新”')
-    expect(await dialog.getByRole('note').textContent()).toContain('其他插件请先卸载再安装新版')
+    expect(await dialog.getByRole('note').textContent()).toContain('Install only plugins you trust')
+    expect(await dialog.getByRole('note').textContent()).toContain('On-demand official plugins offer Update when their version differs from Orbit')
+    expect(await dialog.getByRole('note').textContent()).toContain('To update other plugins, uninstall and reinstall them')
     await dialog.getByRole('button', { name: 'Install guide and examples' }).click()
     // The guide carries the package-name example only; the former template strings keep their replacement reminder.
     await expect.poll(() => dialog.getByRole('listitem').count()).toBe(1)
-    await dialog.getByRole('button', { name: '填入示例 orbit-plugin-whale-pet' }).click()
+    await dialog.getByRole('button', { name: 'Use the example orbit-plugin-whale-pet' }).click()
     expect(await field.inputValue()).toBe('orbit-plugin-whale-pet')
     expect(await dialog.getByRole('status').count()).toBe(0)
     for (const [example, hint] of [
-      ['https://github.com/author/orbit-plugin', '请替换为实际的 Git 仓库地址'],
-      ['/Users/name/my-plugin', '请替换为本机插件目录的实际路径'],
+      ['https://github.com/author/orbit-plugin', 'Replace this with the actual Git repository address.'],
+      ['/Users/name/my-plugin', 'Replace this with the actual path to your local plugin directory.'],
     ] as const) {
       await field.fill(example)
       expect(await dialog.getByRole('status').textContent()).toBe(hint)
@@ -1511,7 +1509,7 @@ describe('web e2e: plugin manager', () => {
     await field.fill('/actual/plugin-directory')
     expect(await dialog.getByRole('status').count()).toBe(0)
     await dialog.getByRole('button', { name: 'Hide the guide' }).click()
-    expect(await dialog.getByRole('note').textContent()).toContain('请确认插件来源可信')
+    expect(await dialog.getByRole('note').textContent()).toContain('Install only plugins you trust')
     // A name the list already shows is refused without asking the Host.
     await field.fill('@fixture/bundle')
     await install.click()
@@ -1525,7 +1523,7 @@ describe('web e2e: plugin manager', () => {
     // A name the registry would refuse never reaches it.
     await field.fill('Not A Package')
     await install.click()
-    await expect.poll(() => dialog.getByRole('alert').textContent(), { timeout: 10_000 }).toContain('无法识别这个包名或地址')
+    await expect.poll(() => dialog.getByRole('alert').textContent(), { timeout: 10_000 }).toContain('This is not a package name or address that can be installed')
     await dialog.getByRole('button', { name: 'Close' }).click()
     await expect.poll(() => page.getByRole('dialog', { name: 'Add plugin' }).count(), { timeout: 5_000 }).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
@@ -1549,12 +1547,12 @@ describe('web e2e: plugin manager', () => {
     await expect.poll(() => mounted()?.fiber?.state, { timeout: 20_000 }).toBe(2)
     await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('true')
     await expect.poll(() => toggle.isEnabled(), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe(true)
-    expect(await panel.getByText(/下次启动生效/).count()).toBe(0)
+    expect(await panel.getByText(/takes effect on next launch/).count()).toBe(0)
     const snapshot = normalizePluginPanelCuaSnapshot(await captureStableAria(page, '[data-plugin-panel]', scaffold.workspaceCwd))
     await compareOrRefreshGolden(LIVE_EXPECTED, snapshot, MODE)
     // The pack's page lists its rows as the Host runs them, each with a switch that writes the profile patch.
     await panel.getByRole('button', { name: 'View @fixture/bundle' }).click()
-    const rowSwitch = panel.getByRole('switch', { name: '启用组件 @fixture/bundle' })
+    const rowSwitch = panel.getByRole('switch', { name: 'Enable component @fixture/bundle' })
     await rowSwitch.waitFor({ timeout: 10_000 })
     expect(await rowSwitch.getAttribute('aria-checked')).toBe('true')
     await rowSwitch.click()
@@ -1680,12 +1678,12 @@ describe('web e2e: startup-applied plugin management', () => {
       // The selection is saved and the switch turns on, but nothing mounts before the next start; a toast says so.
       await expect.poll(bundles, { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toEqual([...SCAFFOLD_BUNDLES, '@fixture/bundle'])
       await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('true')
-      await page.getByText('请重启 ORBIT_HARNESS 使更改生效。这个 profile 只在启动时应用更改。', { exact: true }).waitFor({ timeout: 10_000 })
+      await page.getByText('Restart Orbit to apply the change. This profile applies changes only at startup.', { exact: true }).waitFor({ timeout: 10_000 })
       expect(mounted()?.fiber?.state).toBeUndefined()
       // The pack's page lists its rows from their declarations, with no live entry to switch.
       await panel.getByRole('button', { name: 'View @fixture/bundle' }).click()
       await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
-      expect(await panel.getByRole('switch', { name: '启用组件 @fixture/bundle' }).isDisabled()).toBe(true)
+      expect(await panel.getByRole('switch', { name: 'Enable component @fixture/bundle' }).isDisabled()).toBe(true)
       await panel.getByRole('button', { name: 'Back to plugins' }).click()
 
       await toggle.click()

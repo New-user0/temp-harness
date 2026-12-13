@@ -27,8 +27,8 @@ const folder: ReferenceContent = {
   source: 'reference', ref: '@src/', label: 'src/', appearance: 'folder', clipboardText: '@src/',
 }
 const session: ReferenceContent = {
-  source: 'reference', ref: '@[研究记录](orbit-session:c291cmNl)', label: '研究记录', appearance: 'session',
-  clipboardText: '@[研究记录](orbit-session:c291cmNl)',
+  source: 'reference', ref: '@[Research notes](orbit-session:c291cmNl)', label: 'Research notes', appearance: 'session',
+  clipboardText: '@[Research notes](orbit-session:c291cmNl)',
 }
 
 function documentOf(...parts: readonly (string | ReferenceContent)[]): DraftSnapshot {
@@ -137,7 +137,7 @@ function expectInitializationBlocked(shell: SessionInputShell): void {
 }
 
 describe('draft document values', () => {
-  it.each(['', 'plain text', 'first\nsecond\n', '\n\n', '🙂 中文 e\u0301\n第二行'])('round-trips plain text %j', (text) => {
+  it.each(['', 'plain text', 'first\nsecond\n', '\n\n', '🙂 Text e\u0301\nSecond line'])('round-trips plain text %j', (text) => {
     const expected = { text, references: [] }
     expect(resolveDraftInput(text)).toEqual(expected)
     expect(parseStoredDraft(text)).toEqual(expected)
@@ -204,8 +204,8 @@ describe('draft document values', () => {
     const exported = snapshotDraft(input.text, input.references.map(reference => ({ ...reference, occurrenceId: 7 })), '/goal ')
     expect(exported).toEqual(input)
     expect(parseStoredDraft(JSON.parse(JSON.stringify(exported)))).toEqual(input)
-    expect(parseStoredDraft({ text: '/目标', references: [], command: { token: '/目标 ' } })).toEqual(
-      { text: '/目标', references: [], command: { token: '/目标 ' } },
+    expect(parseStoredDraft({ text: '/Goal', references: [], command: { token: '/Goal ' } })).toEqual(
+      { text: '/Goal', references: [], command: { token: '/Goal ' } },
     )
   })
 
@@ -255,7 +255,7 @@ describe('draft document values', () => {
 
 describe('draft documents in the input shell', () => {
   it('imports file, folder, session, repeated, and invalid references on the first document', () => {
-    const draft = documentOf('🙂 文件 ', file, '\n目录 ', folder, '\n会话 ', session, ' 再次 ', file, ' ', {
+    const draft = documentOf('🙂 File ', file, '\nFolder ', folder, '\nSession ', session, ' again ', file, ' ', {
       ...session, invalid: true,
     })
     const shell = makeShell()
@@ -848,9 +848,9 @@ describe('plain-text reference catalogs', () => {
 
   it('matches whole file and folder path tokens, never a directory prefix', () => {
     const slices = (text: string) => scanTextRefs(text, new Map()).map(range => text.slice(range.start, range.end))
-    expect(slices('@src/deep/file.txt， @"/a/nv/SM100 ISA.html" 看 @"a/ b.md"。 @src/.env @C:\\src\\a.ts @src/de'))
+    expect(slices('@src/deep/file.txt,  @"/a/nv/SM100 ISA.html" Look @"a/ b.md". @src/.env @C:\\src\\a.ts @src/de'))
       .toEqual(['@src/deep/file.txt', '@"/a/nv/SM100 ISA.html"', '@"a/ b.md"', '@src/.env', '@C:\\src\\a.ts', '@src/de'])
-    expect(slices('@"dir a/" @src/deep/。 @dir/ 请看 @"src/"，然后 @"open dir/ x'))
+    expect(slices('@"dir a/" @src/deep/. @dir/ Please see @"src/", then @"open dir/ x'))
       .toEqual(['@"dir a/"', '@src/deep/', '@dir/', '@"src/"', '@"open dir/'])
     expect(slices('@person @"" @"a/b')).toEqual([])
     expect(slices('@"open @')).toEqual([])
@@ -869,7 +869,7 @@ describe('path references typed one character at a time', () => {
     ['@vite.config.ts', ['@vite.config.ts']],
     ['@out/v1.2/readme', ['@out/v1.2/readme']],
     ['@out/w1,x', ['@out/w1,x']],
-    ['看下 @src/app.test.ts 有问题', ['@src/app.test.ts']],
+    ['Look @src/app.test.ts Issue', ['@src/app.test.ts']],
   ])('keeps %s in typed order with the caret after the last character', (text, references) => {
     const shell = makeShell()
     typeText(shell, text)

@@ -76,13 +76,13 @@ async function host(setup: Setup) {
 }
 
 it('sends the WAV to /v1/tools/asr with the account sign-in first and reports the service duration', async () => {
-  const { baseURL, requests } = await serviceDouble(recognized('你好', 2000))
+  const { baseURL, requests } = await serviceDouble(recognized('Hello', 2000))
   const { speech, state, dictate } = await host({ baseURL, account: account(true).service, stored: { [KEY]: 'sk-key' } })
   await vi.waitFor(() => { expect(state()).toEqual({ phase: 'ready' }) })
   expect(speech.snapshot().providers[0]).toMatchObject({ name: 'Hosted', location: 'cloud', languages: ['auto'] })
   expect(() => speech.resolve({ audio: wave(64), language: 'zh' })).toThrow('No registered speech provider supports language: zh')
   const recording = wave(64)
-  expect(await dictate(recording)).toMatchObject({ text: '你好', audioSeconds: 2 })
+  expect(await dictate(recording)).toMatchObject({ text: 'Hello', audioSeconds: 2 })
   const [sent] = requests
   expect(sent!.path).toBe('/v1/tools/asr')
   expect(sent!.headers).toMatchObject({

@@ -536,11 +536,11 @@ def main():
                 assert "valueWritable=true" in observed["tree"] and "selectionWritable=true" in observed["tree"], observed["tree"]
                 target = {**owner, "snapshotId": observed["snapshotId"], "elementId": field["elementId"]}
                 call("selectText", {**target, "text": "target"}, "AMBIGUOUS_TEXT")
-                call("selectText", {**target, "text": "target", "prefix": "第二😀 "})
+                call("selectText", {**target, "text": "target", "prefix": "Two😀 "})
                 selected = wait_for_state(state_file, lambda value: value["selection"] == [17, 6])
-                assert selected["text"] == "第一😀 target，第二😀 target.", selected
-                call("paste", {**owner, "text": "替换\n第二行\t保留", "format": "text", "maxClipboardBytes": 33554432, "pasteReadTimeoutMs": 1000, "maxElements": 2000, "maxDepth": 25})
-                state = wait_for_state(state_file, lambda value: value["text"] == "第一😀 target，第二😀 替换\n第二行\t保留.")
+                assert selected["text"] == "One😀 target, Two😀 target.", selected
+                call("paste", {**owner, "text": "Replace\nLine two\tKeep", "format": "text", "maxClipboardBytes": 33554432, "pasteReadTimeoutMs": 1000, "maxElements": 2000, "maxDepth": 25})
+                state = wait_for_state(state_file, lambda value: value["text"] == "One😀 target, Two😀 Replace\nLine two\tKeep.")
                 assert state["pasteAttempts"] == [True], state
                 observed = call("getState", {**owner, "maxElements": 2000, "maxDepth": 25})
                 field = next(item for item in observed["elements"] if item["role"] == "AXTextArea")

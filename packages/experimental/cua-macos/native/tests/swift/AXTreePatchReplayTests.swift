@@ -134,7 +134,7 @@ private func project(_ visits: [Visit], rename: Int? = nil) throws -> AXProjecti
     return try AXTreeProjection.project(roots: AXObservedChildren(entries: children[nil] ?? []), focusedWindowID: nil, windowScoped: true,
         maxElements: 100, maxDepth: 20, includeMenus: false, details: false, numbered: true, checkCancellation: {}) { element in
         let key = try #require(refs.firstIndex(of: element))
-        let title = key == rename ? "新行\n+12^root >5" : "Same"
+        let title = key == rename ? "New row\n+12^root >5" : "Same"
         return AXReadNode(text: AXTextNode(index: nil, role: "AXButton", title: title, value: nil, description: nil, actions: ["AXPress"],
             enabled: true, valueWritable: nil, selectionWritable: nil, selected: nil, selectedRange: nil, selectedText: nil),
             children: AXObservedChildren(entries: children[key] ?? []))

@@ -44,9 +44,9 @@ internal static class NotificationChecks
         check(Summary([], atEnd) == "No UIA notifications received.", "An empty batch reports only notification delivery");
         const string fallback = "Diff too large. Showing the current tree instead.\n";
         check(Summary(overflow.Notices, atEnd) == fallback + atEnd, "Count overflow labels and returns the current tree unchanged");
-        check(Summary(batch, "树") == fallback + "树", "A longer summary labels the shorter tree");
-        check(Summary([new("中中", null)], "123456") == fallback + "123456", "Equal UTF-8 byte counts also select the tree");
-        check(Summary([new("Added", null)], "中中") == "Added", "A smaller UTF-8 summary is retained");
+        check(Summary(batch, "€") == fallback + "€", "A longer summary labels the shorter tree");
+        check(Summary([new("€€", null)], "123456") == fallback + "123456", "Equal UTF-8 byte counts also select the tree");
+        check(Summary([new("Added", null)], "€€") == "Added", "A smaller UTF-8 summary is retained");
         check(Summary(batch, "tree [truncated]", true) == "tree [truncated]", "Truncation by itself does not label the diff too large");
         check(Summary(overflow.Notices, "tree [truncated]", true) == fallback + "tree [truncated]", "The fallback preserves the truncation marker");
         Console.WriteLine($"UIA insertion example: full {Encoding.UTF8.GetByteCount(atStart)} bytes; notification {Encoding.UTF8.GetByteCount(summary)} bytes");

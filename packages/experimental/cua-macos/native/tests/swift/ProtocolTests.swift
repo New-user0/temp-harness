@@ -8,7 +8,7 @@ import Testing
         "missing": .null,
         "flags": .array([.bool(true), .bool(false)]),
         "number": .number(1),
-        "text": .string("中文 🧪"),
+        "text": .string("€€ 🧪"),
     ])
     let encoded = try JSONEncoder().encode(value)
     #expect(try JSONDecoder().decode(JSONValue.self, from: encoded) == value)
@@ -133,7 +133,7 @@ func resolvesDecimalElementIdentifiers(_ source: String, _ index: Int) throws {
 
 @Test(arguments: [
     #"12"#, #""""#, #""-1""#, #""+1""#, #"" 1""#, #""1.0""#, #""abc""#, #""e12""#,
-    #""9223372036854775808""#, #""١٢""#,
+    #""9223372036854775808""#, "\"\u{0661}\u{0662}\"",
 ])
 func rejectsNonDecimalElementIdentifiers(_ value: String) throws {
     let request = try NativeRequest(data: Data("{\"id\":\"call\",\"method\":\"click\",\"params\":{\"elementId\":\(value)}}".utf8))

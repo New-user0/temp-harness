@@ -2,7 +2,7 @@
  * Passive replies of the QQ official bot: the window and the budget the platform grants to *answer* an inbound event.
  *
  * The platform only accepts a reply without a quota when it carries the id of the event it answers: `msg_id` of a
- * 群聊/单聊 message, or `event_id` of a button click (`INTERACTION_CREATE`). That id is good for a fixed window and a
+ * group/direct message, or `event_id` of a button click (`INTERACTION_CREATE`). That id is good for a fixed window and a
  * fixed number of replies — 5 minutes / 5 replies for a group, 60 minutes / 4 replies for C2C — and every reply must
  * be numbered with a `msg_seq` that is unique per id, because the platform deduplicates `(msg_id, msg_seq)` and
  * answers the second use with `40054005`.
@@ -12,7 +12,7 @@
  * follows:
  *
  * - When the window is closed or the budget spent, {@link PassiveManager.claim} answers `undefined` and
- * `sendPayload` sends *actively* (no `msg_id`) — the platform then applies its 主动 quota instead, and the errors
+ * `sendPayload` sends *actively* (no `msg_id`) — the platform then applies its proactive quota instead, and the errors
  * of that path (`22009`, `40034100`, `40054002` …) classify into `rate-limit` / `permission`.
  * - `msg_seq` must survive a retry: the sequence is the only idempotency primitive QQ offers (there is no `uuid`
  * like Lark's), so the same logical part re-claims the sequence it was given the first time
@@ -37,7 +37,7 @@ import { passiveKey, readQQReferrer, type QQReferrer } from './decode.ts'
  */
 export const WINDOW_MARGIN_MS = 2 * 1000
 
-/** Chat types of v1 : 群聊 and 单聊 only, each with its own window and budget. */
+/** Chat types of v1 : group and direct only, each with its own window and budget. */
 export type PassiveChatType = 'group' | 'direct'
 
 /** One booked passive reply: the body fields `sendPayload` fills in . */
@@ -161,7 +161,7 @@ export class PassiveManager {
   /**
    * Why an active send is the only option for one referrer, in the words a refusal of that send is reported with.
    *
-   * A publication without a passive ticket is a 主动 message, which the platform accepts only where the chat grants that
+   * A publication without a passive ticket is a proactive message, which the platform accepts only where the chat grants that
    * permission. What an operator needs from the refusal is the reason the reply had to be active at all: it answers no
    * inbound event, the event's window has closed, or its reply budget is spent.
    *

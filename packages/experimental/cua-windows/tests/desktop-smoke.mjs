@@ -151,12 +151,12 @@ try {
     return Number(match[1])
   }
   await checked('Background UIA value and invoke affect the target', async () => {
-    const valueResult = await request('setValue', { appHandle, snapshotId: observation.snapshotId, elementIndex: index('CUA test text'), value: '你好 😀 Windows' })
+    const valueResult = await request('setValue', { appHandle, snapshotId: observation.snapshotId, elementIndex: index('CUA test text'), value: '€€ 😀 Windows' })
     const valued = await inspect('inspect')
     assert.equal(typeof valueResult.foregroundChanged, 'boolean')
     const clickResult = await request('click', { appHandle, snapshotId: observation.snapshotId, elementIndex: index('Record click') })
     const after = await inspect('inspect')
-    assert.equal(after.text, '你好 😀 Windows')
+    assert.equal(after.text, '€€ 😀 Windows')
     assert.equal(after.clicks, 1)
     // UIA providers can activate after dispatch returns; later observations are separate samples.
     assert.equal(typeof clickResult.foregroundChanged, 'boolean')
@@ -203,17 +203,17 @@ try {
     const focused = await inspect('focus')
     assert.equal(focused.foreground, focused.window)
     await request('pressKey', { appHandle, key: 'Control+a' })
-    await request('typeText', { appHandle, text: '实机 😀\r\nsecond line' })
-    assert.equal((await inspect('inspect')).text, '实机 😀\r\nsecond line')
+    await request('typeText', { appHandle, text: 'Device 😀\r\nsecond line' })
+    assert.equal((await inspect('inspect')).text, 'Device 😀\r\nsecond line')
   })
   await checked('Paste waits for consumption and updates the focused editor', async () => {
     const previousClipboard = await inspect('clipboard-digest')
     await request('pressKey', { appHandle, key: 'Control+a' })
-    await request('paste', { appHandle, text: '剪贴板 😀', format: 'text', maxClipboardBytes: 4_194_304,
+    await request('paste', { appHandle, text: 'Clipboard 😀', format: 'text', maxClipboardBytes: 4_194_304,
       pasteReadTimeoutMs: 1000, maxElements: 100, maxDepth: 20 })
     // Clipboard consumption can precede the editor applying the retrieved text.
     const until = performance.now() + 5000
-    while ((await inspect('inspect')).text !== '剪贴板 😀') {
+    while ((await inspect('inspect')).text !== 'Clipboard 😀') {
       assert(performance.now() < until, 'The editor did not apply the pasted text')
       await delay(25)
     }

@@ -27,7 +27,7 @@ const save = () => { writeFileSync(statePath, JSON.stringify(state)) }
 switch (process.argv.slice(2).join(' ')) {
   case 'auth status':
     process.stdout.write(state.signedIn
-      ? 'Logged in\\n  OpenId:  ou_e2e\\n  UserName:  测试用户\\n'
+      ? 'Logged in\\n  OpenId:  ou_e2e\\n  UserName:  Test User\\n'
       : "Not logged in. Please use 'tmeet auth login' to authenticate.\\n")
     break
   case 'auth login --no-browser': {
@@ -97,7 +97,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
     onTestFailed(() => saveFailureShot(page, 'web-e2e-tencent-meeting-connection'))
     await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     const panel = page.locator('[data-plugin-panel]')
-    await panel.getByRole('button', { name: '查看 腾讯会议', exact: true }).click({ timeout: 20_000 })
+    await panel.getByRole('button', { name: 'View Tencent Meeting', exact: true }).click({ timeout: 20_000 })
     const section = panel.locator('[data-connector-account-key="@orbit/tencent-meeting"]')
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('disconnected')
     expect(await panel.locator('[data-plugin-detail]').getByText('Not connected', { exact: true }).count()).toBe(2)
@@ -116,7 +116,7 @@ describe.skipIf(process.platform === 'win32')('web e2e: Tencent Meeting plugin a
     await section.getByRole('button', { name: 'Connect Tencent Meeting', exact: true }).click()
     await expect.poll(() => section.getAttribute('data-connector-account'), { timeout: 20_000 }).toBe('connected')
     expect(opened.map(popup => popup.url())).toEqual([authUrl(1), authUrl(2)])
-    await section.getByText('已登录为 测试用户。可以在对话中直接请 Agent 使用腾讯会议。', { exact: true }).waitFor({ timeout: 10_000 })
+    await section.getByText('Signed in as Test User. Ask the agent to use Tencent Meeting directly in a conversation.', { exact: true }).waitFor({ timeout: 10_000 })
     await page.getByText('Tencent Meeting connected', { exact: true }).waitFor({ timeout: 10_000 })
 
     await section.getByRole('button', { name: 'Sign out', exact: true }).click()

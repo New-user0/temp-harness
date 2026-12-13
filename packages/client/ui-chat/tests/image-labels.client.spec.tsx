@@ -5,17 +5,18 @@ import { cleanup, render } from '@testing-library/react'
 import type { AttachmentId } from '@orbit/attachment/types'
 import { brandString } from '@orbit/brand'
 import type { SessionId } from '@orbit/session/types'
-import { commonZh, makeTranslate, SlotTestRuntime } from '@orbit/client-test-runtime'
+import { makeTranslate, SlotTestRuntime } from '@orbit/client-test-runtime'
+import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import type { MessageImagesOwnerProps } from '@orbit/client-ui-conversation/client'
 import { AssistantMarkdown, type AssistantMarkdownProps } from '../src/client/chat/AssistantMarkdown.tsx'
 import { useDetailedPresentation } from './presentation-fixture.client.ts'
 import { useDisclosure } from '../src/client/chat/use-disclosure.ts'
 import { useSearchableHidden } from '../src/client/chat/searchable-hidden.ts'
-import { zh } from '../src/client/locale.ts'
+import { en } from '../src/client/locale.ts'
 
 afterEach(cleanup)
 
-const t = makeTranslate(zh, commonZh)
+const t = makeTranslate(en, commonEn)
 
 const attachment = {
   attachmentId: brandString<AttachmentId>(`sha256:${'a'.repeat(64)}`),

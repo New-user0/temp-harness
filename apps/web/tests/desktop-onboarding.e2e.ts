@@ -55,8 +55,8 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
         response.setHeader('content-type', 'application/json')
         response.end(JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: { next_poll_after: 600, notifications: bonusOffered ? [{
           id: '88888888-8888-4888-8888-888888888888', type: 'account.bonus_granted',
-          created_at: new Date().toISOString(), title: '赠金已到账', actions: [],
-          display_until: new Date(Date.now() + 86_400_000).toISOString(), body: '已赠送您 5.00 元 ORBIT_HARNESS 体验赠金。',
+          created_at: new Date().toISOString(), title: 'Credits received', actions: [],
+          display_until: new Date(Date.now() + 86_400_000).toISOString(), body: 'You received 5.00 in Orbit trial credits.',
         }] : [] } } }))
         return
       }
@@ -373,8 +373,8 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await page.getByRole('radiogroup').waitFor()
-    await page.getByRole('radio', { name: /聚焦结果/ }).focus()
-    for (const [name, process] of [['关键细节', 'standard'], ['完整过程', 'detailed']] as const) {
+    await page.getByRole('radio', { name: /Results only/ }).focus()
+    for (const [name, process] of [['Key details', 'standard'], ['Full details', 'detailed']] as const) {
       const [saved] = await Promise.all([
         page.waitForResponse((response) => {
           if (!response.url().endsWith('/api/settings/mutate')) return false
@@ -466,7 +466,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
       if (!reopen) await page.getByRole('button', { name: 'Get started', exact: true }).click()
       await expect.poll(() => bonusReads).toBeGreaterThan(readsBefore)
       await page.getByRole('heading', { name: 'Add credits', exact: true }).waitFor()
-      expect(await page.getByText('已赠送您 5.00 元 ORBIT_HARNESS 体验赠金。', { exact: true }).count()).toBe(0)
+      expect(await page.getByText('You received 5.00 in Orbit trial credits.', { exact: true }).count()).toBe(0)
       expect(bonusAcks).toBe(0)
       observations.push(`${reopen ? 'reopened' : 'initial'}.onboarding notice=false acks=${bonusAcks}`)
       if (!reopen) {
@@ -479,7 +479,7 @@ describe.skipIf(MODE === 'record')('web e2e: App-only desktop onboarding', () =>
     await page.getByRole('button', { name: 'Skip', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Open app', exact: true }).click()
     await page.locator('[data-desktop-onboarding]').waitFor({ state: 'detached' })
-    const notice = page.getByText('已赠送您 5.00 元 ORBIT_HARNESS 体验赠金。', { exact: true })
+    const notice = page.getByText('You received 5.00 in Orbit trial credits.', { exact: true })
     await notice.waitFor({ state: 'visible' })
     await expect.poll(() => bonusAcks).toBe(1)
     observations.push(`workspace.notice=${await notice.innerText()} acks=${bonusAcks}`)

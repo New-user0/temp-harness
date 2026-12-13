@@ -14,7 +14,7 @@ const RECORDED_URL = 'http://public.test:43117/menu.html'
 const PAGE = `<!doctype html>
 <html><head><title>Menu</title><style>.x{color:red}</style><script>ignored()</script></head>
 <body>
-<h1>Café menu</h1>
+<h1>Cafe menu</h1>
 <p>Prices include <strong>service &amp; <em>tax</em></strong> &mdash; updated daily.</p>
 <ul><li>Espresso</li><li>Flat white</li></ul>
 <table><thead><tr><th>Drink</th><th>Price</th></tr></thead><tbody><tr><td>Espresso</td><td>€2</td></tr><tr><td>Flat white</td><td>€3</td></tr></tbody></table>

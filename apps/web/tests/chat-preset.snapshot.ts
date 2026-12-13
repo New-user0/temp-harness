@@ -78,7 +78,7 @@ describe('chat agent preset', () => {
       ? [{ kind: event.data.source.kind, text: event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('') }]
       : [])
 
-    expect(system?.content).toEqual([{ type: 'text', text: '该助手为Hosted，由Orbit公司创造。' }])
+    expect(system?.content).toEqual([{ type: 'text', text: 'You are Orbit, a helpful assistant.' }])
     expect(requestHeader.tools?.map(tool => tool.name)).toEqual(['web_fetch', 'web_search'])
     expect(injected.map(message => message.kind)).toEqual(['runtime-context', 'latest-reminder'])
     expect(injected[1]?.text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},[^,\n]+,,Web,[^,\n]+\n<\/system-reminder>$/u)

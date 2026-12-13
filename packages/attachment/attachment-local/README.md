@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/attachment-local
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Other storage providers can reuse `prepareImageFile`, `fileLeafName` and `readRequestImageFile` without mounting the local store. Pass an undefined cache root to transform request images entirely in memory.

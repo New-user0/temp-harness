@@ -6,7 +6,7 @@ import { LocaleRuntime } from '@orbit/client-locale/client'
 import type { WorkspaceSnapshot } from '@orbit/api-workspace-controller/client'
 import type { SessionId } from '@orbit/session/types'
 import { registerSessionMenus } from '../src/client/session-actions/context-menus.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { brandString } from '@orbit/brand'
 import { provideSessionStatus } from './session-status.client.ts'
 
@@ -18,7 +18,7 @@ function bench() {
   ctx.provide('contextMenus', { register: registry.register.bind(registry) } as never)
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register('workspace', { en, zh }); locale.setLocale('en')
+  locale.register('workspace', { en }); locale.setLocale('en')
   const list = createSnapshotStore<WorkspaceSnapshot>({
     items: [], pinnedSessionIds: [], archivedSessionIds: [], state: 'idle', phase: 'ready', error: null,
   })

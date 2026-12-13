@@ -1,7 +1,5 @@
 # Plugin indexes
 
-English | [中文](plugin-market.zh.md)
-
 ## Summary
 
 A plugin index is one JSON file that lists installable ORBIT_HARNESS bundles with their titles, icons, authors, and versions. Turn on the experimental **Custom plugin indexes** bundle to browse indexes in a **Discover** tab on the Plugins page and install a listed version after a confirmation. To publish an index, write or generate an index file and serve it, together with its icon files, from any static host.
@@ -45,7 +43,7 @@ This is a minimal index with one npm plugin and one plugin from a Git monorepo:
 ```json
 {
   "format": 1,
-  "title": { "en": "Team plugins", "zh": "团队插件" },
+  "title": { "en": "Team plugins" },
   "plugins": [
     {
       "name": "orbit-plugin-foo",
@@ -104,7 +102,7 @@ The generator only downloads and reads files; it never installs packages or runs
 <a id="index-format"></a>
 ## Index format reference
 
-Text fields marked `LocalizedText` are a string or an object of strings keyed by lowercase language ids, such as `{ "en": "Foo", "zh": "甲" }`; an object must contain `en`. ORBIT_HARNESS ignores unknown object fields at every level. Known fields and `source.type` still require valid values; keys inside declaration, localized-text, and plugin sort-value maps are validated as data.
+Text fields marked `LocalizedText` are a string or an object of strings keyed by lowercase language ids, such as `{ "en": "Foo" }`; an object must contain `en`. ORBIT_HARNESS ignores unknown object fields at every level. Known fields and `source.type` still require valid values; keys inside declaration, localized-text, and plugin sort-value maps are validated as data.
 
 | Index field | Required | Meaning |
 |---|---|---|

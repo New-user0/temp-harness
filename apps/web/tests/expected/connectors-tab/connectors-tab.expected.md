@@ -1,35 +1,35 @@
-- heading "官方连接器" [level=3]
-- button "导入 MCP 服务器"
-- button "添加 MCP 服务器"
+- heading "Official connectors" [level=3]
+- button "Import MCP servers"
+- button "Add MCP server"
 - list:
   - listitem:
-    - button "打开 飞书": 飞书
-    - text: 在对话中使用飞书文档、消息及其他已授权的功能。
-    - switch "飞书" [checked]
+    - button "Open Feishu": Feishu
+    - text: Use Feishu documents, messages, and other authorized features in conversations.
+    - switch "Feishu" [checked]
   - listitem:
-    - button "打开 企业微信": 企业微信
-    - text: 在对话中使用企业微信的文档、日程、会议、待办和消息。
-    - button "安装 企业微信": 安装
+    - button "Open WeCom": WeCom
+    - text: Use WeCom docs, calendar, meetings, to-dos, and messages in conversations.
+    - button "Install WeCom": Install
   - listitem:
-    - button "打开 钉钉": 钉钉
-    - text: 在对话中使用钉钉的日程、待办、文档、AI 表格、群聊和通讯录。
-    - button "安装 钉钉": 安装
+    - button "Open DingTalk": DingTalk
+    - text: Use DingTalk calendar, to-dos, docs, AI tables, group chats, and contacts in conversations.
+    - button "Install DingTalk": Install
   - listitem:
-    - button "打开 腾讯会议": 腾讯会议
-    - text: 在对话中使用腾讯会议的会议、录制、纪要和会议报告。
-    - button "安装 腾讯会议": 安装
+    - button "Open Tencent Meeting": Tencent Meeting
+    - text: Use Tencent Meeting meetings, recordings, minutes, and meeting reports in conversations.
+    - button "Install Tencent Meeting": Install
   - listitem:
-    - button "打开 Notion": Notion
-    - text: 在对话中使用 Notion 页面、数据库及其他已授权的内容。
-    - button "安装 Notion": 安装
+    - button "Open Notion": Notion
+    - text: Use Notion pages, databases, and other authorized content in conversations.
+    - button "Install Notion": Install
   - listitem:
-    - button "打开 腾讯文档": 腾讯文档
-    - text: 在对话中使用你有权限的腾讯文档内容。
-    - button "安装 腾讯文档": 安装
+    - button "Open Tencent Docs": Tencent Docs
+    - text: Use the Tencent Docs content you can access in conversations.
+    - button "Install Tencent Docs": Install
   - listitem:
-    - button "打开 Linear": Linear
-    - text: 在对话中使用 Linear 的议题、项目与评论。
-    - button "安装 Linear": 安装
-- heading "自定义 MCP 服务器" [level=3]
-- paragraph: 还没有自定义服务器。
+    - button "Open Linear": Linear
+    - text: Use Linear issues, projects, and comments in conversations.
+    - button "Install Linear": Install
+- heading "Custom MCP servers" [level=3]
+- paragraph: No custom servers yet.
 - list

@@ -24,10 +24,10 @@ const FIXTURE = fileURLToPath(new URL('../../../snapshots/web/lifecycle-chrome/s
 const EXPECTED = fileURLToPath(new URL('./expected/cot-translation', import.meta.url))
 const MODE = webSnapshotMode()
 const ORIGINAL = 'The user wants me to reply with a single word. Let me comply.'
-const GOOGLE_TRANSLATION = '用户让我只回复一个词。我会照做。'
-const BING_TRANSLATION = '用户要求我回复一个单词。'
-const JAPANESE_TRANSLATION = 'ユーザーは単語一つでの返答を求めています。'
-const GERMAN_TRANSLATION = 'Der Nutzer möchte eine Antwort mit einem einzigen Wort.'
+const GOOGLE_TRANSLATION = 'I will answer in one word as requested.'
+const BING_TRANSLATION = 'The user wants a one-word answer.'
+const JAPANESE_TRANSLATION = 'The request calls for a one-word reply.'
+const GERMAN_TRANSLATION = 'One word is all the user requested.'
 
 /** Translation records are the only additions permitted beside the recorded conversation. */
 function isTranslationRecord(event: SessionEvent): boolean {
@@ -214,7 +214,7 @@ it.skipIf(MODE === 'record')('persists Bing reasoning translation across reopen 
   await panel.getByText(`v${bundleVersion}`, { exact: true }).waitFor()
   await panel.getByText(bundleVersion, { exact: true }).waitFor()
   // The bundle's detail document is shown between its components and its source.
-  await panel.locator('[data-detail-document]').getByRole('img', { name: '展开的思考行从英文翻译成中文，并显示“查看原文”按钮', exact: true }).waitFor()
+  await panel.locator('[data-detail-document]').getByRole('img', { name: 'Translate expanded reasoning and show a “View original” button', exact: true }).waitFor()
   await compareOrRefreshGolden(join(EXPECTED, 'preferences.expected.md'),
     await captureStableAria(settings, '[data-plugin-panel]', scaffold.workspaceCwd, {
       replacements: [[BUNDLE, '{{bundle}}'], [bundleVersion, '{{version}}']],
@@ -246,7 +246,7 @@ it.skipIf(MODE === 'record')('persists Bing reasoning translation across reopen 
   expect(await typography()).toEqual(translatedTypography)
   await page.mouse.move(0, 0)
   const translationAction = body.getByRole('button', { name: 'View translation', exact: true })
-  const titleBox = await reasoning.getByRole('button', { name: '思考', exact: true }).boundingBox()
+  const titleBox = await reasoning.getByRole('button', { name: 'Think', exact: true }).boundingBox()
   const actionBox = await translationAction.boundingBox()
   if (titleBox === null || actionBox === null) throw new Error('Reasoning title and translation action must be visible')
   expect(actionBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height)
@@ -346,7 +346,7 @@ it.skipIf(MODE === 'record')('persists Bing reasoning translation across reopen 
   await expect.poll(() => body.getAttribute('data-translation-state')).toBe('ready')
   expect(calls).toHaveLength(6)
 
-  await panel.getByRole('button', { name: '返回 实验性插件', exact: true }).click()
+  await panel.getByRole('button', { name: 'Back to Experimental plugins', exact: true }).click()
   await toggle.click()
   await expect.poll(() => toggle.getAttribute('aria-checked'), { timeout: PLUGIN_TOGGLE_SETTLE_MS }).toBe('false')
   await body.waitFor({ state: 'detached' })

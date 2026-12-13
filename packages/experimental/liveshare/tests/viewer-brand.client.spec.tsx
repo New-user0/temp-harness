@@ -42,15 +42,15 @@ function target(basePath = '/team/liveshare'): void {
 describe('viewer brand row', () => {
   it('links home and states the owner and the owner ORBIT_HARNESS version', async () => {
     target()
-    publish({ owner: '许翰翔', orbitVersion: '0.1.5-rc.2', relay: '20260911-143800-6a72b8' })
+    publish({ owner: 'Casey Morgan', orbitVersion: '0.1.5-rc.2', relay: '20260911-143800-6a72b8' })
     render(<ViewerBrandName t={t} />)
     const link = screen.getByRole('link', { name: 'Back to LiveShare home' })
     expect(link.getAttribute('href')).toBe('/team/liveshare/')
-    expect(link.textContent).toContain('Shared by 许翰翔')
+    expect(link.textContent).toContain('Shared by Casey Morgan')
     expect(link.textContent).toContain('LiveShare')
     expect(link.textContent).toContain('ORBIT_HARNESS 0.1.5-rc.2')
     // The Relay's own release stays a detail of the same link instead of widening the row.
-    expect(link.getAttribute('title')).toBe('Shared by 许翰翔 · ORBIT_HARNESS 0.1.5-rc.2 · relay 20260911-143800-6a72b8')
+    expect(link.getAttribute('title')).toBe('Shared by Casey Morgan · ORBIT_HARNESS 0.1.5-rc.2 · relay 20260911-143800-6a72b8')
     expect(link.textContent).not.toContain('20260911-143800-6a72b8')
   })
 
@@ -80,15 +80,15 @@ describe('viewer brand row', () => {
     render(<ViewerBrandName t={t} />)
     expect(screen.getByRole('link', { name: 'Back to LiveShare home' }).textContent)
       .toContain('Shared by Unknown owner')
-    publish({ owner: '许翰翔', orbitVersion: '0.1.5-rc.2' })
+    publish({ owner: 'Casey Morgan', orbitVersion: '0.1.5-rc.2' })
     const link = screen.getByRole('link', { name: 'Back to LiveShare home' })
-    expect(link.textContent).toContain('Shared by 许翰翔')
+    expect(link.textContent).toContain('Shared by Casey Morgan')
     expect(link.textContent).toContain('ORBIT_HARNESS 0.1.5-rc.2')
   })
 
   it('keeps the owner release inline and its build metadata on the tooltip', () => {
     target()
-    publish({ owner: '许翰翔', orbitVersion: '0.1.5-rc.2+9f2c4d1' })
+    publish({ owner: 'Casey Morgan', orbitVersion: '0.1.5-rc.2+9f2c4d1' })
     render(<ViewerBrandName t={t} />)
     const link = screen.getByRole('link', { name: 'Back to LiveShare home' })
 

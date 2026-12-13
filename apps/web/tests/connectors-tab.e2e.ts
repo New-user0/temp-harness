@@ -71,7 +71,7 @@ it('lists the official connectors, opens and switches an installed one, shows a 
 
   await tab.click()
   const feishu = panel.locator('[data-connector="feishu"]')
-  await feishu.getByRole('button', { name: '打开 飞书', exact: true }).waitFor()
+  await feishu.getByRole('button', { name: 'Open Feishu', exact: true }).waitFor()
   const feishuSwitch = (checked: boolean) => feishu.getByRole('switch', { name: 'Feishu', exact: true, checked })
   await feishuSwitch(true).waitFor()
   await compareOrRefreshGolden(EXPECTED, await captureStableAria(page, '[data-connectors]', scaffold.workspaceCwd), webSnapshotMode())
@@ -88,7 +88,7 @@ it('lists the official connectors, opens and switches an installed one, shows a 
     const position = { x: description.x - rowBox.x + description.width / 2, y: description.y - rowBox.y + description.height / 2 }
     await row.click({ position })
   }
-  await clickDescription(feishu, '在对话中使用飞书文档、消息及其他已授权的功能。')
+  await clickDescription(feishu, 'Use Feishu documents, messages, and other authorized features in conversations.')
   await panel.locator(`[data-plugin-detail="${FEISHU}"]`).waitFor()
   await panel.getByRole('button', { name: 'Back to plugins', exact: true }).click()
   await feishu.waitFor()
@@ -96,22 +96,22 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   // A connector the profile does not hold opens a page of the tab's own the same way. The page shows the feature
   // preview packed with the tab, and the Plugins page's crumb leads back to the list.
   const wecomRow = panel.locator('[data-connector="wecom"]')
-  await clickDescription(wecomRow, '在对话中使用企业微信的文档、日程、会议、待办和消息。')
+  await clickDescription(wecomRow, 'Use WeCom docs, calendar, meetings, to-dos, and messages in conversations.')
   const wecomPage = panel.locator('[data-connector-page="wecom"]')
-  const preview = wecomPage.getByRole('img', { name: '企业微信 功能预览', exact: true })
+  const preview = wecomPage.getByRole('img', { name: 'Preview of WeCom', exact: true })
   await expect.poll(() => preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([640, 300])
   await compareOrRefreshGolden(EXPECTED_PAGE, await captureStableAria(page, '[data-connectors]', scaffold.workspaceCwd), webSnapshotMode())
-  await panel.getByRole('button', { name: '返回 连接器', exact: true }).click()
+  await panel.getByRole('button', { name: 'Back to Connectors', exact: true }).click()
 
   // Install hands the page's dialog the connector at the running ORBIT_HARNESS version; the dialog names it by the tab's title.
-  await wecomRow.getByRole('button', { name: '安装 企业微信', exact: true }).click()
+  await wecomRow.getByRole('button', { name: 'Install WeCom', exact: true }).click()
   const dialog = page.getByRole('dialog')
   const enableNow = dialog.getByRole('button', { name: 'Enable now', exact: true })
   await enableNow.waitFor({ timeout: 20_000 })
   await dialog.getByText('WeCom', { exact: true }).waitFor()
   expect(JSON.parse(await readFile(join(profile, '.added'), 'utf8'))).toContain(`${WECOM}@${version}`)
   await enableNow.click()
-  await wecomRow.getByRole('button', { name: '打开 企业微信', exact: true }).waitFor()
+  await wecomRow.getByRole('button', { name: 'Open WeCom', exact: true }).waitFor()
   await wecomRow.getByRole('switch', { name: 'WeCom', exact: true, checked: true }).waitFor()
 
   // Switching the bundle off removes only the tab: the connectors stay installed and listed.

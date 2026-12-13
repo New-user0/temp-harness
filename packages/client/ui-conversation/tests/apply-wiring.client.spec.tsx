@@ -10,7 +10,7 @@ import { createSnapshotStore, type ObservableSnapshot } from '@orbit/client-stor
 import type { SessionId } from '@orbit/session/types'
 import { apply, inject, type ConversationShellInjected, type ViewTab } from '@orbit/client-ui-conversation/client'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const SID = 'session-1' as SessionId
 

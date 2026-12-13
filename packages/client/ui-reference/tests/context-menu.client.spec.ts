@@ -9,7 +9,7 @@ import { LocaleRuntime } from '@orbit/client-locale/client'
 import type { SessionId } from '@orbit/session/types'
 import type { ContextMenuTargetMap } from '@orbit/client-ui-context-menu/client'
 import { registerReferenceMenu } from '../src/client/context-menu.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 
 const id = 'target' as SessionId
 const actionId = 'reference.file/addToChat'
@@ -19,7 +19,7 @@ async function bench() {
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
   runtime.ctx.provide('locale', locale)
-  runtime.ctx.effect(() => locale.register('reference', { en, zh }))
+  runtime.ctx.effect(() => locale.register('reference', { en }))
   locale.setLocale('en')
   await runtime.declare({ 'contextMenu.icon': { kind: 'keyed', scope: 'root', inline: true } })
   await runtime.sessions.add({ id, summary: { cwd: '/workspace' } })
@@ -181,7 +181,7 @@ it('withdraws open menu actions and their icon on plugin disposal', async () => 
   expect(b.runtime.ctx.slots.entries('contextMenu.icon')).toEqual([])
   menu.select(actionId)
   expect(b.focus).not.toHaveBeenCalled()
-  expect(zh['menu.addToChat']).toBe('添加到对话')
+  expect(en['menu.addToChat']).toBe('Add to chat')
 })
 
 it('keeps open labels and failure feedback in English', async () => {

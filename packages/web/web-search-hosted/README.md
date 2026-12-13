@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/web-search-hosted
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 With `orbit-web-search-hosted`, the harness searches the web through Hosted's native search using the Hosted account sign-in or an existing `HOSTED_API_KEY`. Choose it when a deployment wants Hosted native search and accepts that one search costs a full model turn in latency and tokens; the Hosted Search and Fetch APIs in [orbit-web-hosted-api](../web-hosted-api/README.md) retrieve without one. Results come from Hosted's structured search blocks, never from reply text. It is not ready for a model request without a credential, so `orbit-tool-web` withholds `web_search` from that request; a call that still arrives, or a response without a search-result block, fails with a structured error.

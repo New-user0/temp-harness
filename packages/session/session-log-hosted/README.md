@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/session-log-hosted
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Incremental canonical session-log upload for official Hosted LLM API requests. This function plugin injects `ctx.sessions` and `ctx.hostedLlmApiExtensions`, then owns the `orbit_session_log` request field, the subagent request headers, and the durable `session-log-hosted/delivery-accepted` event from which it derives the acceptance watermark. Set `enabled: false` when the official API must not receive a Session-log suffix; removing the plugin also stops the subagent headers.

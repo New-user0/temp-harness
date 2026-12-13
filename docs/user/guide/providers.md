@@ -1,7 +1,5 @@
 # Configure models
 
-English | [中文](providers.zh.md)
-
 This guide assumes you started the Web UI through the [root README](../../../README.md#run). Model changes take effect on the next request without restarting the server.
 
 Open **Settings → Models → Add model provider**. Choose an installed provider or a custom API, save the configuration, and select a model before starting a conversation.

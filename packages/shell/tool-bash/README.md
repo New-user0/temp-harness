@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/tool-bash
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-tool-bash` runs Bash commands and returns stdout, stderr, and exit markers. Each call uses a fresh shell; cwd, variables, and functions do not persist. With a job registry composed, every command is a job from its start: `run_in_background` returns the id at once, a foreground command that outlives its timeout returns the same id, and `job_output`/`job_kill` collect and stop it. Commands receive the managed `ORBIT_HARNESS_*` environment; sandbox denials can be retried once with wider `sandbox_permissions`, a `justification`, and user approval. Nonzero exits are results for the agent to interpret. Mount an executor such as `orbit-bash-local` or `orbit-bash-sandbox` with `orbit-shell-env`.

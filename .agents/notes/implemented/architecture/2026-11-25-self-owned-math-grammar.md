@@ -2,13 +2,11 @@
 
 Status: implemented
 
-English | [中文](2026-11-25-self-owned-math-grammar.zh.md)
-
 ## Problem
 
 Settled Markdown parsed math with `micromark-extension-math` and `mdast-util-math`, plus a compatibility extension that added `\(…\)`, `\[…\]`, and same-line `$$…$$` blocks beside them. Three upstream rules cannot be configured and do not fit model replies:
 
-- Any two `$` in a paragraph pair, so `预算 $2400，已用 $135。` and `US$ 12,60/mês ... US$ 18` typeset the prose between two amounts (#7186).
+- Any two `$` in a paragraph pair, so `Budget $2400, spent $135.` and `US$ 12.60/month ... US$ 18` typeset the prose between two amounts (#7186).
 - A `$$` line opens a block that closes at a later line holding exactly `$$`, and otherwise at the end of its container. An unclosed block, or one whose closing `$$` ends the last formula line as in `…\end{aligned}$$`, turns the rest of the reply into one KaTeX error.
 - Text after an opening `$$` is fence metadata, so `$$a` followed by `b$$` drops `a` and never closes.
 
@@ -60,7 +58,7 @@ The streaming grammar has no math: a streaming reply shows TeX source until it s
 
 ## Consequences
 
-Amount pairs such as `$5 and $10`, `$1-$2`, `us$14 and us$15`, `10$, 20$`, and `预算 $2400，已用 $135。` stay text, as do `$HOME/bin:$PATH` and an amount before a code span that ends in `$`. A formula whose delimiters share lines with its text, such as `$$a` followed by `b$$`, is display math. An unclosed display delimiter hides no Markdown after it. The package has one math rule set, two fewer dependencies, and no rule ordering against a second tokenizer.
+Amount pairs such as `$5 and $10`, `$1-$2`, `us$14 and us$15`, `10$, 20$`, and `Budget $2400, spent $135.` stay text, as do `$HOME/bin:$PATH` and an amount before a code span that ends in `$`. A formula whose delimiters share lines with its text, such as `$$a` followed by `b$$`, is display math. An unclosed display delimiter hides no Markdown after it. The package has one math rule set, two fewer dependencies, and no rule ordering against a second tokenizer.
 
 The package now owns the tokenizer and its tests, the settled parse takes the source text a second time, for the read-ahead, and KaTeX parses each formula twice: once to check it and once to typeset it. A formula with a TeX error shows as its source, without an error message; a `math` code fence still renders the error. The rules misread some input, which the [package documentation](../../../../packages/client/ui-primitives/README.md) lists for authors:
 

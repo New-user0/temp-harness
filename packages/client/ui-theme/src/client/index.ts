@@ -394,7 +394,7 @@ export class ThemeRuntime {
    * that source's whole layer and restacks it on top (effect re-registration
    * semantics). Emits `theme/change` with the recomposed snapshot.
    * @param source - layer identity; one layer per source (dynamic packages
-   * pass their package id — the façade pins it, so it also names the layer's
+   * pass their package id — the facade pins it, so it also names the layer's
    * origin for inspection).
    * @param tokens - token-name → `{ light, dark }` value pairs. Validated at
    * runtime (model-authored callers reach this boundary with untyped JS);
@@ -504,7 +504,7 @@ function durableFontFamilies(section: ThemeSettings): FontFamilies {
 
 /**
  * Runtime shape check for one override layer (model-authored callers pass
- * untyped JS through the dynamic-package façade, so the static type cannot
+ * untyped JS through the dynamic-package facade, so the static type cannot
  * enforce the pair shape there). Returns a defensive per-token copy so later
  * caller mutation cannot reach the stored layer.
  */function validateOverrides(source: string, tokens: ThemeTokenOverrides): ThemeTokenOverrides {

@@ -91,7 +91,7 @@ async function mockPlatform() {
   const grant = (orderId: string, amount: string, extraCopy = ''): void => {
     const value = {
       orderId, amount,
-      zh_CN: `已赠送您 ${amount} 元 ORBIT_HARNESS 体验赠金。${extraCopy}`,
+      zh_CN: `You received ${amount} in Orbit trial credits.${extraCopy}`,
       en_US: `You received a CNY ${amount} ORBIT_HARNESS trial credit.${extraCopy}`,
     }
     unnotified.unshift(value)
@@ -101,12 +101,12 @@ async function mockPlatform() {
   const wire = (value: Granted, locale: string | undefined): unknown => ({
     id: value.orderId, created_at: '2026-10-21T08:00:00Z',
     display_until: value.orderId === ORDER_FIRST ? null : expiresAt(),
-    title: value.orderId === ORDER_FIRST ? (locale === 'en_US' ? 'Platform notice' : '平台通知')
-      : locale === 'en_US' ? 'Bonus credited' : '赠金已到账',
+    title: value.orderId === ORDER_FIRST ? (locale === 'en_US' ? 'Platform notice' : 'Platform notification')
+      : locale === 'en_US' ? 'Bonus credited' : 'Credits received',
     body: locale === 'en_US' ? value.en_US : value.zh_CN,
     actions: value.orderId === 'b1111111-1111-4111-8111-111111111111' ? [
-      { label: locale === 'en_US' ? 'View balance' : '查看余额', style: 'primary', target: { type: 'app_route', name: 'account' } },
-      { label: locale === 'en_US' ? 'Got it' : '知道了', style: 'secondary', target: { type: 'dismiss' } },
+      { label: locale === 'en_US' ? 'View balance' : 'View balance', style: 'primary', target: { type: 'app_route', name: 'account' } },
+      { label: locale === 'en_US' ? 'Got it' : 'Got it', style: 'secondary', target: { type: 'dismiss' } },
     ] : [],
   })
   const server: Server = createServer((req, res) => {

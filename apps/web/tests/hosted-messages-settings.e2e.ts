@@ -80,7 +80,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['hosted-official', 'google', 'op
       await openSettings(page, 'zh')
       const dialog = page.getByRole('dialog', { name: 'Settings' })
       await dialog.getByRole('button', { name: 'Models', exact: true }).click()
-      const edit = dialog.getByRole('button', { name: `编辑 ${messages ? 'Hosted API (hosted-official)' : provider}`, exact: true })
+      const edit = dialog.getByRole('button', { name: `Edit ${messages ? 'Hosted API (hosted-official)' : provider}`, exact: true })
       await edit.click()
       // This row's card alone, found by the row's name because an open row has
       // no Edit button. Between the credential delete and the profile
@@ -91,7 +91,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['hosted-official', 'google', 'op
       const key = card.getByLabel('API key', { exact: true })
       const clear = card.getByRole('button', { name: 'Clear API key', exact: true })
       await clear.click()
-      expect(await key.getAttribute('placeholder')).toBe(`留空使用环境认证（${envRef}）`)
+      expect(await key.getAttribute('placeholder')).toBe(`Leave blank to use env as auth (${envRef})`)
       // Only the placeholder speaks for the cleared field; no hint sits below it.
       expect(await card.locator('[id$="-credential-hint"]').count()).toBe(0)
       expect((await runtime.credentials.resolve(ref))?.source).toBe('file')
@@ -111,7 +111,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['hosted-official', 'google', 'op
       expect(calls[1]?.path).toContain('/configured/')
       expect(await readFile(join(scaffold.harnessHome, '.credentials.yaml'), 'utf8')).not.toContain('fixture-saved-key')
       await edit.click()
-      await dialog.getByText(`已检测到环境变量（${envRef}）`, { exact: true }).waitFor()
+      await dialog.getByText(`Env var detected. (${envRef})`, { exact: true }).waitFor()
       await dialog.getByRole('button', { name: 'Advanced settings', exact: true }).click()
       expect(await dialog.getByLabel('Base URL', { exact: true }).inputValue()).toBe(baseURL)
       expect(await clear.count()).toBe(0)
@@ -144,7 +144,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       await openSettings(page, 'zh')
       const dialog = page.getByRole('dialog', { name: 'Settings' })
       await dialog.getByRole('button', { name: 'Models', exact: true }).click()
-      const edit = dialog.getByRole('button', { name: '编辑 anthropic', exact: true })
+      const edit = dialog.getByRole('button', { name: 'Edit anthropic', exact: true })
       await edit.click()
       // This row's card alone, found by the row's name because an open row has
       // no Edit button: the dialog can show another provider's card, with its
@@ -168,7 +168,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       await savedPreview.waitFor()
       expect(await key.count()).toBe(0)
       await clear.click()
-      expect(await key.getAttribute('placeholder')).toBe('留空使用环境认证（ANTHROPIC_AUTH_TOKEN）')
+      expect(await key.getAttribute('placeholder')).toBe('Leave blank to use env as auth (ANTHROPIC_AUTH_TOKEN)')
       expect(await card.locator('[id$="-credential-hint"]').count()).toBe(0)
       await card.getByRole('button', { name: 'Cancel', exact: true }).click()
       await edit.click()
@@ -203,7 +203,7 @@ it.skipIf(webSnapshotMode() === 'record').each([{ name: 'Chromium', engine: chro
       // while the settings snapshot is loading is dropped. The saved notice is
       // published by that reload's completion, so waiting for it also makes the
       // reopen below deterministic.
-      await dialog.getByText('已保存 anthropic。', { exact: true }).waitFor()
+      await dialog.getByText('Saved anthropic.', { exact: true }).waitFor()
       expect(await scaffold.ctx.credentials.resolve(ref)).toEqual({ source: 'file', value: 'fixture-new-key' })
       await expect.poll(() => key.count(), { timeout: 10_000 }).toBe(0)
       await edit.click()
@@ -226,7 +226,7 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.getByRole('dialog', { name: 'Get started', exact: true }).getByRole('button', { name: 'Add API Key', exact: true }).click()
-      await page.getByRole('dialog', { name: 'Add an API key to get started' }).getByRole('button', { name: '稍后配置' }).click()
+      await page.getByRole('dialog', { name: 'Add an API key to get started' }).getByRole('button', { name: 'Configure later' }).click()
       await openSettings(page, 'zh')
       const dialog = page.getByRole('dialog', { name: 'Settings', exact: true })
       await dialog.getByRole('button', { name: 'Models', exact: true }).click()
@@ -302,7 +302,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: Hosted Messages settin
     expect(await key.count()).toBe(0)
     await messages.getByRole('button', { name: 'Advanced settings', exact: true }).click()
     expect(await messages.getByLabel('Base URL', { exact: true }).getAttribute('placeholder'))
-      .toBe('https://unconfigured.invalid/anthropic（默认使用环境 HOSTED_BASE_URL）')
+      .toBe('https://unconfigured.invalid/anthropic (defaults to HOSTED_BASE_URL)')
     await compareOrRefreshGolden(join(EXPECTED, 'cards.expected.md'),
       await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), webSnapshotMode())
     await replace.click()
@@ -312,7 +312,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: Hosted Messages settin
     expect(await messages.getByLabel('Model ID 1').inputValue()).toBe('hosted-flash')
     await messages.getByLabel('Display name 1', { exact: true }).fill('Messages Flash')
     await messages.getByRole('button', { name: 'Save', exact: true }).click()
-    await dialog.getByText('已保存 Hosted API (hosted-official)。', { exact: true }).waitFor()
+    await dialog.getByText('Saved Hosted API (hosted-official).', { exact: true }).waitFor()
 
     const settings = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(settings).toContain('https://messages.example/anthropic')
@@ -326,7 +326,7 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: Hosted Messages settin
     expect(credentials).toContain('HOSTED_API_KEY: sk-e2e-messages')
     expect(credentials).not.toContain('HOSTED_MESSAGES_API_KEY')
     expect(await page.locator('body').innerText()).not.toContain('sk-e2e-')
-    await dialog.getByRole('button', { name: '编辑 Hosted API (hosted-official)', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Edit Hosted API (hosted-official)', exact: true }).click()
     await messages.getByText('•'.repeat('sk-e2e-messages'.length), { exact: true }).waitFor()
     await replace.click()
     expect(await key.inputValue()).toBe('')
@@ -340,13 +340,13 @@ describe.skipIf(webSnapshotMode() === 'record')('web e2e: Hosted Messages settin
     expect(await readFile(join(scaffold.harnessHome, '.credentials.yaml'), 'utf8')).toBe(credentials)
     await page.keyboard.press('Escape')
     await connectFreshWorkspaceZh(page, scaffold.workspaceCwd, 'messages-settings-e2e')
-    await page.getByRole('button', { name: /^选择模型/ }).click()
-    await page.getByRole('menuitem', { name: /模型/ }).click()
+    await page.getByRole('button', { name: /^Choose models/ }).click()
+    await page.getByRole('menuitem', { name: /Models/ }).click()
     await page.getByRole('menuitemradio', { name: 'Messages Flash', exact: true }).waitFor()
     await compareOrRefreshGolden(join(EXPECTED, 'picker.expected.md'),
-      await captureStableAria(page, '[role="group"][aria-label="模型与推理等级"]', scaffold.workspaceCwd), webSnapshotMode())
+      await captureStableAria(page, '[role="group"][aria-label="Model and reasoning effort"]', scaffold.workspaceCwd), webSnapshotMode())
     await page.keyboard.press('Escape')
-    await page.getByRole('menuitem', { name: /推理等级/ }).click()
+    await page.getByRole('menuitem', { name: /Effort/ }).click()
     // The picker omits `off` on Hosted's own routes.
     await expect.poll(() => page.getByRole('menuitemradio').allTextContents()).toEqual(['Low', 'High', 'Max'])
     const effortWeights = await page.getByRole('menuitemradio').evaluateAll(rows => rows.map(row =>

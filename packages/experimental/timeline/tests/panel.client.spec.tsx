@@ -360,7 +360,7 @@ describe('the Task Tree and Timeline tabs', () => {
     const input = within(dialog).getByLabelText(en.chooseCheckpoint)
     fireEvent.click(within(dialog).getByRole('button', { name: en.chooseCheckpoint }))
     fireEvent.change(input, { target: { files: [] } })
-    const large = new File(['测'.repeat(700000)], 'large.timeline.json')
+    const large = new File(['€'.repeat(700000)], 'large.timeline.json')
     fireEvent.change(input, { target: { files: [large] } })
     expect((await within(dialog).findByRole('alert')).textContent).toContain('2 MiB')
     const bad = new File(['{}'], 'invalid.timeline.json')

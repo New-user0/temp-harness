@@ -24,17 +24,17 @@ const MODE = webSnapshotMode()
 const SEED_ID = 'markdown-cjk-strong-web-e2e'
 const DONE = 'CJK_STRONG_DONE'
 const CASES = [
-  ['**注意：**内容', '注意：', '注意：内容'],
-  ['**Notice:**内容', 'Notice:', 'Notice:内容'],
-  ['**事件中间件（waterfall）**实现', '事件中间件（waterfall）', '事件中间件（waterfall）实现'],
-  ['**事件中间件(waterfall)**实现', '事件中间件(waterfall)', '事件中间件(waterfall)实现'],
-  ['**句号。**后续', '句号。', '句号。后续'],
-  ['**Period.**后续', 'Period.', 'Period.后续'],
-  ['**提醒！**继续', '提醒！', '提醒！继续'],
-  ['**Warning!**继续', 'Warning!', 'Warning!继续'],
+  ['**Note:** Content', 'Note:', 'Note: Content'],
+  ['**Notice:** Content', 'Notice:', 'Notice: Content'],
+  ['**Event middleware (waterfall)** Implementation', 'Event middleware (waterfall)', 'Event middleware (waterfall) Implementation'],
+  ['**Event middleware(waterfall)** Implementation', 'Event middleware(waterfall)', 'Event middleware(waterfall) Implementation'],
+  ['**Full stop.** Next', 'Full stop.', 'Full stop. Next'],
+  ['**Period.** Next', 'Period.', 'Period. Next'],
+  ['**Reminder!** Continue', 'Reminder!', 'Reminder! Continue'],
+  ['**Warning!** Continue', 'Warning!', 'Warning! Continue'],
 ] as const
 
-/** Build one settled assistant reply covering CJK-adjacent strong punctuation boundaries. */
+/** Build one settled assistant reply covering adjacent strong punctuation. */
 async function markdownFixture(): Promise<string> {
   await using fixture = await openSyntheticSession('markdown-cjk-strong-source')
   const { session } = fixture
@@ -88,7 +88,7 @@ async function markdownFixture(): Promise<string> {
   ].join('\n')
 }
 
-describe('web e2e: CJK-adjacent Markdown strong emphasis', () => {
+describe('web e2e: Markdown strong emphasis', () => {
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page
@@ -110,7 +110,7 @@ describe('web e2e: CJK-adjacent Markdown strong emphasis', () => {
     await scaffold?.close()
   })
 
-  it.skipIf(MODE === 'record')('renders punctuation-terminated strong spans before adjacent CJK text', async () => {
+  it.skipIf(MODE === 'record')('renders punctuation-terminated strong spans before adjacent text', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-markdown-cjk-strong'))
     const groupRow = page.locator('[role="treeitem"]').first()
     await groupRow.waitFor({ timeout: 15_000 })

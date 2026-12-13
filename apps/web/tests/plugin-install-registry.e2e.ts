@@ -71,12 +71,12 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       const dialog = page.getByRole('dialog')
       // Folded, the registry control names pnpm's own registry; unfolded, its options float from it and offer the configured
       // mirror and a typed address.
-      const registryToggle = dialog.getByRole('button', { name: winner === MIRROR ? '安装源 中国大陆镜像源' : '安装源 npm 官方源', exact: true })
+      const registryToggle = dialog.getByRole('button', { name: winner === MIRROR ? 'Registry Mainland China mirror' : 'Registry Official npm registry', exact: true })
       await registryToggle.waitFor()
       expect(await page.getByRole('radio').count()).toBe(0)
       await registryToggle.click()
       const options = page.getByRole('group', { name: 'The npm registry the plugin is downloaded from', exact: true })
-      const mirror = options.getByRole('radio', { name: '中国大陆镜像源 registry.npmmirror.com', exact: true })
+      const mirror = options.getByRole('radio', { name: 'Mainland China mirror registry.npmmirror.com', exact: true })
       await expect.poll(async () => (await readFile(requestLog, 'utf8')).trim().split('\n').filter(Boolean)).toHaveLength(2)
       const pingUrls = (await readFile(requestLog, 'utf8')).trim().split('\n').sort()
       expect(pingUrls).toEqual(['https://registry.npmjs.org/-/ping', 'https://registry.npmmirror.com/-/ping'].map(url => JSON.stringify(url)))
@@ -85,13 +85,13 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
         await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-registry/fastest-default.expected.md', import.meta.url)),
           await captureStableAria(page, '[data-install-registry]', scaffold.workspaceCwd), webSnapshotMode())
       } else {
-        expect(await options.getByRole('radio', { name: 'npm 官方源 registry.npmjs.org', exact: true }).isChecked()).toBe(true)
+        expect(await options.getByRole('radio', { name: 'Official npm registry registry.npmjs.org', exact: true }).isChecked()).toBe(true)
         await compareOrRefreshGolden(fileURLToPath(new URL('./expected/plugin-install-registry/official-default.expected.md', import.meta.url)),
           await captureStableAria(page, '[data-install-registry]', scaffold.workspaceCwd), webSnapshotMode())
         await mirror.click()
       }
       expect(await options.getByRole('radio').count()).toBe(3)
-      await dialog.getByRole('button', { name: '安装源 中国大陆镜像源', exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Registry Mainland China mirror', exact: true }).waitFor()
       await dialog.getByRole('textbox', { name: 'Package name or address' }).fill('mirrored-package')
       const picker = (await captureStableAria(page, '[data-install-registry]', scaffold.workspaceCwd))
         .split(process.execPath).join('{{node}}')
@@ -101,12 +101,12 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       expect(await dialog.locator('[data-install-registry]').count()).toBe(0)
       await page.keyboard.press('Escape')
       await options.waitFor({ state: 'detached' })
-      await dialog.getByRole('button', { name: '安装源 中国大陆镜像源', exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Registry Mainland China mirror', exact: true }).waitFor()
       await dialog.getByRole('button', { name: 'Install', exact: true }).click()
       // The check asked the mirror first, which answered; the run that lost the mirror sent the install on to
       // the registry after it, which finished it. Each run shows behind the details with the registry it asked.
       await dialog.getByRole('button', { name: 'Enable now', exact: true }).waitFor({ timeout: 20_000 })
-      await dialog.getByText('版本 2.0.0', { exact: true }).waitFor()
+      await dialog.getByText('Version 2.0.0', { exact: true }).waitFor()
       const lookups = (await readFile(join(profile, '.registry-lookups'), 'utf8')).trim().split('\n')
         .map(line => JSON.parse(line) as string[])
       // The inspection asked the mirror first, and each install attempt checked the named package's
@@ -116,10 +116,10 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       ])
       await dialog.getByRole('button', { name: 'Show install details', exact: true }).click()
       await dialog.getByText('Installed from the registry pnpm names', { exact: true }).waitFor()
-      await dialog.getByText('第 1 次 · 中国大陆镜像源', { exact: true }).waitFor()
-      await dialog.getByText('第 2 次 · npm 官方源', { exact: true }).waitFor()
+      await dialog.getByText('Attempt 1 · Mainland China mirror', { exact: true }).waitFor()
+      await dialog.getByText('Attempt 2 · Official npm registry', { exact: true }).waitFor()
       await expectSelectableTerminalCommand(page, dialog.locator('[data-terminal]').first(),
-        `pnpm add mirrored-package --registry=${MIRROR}`, 380, '命令第 1 行')
+        `pnpm add mirrored-package --registry=${MIRROR}`, 380, 'Command line 1')
       expect(JSON.parse(await readFile(manifestPath, 'utf8'))).toMatchObject({ dependencies: { 'mirrored-package': '2.0.0' } })
       const installed = (await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd))
         .split(process.execPath).join('{{node}}')
@@ -129,7 +129,7 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       // On a short window the open details scroll past the card's bottom edge, while the action under them stays in view at full height.
       await page.setViewportSize({ width: 1440, height: 560 })
       const enable = dialog.getByRole('button', { name: 'Enable now', exact: true })
-      const logPath = dialog.getByText(/^完整日志：/)
+      const logPath = dialog.getByText(/^Full log: /)
       await expect.poll(async () => {
         const [card, action, log] = await Promise.all([dialog.boundingBox(), enable.boundingBox(), logPath.boundingBox()])
         const bottom = card === null ? 0 : card.y + card.height
@@ -142,7 +142,7 @@ it.each(['https://registry.npmjs.org/', MIRROR])('selects the fastest responding
       // The dialog opened again starts from the registry picked for the last install.
       await enable.click()
       await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
-      await page.getByRole('dialog').getByRole('button', { name: '安装源 中国大陆镜像源', exact: true }).waitFor()
+      await page.getByRole('dialog').getByRole('button', { name: 'Registry Mainland China mirror', exact: true }).waitFor()
       expect(tripwire.pageErrors).toEqual([])
     } finally { await browser.close() }
   } finally {

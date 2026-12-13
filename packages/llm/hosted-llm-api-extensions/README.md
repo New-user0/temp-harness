@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/hosted-llm-api-extensions
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Provider-specific registry for additive top-level fields and `x-orbit-harness-` request headers on official Hosted LLM API requests. `HostedLlmApiExtensionRegistry` registers `ctx.hostedLlmApiExtensions`; contributor plugins claim one declaration-merged field or header, and `orbit-llm-hosted` prepares the current contributions after serializing its base request. Use it when a plugin must add a validated provider-specific field or header without changing the base adapter.

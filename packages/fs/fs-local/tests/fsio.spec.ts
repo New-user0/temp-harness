@@ -696,7 +696,7 @@ describe('streamWholeText', () => {
     // A read chunk ends mid-character: the head byte is carried into the next step, as a whole-file decode would see it.
     const split = join(dir, 'split.txt')
     const head = 'x'.repeat(64 * 1024 - 1)
-    const content = `${head}é${'y'.repeat(10)}`
+    const content = `${head}£${'y'.repeat(10)}`
     await writeFile(split, content)
     expect(await collect(streamWholeText(localTarget(split)))).toBe(content)
     // A file ending inside a character has no completing bytes, so the text is invalid.
