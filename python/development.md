@@ -42,6 +42,8 @@ SDK scenarios compare committed expected output under `scripts/snapshots/python-
 
 The `advanced` and `restart` comparisons match native delivery qualifiers against each input's own Session generation, including SDK events and notifications. Captured and other delivery generations retain their numeric values. Each side must use one generation across its Session roles, and fresh logs must identify the current writer. Comparison never rewrites committed recordings.
 
+Run `--scenario sdk-loopback --installed-wheel` inside a clean SDK and runtime wheel environment. CI uses a loopback Messages server with the bundled pi-ai adapter. It checks startup, two shell turns, profile configuration, persisted sessions, tool membership, package installation, MCP, filesystem access and the direct RPC client. The local fixture uses a dummy credential. The separate `--scenario all` suite includes Office authoring and recorded Hosted request formats that differ from the bundled adapter.
+
 Run `--scenario sdk-receipt --installed-wheel` to check two shell-tool turns against the local model. The host replaces the created file with a random challenge. The second turn must copy its current bytes to a new receipt and leave the source unchanged. Each turn requires a tool call and a completion acknowledgement.
 
 To use the Hosted provider interactively, configure `HOSTED_API_KEY` in the environment or repository-root `.env`.
