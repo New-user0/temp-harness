@@ -3365,6 +3365,12 @@ importers:
       '@orbit/cordis-plugin-timer':
         specifier: workspace:~
         version: link:../../../vendor/timer
+      '@orbit/domain-orchestrator':
+        specifier: workspace:*
+        version: link:../../preset/domain-orchestrator
+      '@orbit/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
       '@orbit/jobs-local':
         specifier: workspace:*
         version: link:../../jobs/jobs-local
@@ -3380,6 +3386,9 @@ importers:
       '@orbit/llm-tachyon':
         specifier: workspace:*
         version: link:../../llm/llm-tachyon
+      '@orbit/persona':
+        specifier: workspace:*
+        version: link:../../preset/persona
       '@orbit/session':
         specifier: workspace:*
         version: link:../../core/session
@@ -3416,6 +3425,12 @@ importers:
       '@orbit/storage-mongo':
         specifier: workspace:*
         version: link:../../storage/storage-mongo
+      '@orbit/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@orbit/subagent-spawn-in-process':
+        specifier: workspace:*
+        version: link:../../subagent/subagent-spawn-in-process
       '@orbit/system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt
@@ -3428,6 +3443,9 @@ importers:
       '@orbit/tools':
         specifier: workspace:*
         version: link:../../core/tools
+      '@orbit/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -19539,6 +19557,64 @@ importers:
       '@orbit/working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/preset/domain-orchestrator:
+    dependencies:
+      '@orbit/persona':
+        specifier: workspace:*
+        version: link:../persona
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@orbit/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@orbit/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@orbit/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../agent-preset-registry
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/cordis-plugin-loader':
+        specifier: workspace:~
+        version: link:../../../vendor/loader
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/llm-mock':
+        specifier: workspace:*
+        version: link:../../experimental/llm-mock
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@orbit/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@orbit/subagent-spawn-in-process':
+        specifier: workspace:*
+        version: link:../../subagent/subagent-spawn-in-process
+      '@orbit/tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/preset/persona:
     dependencies:

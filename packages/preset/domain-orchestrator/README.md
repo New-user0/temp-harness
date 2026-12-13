@@ -1,3 +1,8 @@
+---
+description: "Read-only source investigation through isolated specialist agents."
+kind: "package-reference"
+---
+
 # @orbit/domain-orchestrator
 
 The primary agent calls `investigate` with a focused query and optional source list. The host queries each selected connector under the caller's identity. Each source that returns evidence receives a fresh in-process analyst with its own persona, no inherited tools and no parent conversation. Analysts review only their assigned passages. The parent tool result retains the approved excerpts, citations and analysis, including partial results when a source fails. The model must report missing sources and cite original links.

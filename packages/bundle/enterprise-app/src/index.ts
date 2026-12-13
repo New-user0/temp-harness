@@ -11,6 +11,7 @@ import { brandString } from '@orbit/brand'
 import type { SessionId } from '@orbit/session'
 import { createUserMessage } from '@orbit/llm'
 import { extractTextContent } from '@orbit/llm/message'
+import { passageSchema, sources } from '@orbit/domain-orchestrator'
 import { z } from 'zod'
 
 export const name = 'enterprise-session'
@@ -28,17 +29,43 @@ function send(frame: object | string): void {
   if (process.connected) process.send?.(frame)
 }
 
+const citation = passageSchema.omit({ excerpt: true }).extend({ source: z.enum(sources) })
+type Citation = z.infer<typeof citation>
+const findings = z.array(z.object({ evidence: z.array(citation) }))
+
+function citations(text: string): Citation[] {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    // A saved large result can contain a spill locator instead of inline findings.
+    return []
+  }
+  const parsed = findings.safeParse(value)
+  return parsed.success ? parsed.data.flatMap(row => row.evidence) : []
+}
+
 async function history(ctx: Context, sessionId: SessionId) {
   const handle = await ctx.sessionPersistence.open(sessionId, 'read')
   try {
     const { events } = await handle.read()
-    const messages: { role: 'user' | 'assistant'; text: string }[] = []
+    const messages: { role: 'user' | 'assistant'; text: string; evidence?: Citation[] }[] = []
+    const investigations = new Set<string>()
+    let evidence: Citation[] = []
     for (const event of events) {
       if (event.type === 'user/message') {
+        evidence = []
+        investigations.clear()
         messages.push({ role: 'user', text: extractTextContent(event.data.content) })
       } else if (event.type === 'assistant/message') {
         const text = extractTextContent(event.data.message.content)
-        if (text) messages.push({ role: 'assistant', text })
+        for (const block of event.data.message.content) {
+          if (block.type === 'tool-call' && block.name === 'investigate') investigations.add(block.id)
+        }
+        if (text) messages.push({ role: 'assistant', text, ...evidence.length && { evidence: [...evidence] } })
+      } else if (event.type === 'tool/result' && investigations.delete(event.data.message.toolCallId)
+        && !event.data.message.isError) {
+        evidence.push(...citations(extractTextContent(event.data.message.content)))
       }
     }
     return messages
@@ -135,6 +162,15 @@ class Conversation {
       if (event.type === 'assistant/message') text = extractTextContent(event.data.message.content)
       if (event.type === 'turn/end' && event.data.reason.kind === 'error') failure = event.data.reason.error.code
     })
+    const items: Citation[] = []
+    const stopProgress = ctx.on('domain/progress', (event) => {
+      if (event.sessionId === agent.id) send({ type: 'progress', text: event.source + ' · ' + event.status })
+    })
+    const stopEvidence = ctx.on('domain/evidence', (event) => {
+      if (event.sessionId !== agent.id) return
+      items.push(event.evidence)
+      send({ type: 'evidence', items })
+    })
     const stopStream = ctx.on('agent/assistant-stream', ({ agent: subject, frame }) => {
       if (agent === subject && frame.type !== 'start' && frame.type !== 'end' && frame.chunk.type === 'text-delta') {
         send({ type: 'delta', text: frame.chunk.text })
@@ -154,6 +190,8 @@ class Conversation {
       }
       send({ type: 'done', id: sessionId, text })
     } finally {
+      stopProgress()
+      stopEvidence()
       stopStream()
       stop()
     }

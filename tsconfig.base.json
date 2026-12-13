@@ -590,6 +590,7 @@
       "@orbit/deliverable-file-references": ["./packages/deliverables/deliverable-file-references/src"],
       "@orbit/deque": ["./packages/util/deque/src"],
       "@orbit/dingtalk": ["./packages/connector/dingtalk/src"],
+      "@orbit/domain-orchestrator": ["./packages/preset/domain-orchestrator/src"],
       "@orbit/enterprise-app": ["./packages/bundle/enterprise-app/src"],
       "@orbit/error": ["./packages/util/error/src"],
       "@orbit/exec-host": ["./packages/experimental/exec-host/src"],
