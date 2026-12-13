@@ -47,6 +47,7 @@
     "@orbit/compaction-tool-result-pruner": "workspace:*",
     "@orbit/cordis-plugin-loader": "workspace:~",
     "@orbit/cordis-plugin-timer": "workspace:~",
+    "@orbit/domain-mcp": "workspace:*",
     "@orbit/domain-orchestrator": "workspace:*",
     "@orbit/fs-local": "workspace:*",
     "@orbit/jobs-local": "workspace:*",

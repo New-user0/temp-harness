@@ -674,6 +674,7 @@
     { "path": "./packages/storage/storage-mongo" },
     { "path": "./packages/attachment/blob-mongo" },
     { "path": "./packages/preset/domain-orchestrator" },
+    { "path": "./packages/mcp/domain-mcp" },
     { "path": "./packages/bundle/enterprise-app" },
     { "path": "./packages/bundle/headless" },
     { "path": "./packages/bundle/sdk-app" },

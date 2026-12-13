@@ -161,5 +161,85 @@
         demo: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
         parallelism: !!js Number(process.env.ORBIT_DOMAIN_PARALLELISM || 3)
 
+    - id: domain-mcp-neo4j
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_NEO4J_URL
+      config:
+        source: neo4j
+        endpoint: !!js process.env.ORBIT_MCP_NEO4J_URL
+        tool: !!js process.env.ORBIT_MCP_NEO4J_TOOL
+        tokenEnv: ORBIT_MCP_NEO4J_TOKEN
+        allowedUsersEnv: ORBIT_MCP_NEO4J_USERS
+
+    - id: domain-mcp-confluence
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_CONFLUENCE_URL
+      config:
+        source: confluence
+        endpoint: !!js process.env.ORBIT_MCP_CONFLUENCE_URL
+        tool: !!js process.env.ORBIT_MCP_CONFLUENCE_TOOL
+        tokenEnv: ORBIT_MCP_CONFLUENCE_TOKEN
+        allowedUsersEnv: ORBIT_MCP_CONFLUENCE_USERS
+
+    - id: domain-mcp-github
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_GITHUB_URL
+      config:
+        source: github
+        endpoint: !!js process.env.ORBIT_MCP_GITHUB_URL
+        tool: !!js process.env.ORBIT_MCP_GITHUB_TOOL
+        tokenEnv: ORBIT_MCP_GITHUB_TOKEN
+        allowedUsersEnv: ORBIT_MCP_GITHUB_USERS
+
+    - id: domain-mcp-autosys
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_AUTOSYS_URL
+      config:
+        source: autosys
+        endpoint: !!js process.env.ORBIT_MCP_AUTOSYS_URL
+        tool: !!js process.env.ORBIT_MCP_AUTOSYS_TOOL
+        tokenEnv: ORBIT_MCP_AUTOSYS_TOKEN
+        allowedUsersEnv: ORBIT_MCP_AUTOSYS_USERS
+
+    - id: domain-mcp-jira
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_JIRA_URL
+      config:
+        source: jira
+        endpoint: !!js process.env.ORBIT_MCP_JIRA_URL
+        tool: !!js process.env.ORBIT_MCP_JIRA_TOOL
+        tokenEnv: ORBIT_MCP_JIRA_TOKEN
+        allowedUsersEnv: ORBIT_MCP_JIRA_USERS
+
+    - id: domain-mcp-erwin
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_ERWIN_URL
+      config:
+        source: erwin
+        endpoint: !!js process.env.ORBIT_MCP_ERWIN_URL
+        tool: !!js process.env.ORBIT_MCP_ERWIN_TOOL
+        tokenEnv: ORBIT_MCP_ERWIN_TOKEN
+        allowedUsersEnv: ORBIT_MCP_ERWIN_USERS
+
+    - id: domain-mcp-gcp
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_GCP_URL
+      config:
+        source: gcp
+        endpoint: !!js process.env.ORBIT_MCP_GCP_URL
+        tool: !!js process.env.ORBIT_MCP_GCP_TOOL
+        tokenEnv: ORBIT_MCP_GCP_TOKEN
+        allowedUsersEnv: ORBIT_MCP_GCP_USERS
+
+    - id: domain-mcp-mongodb-dda
+      name: '@orbit/domain-mcp'
+      disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1' || !process.env.ORBIT_MCP_MONGODB_DDA_URL
+      config:
+        source: mongodb-dda
+        endpoint: !!js process.env.ORBIT_MCP_MONGODB_DDA_URL
+        tool: !!js process.env.ORBIT_MCP_MONGODB_DDA_TOOL
+        tokenEnv: ORBIT_MCP_MONGODB_DDA_TOKEN
+        allowedUsersEnv: ORBIT_MCP_MONGODB_DDA_USERS
+
     - id: agent-loop
       name: '@orbit/agent-loop'
