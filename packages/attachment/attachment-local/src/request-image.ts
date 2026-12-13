@@ -210,8 +210,8 @@ async function writeCached(path: string, data: Uint8Array): Promise<void> {
 }
 
 /**
- * Generate or reuse one request image below the local attachment cache root.
- * @param root - absolute attachment cache root; variants use its `request-images` child.
+ * Generate one request image and optionally reuse a cached variant.
+ * @param root - absolute cache root for `request-images`, or undefined to transform entirely in memory.
  * @param attachment - verified normalized attachment bytes and reference.
  * @param target - maximum dimensions, hard byte limit, and preferred byte target; small sources are never enlarged.
  * @param policy - resolved size-reduction controls.
@@ -219,7 +219,7 @@ async function writeCached(path: string, data: Uint8Array): Promise<void> {
  * @returns verified request bytes and deterministic variant identity.
  */
 export async function readRequestImageFile(
-  root: string,
+  root: string | undefined,
   attachment: StoredImageAttachment,
   target: ImageRequestTarget,
   policy: RequestImageResizePolicy,
@@ -230,14 +230,14 @@ export async function readRequestImageFile(
   const source = await probeImage(attachment.data)
   const variantId = requestImageVariantId(attachment.ref, target, policy)
   const hash = String(variantId).slice('sha256:'.length)
-  const path = cachePath(root, hash)
-  const cached = await readCached(path, target, source.hasAlpha, signal)
+  const path = root === undefined ? undefined : cachePath(root, hash)
+  const cached = path === undefined ? undefined : await readCached(path, target, source.hasAlpha, signal)
   const created = cached ?? await createRequestImage(attachment, target, source.hasAlpha, policy, signal)
   const version = cached ?? (created.data === attachment.data
     ? { ...created, hasAlpha: source.hasAlpha }
     : await verifyRequestImage(created, source.hasAlpha))
   signal?.throwIfAborted()
-  if (cached === undefined && version.data !== attachment.data) await writeCached(path, version.data)
+  if (path && cached === undefined && version.data !== attachment.data) await writeCached(path, version.data)
   return {
     variantId,
     attachment: attachment.ref,

@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Other storage providers can reuse `prepareImageFile`, `fileLeafName` and `readRequestImageFile` without mounting the local store. Pass an undefined cache root to transform request images entirely in memory.
+
 Store images and generic file attachments durably below `ORBIT_HARNESS_HOME` on the machine running ORBIT_HARNESS. Images are validated, normalized for model requests, and cached per route; generic files are preserved byte-for-byte without admission limits. Identical bytes are stored once even when uploads use different display names, reads verify file length and content, and admitted images remain readable if limits later tighten. The shipped `orbit` composition uses this package without configuration. Objects remain local to one machine and are never deleted automatically.
 
 ## Table of Contents
