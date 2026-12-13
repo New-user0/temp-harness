@@ -2,7 +2,7 @@
 // Selector convention: CSS Modules hash as [hash]_[local], so class-substring
 // selectors are unreliable — anchor on data-* attributes (data-variant /
 // data-sample) or visible text. The one [class*=] use below
-// (frame/handle) rides local names that survive hashing as suffixes; prefer
+// (handle) rides a local name that survives hashing as a suffix. Prefer
 // data-* for anything new.
 //
 // Flow order matters: chat rounds first (the bash round reuses the first
@@ -279,15 +279,17 @@ async function screen(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(REPO_ROOT, '.artifacts', `w5-${name}.png`) })
 }
 
+const APP_FRAME = 'div:has(> [data-shell-overlay])'
+
 /** First column track (px string) of the frame grid. */
 async function firstTrack(page: Page): Promise<string> {
-  return (await page.locator('[class*="frame"]').evaluate(
+  return (await page.locator(APP_FRAME).evaluate(
     el => getComputedStyle(el).gridTemplateColumns)).split(' ')[0]!
 }
 
 /** Last column track (details) as a number of pixels. */
 async function detailsTrack(page: Page): Promise<number> {
-  const cols = await page.locator('[class*="frame"]').evaluate(
+  const cols = await page.locator(APP_FRAME).evaluate(
     el => getComputedStyle(el).gridTemplateColumns)
   return Number(cols.split(' ').pop()!.replace('px', ''))
 }
@@ -791,16 +793,17 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
 
   it('cold start: loading page settles into the three-column frame', async () => {
     onTestFailed(() => saveFailureShot(page, 'w5-cold-start'))
-    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
+    await page.waitForSelector(APP_FRAME, { timeout: 30_000 })
     expect(await page.locator('text=Failed to load plugins').count()).toBe(0)
     expect(bootWarnings).toEqual([])
-    const template = await page.locator('[class*="frame"]').evaluate(el => getComputedStyle(el).gridTemplateColumns)
+    const template = await page.locator(APP_FRAME).evaluate(el => getComputedStyle(el).gridTemplateColumns)
     expect(template.split(' ').length).toBe(3)
     await screen(page, '01-cold-start')
   })
 
   it('empty-state first send persists the title and assistant response', async () => {
     onTestFailed(() => saveFailureShot(page, 'w5-first-round'))
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
     await connectFreshWorkspace(page, sessionsDir)
     const input = page.locator('[data-composer-input]').first()
     await input.waitFor({ timeout: 10_000 })
@@ -818,19 +821,14 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
       productTitle,
       { timeout: 15_000 },
     )
-    await expect.poll(async () => (await remoteRpc<{ items: { sessionId: string }[] }>(
-      baseUrl,
-      'session/list',
-      { _request: {} },
-    )).items.length, {
-      timeout: 15_000,
-    }).toBe(1)
-    const sessions = await remoteRpc<{ items: { sessionId: string }[] }>(
-      baseUrl,
-      'session/list',
-      { _request: {} },
-    )
-    const sessionId = sessions.items[0]?.sessionId
+    const conversations = async () => {
+      const sessions = await remoteRpc<{ items: { sessionId: string; blank: boolean; parentSessionId?: string }[] }>(
+        baseUrl, 'session/list', { _request: {} },
+      )
+      return sessions.items.filter(item => !item.blank && item.parentSessionId === undefined)
+    }
+    await expect.poll(conversations, { timeout: 15_000 }).toHaveLength(1)
+    const sessionId = (await conversations())[0]?.sessionId
     if (sessionId === undefined) throw new Error('created Web session was not listed')
     const durableTitle = await waitForProviderTitle(baseUrl, sessionId)
     await page.waitForFunction(
@@ -843,7 +841,7 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
     if (await projectRow.getAttribute('aria-expanded') === 'false') await projectRow.click()
     await Promise.all([
       sessionTree.getByText(durableTitle, { exact: true }).waitFor({ timeout: 10_000 }),
-      page.getByRole('navigation').getByText(durableTitle, { exact: true }).waitFor({ timeout: 10_000 }),
+      page.getByRole('navigation', { name: 'Session hierarchy' }).getByText(durableTitle, { exact: true }).waitFor({ timeout: 10_000 }),
     ])
     await waitForAssistantMarker(baseUrl, sessionId, ROUND_DONE_MARKER)
     await page.locator('p').filter({ hasText: ROUND_DONE_MARKER }).waitFor({ timeout: 10_000 })
@@ -879,7 +877,7 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
     await screen(page, '09-details-closed')
   }, 150_000)
 
-  it('sidebar drag widens the column and resets across reload', async () => {
+  it('sidebar drag widens the column and persists across reload', async () => {
     onTestFailed(() => saveFailureShot(page, 'w5-drag'))
     const before = await firstTrack(page)
     const handle = page.locator('[class*="handle"]').first()
@@ -890,11 +888,11 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
     await page.mouse.move(box!.x + 70, box!.y + 300, { steps: 6 })
     await page.mouse.up()
     const after = await firstTrack(page)
-    expect(after).not.toBe(before)
+    expect(Number.parseFloat(after)).toBeGreaterThan(Number.parseFloat(before))
     await screen(page, '10-sidebar-dragged')
     await page.reload({ waitUntil: 'load' })
-    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-    expect(await firstTrack(page)).toBe(before)
+    await page.waitForSelector(APP_FRAME, { timeout: 30_000 })
+    expect(await firstTrack(page)).toBe(after)
   })
 
   it('dark mode: the body attribute cascades the token sheets', async () => {
@@ -917,7 +915,7 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
   it('reload recovery: history replays after a fresh boot', async () => {
     onTestFailed(() => saveFailureShot(page, 'w5-reload'))
     await page.reload({ waitUntil: 'load' })
-    await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
+    await page.waitForSelector(APP_FRAME, { timeout: 30_000 })
     await page.locator('p').filter({ hasText: ROUND_DONE_MARKER }).waitFor({ timeout: 30_000 })
     await screen(page, '12-reload-recovery')
   })
