@@ -22,12 +22,15 @@ export const passageSchema = z.object({
 export type Passage = z.infer<typeof passageSchema>
 
 /** Connectors must authorize the current agent on every read, honor cancellation and limit returned results. */
-export type Search = (request: {
+export interface SourceRequest {
   agent: Agent
   query: string
   signal: AbortSignal
   limit: number
-}) => Promise<readonly Passage[]>
+}
+
+/** One approved connector, scoped to a verified request. */
+export type Search = (request: SourceRequest) => Promise<readonly Passage[]>
 
 /** A connector registration belongs to its supplying plugin. */
 export class DomainSources {
@@ -57,7 +60,7 @@ export class DomainSources {
    * @param excerptChars - maximum characters in a single passage.
    * @returns validated evidence, or undefined when the source has no connector.
    */
-  async read(source: Source, request: Parameters<Search>[0], excerptChars: number) {
+  async read(source: Source, request: SourceRequest, excerptChars: number): Promise<Evidence[] | undefined> {
     const entry = this.connectors.get(source)
     if (!entry) return
     const signal = AbortSignal.any([request.signal, entry.controller.signal])

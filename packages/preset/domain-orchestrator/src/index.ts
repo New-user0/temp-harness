@@ -11,7 +11,7 @@ import { DomainSources, type Evidence, sources } from './sources.ts'
 
 export type { Progress, Evidence }
 export { DomainSources, sources, passageSchema } from './sources.ts'
-export type { Passage, Search, Source } from './sources.ts'
+export type { Passage, Search, Source, SourceRequest } from './sources.ts'
 
 declare module '@orbit/cordis' {
   interface Context {
