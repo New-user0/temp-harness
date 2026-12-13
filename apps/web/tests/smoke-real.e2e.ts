@@ -309,6 +309,26 @@ const notReady = UI_PLUGIN_DIRS.filter((dir) => {
 })
 if (notReady.length > 0) console.warn(`[smoke-real] skipped — client bundles not ready: ${notReady.join(', ')}`)
 
+const providerEnvironment = {
+  ORBIT_HARNESS_TELEMETRY_DISABLED: '1',
+  ORBIT_WEB_FIXTURE_KEY: 'keyless-web-flow',
+}
+
+/** Mount an isolated Messages adapter on the test's loopback server. */
+function localModelPatch(directory: string, port: number): string {
+  const modelPatch = join(directory, 'model.patch.yml')
+  writeFileSync(modelPatch, JSON.stringify([
+    { insert: [
+      { id: 'hosted-auth', name: '@orbit/hosted-auth' },
+      { id: 'llm-hosted', name: '@orbit/llm-hosted-api-key', config: {
+        baseURL: `http://127.0.0.1:${port}`, apiKeyEnv: 'ORBIT_WEB_FIXTURE_KEY', models: [{ id: 'fixture-model' }],
+      } },
+    ] },
+    { id: 'agent-default-model', config: { provider: 'hosted-official', model: 'fixture-model' } },
+  ]))
+  return modelPatch
+}
+
 describe('orbit-harness web keyless CLI smoke', () => {
   it('serves a usable app from three immutable plugin batches', async () => {
     requireDist()
@@ -321,7 +341,7 @@ describe('orbit-harness web keyless CLI smoke', () => {
         cwd: sessionsDir,
         env: {
           ...process.env,
-          HOSTED_API_KEY: 'keyless-web-no-call',
+          ORBIT_HARNESS_TELEMETRY_DISABLED: '1',
           ORBIT_HARNESS_HOME: join(sessionsDir, '.orbit-harness'),
           ORBIT_HARNESS_AGENTS_HOME: join(sessionsDir, '.agents'),
           TSX_TSCONFIG_PATH: join(REPO_ROOT, 'tsconfig.json'),
@@ -438,13 +458,13 @@ describe('orbit-harness web keyless CLI smoke', () => {
     const tsxLoader = pathToFileURL(createRequire(join(REPO_ROOT, 'package.json')).resolve('tsx')).href
     const child = spawn(
       process.execPath,
-      ['--import', tsxLoader, join(REPO_ROOT, 'apps/cli/src/bin.ts'), 'web', '--no-open', '--port', '0'],
+      ['--import', tsxLoader, join(REPO_ROOT, 'apps/cli/src/bin.ts'), 'web',
+        '--patch', localModelPatch(workspace, address.port), '--no-open', '--port', '0'],
       {
         cwd: workspace,
         env: {
           ...process.env,
-          HOSTED_API_KEY: 'keyless-web-workspace',
-          HOSTED_BASE_URL: `http://127.0.0.1:${address.port}`,
+          ...providerEnvironment,
           ORBIT_HARNESS_HOME: join(workspace, '.orbit-harness'),
           ORBIT_HARNESS_AGENTS_HOME: join(workspace, '.agents'),
           TSX_TSCONFIG_PATH: join(REPO_ROOT, 'tsconfig.json'),
@@ -551,13 +571,13 @@ describe('orbit-harness web keyless CLI smoke', () => {
     const tsxLoader = pathToFileURL(createRequire(join(REPO_ROOT, 'package.json')).resolve('tsx')).href
     const child = spawn(
       process.execPath,
-      ['--import', tsxLoader, join(REPO_ROOT, 'apps/cli/src/bin.ts'), 'web', '--no-open', '--port', '0'],
+      ['--import', tsxLoader, join(REPO_ROOT, 'apps/cli/src/bin.ts'), 'web',
+        '--patch', localModelPatch(workspace, address.port), '--no-open', '--port', '0'],
       {
         cwd: workspace,
         env: {
           ...process.env,
-          HOSTED_API_KEY: 'keyless-web-retry',
-          HOSTED_BASE_URL: `http://127.0.0.1:${address.port}`,
+          ...providerEnvironment,
           ORBIT_HARNESS_HOME: join(workspace, '.orbit-harness'),
           TSX_TSCONFIG_PATH: join(REPO_ROOT, 'tsconfig.json'),
         },
@@ -637,6 +657,7 @@ describe('orbit-harness web keyless CLI smoke', () => {
     const child = spawn(
       process.execPath,
       ['--import', tsxLoader, join(REPO_ROOT, 'apps/cli/src/bin.ts'), 'web',
+        '--patch', localModelPatch(workspace, address.port),
         ...mode === 'ptc' ? ['--patch', join(REPO_ROOT, 'apps/cli/config/examples/ptc.yml')] : [],
         '--no-open', '--port', '0',
       ],
@@ -644,8 +665,7 @@ describe('orbit-harness web keyless CLI smoke', () => {
         cwd: workspace,
         env: {
           ...process.env,
-          HOSTED_API_KEY: 'keyless-web-ptc',
-          HOSTED_BASE_URL: `http://127.0.0.1:${address.port}`,
+          ...providerEnvironment,
           ORBIT_HARNESS_TOOLS_MODE: mode === 'native' ? 'ptc' : 'native',
           ORBIT_HARNESS_HOME: join(workspace, '.orbit-harness'),
           ORBIT_HARNESS_AGENTS_HOME: join(workspace, '.agents'),
@@ -728,16 +748,6 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
     const address = provider.address()
     if (address === null || typeof address === 'string') throw new Error('mock provider did not bind a TCP port')
     sessionsDir = mkdtempSync(join(tmpdir(), 'orbit-web-w5-'))
-    const modelPatch = join(sessionsDir, 'model.patch.yml')
-    writeFileSync(modelPatch, JSON.stringify([
-      { insert: [
-        { id: 'hosted-auth', name: '@orbit/hosted-auth' },
-        { id: 'llm-hosted', name: '@orbit/llm-hosted-api-key', config: {
-          baseURL: `http://127.0.0.1:${address.port}`, apiKeyEnv: 'ORBIT_WEB_FIXTURE_KEY', models: [{ id: 'fixture-model' }],
-        } },
-      ] },
-      { id: 'agent-default-model', config: { provider: 'hosted-official', model: 'fixture-model' } },
-    ]))
     const port = await probeFreePort()
     // tsx boot mirrors the runtime half of the root orbit script. Isolate
     // the host-level Harness and shared-agent homes inside the temp world; tsx
@@ -751,7 +761,7 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
         // starts the web app's own arguments.
         // Pin the in-browser picker: the shipped `-auto` row would resolve to
         // the native OS chooser on this bind, and no page can drive that.
-        '--patch', modelPatch,
+        '--patch', localModelPatch(sessionsDir, address.port),
         '--patch', fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
         '--no-open',
         '--port', String(port),
@@ -760,8 +770,7 @@ describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', ()
         cwd: sessionsDir,
         env: {
           ...process.env,
-          ORBIT_HARNESS_TELEMETRY_DISABLED: '1',
-          ORBIT_WEB_FIXTURE_KEY: 'keyless-web-flow',
+          ...providerEnvironment,
           ORBIT_HARNESS_HOME: join(sessionsDir, '.orbit-harness'),
           ORBIT_HARNESS_AGENTS_HOME: join(sessionsDir, '.agents'),
           TSX_TSCONFIG_PATH: join(REPO_ROOT, 'tsconfig.json'),
