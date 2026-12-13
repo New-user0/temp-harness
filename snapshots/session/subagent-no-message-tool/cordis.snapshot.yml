@@ -1,24 +1,24 @@
 # Replay patch shared by the ordinary headless snapshot composition. The model
 # script comes from the scenario's committed session JSONL.
 
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
   disabled: true
 
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-hosted
   disabled: true
 
 - id: session-title-llm
   disabled: true
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@orbit/session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js orbitHomePath('sessions')
     compression: none
 
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'
+  name: '@orbit/sandbox-local'
   config:
     runnerCommand:
       - bash
@@ -30,14 +30,14 @@
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@orbit/llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: hosted-official
+            name: Hosted
             models:
-              - id: deepseek-v4-flash
-              - id: deepseek-v4-pro
+              - id: hosted-v4-flash
+              - id: hosted-v4-pro
 
 # The parent owns its file and web tools; the child selects a separate preset.
 - id: tool-fs
@@ -54,27 +54,27 @@
 
 - insert:
     - id: agent-preset-registry
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@orbit/agent-preset-registry'
       config:
         default: parent
     - id: preset-parent
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@orbit/agent-preset'
       config:
         id: parent
         plugins:
-          - name: '@deepseek-ai/dsh-tool-fs'
-          - name: '@deepseek-ai/dsh-tool-fs-search'
+          - name: '@orbit/tool-fs'
+          - name: '@orbit/tool-fs-search'
             config:
               sampleOverCapGlobResults: false
-          - name: '@deepseek-ai/dsh-tool-web'
+          - name: '@orbit/tool-web'
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - name: '@deepseek-ai/dsh-tool-subagent-control'
+          - name: '@orbit/tool-subagent-control'
             config:
               interrupt: false
     - id: preset-child
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@orbit/agent-preset'
       config:
         id: child
         plugins: []
@@ -82,7 +82,7 @@
       name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-agent-preset.ts'
 
 - id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
+  name: '@orbit/tool-subagent'
   inject: [agentPresets]
   config:
     provider: spawn

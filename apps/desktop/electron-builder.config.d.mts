@@ -5,12 +5,12 @@ export interface DesktopElectronBuilderConfig {
   readonly appId: string
   readonly copyright: string
   readonly artifactName: string
-  readonly protocols: readonly [{ readonly name: 'DeepSeek Harness'; readonly schemes: readonly ['dsh'] }]
+  readonly protocols: readonly [{ readonly name: 'Orbit'; readonly schemes: readonly ['orbit-harness'] }]
   readonly directories: {
     readonly output: string
   }
-  readonly files: readonly [...string[], { readonly from: string, readonly to: 'dsh', readonly filter: readonly ['**/*'] }, { readonly from: string, readonly to: 'dsh/node_modules', readonly filter: readonly ['**/*'] }]
-  readonly extraMetadata: { readonly dshDesktopAppId: string }
+  readonly files: readonly [...string[], { readonly from: string, readonly to: 'orbit', readonly filter: readonly ['**/*'] }, { readonly from: string, readonly to: 'orbit/node_modules', readonly filter: readonly ['**/*'] }]
+  readonly extraMetadata: { readonly orbitDesktopAppId: string }
   readonly asarUnpack: readonly string[]
   readonly extraResources: readonly { readonly from: string, readonly to: 'runtime' | 'icon.png' | 'tray.ico' }[]
   readonly mac: {
@@ -60,7 +60,7 @@ export interface DesktopElectronBuilderConfig {
  * @param env - Packaging environment.
  * @param hostPlatform - Build-host platform used when no explicit target is present.
  * @param hostArch - Build-host architecture used when no explicit target is present.
- * @param preparedRuntime - Optional isolated dsh runtime directory; omitted uses target-owned resources.
+ * @param preparedRuntime - Optional isolated orbit runtime directory; omitted uses target-owned resources.
  * @returns electron-builder configuration.
  */
 export function createElectronBuilderConfig(

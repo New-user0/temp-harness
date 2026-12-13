@@ -2,22 +2,22 @@
  * Test harness of the session-commands plugin: the sessions host from `packages/experimental/im/tests/support/sessions-harness.ts`
  * (real AgentLoop, scripted model, JSONL persistence, memory storage) plus a FakeAdapter-fed intake, so a command
  * arrives through the production `im/message` waterfall — including the core's outcome recording that makes
- * redelivery a no-op — and the dsh command registry the passthrough executes against.
+ * redelivery a no-op — and the orbit command registry the passthrough executes against.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import { Satori, h } from '@deepseek-ai/cordis-plugin-im-core'
-import { FakeAdapter, createTextMode } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import type { ChatRef, Fragment, InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
+import type { Context } from '@orbit/cordis'
+import { Satori, h } from '@orbit/cordis-plugin-im-core'
+import { FakeAdapter, createTextMode } from '@orbit/cordis-plugin-im-core/src/testing.ts'
+import type { ChatRef, Fragment, InboundMessage } from '@orbit/cordis-plugin-im-core'
+import CommandRuntime from '@orbit/commands'
 import {
   ImMessageKey, type ImConfig, type ImMessage, type ImMessageEvent, type ImOutcome, type ImSendResult,
   type ImSourceConfig,
-} from '@deepseek-ai/dsh-im/src/api.ts'
-import { Config as ImConfigSchema } from '@deepseek-ai/dsh-im/src/config.ts'
-import { ImError } from '@deepseek-ai/dsh-im/src/error.ts'
-import { ImIntake } from '@deepseek-ai/dsh-im/src/intake.ts'
-import { ImSourceRegistry } from '@deepseek-ai/dsh-im/src/sources.ts'
-import { ImStore } from '@deepseek-ai/dsh-im/src/store.ts'
+} from '@orbit/im/src/api.ts'
+import { Config as ImConfigSchema } from '@orbit/im/src/config.ts'
+import { ImError } from '@orbit/im/src/error.ts'
+import { ImIntake } from '@orbit/im/src/intake.ts'
+import { ImSourceRegistry } from '@orbit/im/src/sources.ts'
+import { ImStore } from '@orbit/im/src/store.ts'
 import {
   boot, cleanRoots, type BootOptions, type SessionsHarness,
 } from '../../../im/tests/support/sessions-harness.ts'

@@ -10,8 +10,8 @@ SDK 嵌入方希望自己的 Agent 与 Web 应用的表现一致，却没有随�
 
 ## Decision
 
-- 随发行版交付的 profile `sdk-preset` 叠放 `dsh-base`、`dsh-sdk-app` 和只含 patch 的 bundle `dsh-sdk-preset`。该 bundle 关闭每一个被 preset 声明为子配置项的宿主配置项，启用 `agent-preset-registry` 并把默认值设为 `standard`，再应用 `dsh-web-app` 的 preset 声明。
-- 该 bundle 还让每个不需要浏览器就能运行的宿主配置项与 Desktop 运行的相同：恢复被 `dsh-sdk-app` 关闭的配置实时重载，并插入 `subagent-model-selection-settings` 配置项。其余的宿主差异都在 `apps/cli/tests/profiles/sdk/parity-exceptions.ts` 中带原因登记。
+- 随发行版交付的 profile `sdk-preset` 叠放 `orbit-base`、`orbit-sdk-app` 和只含 patch 的 bundle `orbit-sdk-preset`。该 bundle 关闭每一个被 preset 声明为子配置项的宿主配置项，启用 `agent-preset-registry` 并把默认值设为 `standard`，再应用 `orbit-web-app` 的 preset 声明。
+- 该 bundle 还让每个不需要浏览器就能运行的宿主配置项与 Desktop 运行的相同：恢复被 `orbit-sdk-app` 关闭的配置实时重载，并插入 `subagent-model-selection-settings` 配置项。其余的宿主差异都在 `apps/cli/tests/profiles/sdk/parity-exceptions.ts` 中带原因登记。
 - 这些声明是生成的拷贝。`pnpm run gen-sdk-preset-patches` 按 Web bundle 的 patch 列表写出它们，`verify-sdk-preset-patches` 拒绝过期的拷贝。
 - 组合提供 `agentPresets` 时，SDK 服务端在发布 Agent 之前挂载 preset：新建的 Session 用 registry 默认值，恢复的 Session 用已记录的 preset，日志没有记录时用默认值。缺少声明时请求被拒绝。
 - 调用方在启动 patch 中重写 registry 配置项的 `config.default` 来选择 preset。SDK 协议不变。
@@ -33,7 +33,7 @@ SDK 嵌入方希望自己的 Agent 与 Web 应用的表现一致，却没有随�
 
 ## Consequences
 
-发行版带两套 SDK 组合。`sdk` profile 保留它与 `standard` 之间已登记的差异；`sdk-preset` Agent 的首个模型请求与同一 preset 的 Desktop Agent 相比，差在 Web 宿主添加的图形化上下文和 primary runtime（SDK 应用按 `DSH_PRIMARY_RUNTIME` 决定）。实时重载开启，`plugin_manager` 的改动或对 profile patch 的修改会应用到正在运行的进程；会重启 agent loop 的重载会终止连接上已有的 Session，直到运行时重启。启动 patch 不能按 id 指向 preset 的子配置项：它要重写声明配置项的 `config`，而对同 id 宿主配置项打的 patch 只会改到一个保持关闭的配置项。在这里创建的 Session 会记录自己的 preset。`sdk` profile 没有 registry，恢复这样的 Session 时用自己的宿主配置项组合；headless 的一次性运行器则拒绝它。
+发行版带两套 SDK 组合。`sdk` profile 保留它与 `standard` 之间已登记的差异；`sdk-preset` Agent 的首个模型请求与同一 preset 的 Desktop Agent 相比，差在 Web 宿主添加的图形化上下文和 primary runtime（SDK 应用按 `ORBIT_HARNESS_PRIMARY_RUNTIME` 决定）。实时重载开启，`plugin_manager` 的改动或对 profile patch 的修改会应用到正在运行的进程；会重启 agent loop 的重载会终止连接上已有的 Session，直到运行时重启。启动 patch 不能按 id 指向 preset 的子配置项：它要重写声明配置项的 `config`，而对同 id 宿主配置项打的 patch 只会改到一个保持关闭的配置项。在这里创建的 Session 会记录自己的 preset。`sdk` profile 没有 registry，恢复这样的 Session 时用自己的宿主配置项组合；headless 的一次性运行器则拒绝它。
 
 ## Testing
 

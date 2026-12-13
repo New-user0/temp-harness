@@ -193,7 +193,7 @@ if (coveragePartitionRaw !== undefined && coveragePartitionRaw !== '' && coverag
 const coveragePartitionMode = coveragePartitionRaw === '1'
 
 // Lanes on shared hosts raise the per-test, hook, and expect.poll defaults
-// together through DSH_COVERAGE_TEST_TIMEOUT_MS; it lands in each inline
+// together through ORBIT_HARNESS_COVERAGE_TEST_TIMEOUT_MS; it lands in each inline
 // project below because CLI flags do not reach them (coverageTestTimeoutOptions
 // owns the rule and its reach).
 const laneTestBudget = coverageTestTimeoutOptions(process.env[COVERAGE_TEST_TIMEOUT_ENV])
@@ -225,7 +225,7 @@ const claudeCodeTestingAliases = {
 // only in built `lib/` output. On a clean checkout Vite resolves that import while transforming the
 // entry, before `vi.mock` can answer it, so the jsdom assembly suites need a resolvable stand-in.
 const liveshareRemoteBuild = fileURLToPath(new URL('./packages/experimental/liveshare/lib/typert.remote-client.js', import.meta.url))
-const chatImportRemoteBuild = fileURLToPath(new URL('./packages/account/deepseek-chat-import/lib/typert.remote-client.js', import.meta.url))
+const chatImportRemoteBuild = fileURLToPath(new URL('./packages/account/hosted-chat-import/lib/typert.remote-client.js', import.meta.url))
 const autoResumeRemoteBuild = fileURLToPath(new URL('./packages/experimental/session-auto-resume/lib/typert.remote-client.js', import.meta.url))
 const hmrRemoteBuild = fileURLToPath(new URL('./packages/client/hmr/lib/typert.remote-client.js', import.meta.url))
 const connectorsRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-connectors/lib/typert.remote-client.js', import.meta.url))
@@ -233,33 +233,33 @@ const sidechatRemoteBuild = fileURLToPath(new URL('./packages/experimental/clien
 const execHostRemoteBuild = fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/lib/typert.remote-client.js', import.meta.url))
 const generatedRemoteAliases = {
   ...existsSync(hmrRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-hmr/remote': fileURLToPath(new URL('./packages/client/hmr/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/client-hmr/remote': fileURLToPath(new URL('./packages/client/hmr/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(liveshareRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-experimental-liveshare/remote': fileURLToPath(new URL('./packages/experimental/liveshare/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/experimental-liveshare/remote': fileURLToPath(new URL('./packages/experimental/liveshare/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(chatImportRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-deepseek-chat-import/remote': fileURLToPath(new URL('./packages/account/deepseek-chat-import/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/hosted-chat-import/remote': fileURLToPath(new URL('./packages/account/hosted-chat-import/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(connectorsRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-connectors/remote': fileURLToPath(new URL('./packages/experimental/client-ui-connectors/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/client-ui-connectors/remote': fileURLToPath(new URL('./packages/experimental/client-ui-connectors/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(sidechatRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-sidechat/remote': fileURLToPath(new URL('./packages/experimental/client-ui-sidechat/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/client-ui-sidechat/remote': fileURLToPath(new URL('./packages/experimental/client-ui-sidechat/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(execHostRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-client-ui-exec-host/remote': fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/client-ui-exec-host/remote': fileURLToPath(new URL('./packages/experimental/client-ui-exec-host/tests/generated-remote-stub.ts', import.meta.url)),
   },
   ...existsSync(autoResumeRemoteBuild) ? {} : {
-    '@deepseek-ai/dsh-session-auto-resume/remote': fileURLToPath(new URL('./packages/experimental/session-auto-resume/tests/generated-remote-stub.ts', import.meta.url)),
+    '@orbit/session-auto-resume/remote': fileURLToPath(new URL('./packages/experimental/session-auto-resume/tests/generated-remote-stub.ts', import.meta.url)),
   },
 }
 const testingAliases = { ...claudeCodeTestingAliases, ...generatedRemoteAliases }
 const testPlugins = () => [
   pathsPlugin(),
   standardDecoratorPlugin(),
-  sourceRemotePlugin(import.meta.dirname, '@deepseek-ai/dsh-device-hub'),
-  sourceRemotePlugin(import.meta.dirname, '@deepseek-ai/dsh-client-remote-connection'),
+  sourceRemotePlugin(import.meta.dirname, '@orbit/device-hub'),
+  sourceRemotePlugin(import.meta.dirname, '@orbit/client-remote-connection'),
 ]
 
 export default defineConfig({
@@ -474,7 +474,7 @@ export default defineConfig({
         'packages/client/ui-workspace/src/client/index.ts',
         'packages/test-support/client-runtime/src/translate.ts',
         'packages/client/ui-primitives/src/client/JsonTree.tsx',
-        'packages/client/ui-settings-models/src/client/DeepSeekOnboardingDialog.tsx',
+        'packages/client/ui-settings-models/src/client/HostedOnboardingDialog.tsx',
         'packages/client/ui-settings-models/src/client/welcome-store.ts',
         'packages/extensions/{cordis-client-runner,cordis-host-runner,tool-cordis,ui-cordis}/src/**/*.{ts,tsx}',
         // Typert correctness is checked by its uninstrumented suites,

@@ -1,11 +1,11 @@
 /** Side conversation activity projection, status dot resolver, Session island icon, and menu target declaration. */
 import type { ReactNode } from 'react'
-import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { IconQueueOutlineRegular, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionListState } from '@orbit/api-session-controller/client'
+import type {} from '@orbit/client-ui-context-menu/client'
+import { IconQueueOutlineRegular, type StateDotState } from '@orbit/client-ui-primitives/client'
+import type { SessionPanelActivityItem } from '@orbit/client-ui-session-panel/client'
+import type { SessionStatus, SessionStatusSnapshot } from '@orbit/client-ui-session-status/client'
+import type { SessionId } from '@orbit/session/types'
 import type {} from '../types.ts'
 
 /** Side conversation row captured when its context menu opens. */
@@ -17,7 +17,7 @@ export interface SidechatMenuTarget {
   readonly displayTitle: string
 }
 
-declare module '@deepseek-ai/dsh-client-ui-context-menu/client' {
+declare module '@orbit/client-ui-context-menu/client' {
   interface ContextMenuTargetMap {
     sidechat: SidechatMenuTarget
   }

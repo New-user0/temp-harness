@@ -1,6 +1,6 @@
 /** The import dialog's state: the scan of the Codex and Claude Code configuration files, and the outcomes of an import. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context as ClientContext } from '@orbit/cordis'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
 import type { ImportPick, ImportResult, ImportSource } from '../types.ts'
 import type { CustomServersState } from './custom-servers-store.ts'
 

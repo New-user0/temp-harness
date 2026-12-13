@@ -1,6 +1,6 @@
-/** Typed `read_image` failures. @module @deepseek-ai/dsh-tool-fs/src/image-error */
+/** Typed `read_image` failures. @module @orbit/tool-fs/src/image-error */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every `read_image` failure the tool classifies itself, before the attachment store sees the bytes:
@@ -20,7 +20,7 @@ export const IMAGE_INPUT_ERROR_CODES = [
 export type ImageInputErrorCode = typeof IMAGE_INPUT_ERROR_CODES[number]
 
 /** Typed `read_image` failure; `code` is one of {@link IMAGE_INPUT_ERROR_CODES}. */
-export class ImageInputError extends HarnessError {
+export class ImageInputError extends OrbitError {
   override readonly code: ImageInputErrorCode
 
   /**

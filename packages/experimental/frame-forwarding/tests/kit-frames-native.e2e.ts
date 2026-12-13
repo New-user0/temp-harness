@@ -14,8 +14,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { SharedTextureNativeSink, SharedTextureService } from '@deepseek-ai/dsh-shared-texture'
-import type { EditorDocument } from '@deepseek-ai/libreoffice-kit/editor'
+import type { SharedTextureNativeSink, SharedTextureService } from '@orbit/shared-texture'
+import type { EditorDocument } from '@orbit/libreoffice-kit/editor'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { FrameForwarder } from '../src/host/forwarder.ts'
 import { FRAME_FORWARDING_PROTOCOL_VERSION, loadFrameForwardingBindings } from '../src/host/native.ts'
@@ -34,17 +34,17 @@ const MAX_FRAMES = 3
 async function nativeKit(): Promise<boolean> {
   if (process.platform !== 'darwin' || !existsSync(addon) || !existsSync(join(nodeHeaders, 'node_api.h'))) return false
   // A Kit release built for another protocol version connects to no receiver of this one.
-  const kitSdkPath = require.resolve('@deepseek-ai/libreoffice-kit/frame-forwarding/sdk')
+  const kitSdkPath = require.resolve('@orbit/libreoffice-kit/frame-forwarding/sdk')
   const kitSdk = JSON.parse(await readFile(kitSdkPath, 'utf8')) as { protocolVersion?: unknown }
   if (kitSdk.protocolVersion !== FRAME_FORWARDING_PROTOCOL_VERSION) {
     console.warn(`Skipping native Kit frame tests: the installed Kit speaks frame-forwarding protocol ${String(kitSdk.protocolVersion)}, `
       + `and this receiver speaks protocol ${FRAME_FORWARDING_PROTOCOL_VERSION}.`)
     return false
   }
-  const { ConversionError, discoverRuntime } = await import('@deepseek-ai/libreoffice-kit')
+  const { ConversionError, discoverRuntime } = await import('@orbit/libreoffice-kit')
   const runtime = await discoverRuntime().catch((_error: unknown) => undefined)
   if (runtime?.backend !== 'native' || !runtime.nativePreview) return false
-  const { openDocument } = await import('@deepseek-ai/libreoffice-kit/editor')
+  const { openDocument } = await import('@orbit/libreoffice-kit/editor')
   let probe: EditorDocument
   try {
     // Native Kit discovery does not initialize the GPU. Forced Ganesh reports unavailable before loading the document.
@@ -106,12 +106,12 @@ describe.skipIf(!available)('LibreOffice Kit frames through the built receiver a
   const failures = (): string[] => events.flatMap(event => event.kind === 'error' ? [event.error] : [])
   const state = (): FrameChannelState | undefined => events.flatMap(event => event.kind === 'state' ? [event.channel] : []).at(-1)
   const open = async (): Promise<EditorDocument> => {
-    const { openDocument } = await import('@deepseek-ai/libreoffice-kit/editor')
+    const { openDocument } = await import('@orbit/libreoffice-kit/editor')
     return openDocument({ bytes: new Uint8Array(await readFile(slides)), format: 'pptx', renderBackend: 'ganesh' })
   }
 
   beforeAll(async () => {
-    temporary = await mkdtemp(join(tmpdir(), 'dsh-frame-forwarding-kit-'))
+    temporary = await mkdtemp(join(tmpdir(), 'orbit-frame-forwarding-kit-'))
     const library = join(temporary, 'surface-pixel.node')
     const build = spawnSync('clang++', ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', `-I${nodeHeaders}`,
       '-DNAPI_VERSION=8', '-shared', '-undefined', 'dynamic_lookup', pixelSource, '-framework', 'IOSurface', '-o', library],

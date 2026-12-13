@@ -1,21 +1,21 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { Context } from '@deepseek-ai/cordis'
+import AgentRegistry from '@orbit/agent'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import LlmRuntime, { createUserMessage, markAgentLoopRequest } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import { buildForkSeed, type Session, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
+import LlmRuntime, { createUserMessage, markAgentLoopRequest } from '@orbit/llm'
+import { deepFreeze } from '@orbit/util-values'
+import { buildForkSeed, type Session, type SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { brandString } from '@orbit/brand'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import type { SessionTitleProviderId } from '@orbit/session-title/types'
 import SessionTitleService, {
   type SessionTitleProvider,
   type SessionTitleProviderRequest,
   type SessionTitleProviderResult,
   type SessionTitleSnapshot,
-} from '@deepseek-ai/dsh-session-title'
+} from '@orbit/session-title'
 
 const CONFIG = {
   fallbackMaxWords: 5,

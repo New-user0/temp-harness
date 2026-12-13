@@ -4,14 +4,14 @@ import { DatabaseSync } from 'node:sqlite'
 import { Worker } from 'node:worker_threads'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 import { APPLICATION_ID, SCHEMA_VERSION } from './schema.ts'
 import type { SqlFiles } from './sql.ts'
 
 /**
  * Byte measurements from one explicit SQLite compaction run.
  *
- * Explicit temporary design decision: kept internal to `@deepseek-ai/dsh-session-persistence-sqlite`
+ * Explicit temporary design decision: kept internal to `@orbit/session-persistence-sqlite`
  * rather than on `SessionPersistence` because no other persistence backend requires `VACUUM`-style
  * page reclamation.
  * @internal
@@ -115,12 +115,12 @@ export async function vacuumStorage(path: string, sql: SqlFiles): Promise<Sessio
       return { beforeBytes, afterBytes, checkpointPending }
     }
     if (result.data.status === 'locked') {
-      throw new HarnessError('Another SQLite connection prevents compaction; close it and retry', 'SESSION_STORAGE_LOCKED')
+      throw new OrbitError('Another SQLite connection prevents compaction; close it and retry', 'SESSION_STORAGE_LOCKED')
     }
-    throw new HarnessError('SQLite compaction did not complete; check disk space and storage access',
+    throw new OrbitError('SQLite compaction did not complete; check disk space and storage access',
       'SESSION_STORAGE_COMPACTION_FAILED', { cause: new Error(result.data.message) })
   }
   const cause = failure ?? new Error(`Compaction worker exited without a valid result (exit ${exit})`)
-  throw new HarnessError('SQLite compaction did not complete; check disk space and storage access',
+  throw new OrbitError('SQLite compaction did not complete; check disk space and storage access',
     'SESSION_STORAGE_COMPACTION_FAILED', { cause })
 }

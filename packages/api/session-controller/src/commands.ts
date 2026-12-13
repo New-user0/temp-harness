@@ -1,30 +1,30 @@
 /** Session commands whose activation policy is explicit at each Remote method. */
 
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
+import type { ProjectionHandle } from '@orbit/session-projection'
 import { continuationProjectionDefinition, type ContinuationState } from './continuation.ts'
 
 import { modelAvailable } from './catalog.ts'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
+import type { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type { Agent, ModelSelection as AgentModelSelection } from '@orbit/agent'
+import { AttachmentError } from '@orbit/attachment'
 import type {
   AttachmentAdmissionPart,
-} from '@deepseek-ai/dsh-attachment'
-import type { FileUploadReceiptId, StagedAttachment } from '@deepseek-ai/dsh-client-file-upload/types'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
+} from '@orbit/attachment'
+import type { FileUploadReceiptId, StagedAttachment } from '@orbit/client-file-upload/types'
+import type {} from '@orbit/client-file-upload'
 import {
   type ReasoningEffortId, createUserMessage, freezeMessage,
-} from '@deepseek-ai/dsh-llm'
-import type { MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
-import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { SessionTitleInvalidError } from '@deepseek-ai/dsh-session-title'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+} from '@orbit/llm'
+import type { MessageId, MessageSource } from '@orbit/llm'
+import { SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@orbit/session'
+import { SessionQueryError, type SessionObservation } from '@orbit/session-query'
+import { SessionTitleInvalidError } from '@orbit/session-title'
+import { assertNever } from '@orbit/util-values'
+import { RemoteError, remoteErrorOf } from '@orbit/typert-protocol'
+import type { Workspace } from '@orbit/workspace'
 import {
   ApiSessionAgentController,
   ApiSessionCwdConflict,

@@ -8,39 +8,39 @@
  * factory. It must be imported only after {@link prepareViewerRemoteFaces} answered the generated
  * `/remote` faces these plugins import.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/tests/viewer-page-roster
+ * @module @orbit/experimental-liveshare/tests/viewer-page-roster
  */
 
-import * as apiGateway from '@deepseek-ai/dsh-api-gateway/client'
-import * as apiRemoteAccess from '@deepseek-ai/dsh-api-remote-access/client'
-import * as apiRemotes from '@deepseek-ai/dsh-api-remotes/client'
-import * as apiSessionController from '@deepseek-ai/dsh-api-session-controller/client'
-import * as apiWorkspaceController from '@deepseek-ai/dsh-api-workspace-controller/client'
-import * as clientConnection from '@deepseek-ai/dsh-client-connection/client'
-import * as clientFileUpload from '@deepseek-ai/dsh-client-file-upload/client'
-import * as clientLocale from '@deepseek-ai/dsh-client-locale/client'
-import * as clientModules from '@deepseek-ai/dsh-client-modules/client'
-import * as clientResources from '@deepseek-ai/dsh-client-resources/client'
-import * as clientShortcuts from '@deepseek-ai/dsh-client-shortcuts/client'
-import * as uiAttachment from '@deepseek-ai/dsh-client-ui-attachment/client'
-import * as uiChat from '@deepseek-ai/dsh-client-ui-chat/client'
-import * as uiContextMenu from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import * as uiConversation from '@deepseek-ai/dsh-client-ui-conversation/client'
-import * as uiDeliverables from '@deepseek-ai/dsh-client-ui-deliverables/client'
-import * as uiFileDrag from '@deepseek-ai/dsh-client-ui-file-drag/client'
-import * as uiLayout from '@deepseek-ai/dsh-client-ui-layout/client'
-import * as uiRenderer from '@deepseek-ai/dsh-client-ui-renderer/client'
-import * as uiResponsive from '@deepseek-ai/dsh-client-ui-responsive/client'
-import * as uiSession from '@deepseek-ai/dsh-client-ui-session/client'
-import * as uiSessionStatus from '@deepseek-ai/dsh-client-ui-session-status/client'
-import * as uiSettings from '@deepseek-ai/dsh-client-ui-settings/client'
-import * as uiSidebar from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import * as uiSidebarRight from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import * as uiTheme from '@deepseek-ai/dsh-client-ui-theme/client'
-import * as uiTool from '@deepseek-ai/dsh-client-ui-tool/client'
-import * as uiTrajectory from '@deepseek-ai/dsh-client-ui-trajectory/client'
-import * as uiWorkspace from '@deepseek-ai/dsh-client-ui-workspace/client'
-import * as typertRegistry from '@deepseek-ai/dsh-typert-registry/client'
+import * as apiGateway from '@orbit/api-gateway/client'
+import * as apiRemoteAccess from '@orbit/api-remote-access/client'
+import * as apiRemotes from '@orbit/api-remotes/client'
+import * as apiSessionController from '@orbit/api-session-controller/client'
+import * as apiWorkspaceController from '@orbit/api-workspace-controller/client'
+import * as clientConnection from '@orbit/client-connection/client'
+import * as clientFileUpload from '@orbit/client-file-upload/client'
+import * as clientLocale from '@orbit/client-locale/client'
+import * as clientModules from '@orbit/client-modules/client'
+import * as clientResources from '@orbit/client-resources/client'
+import * as clientShortcuts from '@orbit/client-shortcuts/client'
+import * as uiAttachment from '@orbit/client-ui-attachment/client'
+import * as uiChat from '@orbit/client-ui-chat/client'
+import * as uiContextMenu from '@orbit/client-ui-context-menu/client'
+import * as uiConversation from '@orbit/client-ui-conversation/client'
+import * as uiDeliverables from '@orbit/client-ui-deliverables/client'
+import * as uiFileDrag from '@orbit/client-ui-file-drag/client'
+import * as uiLayout from '@orbit/client-ui-layout/client'
+import * as uiRenderer from '@orbit/client-ui-renderer/client'
+import * as uiResponsive from '@orbit/client-ui-responsive/client'
+import * as uiSession from '@orbit/client-ui-session/client'
+import * as uiSessionStatus from '@orbit/client-ui-session-status/client'
+import * as uiSettings from '@orbit/client-ui-settings/client'
+import * as uiSidebar from '@orbit/client-ui-sidebar/client'
+import * as uiSidebarRight from '@orbit/client-ui-sidebar-right/client'
+import * as uiTheme from '@orbit/client-ui-theme/client'
+import * as uiTool from '@orbit/client-ui-tool/client'
+import * as uiTrajectory from '@orbit/client-ui-trajectory/client'
+import * as uiWorkspace from '@orbit/client-ui-workspace/client'
+import * as typertRegistry from '@orbit/typert-registry/client'
 import * as liveshare from '../src/client/index.ts'
 
 /** One module-table row: the entry id the Loader creates, and that plugin's client exports. */
@@ -50,39 +50,39 @@ export interface ViewerPageRosterRow {
 }
 
 /** Entry id of the module-system bootstrap whose exports the facade hands to the module system. */
-export const VIEWER_PAGE_BOOTSTRAP_ID = '@deepseek-ai/dsh-client-modules'
+export const VIEWER_PAGE_BOOTSTRAP_ID = '@orbit/client-modules'
 
 /** The viewer page roster; Cordis composes these entries by service injection, so order is irrelevant. */
 export const VIEWER_PAGE_ROSTER: readonly ViewerPageRosterRow[] = [
-  { id: '@deepseek-ai/dsh-typert-registry', exports: typertRegistry },
-  { id: '@deepseek-ai/dsh-experimental-liveshare', exports: liveshare },
+  { id: '@orbit/typert-registry', exports: typertRegistry },
+  { id: '@orbit/experimental-liveshare', exports: liveshare },
   { id: VIEWER_PAGE_BOOTSTRAP_ID, exports: clientModules },
-  { id: '@deepseek-ai/dsh-client-connection', exports: clientConnection },
-  { id: '@deepseek-ai/dsh-api-gateway', exports: apiGateway },
-  { id: '@deepseek-ai/dsh-api-remote-access', exports: apiRemoteAccess },
-  { id: '@deepseek-ai/dsh-api-remotes', exports: apiRemotes },
-  { id: '@deepseek-ai/dsh-api-session-controller', exports: apiSessionController },
-  { id: '@deepseek-ai/dsh-api-workspace-controller', exports: apiWorkspaceController },
-  { id: '@deepseek-ai/dsh-client-file-upload', exports: clientFileUpload },
-  { id: '@deepseek-ai/dsh-client-locale', exports: clientLocale },
-  { id: '@deepseek-ai/dsh-client-resources', exports: clientResources },
-  { id: '@deepseek-ai/dsh-client-shortcuts', exports: clientShortcuts },
-  { id: '@deepseek-ai/dsh-client-ui-renderer', exports: uiRenderer },
-  { id: '@deepseek-ai/dsh-client-ui-theme', exports: uiTheme },
-  { id: '@deepseek-ai/dsh-client-ui-settings', exports: uiSettings },
-  { id: '@deepseek-ai/dsh-client-ui-layout', exports: uiLayout },
-  { id: '@deepseek-ai/dsh-client-ui-responsive', exports: uiResponsive },
-  { id: '@deepseek-ai/dsh-client-ui-session', exports: uiSession },
-  { id: '@deepseek-ai/dsh-client-ui-session-status', exports: uiSessionStatus },
-  { id: '@deepseek-ai/dsh-client-ui-sidebar', exports: uiSidebar },
-  { id: '@deepseek-ai/dsh-client-ui-conversation', exports: uiConversation },
-  { id: '@deepseek-ai/dsh-client-ui-chat', exports: uiChat },
-  { id: '@deepseek-ai/dsh-client-ui-context-menu', exports: uiContextMenu },
-  { id: '@deepseek-ai/dsh-client-ui-tool', exports: uiTool },
-  { id: '@deepseek-ai/dsh-client-ui-attachment', exports: uiAttachment },
-  { id: '@deepseek-ai/dsh-client-ui-file-drag', exports: uiFileDrag },
-  { id: '@deepseek-ai/dsh-client-ui-sidebar-right', exports: uiSidebarRight },
-  { id: '@deepseek-ai/dsh-client-ui-trajectory', exports: uiTrajectory },
-  { id: '@deepseek-ai/dsh-client-ui-deliverables', exports: uiDeliverables },
-  { id: '@deepseek-ai/dsh-client-ui-workspace', exports: uiWorkspace },
+  { id: '@orbit/client-connection', exports: clientConnection },
+  { id: '@orbit/api-gateway', exports: apiGateway },
+  { id: '@orbit/api-remote-access', exports: apiRemoteAccess },
+  { id: '@orbit/api-remotes', exports: apiRemotes },
+  { id: '@orbit/api-session-controller', exports: apiSessionController },
+  { id: '@orbit/api-workspace-controller', exports: apiWorkspaceController },
+  { id: '@orbit/client-file-upload', exports: clientFileUpload },
+  { id: '@orbit/client-locale', exports: clientLocale },
+  { id: '@orbit/client-resources', exports: clientResources },
+  { id: '@orbit/client-shortcuts', exports: clientShortcuts },
+  { id: '@orbit/client-ui-renderer', exports: uiRenderer },
+  { id: '@orbit/client-ui-theme', exports: uiTheme },
+  { id: '@orbit/client-ui-settings', exports: uiSettings },
+  { id: '@orbit/client-ui-layout', exports: uiLayout },
+  { id: '@orbit/client-ui-responsive', exports: uiResponsive },
+  { id: '@orbit/client-ui-session', exports: uiSession },
+  { id: '@orbit/client-ui-session-status', exports: uiSessionStatus },
+  { id: '@orbit/client-ui-sidebar', exports: uiSidebar },
+  { id: '@orbit/client-ui-conversation', exports: uiConversation },
+  { id: '@orbit/client-ui-chat', exports: uiChat },
+  { id: '@orbit/client-ui-context-menu', exports: uiContextMenu },
+  { id: '@orbit/client-ui-tool', exports: uiTool },
+  { id: '@orbit/client-ui-attachment', exports: uiAttachment },
+  { id: '@orbit/client-ui-file-drag', exports: uiFileDrag },
+  { id: '@orbit/client-ui-sidebar-right', exports: uiSidebarRight },
+  { id: '@orbit/client-ui-trajectory', exports: uiTrajectory },
+  { id: '@orbit/client-ui-deliverables', exports: uiDeliverables },
+  { id: '@orbit/client-ui-workspace', exports: uiWorkspace },
 ]

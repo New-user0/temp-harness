@@ -1,32 +1,32 @@
 # Keyless replay counterpart: the failed search remains real; only the
 # conversation model adapter is replaced by replay.
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
   disabled: true
 
-- id: plugin-package-inventory-deepseek
+- id: plugin-package-inventory-hosted
   disabled: true
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@orbit/llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: hosted-official
+            name: Hosted
             models:
-              - id: deepseek-v4-flash
+              - id: hosted-v4-flash
                 contextWindow: 1000000
                 defaultMaxTokens: 256000
                 reasoningEfforts: ['off', 'low', 'high', 'max']
                 defaultReasoningEffort: max
-              - id: deepseek-v4-pro
+              - id: hosted-v4-pro
 
     - id: web-search-error-fixture
       name: './web-search-error-fixture.mjs'
 
-- id: web-search-deepseek
-  name: '@deepseek-ai/dsh-web-search-deepseek'
+- id: web-search-hosted
+  name: '@orbit/web-search-hosted'
   config:
     apiKey: snapshot-key
     # The fixture maps this recorded authority to its OS-assigned listener.

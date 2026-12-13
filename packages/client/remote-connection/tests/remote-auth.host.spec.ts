@@ -1,10 +1,10 @@
 /** Remote browser credentials retain their own durable key and fixed authority-scoped expiry. */
 
 import { createHmac, randomBytes } from 'node:crypto'
-import { Context } from '@deepseek-ai/cordis'
-import { CredentialProvider, credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { Context } from '@orbit/cordis'
+import { CredentialProvider, credentialKey } from '@orbit/credentials'
+import type { CredentialKey, CredentialRecord } from '@orbit/credentials'
+import { OrbitError } from '@orbit/error'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { RemoteBrowserAuth, newBrowserIdentity } from '../src/remote-auth.ts'
 
@@ -87,7 +87,7 @@ describe('Remote browser credentials', () => {
     const { pair, setCookie } = issue(first)
     expect(setCookie).toContain('; Max-Age=2592000; Path=/; Expires=')
     expect(setCookie).toMatch(/; HttpOnly; SameSite=Strict$/u)
-    expect(pair).toMatch(/^dsh-remote-[A-Za-z0-9_-]+=v2\./u)
+    expect(pair).toMatch(/^orbit-remote-[A-Za-z0-9_-]+=v2\./u)
     expect(store.record).toMatchObject({ kind: 'grant', payload: { version: 1 } })
     const saved = structuredClone(store.record)
     const restarted = await RemoteBrowserAuth.create(store, 30)
@@ -145,7 +145,7 @@ describe('Remote browser credentials', () => {
     const read = (cookie: string) => auth.authenticate({ headers: { host: 'remote.example', cookie, 'user-agent': 'iPhone' } }, false)
     const first = signedPayload(store, name, legacy)
     const second = signedPayload(store, name, { ...legacy, issuedAt: issuedAt + 1 })
-    expect(read(first)?.device).toMatchObject({ id: '090365e1-2e22-8e6a-9dea-ca78a32958fb', kind: 'unknown', secure: false, loginAt: issuedAt })
+    expect(read(first)?.device).toMatchObject({ id: '6ff9c40e-b4f9-8f8a-bc39-fa831bd92f80', kind: 'unknown', secure: false, loginAt: issuedAt })
     expect(read(first)?.device.id).not.toBe(read(second)?.device.id)
     const restarted = await RemoteBrowserAuth.create(store, 1)
     expect(restarted.authenticate({ headers: { host: 'remote.example', cookie: first, 'user-agent': 'iPhone' } }, false)).toEqual(read(first))
@@ -182,7 +182,7 @@ describe('Remote browser credentials', () => {
     vi.setSystemTime(renewedAt)
     const renewal = auth.renewSessionCookie(read(previous)!)
     const renewed = renewal.cookie.split(';', 1)[0]!
-    expect(renewed).toMatch(/^dsh-remote-[A-Za-z0-9_-]+=v3\./u)
+    expect(renewed).toMatch(/^orbit-remote-[A-Za-z0-9_-]+=v3\./u)
     expect(renewal.expiresAt).toBe(renewedAt + DAY)
     expect(read(renewed)).toEqual({ ...original, renewed: true, issuedAt: renewedAt, expiresAt: renewedAt + DAY })
     expect(read(renewed, 'other.example')).toBeUndefined()
@@ -331,8 +331,8 @@ describe('Remote browser credentials', () => {
     }
     expect(auth.authenticate({ headers: { host: 'remote.example', cookie: http.pair } }, true)).toBeUndefined()
     expect(auth.authenticate({ headers: { host: 'remote.example', cookie: http.pair.replace(http.name, https.name) } }, true)).toBeUndefined()
-    const ipv6 = issue(auth, '[::1]:3080')
-    expect(auth.authenticate({ headers: { host: '[0:0:0:0:0:0:0:1]:3080', cookie: ipv6.pair } }, false)).toBeDefined()
+    const ipv6 = issue(auth, '[::1]:3180')
+    expect(auth.authenticate({ headers: { host: '[0:0:0:0:0:0:0:1]:3180', cookie: ipv6.pair } }, false)).toBeDefined()
   })
 
   it('rejects ambiguous Cookie entries while ignoring unrelated cookies', async () => {
@@ -436,7 +436,7 @@ describe('Remote browser credentials', () => {
       name: 'RemoteAuthenticationError', code: 'REMOTE_AUTH_CREDENTIAL_FAILED', cause,
     })
     const structured = new RecordCredentials()
-    const error = new HarnessError('storage refused the write', 'CREDENTIAL_PERMISSION_DENIED')
+    const error = new OrbitError('storage refused the write', 'CREDENTIAL_PERMISSION_DENIED')
     vi.spyOn(structured, 'modifyRecord').mockRejectedValueOnce(error)
     await expect(RemoteBrowserAuth.create(structured, 30)).rejects.toBe(error)
   })

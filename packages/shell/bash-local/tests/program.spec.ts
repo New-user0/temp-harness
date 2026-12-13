@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import type { ShellProgram } from '@deepseek-ai/dsh-shell'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
+import { Context } from '@orbit/cordis'
+import { LocalBashExecutor } from '@orbit/bash-local'
+import type { ShellProgram } from '@orbit/shell'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
 
 describe('LocalBashExecutor.program', () => {
   it('identifies the PATH-resolved bash dialect', async () => {
@@ -20,7 +20,7 @@ describe('LocalBashExecutor.program', () => {
   })
 
   it.skipIf(process.platform === 'win32')('drives the spawned executable from the declared program', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'dsh-program-shell-'))
+    const dir = mkdtempSync(join(tmpdir(), 'orbit-program-shell-'))
     const executable = join(dir, 'custom-shell')
     writeFileSync(executable, '#!/bin/sh\nprintf program-driven\n', { mode: 0o755 })
     class ProgrammedExecutor extends LocalBashExecutor {

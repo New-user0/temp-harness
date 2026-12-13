@@ -1,13 +1,13 @@
 /** The `cua-app-icon` resource: one selected application's native icon, read from the Host by address. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { ResourceProvider } from '@deepseek-ai/dsh-client-resources/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-cua/remote'
+import type { Context } from '@orbit/cordis'
+import type { ResourceProvider } from '@orbit/client-resources/client'
+import type { SessionId } from '@orbit/session/types'
+import { RemoteError, remoteErrorOf } from '@orbit/typert-protocol'
+import type { RemoteResult } from '@orbit/typert-protocol'
+import type {} from '@orbit/cua/remote'
 import type { CuaApplicationId } from '../access-types.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface ResourceProtocolMap {
     /**
      * Native PNG data URL of one application a Session selected with Computer Use, or null when the Host has
@@ -17,7 +17,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-const PREFIX = 'dsh-resource://cua-app-icon/'
+const PREFIX = 'orbit-resource://cua-app-icon/'
 
 /**
  * Address of one application's icon as one Session's saved decision names it.

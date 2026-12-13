@@ -19,9 +19,9 @@ export const desktopPublishTargetSchema = z.enum(['mac-arm64', 'mac-x64', 'win-x
  * @returns Versioned payload basename.
  */
 export function desktopUpdatePayloadFilename(version: string, target: keyof typeof desktopPackageWorkflows): string {
-  if (target === 'linux-x64') return `deepseek-harness-${version}-linux-x86_64.AppImage`
+  if (target === 'linux-x64') return `orbit-harness-${version}-linux-x86_64.AppImage`
   const suffix = `${target}.${target === 'win-x64' ? 'exe' : 'zip'}`
-  return `deepseek-harness-${version}-${suffix}`
+  return `orbit-harness-${version}-${suffix}`
 }
 
 /**
@@ -36,7 +36,7 @@ export function desktopReleaseQualification(target: keyof typeof desktopPackageW
 
 /** Machine labels are unique; a scalar target is shorthand for a one-element target list. */
 export const desktopPublishRunnersSchema = z.record(z.string(), z.object({
-  label: z.string().regex(/^dsh-[a-z0-9-]+$/u),
+  label: z.string().regex(/^orbit-[a-z0-9-]+$/u),
   target: z.union([desktopPublishTargetSchema, z.array(desktopPublishTargetSchema).min(1)])
     .transform(value => typeof value === 'string' ? [value] : value),
 }))

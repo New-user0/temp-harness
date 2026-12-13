@@ -7,14 +7,14 @@
  * and row hover details Factories, and ships the Environment section with the
  * working folder row.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-connection/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type { Context as ClientContext } from '@orbit/cordis'
+import type { ObservableSnapshot } from '@orbit/client-store'
+import type {} from '@orbit/client-ui-conversation/client'
+import type {} from '@orbit/client-ui-chat/client'
+import type { RemoteHostFacts } from '@orbit/api-remotes/client'
+import type {} from '@orbit/client-connection/client'
+import type {} from '@orbit/client-locale/client'
+import type {} from '@orbit/client-ui-renderer/client'
 import { SessionPanelActivityHub, type SessionPanelActivities } from './activities.ts'
 import { EnvironmentSection } from './EnvironmentSection.tsx'
 import { islandSource } from './island.ts'
@@ -30,7 +30,7 @@ import type {
 import { SessionPanelState } from './visibility.ts'
 import { de, en, es, fr, ja, NS, pt, ru, zh, type SessionPanelKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Session panel copy. */
     sessionPanel: SessionPanelKey
@@ -48,7 +48,7 @@ export type {
   SessionPanelActivityItemDetails, SessionPanelActivityItemStatus, SessionPanelActivityItemUsage,
 } from './activities.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Where plugins report the work of Sessions; the Session panel and Session island read from it. */
     sessionPanelActivities: SessionPanelActivities

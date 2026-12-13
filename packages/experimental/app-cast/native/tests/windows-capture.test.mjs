@@ -31,7 +31,7 @@ function launch(executable, onMessage) {
 test('a visible cast reports its window, redraws during resizing, settles at the new size and reports destruction of the source HWND', {
   skip: process.platform !== 'win32',
 }, async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-cast-window-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-cast-window-'))
   const fixture = join(dir, 'source.exe')
   let source, helper, receiver, addon
   try {
@@ -60,7 +60,7 @@ test('a visible cast reports its window, redraws during resizing, settles at the
         addon.release(receiver.native, event.deliveryId)
       }
     }, addon.createBudget(bytes), identity.adapter, 3000)
-    helper = launch(path(`../bin/win32-${process.arch}/dsh-app-cast-helper.exe`), message => messages.push(message))
+    helper = launch(path(`../bin/win32-${process.arch}/orbit-app-cast-helper.exe`), message => messages.push(message))
     helper.child.stdin.write(JSON.stringify({ op: 'start', id: 'empty', cast: 'empty', tx: receiver.tx, windowId: identity.empty,
       frameRate: 30, resizeSettleMs: 0, connectTimeoutMs: 3000 }) + '\n')
     await until(() => messages.some(message => message.id === 'empty'), 'empty capture area rejected')
@@ -75,7 +75,7 @@ test('a visible cast reports its window, redraws during resizing, settles at the
       frameRate: 30, resizeSettleMs: 500, connectTimeoutMs: 3000 }) + '\n')
     await until(() => messages.some(message => message.id === 'start'), 'capture start answered')
     assert.deepEqual(messages.find(message => message.id === 'start'),
-      { id: 'start', ok: true, result: { title: 'DSH capture test', width: 320, height: 240 } })
+      { id: 'start', ok: true, result: { title: 'ORBIT_HARNESS capture test', width: 320, height: 240 } })
     await until(() => frames.some(frame => frame.version === 1), 'first source frame arrived')
     source.child.stdin.write('h')
     await until(() => hidden, 'nested menus hidden while the document remains open')

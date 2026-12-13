@@ -2,16 +2,16 @@
 import { mkdtemp, mkdir, realpath, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it } from 'vitest'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import LocalFileSystem from '@orbit/fs-local'
+import WorkingDirectory from '@orbit/working-directory'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import type { Session, SessionId } from '@orbit/session'
+import { brandString } from '@orbit/brand'
 
 async function fixture() {
-  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'dsh-stored-changes-')))
+  const scratch = await realpath(await mkdtemp(join(tmpdir(), 'orbit-stored-changes-')))
   const project = join(scratch, 'repo')
   const inside = join(project, 'packages', 'foo')
   const worktree = join(project, '.agents', 'worktrees', 'topic')

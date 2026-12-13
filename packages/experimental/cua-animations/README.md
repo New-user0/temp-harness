@@ -3,13 +3,13 @@ description: "Border and virtual pointer that Computer Use draws on the windows 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua-animations
+# @orbit/cua-animations
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-cua-animations` marks the window that Computer Use operates with a click-through cobalt border and shows the target of pointer actions. A separate native process, the animator, draws both overlays. You can keep the indicators visible with reduced motion or disable the component to hide both. Computer Use continues to work without the plugin or a built animator.
+`orbit-cua-animations` marks the window that Computer Use operates with a click-through cobalt border and shows the target of pointer actions. A separate native process, the animator, draws both overlays. You can keep the indicators visible with reduced motion or disable the component to hide both. Computer Use continues to work without the plugin or a built animator.
 
 ## Table of Contents
 
@@ -56,7 +56,7 @@ In static mode, the animator acknowledges a pointer action after scheduling the 
 |---|---|---|
 | `timeoutMs` | `10000` | Animator time limit for a pointer gesture in milliseconds. Also the grace period for stopping the animator. |
 
-In animated mode, the animator normally replies at contact or at the end of a drag. The default limit accommodates pointer travel followed by a 5000 ms drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-cua-animations) for accepted values.
+In animated mode, the animator normally replies at contact or at the end of a drag. The default limit accommodates pointer travel followed by a 5000 ms drag. The native helper waits at most two seconds for dispatch and reserves the gesture duration plus one second before its own deadline. It can post input while a long animation is still playing. See the [configuration catalog](../../../docs/config-catalog.md#orbitcua-animations) for accepted values.
 
 ### Failures
 
@@ -92,7 +92,7 @@ The Host plugin translates [`cua/*` events](../../../docs/subsystems/computer-us
 - On `turn/end` or `agent/disposed`, the plugin sends `clear` to the running animator.
 - Changes to `cuaAnimationPreference` send `configure` to the running animator. If the plugin preference blocks animations, a new animator receives `configure` before its first operation.
 
-The plugin starts the animator through `ctx.subprocess` on the first instruction after plugin load or process exit. The executable is `native/bin/<platform>-<arch>/dsh-cua-animator`, with `.exe` on Windows, where [`native/build.mjs`](native/build.mjs) leaves it; inside a packaged Desktop it is the copy unpacked beside `app.asar`. The plugin registers no listener when that file does not exist. The animator needs no permission of its own: it reads window positions from the system window list, and uses neither the accessibility API nor screen capture.
+The plugin starts the animator through `ctx.subprocess` on the first instruction after plugin load or process exit. The executable is `native/bin/<platform>-<arch>/orbit-cua-animator`, with `.exe` on Windows, where [`native/build.mjs`](native/build.mjs) leaves it; inside a packaged Desktop it is the copy unpacked beside `app.asar`. The plugin registers no listener when that file does not exist. The animator needs no permission of its own: it reads window positions from the system window list, and uses neither the accessibility API nor screen capture.
 
 ### Window tracking and expiry
 
@@ -124,7 +124,7 @@ The animator reads UTF-8 JSON lines from stdin. For each instruction with a nume
 | [`native/window-border`](native/window-border) | Border color formula that the Metal and HLSL kernels share. |
 | [`native/build.mjs`](native/build.mjs) | Builds the animator for the Host's platform into `native/bin`, with the build record that Desktop packaging checks. On macOS it places the Metal source beside the executable. |
 
-Each animator builds its border pipeline on first use. Windows caches the compiled shaders under `%LOCALAPPDATA%\DeepSeekHarness\cua\shaders` for reuse after restart. The cache key covers the HLSL with its shared header, entry point, target profile and compiler options.
+Each animator builds its border pipeline on first use. Windows caches the compiled shaders under `%LOCALAPPDATA%\Orbit\cua\shaders` for reuse after restart. The cache key covers the HLSL with its shared header, entry point, target profile and compiler options.
 
 On macOS, Metal rasterizes the perimeter tiles directly into sRGB `CAMetalLayer` drawables, which Core Animation presents without CPU readback, at up to 60 frames per second during the entrance. On Windows, D3D12 rasterizes them into premultiplied BGRA8 DirectComposition swap chains; its pixel shader evaluates the same color function as Metal, and the animator releases the D3D12 device once no border remains visible.
 
@@ -155,7 +155,7 @@ None.
 
 - A missed window notification can leave an overlay out of position until the next event, operation or expiry.
 - The border and pointer appear only when both window dimensions reach 80 points on macOS or 80 device-independent pixels on Windows.
-- Each overlay is a window of the animator process directly above the operated window. Helper code that enumerates on-screen windows must skip it; the macOS helper recognizes the animator by its executable name, `dsh-cua-animator`, when it reads the front window.
+- Each overlay is a window of the animator process directly above the operated window. Helper code that enumerates on-screen windows must skip it; the macOS helper recognizes the animator by its executable name, `orbit-cua-animator`, when it reads the front window.
 - After all overlays disappear, the animator stops tracking windows but keeps running and can retain cached drawing resources. It exits when the plugin is disposed or the Host exits.
 - The animator runs on the Host's own platform. A Host in WSL that drives the Windows helper has no animator and draws nothing.
 - The package publishes the animator's sources and no prebuilt executable.

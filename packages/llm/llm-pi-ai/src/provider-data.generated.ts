@@ -1,12 +1,12 @@
 /** Generated from the installed pi-ai catalog. Run pnpm gen-provider-data; do not edit. */
 
-import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
-import type { LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
+import type { SupportedProvider } from './providers.ts'
+import type { LlmConfigurableProvider } from '@orbit/llm'
 
 type ProviderData = Pick<LlmConfigurableProvider, 'defaultBaseURL' | 'baseURLEnv'> & { env: readonly string[] }
 
 /** Catalog endpoints and environment names; no credentials are evaluated at runtime. */
-export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Record<string, ProviderData>> = {
+export const PROVIDER_DATA: Record<SupportedProvider, ProviderData> & Partial<Record<string, ProviderData>> = {
   'amazon-bedrock': { env: ['AWS_BEARER_TOKEN_BEDROCK', 'AWS_PROFILE', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI', 'AWS_CONTAINER_CREDENTIALS_FULL_URI', 'AWS_WEB_IDENTITY_TOKEN_FILE'], baseURLEnv: ['AWS_REGION', 'AWS_DEFAULT_REGION'] },
   'ant-ling': { env: ['ANT_LING_API_KEY'], defaultBaseURL: 'https://api.ant-ling.com/v1' },
   'anthropic': { env: ['ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_FEDERATION_RULE_ID', 'ANTHROPIC_ORGANIZATION_ID', 'ANTHROPIC_IDENTITY_TOKEN_FILE', 'ANTHROPIC_SERVICE_ACCOUNT_ID', 'ANTHROPIC_WORKSPACE_ID'], defaultBaseURL: 'https://api.anthropic.com' },
@@ -15,7 +15,6 @@ export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Reco
   'cerebras': { env: ['CEREBRAS_API_KEY'], defaultBaseURL: 'https://api.cerebras.ai/v1' },
   'cloudflare-ai-gateway': { env: ['CLOUDFLARE_API_KEY', 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_GATEWAY_ID'], baseURLEnv: ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_GATEWAY_ID'] },
   'cloudflare-workers-ai': { env: ['CLOUDFLARE_API_KEY', 'CLOUDFLARE_ACCOUNT_ID'], baseURLEnv: ['CLOUDFLARE_ACCOUNT_ID'] },
-  'deepseek': { env: ['DEEPSEEK_API_KEY'], defaultBaseURL: 'https://api.deepseek.com' },
   'fireworks': { env: ['FIREWORKS_API_KEY'], defaultBaseURL: 'https://api.fireworks.ai/inference' },
   'github-copilot': { env: ['COPILOT_GITHUB_TOKEN'], defaultBaseURL: 'https://api.individual.githubcopilot.com' },
   'google': { env: ['GEMINI_API_KEY'], defaultBaseURL: 'https://generativelanguage.googleapis.com/v1beta' },

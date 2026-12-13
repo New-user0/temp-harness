@@ -26,7 +26,7 @@ interface Metadata {
 const metadata: Metadata = {
   version: '1.2.3-test', protocol: { major: 1, minor: 0 }, capabilities: [], node: '^24.22.3 || >=26.13.1',
 }
-const banner = (value: object): string => `// dsh-exec-host-daemon ${JSON.stringify(value)}\n`
+const banner = (value: object): string => `// orbit-exec-host-daemon ${JSON.stringify(value)}\n`
 const artifact = (value: Metadata): string => `${banner(value)}throw new Error('daemon source must never execute during bootstrap')\n`
 const digestOf = (source: string | Uint8Array): string => createHash('sha256').update(source).digest('hex')
 const bundleOf = (value: Metadata): DaemonBundle => {
@@ -86,7 +86,7 @@ describe('SSH daemon bootstrap', () => {
   }
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(join(tmpdir(), 'dsh-bootstrap-'))
+    root = await fs.mkdtemp(join(tmpdir(), 'orbit-bootstrap-'))
     // The host test runner may use an older engine; only remote version fixtures change.
     const preload = join(root, 'supported.cjs')
     await fs.writeFile(preload, "Object.defineProperty(process.versions, 'node', { value: '24.22.3' })\n")
@@ -122,7 +122,7 @@ describe('SSH daemon bootstrap', () => {
     await fs.appendFile(join(root, 'supported.cjs'), `require('node:os').homedir = () => ${JSON.stringify(root)};\n`)
     const remote = { ...settings, host: config.host, node: config.node }
     const { daemonPath: destination } = await bootstrapDaemon(run, remote, bundle, release, active())
-    expect(destination).toBe(join(root, '.cache', 'dsh', 'daemon', 'daemon-1.js'))
+    expect(destination).toBe(join(root, '.cache', 'orbit', 'daemon', 'daemon-1.js'))
     expect(await fs.readFile(destination, 'utf8')).toBe(bundle.source)
   })
 
@@ -135,7 +135,7 @@ describe('SSH daemon bootstrap', () => {
       await bootstrapDaemon(run, remote, first, release, active()), await bootstrapDaemon(run, remote, second, release, active()),
     ]
     expect([older, newer]).toEqual([
-      join(root, '.cache', 'dsh', 'daemon', 'daemon-1.js'), join(root, '.cache', 'dsh', 'daemon', 'daemon-2.js'),
+      join(root, '.cache', 'orbit', 'daemon', 'daemon-1.js'), join(root, '.cache', 'orbit', 'daemon', 'daemon-2.js'),
     ])
     expect(await fs.readFile(older, 'utf8')).toBe(first.source)
     expect(await fs.readFile(newer, 'utf8')).toBe(second.source)
@@ -226,7 +226,7 @@ describe('SSH daemon bootstrap', () => {
   it('refuses the single-integer protocol daemon of an earlier release at a shared daemonPath without replacing it', async () => {
     await fs.mkdir(join(root, "daemon folder's path"))
     // The banner of release 0.2.3-alpha.3, which installs at `daemon.js` and speaks protocol 3.
-    const source = `// dsh-environment-daemon ${JSON.stringify({ version: '0.2.3-alpha.3', protocol: 3, node: metadata.node })}\nprocess.exit(99)\n`
+    const source = `// orbit-environment-daemon ${JSON.stringify({ version: '0.2.3-alpha.3', protocol: 3, node: metadata.node })}\nprocess.exit(99)\n`
     await fs.writeFile(config.daemonPath, source)
     const refusal = bootstrapDaemon(run, config, bundle, release, active())
     await expect(refusal).rejects.toMatchObject({ name: 'SshExecHostError', code: 'EXEC_HOST_DAEMON_UPGRADE_REQUIRED' })
@@ -273,7 +273,7 @@ describe('SSH daemon bootstrap', () => {
   })
 
   it('refuses to execute bytes replaced after bootstrap', async () => {
-    const executableSource = `// dsh-exec-host-daemon ${JSON.stringify(metadata)}\nprocess.stdout.write('original')\n`
+    const executableSource = `// orbit-exec-host-daemon ${JSON.stringify(metadata)}\nprocess.stdout.write('original')\n`
     const executableBundle = { ...bundle, source: executableSource, digest: digestOf(executableSource) }
     await bootstrapDaemon(run, config, executableBundle, release, active())
     const command = remoteCommand({ ...config, digest: executableBundle.digest, ripgrep: undefined })
@@ -306,8 +306,8 @@ describe('SSH daemon bootstrap', () => {
     ['an empty capability name', banner({ ...metadata, capabilities: ['later', ''] })],
     ['a repeated capability name', banner({ ...metadata, capabilities: ['later', 'later'] })],
     ['a missing version', banner({ ...metadata, version: '' })],
-    ['invalid JSON', '// dsh-exec-host-daemon {\n'],
-    ['missing metadata line ending', `// dsh-exec-host-daemon ${JSON.stringify(metadata)}`],
+    ['invalid JSON', '// orbit-exec-host-daemon {\n'],
+    ['missing metadata line ending', `// orbit-exec-host-daemon ${JSON.stringify(metadata)}`],
   ])('preserves a preexisting daemon with %s', async (_name, existing) => {
     await fs.mkdir(join(root, "daemon folder's path"))
     await fs.writeFile(config.daemonPath, existing)
@@ -732,11 +732,11 @@ fs.openSync = function(file, ...args) {
 
   it.each([
     'unrecognized\n',
-    '// dsh-exec-host-daemon {\n',
+    '// orbit-exec-host-daemon {\n',
     banner({ ...metadata, protocol: 1 }),
     banner({ ...metadata, capabilities: ['later', 'later'] }),
-    `// dsh-exec-host-daemon ${JSON.stringify(metadata)}`,
-    `// dsh-exec-host-daemon ${' '.repeat(4097)}\n`,
+    `// orbit-exec-host-daemon ${JSON.stringify(metadata)}`,
+    `// orbit-exec-host-daemon ${' '.repeat(4097)}\n`,
   ])('rejects a missing or invalid local daemon banner', async (invalid) => {
     vi.spyOn(fs, 'readFile').mockResolvedValueOnce(invalid)
     await expect(loadDaemon()).rejects.toMatchObject({ code: 'EXEC_HOST_SSH_BOOTSTRAP_FAILED' })

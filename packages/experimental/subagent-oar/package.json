@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-subagent-oar",
+  "name": "@orbit/experimental-subagent-oar",
   "description": "Experimental one-shot subagents through OAR runtimes",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/subagent-oar"
   },
   "type": "module",
@@ -35,19 +35,19 @@
   "license": "MIT",
   "icon": "./icon.svg",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/error": "workspace:*"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "^1.4.0",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "@earendil-works/pi-ai": "^1.9.0",
     "@earendil-works/pi-coding-agent": "^1.9.0",
     "cross-spawn": "^7.0.6",
@@ -57,23 +57,23 @@
   },
   "devDependencies": {
     "@botiverse/oar": "0.67.0",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-tool-jobs": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-experimental-tool-subagent-oar": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/loader-smoke": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-checkpoint-policy": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/tool-jobs": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/experimental-tool-subagent-oar": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
   }
 }

@@ -1,7 +1,7 @@
 /** Each browser holds one presence stream without opening Settings. */
 import { afterEach, expect, it, vi } from 'vitest'
-import { RemoteStream, RemoteStreamCarrierError, type RemoteStreamOptions } from '@deepseek-ai/dsh-api-gateway/client'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import { RemoteStream, RemoteStreamCarrierError, type RemoteStreamOptions } from '@orbit/api-gateway/client'
+import { RemoteError } from '@orbit/typert-protocol'
 import type { DeviceId, DevicePresence } from '../src/types.ts'
 import { followPresence } from '../src/client/presence.ts'
 import { pollInterval } from '../src/timing.ts'
@@ -51,7 +51,7 @@ it('reports a terminal stream end once and waits for a new connection before ret
     const failure = report.mock.calls[0]?.[0]
     expect(failure).toMatchObject({
       code: 'gateway/internal',
-      cause: { name: 'HarnessError', code: 'DEVICE_HUB_PRESENCE_ENDED' },
+      cause: { name: 'OrbitError', code: 'DEVICE_HUB_PRESENCE_ENDED' },
     })
     expect(open).toHaveBeenCalledOnce()
     presence.connected()

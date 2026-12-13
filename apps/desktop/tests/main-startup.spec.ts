@@ -1,6 +1,6 @@
-import { parsePluginOperationRecord } from '@deepseek-ai/dsh-plugin-manager/diagnostic'
+import { parsePluginOperationRecord } from '@orbit/plugin-manager/diagnostic'
 import type { DesktopHostProcessOptions } from '../src/host-process.ts'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import type { AccountView } from '@orbit/hosted-account/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from '../src/windows-layout.ts'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { IpcMainInvokeEvent } from 'electron'
@@ -9,7 +9,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os'
 import type { MenuItemConstructorOptions, MessageBoxOptions } from 'electron'
 import { DESKTOP_IPC, type DesktopUpdateState } from '../src/ipc.ts'
-import { WELCOME_IPC } from '../src/welcome-api.ts'
 import { MANDATORY_IPC } from '../src/mandatory-update-ipc.ts'
 import { DesktopHostFatalError, DesktopHostUncleanExitError } from '../src/host-process.ts'
 import { en, zh } from '../src/locale.ts'
@@ -60,7 +59,7 @@ const harness = await vi.hoisted(async () => {
   let feedStateOnSwitch: {
     readonly configVersion: string
     readonly unlocked: boolean
-    readonly bundledDshVersion?: string
+    readonly bundledOrbitVersion?: string
   } | undefined
   let preparing = deferred()
   let prepared = deferred()
@@ -79,7 +78,7 @@ const harness = await vi.hoisted(async () => {
   let platformCloseDeferred: ReturnType<typeof deferred> | undefined
   const platformCloseAndWait = vi.fn(() => platformCloseDeferred?.promise ?? Promise.resolve())
   const readLoginShell = async (base: NodeJS.ProcessEnv) => ({
-    environment: { ...base, DSH_TEST_LOGIN_SHELL: 'login' }, failures: [{ shell: '/account/shell', reason: 'timeout' }],
+    environment: { ...base, ORBIT_HARNESS_TEST_LOGIN_SHELL: 'login' }, failures: [{ shell: '/account/shell', reason: 'timeout' }],
   })
   const loginShell = vi.fn((base: NodeJS.ProcessEnv, _config: unknown, _options: { signal?: AbortSignal }) => readLoginShell(base))
   const updateCheck = vi.fn(async (_manual?: boolean): Promise<DesktopUpdateState> => updateState)
@@ -106,7 +105,7 @@ const harness = await vi.hoisted(async () => {
       focus: vi.fn(),
       sendInputEvent: vi.fn(),
       send: vi.fn((channel: string, state: { policy?: { blocking: boolean } }) => {
-        if (channel === 'dsh-desktop:mandatory-state' && state.policy?.blocking) policyBlocked.resolve()
+        if (channel === 'orbit-desktop:mandatory-state' && state.policy?.blocking) policyBlocked.resolve()
       }),
     })
     readonly shown = deferred()
@@ -141,7 +140,7 @@ const harness = await vi.hoisted(async () => {
     async loadURL(url: string) {
       this.urls.push(url)
       this.webContents.mainFrame.url = url
-      if (url === 'dsh-app://app/') navigated.resolve()
+      if (url === 'orbit-app://app/') navigated.resolve()
     }
     static getAllWindows() { return windows.filter(window => !window.destroyed) }
     setMenu() {}
@@ -170,12 +169,12 @@ const harness = await vi.hoisted(async () => {
   class FakeHost {
     readonly updateTasks = vi.fn(async (_action: 'inspect' | 'lock' | 'unlock') => false)
     readonly inspectQuit = vi.fn(async () => ({ activeTasks: false, scheduledTasks: false }))
-    url = 'http://127.0.0.1:3080/'
+    url = 'http://127.0.0.1:3180/'
     fetch = vi.fn(async () => Response.json({ hasApiKey: true, writable: true, localePreference: null, themePreference: 'system' }))
     readonly ready = deferred()
     readonly exited = deferred()
     readonly stopping = deferred()
-    readonly start = vi.fn(() => { hostStarted.resolve(); return this.ready.promise.then(() => ({ url: this.url, injections: [], authenticationCookie: 'dsh-desktop-session=test-private' })) })
+    readonly start = vi.fn(() => { hostStarted.resolve(); return this.ready.promise.then(() => ({ url: this.url, injections: [], authenticationCookie: 'orbit-desktop-session=test-private' })) })
     readonly stop = vi.fn(() => {
       this.stopping.resolve()
       this.ready.reject(new Error('child stopped'))
@@ -189,6 +188,8 @@ const harness = await vi.hoisted(async () => {
   const app = Object.assign(new EventEmitter(), {
     isPackaged: true,
     name: 'Desktop test',
+    commandLine: { getSwitchValue: () => '' },
+    setPath: vi.fn(),
     whenReady: () => Promise.resolve(),
     getLocale: (): string => 'en-US',
     getPreferredSystemLanguages: () => ['en-US'],
@@ -261,7 +262,7 @@ const harness = await vi.hoisted(async () => {
     set feedStateOnSwitch(value: {
       readonly configVersion: string
       readonly unlocked: boolean
-      readonly bundledDshVersion?: string
+      readonly bundledOrbitVersion?: string
     } | undefined) { feedStateOnSwitch = value },
     dialog: { showOpenDialog: vi.fn(), showErrorBox: vi.fn(), showMessageBox: vi.fn() },
     openExternal: vi.fn(async () => {}),
@@ -364,8 +365,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   const original = await importOriginal<typeof import('node:fs/promises')>()
   return { ...original, readFile: vi.fn((path: Parameters<typeof original.readFile>[0], encoding?: 'utf8') => {
     if (path === join('desktop-test-app', 'package.json')) {
-      return Promise.resolve(JSON.stringify({ dshDesktopAppId: 'com.deepseek.dsh', dshMandatoryUpdatePolicy: harness.embeddedPolicy,
-        dshDesktopUpdateChannel: harness.packageChannel }))
+      return Promise.resolve(JSON.stringify({ orbitDesktopAppId: 'dev.orbit.harness', orbitMandatoryUpdatePolicy: harness.embeddedPolicy,
+        orbitDesktopUpdateChannel: harness.packageChannel }))
     }
     return encoding === undefined ? original.readFile(path) : original.readFile(path, encoding)
   }) }
@@ -404,14 +405,14 @@ vi.mock('../src/update-coordinator.ts', () => ({ DesktopUpdateCoordinator: class
   feedState: (() => {
     readonly configVersion: string
     readonly unlocked: boolean
-    readonly bundledDshVersion?: string
+    readonly bundledOrbitVersion?: string
   }) | undefined
   constructor(publish: (state: DesktopUpdateState) => DesktopUpdateState, beforeRestart: () => Promise<boolean>,
     _updater: unknown, _enabled: unknown, _version: unknown, _downloadResult: unknown, channel: 'nightly' | 'stable' | 'develop',
     _discard?: unknown, feedState?: () => {
       readonly configVersion: string
       readonly unlocked: boolean
-      readonly bundledDshVersion?: string
+      readonly bundledOrbitVersion?: string
     }) {
     this.selectedChannel = channel
     this.feedState = feedState
@@ -476,7 +477,7 @@ function invoke(channel: string, origin = channel === DESKTOP_IPC.boot ? 'app' :
     const sender = harness.windows[0]!.webContents
     return handler({ sender, senderFrame: sender.mainFrame }, ...args)
   }
-  return handler({ senderFrame: { url: `dsh-app://${origin}/index.html` } }, ...args)
+  return handler({ senderFrame: { url: `orbit-app://${origin}/index.html` } }, ...args)
 }
 
 function applicationMenuItems(): MenuItemConstructorOptions[] {
@@ -497,7 +498,7 @@ beforeEach(() => {
   testAuth.login.mockResolvedValue('cancelled')
   vi.useFakeTimers()
   harness.reset()
-  const userData = mkdtempSync(join(tmpdir(), 'dsh-main-user-data-'))
+  const userData = mkdtempSync(join(tmpdir(), 'orbit-main-user-data-'))
   onTestFinished(() => { rmSync(userData, { recursive: true, force: true }) })
   harness.app.getPath.mockImplementation(name => name === 'userData' ? userData : join(userData, `desktop-test-${name}`))
   vi.mocked(writeCrashReport).mockResolvedValue(join(harness.app.getPath('logs'), 'crash-test.log'))
@@ -509,15 +510,15 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'info').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  vi.stubEnv('DSH_DESKTOP_PNPM_ENTRY', 'test-pnpm')
-  vi.stubEnv('DSH_DESKTOP_DSH_DIR', 'test-runtime')
-  vi.stubEnv('DSH_DESKTOP_PRIMARY_RUNTIME_DIR', 'test-primary-runtime')
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_PNPM_ENTRY', 'test-pnpm')
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_ORBIT_HARNESS_DIR', 'test-runtime')
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_PRIMARY_RUNTIME_DIR', 'test-primary-runtime')
   vi.stubGlobal('process', { ...process, platform: 'win32', arch: 'x64', resourcesPath: 'desktop-test-resources' })
-  vi.stubEnv('DSH_DESKTOP_HOST_INSPECT_PORT', undefined)
-  vi.stubEnv('DSH_DESKTOP_DEV_PROJECT_DIR', undefined)
-  vi.stubEnv('DSH_DESKTOP_MANDATORY_UPDATE_CONFIG', undefined)
-  vi.stubEnv('DSH_DESKTOP_UPDATE_JOURNAL_DIR', undefined)
-  vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_HOST_INSPECT_PORT', undefined)
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_DEV_PROJECT_DIR', undefined)
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_CONFIG', undefined)
+  vi.stubEnv('ORBIT_HARNESS_DESKTOP_UPDATE_JOURNAL_DIR', undefined)
+  vi.stubEnv('ORBIT_HARNESS_CLIENT_VERSION', '1.2.3')
   harness.analyticsEnabled = true
 })
 
@@ -537,13 +538,13 @@ afterEach(async () => {
 })
 
 describe('desktop main startup', () => {
-  it('starts the packaged Linux Host with Electron Node mode and the archived dsh directory', async () => {
+  it('starts the packaged Linux Host with Electron Node mode and the archived orbit directory', async () => {
     vi.stubGlobal('process', { ...process, platform: 'linux' })
     harness.app.isPackaged = true
     await readyForUpdate()
     expect(harness.hosts[0]).toMatchObject({
       node: process.execPath,
-      runtime: join('desktop-test-app', 'dsh'),
+      runtime: join('desktop-test-app', 'orbit'),
     })
   })
 
@@ -660,7 +661,7 @@ describe('desktop main startup', () => {
         return { response: 0 }
       })
       await invoke(DESKTOP_IPC.updatesOpen, 'app')
-      expect(harness.feedStateOnSwitch).toEqual({ configVersion: '1', unlocked: true, bundledDshVersion: '1.0.0' })
+      expect(harness.feedStateOnSwitch).toEqual({ configVersion: '1', unlocked: true, bundledOrbitVersion: '1.0.0' })
       const recovered = await invoke(DESKTOP_IPC.updatesChannelGet, 'app')
       expect(recovered).toMatchObject({ channel: 'nightly', unlocked: true, changing: false })
       expect(recovered).not.toHaveProperty('error')
@@ -819,13 +820,13 @@ describe('desktop main startup', () => {
   })
 
   it('starts the Host without resolving Kit or writing a diagnostic file', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-main-office-'))
+    const root = mkdtempSync(join(tmpdir(), 'orbit-main-office-'))
     onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
     writeFileSync(join(root, 'app.asar'), 'archive fixture')
     harness.app.isPackaged = false
-    vi.stubEnv('DSH_DESKTOP_DSH_DIR', join(root, 'app.asar', 'dsh'))
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_ORBIT_HARNESS_DIR', join(root, 'app.asar', 'orbit'))
     const host = await readyForUpdate()
-    await vi.waitFor(() => { expect(harness.analytics.mock.calls.some(([event]) => (event as { eventName: string }).eventName === 'desktop_app_launch')).toBe(true) })
+    expect(harness.analytics).not.toHaveBeenCalled()
     expect(host.options.primaryRuntime).toBe('test-primary-runtime')
     expect(existsSync(harness.app.getPath('logs'))).toBe(false)
     expect(writeCrashReport).not.toHaveBeenCalled()
@@ -861,19 +862,19 @@ describe('desktop main startup', () => {
         ['mandatory-update.html', 'text/html'], ['mandatory-update.css', 'text/css'], ['mandatory-update.js', 'text/javascript'],
         ['update-close.svg', 'image/svg+xml'], ['shell-theme.js', 'text/javascript'],
       ] as const) {
-        const response = await handler(new Request(`dsh-app://shell/${name}`))
+        const response = await handler(new Request(`orbit-app://shell/${name}`))
         expect(response.status).toBe(200)
         expect(response.headers.get('content-type')).toContain(mime)
         expect(await response.text()).toBe(readFileSync(join(root, 'renderer', name), 'utf8'))
       }
-      const head = await handler(new Request('dsh-app://shell/update-dialog.html', { method: 'HEAD' }))
+      const head = await handler(new Request('orbit-app://shell/update-dialog.html', { method: 'HEAD' }))
       expect(head.status).toBe(200)
       expect(await head.text()).toBe('')
-      expect((await handler(new Request('dsh-app://shell/update-dialog.html', { method: 'POST' }))).status).toBe(405)
-      expect((await handler(new Request('dsh-app://shell/%'))).status).toBe(400)
-      expect((await handler(new Request('dsh-app://shell/%2e%2e%2fpackage.json'))).status).toBe(403)
-      expect((await handler(new Request('dsh-app://shell/missing.html'))).status).toBe(404)
-      expect((await handler(new Request('dsh-app://other/update-dialog.html'))).status).toBe(404)
+      expect((await handler(new Request('orbit-app://shell/update-dialog.html', { method: 'POST' }))).status).toBe(405)
+      expect((await handler(new Request('orbit-app://shell/%'))).status).toBe(400)
+      expect((await handler(new Request('orbit-app://shell/%2e%2e%2fpackage.json'))).status).toBe(403)
+      expect((await handler(new Request('orbit-app://shell/missing.html'))).status).toBe(404)
+      expect((await handler(new Request('orbit-app://other/update-dialog.html'))).status).toBe(404)
     } finally {
       vi.mocked(web.serveWebDocument).mockReset()
     }
@@ -884,15 +885,15 @@ describe('desktop main startup', () => {
     const { serveWebDocument, forwardWebRequest } = await import('../src/web-document.ts')
     const handler = harness.protocolHandle.mock.calls[0]![1]
     for (const file of ['update-dialog.html', 'update-dialog.js', 'update-dialog.css', 'update-close.svg', 'mandatory-update.html']) {
-      const request = new Request(`dsh-app://shell/${file}`)
+      const request = new Request(`orbit-app://shell/${file}`)
       await handler(request)
       expect(serveWebDocument).toHaveBeenLastCalledWith(request, join('desktop-test-app', 'renderer'))
     }
-    const tokens = new Request('dsh-app://shell/design-platform.css')
+    const tokens = new Request('orbit-app://shell/design-platform.css')
     await handler(tokens)
     expect(serveWebDocument).toHaveBeenLastCalledWith(tokens, join('desktop-test-app', 'lib/welcome'))
     expect(forwardWebRequest).not.toHaveBeenCalled()
-    expect((await handler(new Request('dsh-app://unknown/update-dialog.html'))).status).toBe(404)
+    expect((await handler(new Request('orbit-app://unknown/update-dialog.html'))).status).toBe(404)
   })
 
   it.each(([
@@ -969,7 +970,7 @@ describe('desktop main startup', () => {
     await vi.advanceTimersByTimeAsync(0)
     const zh = locale === 'zh-CN'
     expect(harness.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
-      type: 'info', title: zh ? '关于 DeepSeek Harness' : 'About DeepSeek Harness', message: 'DeepSeek Harness',
+      type: 'info', title: zh ? '关于 Orbit' : 'About Orbit', message: 'Orbit',
       detail: zh ? '版本 V1.0.0' : 'Version V1.0.0', buttons: [zh ? '确定' : 'OK'], cancelId: 0,
     }))
     // A dialog that cannot open is logged, not surfaced as an unhandled rejection.
@@ -1192,9 +1193,9 @@ describe('desktop main startup', () => {
   })
 
   it('persists opt-in update evidence from the real main entry without private diagnostics', async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-main-update-journal-'))
+    const directory = mkdtempSync(join(tmpdir(), 'orbit-main-update-journal-'))
     try {
-      vi.stubEnv('DSH_DESKTOP_UPDATE_JOURNAL_DIR', directory)
+      vi.stubEnv('ORBIT_HARNESS_DESKTOP_UPDATE_JOURNAL_DIR', directory)
       await readyForUpdate()
       harness.publishUpdate({ phase: 'error', failedOperation: 'download', version: '1.2.3', message: 'ENOSPC secret-url' })
       const checkUpdates = applicationMenuItems().find(item => item.label === en.checkUpdatesMenu)!.click as () => void
@@ -1240,7 +1241,7 @@ describe('desktop main startup', () => {
     await import('../src/main.ts')
     await harness.preparing.promise
     const window = harness.windows[0]!
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
     if (platform === 'darwin') {
       expect(window.options).toMatchObject({ titleBarStyle: 'hiddenInset', vibrancy: 'sidebar', backgroundColor: '#00000000', acceptFirstMouse: true })
     } else if (platform === 'win32') {
@@ -1312,12 +1313,12 @@ describe('desktop main startup', () => {
     const window = harness.windows[0]!
     const listener = harness.ipcOn.mock.calls.find(([channel]) => channel === DESKTOP_IPC.nativeThemeSet)![1]
     const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
-    listener({ ...event, senderFrame: { url: 'dsh-app://app/' } }, 'dark')
+    listener({ ...event, senderFrame: { url: 'orbit-app://app/' } }, 'dark')
     listener(event, 'invalid')
     expect(harness.nativeTheme.themeSource).toBe('system')
     listener(event, 'dark')
     expect(harness.nativeTheme.themeSource).toBe('dark')
-    window.webContents.mainFrame.url = 'dsh-app://unowned/'
+    window.webContents.mainFrame.url = 'orbit-app://unowned/'
     listener(event, 'light')
     expect(harness.nativeTheme.themeSource).toBe('dark')
   })
@@ -1328,10 +1329,10 @@ describe('desktop main startup', () => {
     await import('../src/main.ts')
     await harness.preparing.promise
     const handler = harness.protocolHandle.mock.calls[0]![1]
-    const request = new Request('dsh-app://shell/update-dialog.html')
+    const request = new Request('orbit-app://shell/update-dialog.html')
     expect(await (await handler(request)).text()).toBe('shell document')
     expect(serveWebDocument).toHaveBeenCalledWith(request, join('desktop-test-app', 'renderer'))
-    expect((await handler(new Request('dsh-app://foreign/index.html'))).status).toBe(404)
+    expect((await handler(new Request('orbit-app://foreign/index.html'))).status).toBe(404)
   })
 
   it.each(['darwin', 'win32'] as const)('relays the %s fullscreen state on transitions and after each load', async (platform) => {
@@ -1416,7 +1417,7 @@ describe('desktop main startup', () => {
     const window = harness.windows[0]!
     const listener = harness.ipcOn.mock.calls.find(([channel]) => channel === DESKTOP_IPC.windowsAppearance)![1]
     const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
-    listener({ ...event, senderFrame: { url: 'dsh-app://app/' } }, 'zh-CN', '#ffffff', '#000000')
+    listener({ ...event, senderFrame: { url: 'orbit-app://app/' } }, 'zh-CN', '#ffffff', '#000000')
     expect(window.setTitleBarOverlay).not.toHaveBeenCalled()
     harness.ipcOn.mock.calls.find(([channel]) => channel === DESKTOP_IPC.localeChanged)![1](event, 'zh')
     listener(event, 'zh-CN', 'rgb(249, 250, 251)', '#0f1115')
@@ -1433,7 +1434,7 @@ describe('desktop main startup', () => {
     listener(event, {}, '#fff', '#000')
     expect(window.setTitleBarOverlay).toHaveBeenLastCalledWith({ color: '#fff', symbolColor: '#000' })
     window.setTitleBarOverlay.mockClear()
-    window.webContents.mainFrame.url = 'dsh-app://unowned/index.html'
+    window.webContents.mainFrame.url = 'orbit-app://unowned/index.html'
     listener(event, 'zh-CN', '#fff', '#000')
     expect(window.setTitleBarOverlay).not.toHaveBeenCalled()
     expect(harness.menu.setApplicationMenu).toHaveBeenCalledTimes(3)
@@ -1478,7 +1479,7 @@ describe('desktop main startup', () => {
     expect(() => handler(event, 'application', NaN, 34)).toThrow('invalid popup request')
     const application = handler(event, 'application', 48, 34)
     expect(harness.menu.buildFromTemplate.mock.lastCall![0].map(item => item.label ?? item.type)).toEqual([
-      '关于 DeepSeek Harness', 'separator', '设置…', 'separator', '检查更新…', '管理 dsh 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
+      '关于 Orbit', 'separator', '设置…', 'separator', '检查更新…', '管理 orbit 命令…', 'separator', zh.toggleDevToolsMenu, 'separator', '退出',
     ])
     expect(harness.popup.mock.lastCall![0]).toMatchObject({ window, x: 48, y: 34 })
     expect(harness.popup.mock.lastCall![0].callback).toBeTypeOf('function')
@@ -1536,21 +1537,21 @@ describe('desktop main startup', () => {
     vi.spyOn(harness.app, 'getLocale').mockReturnValue(locale)
     vi.spyOn(harness.app, 'getPreferredSystemLanguages').mockReturnValue([locale])
     const originalName = harness.app.name
-    harness.app.name = '@deepseek-ai/dsh-desktop'
+    harness.app.name = '@orbit/desktop'
     try {
       await import('../src/main.ts')
       await harness.preparing.promise
       const commands = applicationMenuItems().filter(item => item.visible !== false)
       await expect(JSON.stringify(commands, null, 2) + '\n')
         .toMatchFileSnapshot(`./expected/application-menu-${locale}.json`)
-      expect(harness.app.name).toBe('@deepseek-ai/dsh-desktop')
+      expect(harness.app.name).toBe('@orbit/desktop')
     } finally { harness.app.name = originalName }
   })
 
   it.each([
     ['darwin', 'Command+,'],
     ['win32', 'Control+,'],
-  ] as const)('gates Settings menu availability across welcome, workspace, window restore, sign-out, and mandatory updates (%s)', async (platform, expectedAccelerator) => {
+  ] as const)('keeps Settings available without signing in and blocks it during a mandatory update (%s)', async (platform, expectedAccelerator) => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
     harness.embeddedPolicy = { origin: 'https://policy.example.com', allowedPageOrigins: ['https://downloads.example.com'] }
     const policyFetch = vi.fn<typeof fetch>()
@@ -1563,22 +1564,14 @@ describe('desktop main startup', () => {
     const host = harness.hosts[0]!
     host.fetch.mockResolvedValueOnce(Response.json({ loggedIn: false, hasApiKey: false, writable: true, localePreference: null, themePreference: 'system' }))
     host.ready.resolve()
-    await vi.waitFor(() => { expect(harness.windows).toHaveLength(2) })
+    await harness.navigated.promise
+    expect(harness.windows).toHaveLength(1)
     const mainWindow = harness.windows[0]!
-    const welcomeWindow = harness.windows[1]!
     const registered = await Promise.resolve(invoke(DESKTOP_IPC.shortcutsGet, 'app', [
       { id: 'settings.open', defaults: { 'desktop:macos': { code: 'Comma', modifiers: ['primary'] }, 'desktop:windows': { code: 'Comma', modifiers: ['primary'] } } },
     ])) as { revision: string }
 
-    const settingsItem = () => applicationMenuItems().find(item => item.id === 'dsh-settings-open')!
-    expect(settingsItem()).toMatchObject({ label: en.settingsMenu, enabled: false, accelerator: expectedAccelerator })
-    mainWindow.show.mockClear()
-    mainWindow.webContents.send.mockClear()
-    ;(settingsItem().click as () => void)()
-    expect(mainWindow.show).not.toHaveBeenCalled()
-    expect(mainWindow.webContents.send).not.toHaveBeenCalled()
-
-    await harness.handlers.get(WELCOME_IPC.skip)!({ sender: welcomeWindow.webContents, senderFrame: welcomeWindow.webContents.mainFrame })
+    const settingsItem = () => applicationMenuItems().find(item => item.id === 'orbit-settings-open')!
     expect(settingsItem()).toMatchObject({ label: en.settingsMenu, enabled: true, accelerator: expectedAccelerator })
 
     mainWindow.minimized = true
@@ -1596,15 +1589,9 @@ describe('desktop main startup', () => {
       kind: 'menu', commandId: 'settings.open', revision: registered.revision,
     })
 
-    host.fetch.mockResolvedValueOnce(Response.json({ loggedIn: false, hasApiKey: false }))
     harness.publishAccount({ status: 'credential-stored', attempt: null, links: { usageUrl: '', topUpUrl: '' } })
     harness.publishAccount({ status: 'signed-out', attempt: null, links: { usageUrl: '', topUpUrl: '' } })
-    await vi.waitFor(() => { expect(settingsItem().enabled).toBe(false) })
-    expect(harness.windows.length).toBeGreaterThanOrEqual(3)
-    const reopenedWelcome = harness.windows[2]!
-    await harness.handlers.get(WELCOME_IPC.skip)!({
-      sender: reopenedWelcome.webContents, senderFrame: reopenedWelcome.webContents.mainFrame,
-    })
+    expect(harness.windows).toHaveLength(1)
     expect(settingsItem().enabled).toBe(true)
 
     policyFetch.mockResolvedValueOnce(Response.json({ code: 40005,
@@ -1619,21 +1606,21 @@ describe('desktop main startup', () => {
     await harness.preparing.promise
     harness.prepared.resolve()
     await harness.hostStarted.promise
-    harness.hosts[0]!.url = `${protocol}//127.0.0.1:3080/`
+    harness.hosts[0]!.url = `${protocol}//127.0.0.1:3180/`
     harness.hosts[0]!.ready.resolve()
     await Promise.resolve(invoke(DESKTOP_IPC.boot))
-    expect(harness.connectWelcome).toHaveBeenCalledWith(`${protocol}//127.0.0.1:3080/`, 'dsh-desktop-session=test-private')
-    expect(harness.removeLegacyHostCookies).toHaveBeenCalledWith(harness.hostCookies, `${protocol}//127.0.0.1:3080/`)
+    expect(harness.connectWelcome).toHaveBeenCalledWith(`${protocol}//127.0.0.1:3180/`, 'orbit-desktop-session=test-private')
+    expect(harness.removeLegacyHostCookies).toHaveBeenCalledWith(harness.hostCookies, `${protocol}//127.0.0.1:3180/`)
     const handler = harness.socketHeaders.mock.calls[0]![1] as (
       details: { url: string; webContentsId: number; requestHeaders: Record<string, string> },
       callback: (result: unknown) => void,
     ) => void
     const callback = vi.fn()
     const socketProtocol = protocol === 'https:' ? 'wss:' : 'ws:'
-    const details = { url: `${socketProtocol}//127.0.0.1:3080/api/remote.mux`, webContentsId: 42, requestHeaders: { Origin: 'dsh-app://app' } }
+    const details = { url: `${socketProtocol}//127.0.0.1:3180/api/remote.mux`, webContentsId: 42, requestHeaders: { Origin: 'orbit-app://app' } }
     handler(details, callback)
     expect(callback).toHaveBeenLastCalledWith({ requestHeaders: {
-      origin: `${protocol}//127.0.0.1:3080`, cookie: 'dsh-desktop-session=test-private', 'sec-fetch-site': 'same-origin',
+      origin: `${protocol}//127.0.0.1:3180`, cookie: 'orbit-desktop-session=test-private', 'sec-fetch-site': 'same-origin',
     } })
     handler({ ...details, requestHeaders: { Origin: 'https://other.example' } }, callback)
     expect(callback).toHaveBeenLastCalledWith({ cancel: true })
@@ -1641,7 +1628,7 @@ describe('desktop main startup', () => {
     expect(callback).toHaveBeenLastCalledWith({})
     handler({ ...details, url: `${socketProtocol}//127.0.0.1:9999/api/remote.mux` }, callback)
     expect(callback).toHaveBeenLastCalledWith({})
-    handler({ ...details, url: `${socketProtocol === 'wss:' ? 'ws:' : 'wss:'}//127.0.0.1:3080/api/remote.mux` }, callback)
+    handler({ ...details, url: `${socketProtocol === 'wss:' ? 'ws:' : 'wss:'}//127.0.0.1:3180/api/remote.mux` }, callback)
     expect(callback).toHaveBeenLastCalledWith({})
   })
 
@@ -1711,16 +1698,16 @@ describe('desktop main startup', () => {
     const handler = harness.handlers.get(DESKTOP_IPC.boot)!
     await expect(handler({ senderFrame: { url: 'https://other.example/' } })).rejects.toThrow('unowned renderer')
     let settled = false
-    const boot = Promise.resolve(handler({ senderFrame: { url: 'dsh-app://app/' } })).then((value) => { settled = true; return value })
+    const boot = Promise.resolve(handler({ senderFrame: { url: 'orbit-app://app/' } })).then((value) => { settled = true; return value })
     await Promise.resolve()
     expect(settled).toBe(false)
-    expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/'])
+    expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/'])
     harness.prepared.resolve()
     await harness.hostStarted.promise
     expect(settled).toBe(false)
     harness.hosts[0]!.ready.resolve()
-    await expect(boot).resolves.toEqual({ injections: [], streamBaseUrl: 'http://127.0.0.1:3080' })
-    expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/'])
+    await expect(boot).resolves.toEqual({ injections: [], streamBaseUrl: 'http://127.0.0.1:3180' })
+    expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/'])
   })
 
   it('retains macOS native editing actions on right-click and only copy for selected read-only text', async () => {
@@ -1764,7 +1751,7 @@ describe('desktop main startup', () => {
     expect(harness.openExternal).toHaveBeenCalledWith('https://example.com/document')
     harness.openExternal.mockClear()
     const internal = { preventDefault: vi.fn() }
-    window.webContents.emit('will-navigate', internal, 'dsh-app://app/session/task-1')
+    window.webContents.emit('will-navigate', internal, 'orbit-app://app/session/task-1')
     expect(internal.preventDefault).not.toHaveBeenCalled()
     expect(harness.openExternal).not.toHaveBeenCalled()
   })
@@ -2147,9 +2134,9 @@ describe('desktop main startup', () => {
   })
 
   it('shares the failed-check deadline across focus and resume, while explicit checks reset polling', async () => {
-    vi.stubEnv('DSH_DESKTOP_UPDATE_CHECK_INTERVAL_MS', '1000')
-    vi.stubEnv('DSH_DESKTOP_UPDATE_CHECK_MAX_BACKOFF_MS', '4000')
-    vi.stubEnv('DSH_DESKTOP_UPDATE_CHECK_JITTER', '0')
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_UPDATE_CHECK_INTERVAL_MS', '1000')
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_UPDATE_CHECK_MAX_BACKOFF_MS', '4000')
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_UPDATE_CHECK_JITTER', '0')
     harness.updateCheck.mockResolvedValue({ phase: 'error', failedOperation: 'check', message: 'offline' })
     const host = await readyForUpdate()
     await vi.advanceTimersByTimeAsync(0)
@@ -2178,7 +2165,7 @@ describe('desktop main startup', () => {
   it('blocks subsequent product operations without stopping the Host and clears only on a fresh no-force policy', async () => {
     harness.embeddedPolicy = { origin: 'https://policy.example.com',
       allowedPageOrigins: ['https://downloads.example.com'], intervalMs: 10_000, jitter: 0 }
-    vi.stubEnv('DSH_DESKTOP_MANDATORY_UPDATE_CONFIG', '{invalid environment override}')
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_CONFIG', '{invalid environment override}')
     const request = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ code: 40005,
       data: { show_content: { title: 'Update required', detail: 'Please update' }, desktop_app_link: 'https://downloads.example.com/' } }))
     vi.stubGlobal('fetch', request)
@@ -2193,7 +2180,7 @@ describe('desktop main startup', () => {
     expect(status(owned)).toMatchObject({ policy: { blocking: true } })
     const unowned = [
       { ...owned, sender: {} },
-      { ...owned, senderFrame: { url: 'dsh-app://app/index.html' } },
+      { ...owned, senderFrame: { url: 'orbit-app://app/index.html' } },
       { ...owned, senderFrame: { url: 'https://untrusted.example.com/' } },
     ]
     for (const event of unowned) {
@@ -2222,7 +2209,7 @@ describe('desktop main startup', () => {
     expect(host.stop).not.toHaveBeenCalled()
     expect(request.mock.calls[0]![1]!.headers).toMatchObject({
       'x-client-bundle-id': '', 'x-client-platform': 'desktop-win', 'x-client-version': '1.2.3',
-      'x-client-arch': 'x64', 'x-client-update-channel': 'stable', 'x-client-bundled-dsh-version': '1.0.0',
+      'x-client-arch': 'x64', 'x-client-update-channel': 'stable', 'x-client-bundled-orbit-version': '1.0.0',
       'x-client-locale': 'en_US', 'x-client-timezone-offset': String(-new Date().getTimezoneOffset() * 60),
     })
   })
@@ -2544,7 +2531,7 @@ describe('desktop main startup', () => {
     const host = await readyForUpdate()
     if (mandatory) await harness.policyBlocked.promise
     const window = harness.windows[0]!
-    const dialogOwner = mandatory ? harness.views.find(item => item.urls.includes('dsh-app://shell/mandatory-update.html'))! : window
+    const dialogOwner = mandatory ? harness.views.find(item => item.urls.includes('orbit-app://shell/mandatory-update.html'))! : window
     const baseline = { leave: window.listenerCount('leave-full-screen'), closed: window.listenerCount('closed') }
     window.fullscreen = true
     window.setFullScreen.mockImplementation(() => {})
@@ -2626,19 +2613,12 @@ describe('desktop main startup', () => {
     await expect(preparing).resolves.toBe(true)
   })
 
-  it.each(['accepted', 'failed'] as const)('settles analytics intake before locking API admission and continues after intake failure: %s', async (outcome) => {
+  it('prepares an update without sending launch or upgrade analytics', async () => {
     const host = await readyForUpdate()
-    await vi.waitFor(() => { expect(harness.analytics).toHaveBeenCalledWith(expect.objectContaining({ eventName: 'desktop_app_launch' })) })
-    const intake = Promise.withResolvers<undefined>()
-    harness.analytics.mockImplementationOnce(() => intake.promise)
     harness.dialog.showMessageBox.mockResolvedValueOnce({ response: 0 })
     const preparing = harness.prepareUpdate()
-    await vi.waitFor(() => { expect(harness.analytics).toHaveBeenLastCalledWith(expect.objectContaining({ eventName: 'desktop_upgrade_install_restart_click' })) })
-    expect(host.updateTasks.mock.calls).toEqual([['inspect']])
-    expect(host.stop).not.toHaveBeenCalled()
-    if (outcome === 'accepted') intake.resolve(undefined)
-    else intake.reject(new Error('local analytics intake timed out'))
     await host.stopping.promise
+    expect(harness.analytics).not.toHaveBeenCalled()
     host.exited.resolve()
     await expect(preparing).resolves.toBe(true)
   })
@@ -2732,7 +2712,7 @@ describe('desktop main startup', () => {
     const retry = harness.prepareUpdate()
     expect(replacement.updateTasks).not.toHaveBeenCalled()
     replacement.ready.resolve()
-    await vi.waitFor(() => { expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/', 'dsh-app://app/']) })
+    await vi.waitFor(() => { expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/', 'orbit-app://app/']) })
     await expect(Promise.resolve(invoke(DESKTOP_IPC.boot))).resolves.toEqual({ injections: [], streamBaseUrl: 'http://127.0.0.1:3099' })
     if (mandatory) await answerMandatory('later')
     await expect(retry).resolves.toBe(false)
@@ -2770,7 +2750,7 @@ describe('desktop main startup', () => {
     const retry = harness.prepareUpdate()
     expect(replacement.updateTasks).not.toHaveBeenCalled()
     replacement.ready.resolve()
-    await vi.waitFor(() => { expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/', 'dsh-app://app/']) })
+    await vi.waitFor(() => { expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/', 'orbit-app://app/']) })
     if (mandatory) await answerMandatory('later')
     await expect(retry).resolves.toBe(false)
     expect(replacement.updateTasks.mock.calls).toEqual([['inspect']])
@@ -2858,7 +2838,7 @@ describe('desktop main startup', () => {
     await import('../src/main.ts')
     await harness.preparing.promise
     const window = harness.windows[0]!
-    const frame = { url: 'dsh-app://app/' }
+    const frame = { url: 'orbit-app://app/' }
     Object.assign(window.webContents, { mainFrame: frame })
     const handler = harness.handlers.get(DESKTOP_IPC.bootFailed)! as (event: unknown, message: unknown) => void
     const event = { sender: window.webContents, senderFrame: frame }
@@ -2871,17 +2851,17 @@ describe('desktop main startup', () => {
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain('client mount failed')
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain(join(harness.app.getPath('logs'), 'crash-test.log'))
     expect(writeCrashReport).toHaveBeenCalledWith(harness.app.getPath('logs'), expect.objectContaining({ source: 'web-boot', phase: 'startup' }))
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
   })
 
   it('ignores subresource failures and navigation cancellation but reports a failed main document', async () => {
     await import('../src/main.ts')
     await harness.preparing.promise
     const window = harness.windows[0]!
-    window.webContents.emit('did-fail-load', {}, -2, 'failed', 'dsh-app://app/image.png', false)
-    window.webContents.emit('did-fail-load', {}, -3, 'aborted', 'dsh-app://app/', true)
+    window.webContents.emit('did-fail-load', {}, -2, 'failed', 'orbit-app://app/image.png', false)
+    window.webContents.emit('did-fail-load', {}, -3, 'aborted', 'orbit-app://app/', true)
     expect(harness.dialog.showMessageBox).not.toHaveBeenCalled()
-    window.webContents.emit('did-fail-load', {}, -2, 'failed', 'dsh-app://app/', true)
+    window.webContents.emit('did-fail-load', {}, -2, 'failed', 'orbit-app://app/', true)
     await harness.dialogShown.promise
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain('Desktop page failed to load')
     expect(writeCrashReport).toHaveBeenCalledWith(harness.app.getPath('logs'), expect.objectContaining({ source: 'renderer' }))
@@ -2894,7 +2874,7 @@ describe('desktop main startup', () => {
     await harness.dialogShown.promise
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).toContain('runtime resources missing')
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).buttons).toEqual(['Exit', 'Restart', 'Disable third-party plugins, back up profile patch, and restart', 'Get diagnostic report'])
-    expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/'])
+    expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/'])
   })
 
   it.each(['preload', 'renderer'])('retains the document after a fatal %s failure and reports only the first error', async (kind) => {
@@ -2908,7 +2888,7 @@ describe('desktop main startup', () => {
     await harness.dialogShown.promise
     expect(harness.dialog.showMessageBox).toHaveBeenCalledOnce()
     expect((harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions).detail).not.toContain('secondary failure')
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
   })
 
   it('ignores clean renderer exits and exits of a destroyed window', async () => {
@@ -2927,11 +2907,11 @@ describe('desktop main startup', () => {
     await harness.preparing.promise
     const window = harness.windows[0]!
     // A started navigation may still be cancelled or intercepted, and a same-document navigation keeps the document.
-    window.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false }, 'dsh-app://app/', false, true)
-    window.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true }, 'dsh-app://app/#account', true, true)
-    window.webContents.emit('did-navigate-in-page', {}, 'dsh-app://app/#account', true)
+    window.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false }, 'orbit-app://app/', false, true)
+    window.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true }, 'orbit-app://app/#account', true, true)
+    window.webContents.emit('did-navigate-in-page', {}, 'orbit-app://app/#account', true)
     expect(sharedTextures.reset).not.toHaveBeenCalled()
-    window.webContents.emit('did-navigate', {}, 'dsh-app://app/', 200, 'OK')
+    window.webContents.emit('did-navigate', {}, 'orbit-app://app/', 200, 'OK')
     expect(sharedTextures.reset).toHaveBeenCalledOnce()
   })
 
@@ -3006,12 +2986,12 @@ describe('desktop main startup', () => {
     host.ready.resolve()
     await Promise.resolve(invoke(DESKTOP_IPC.boot))
     const window = harness.windows[0]!
-    window.webContents.emit('console-message', { level: 'info', message: 'boot ok', sourceId: 'dsh-app://app/assets/entry.js', lineNumber: 1 })
+    window.webContents.emit('console-message', { level: 'info', message: 'boot ok', sourceId: 'orbit-app://app/assets/entry.js', lineNumber: 1 })
     window.webContents.emit('console-message', {
       level: 'error', message: 'client-modules: bundle script plugins/??a/client.js&rev=1 failed to load',
-      sourceId: 'dsh-app://app/assets/entry.js', lineNumber: 12,
+      sourceId: 'orbit-app://app/assets/entry.js', lineNumber: 12,
     })
-    host.options.onFailure!(new Error('dsh desktop host exited with 1: fatal uncaught exception: ENOENT'))
+    host.options.onFailure!(new Error('orbit-harness desktop host exited with 1: fatal uncaught exception: ENOENT'))
     await host.stopping.promise
     expect(writeCrashReport).toHaveBeenCalledOnce()
     const [directory, report] = vi.mocked(writeCrashReport).mock.calls[0]!
@@ -3020,7 +3000,7 @@ describe('desktop main startup', () => {
     expect(report.phase).toBe('running')
     expect(report.error).toBeInstanceOf(Error)
     expect((report.error as Error).message).toContain('fatal uncaught exception: ENOENT')
-    expect(report.rendererConsole).toEqual(['dsh-app://app/assets/entry.js:12 client-modules: bundle script plugins/??a/client.js&rev=1 failed to load'])
+    expect(report.rendererConsole).toEqual(['orbit-app://app/assets/entry.js:12 client-modules: bundle script plugins/??a/client.js&rev=1 failed to load'])
     expect(report.app).toMatchObject({ name: 'Desktop test', version: '1.0.0', platform: process.platform, locale: 'en' })
     expect(report.time).toBeInstanceOf(Date)
     host.exited.resolve()
@@ -3074,7 +3054,7 @@ describe('desktop main startup', () => {
         expect(quitCompleted).toBe(false)
         await vi.advanceTimersByTimeAsync(1)
         expect(workerExited).toBe(false)
-        expect(console.error).toHaveBeenCalledWith('dsh desktop: operation report Worker has not exited; continuing shutdown')
+        expect(console.error).toHaveBeenCalledWith('orbit-harness desktop: operation report Worker has not exited; continuing shutdown')
       } else {
         finishReport()
         await vi.advanceTimersByTimeAsync(0)
@@ -3117,7 +3097,7 @@ describe('desktop main startup', () => {
     else finishReport({ appended: false, timedOut: false, cancelled: true })
     await harness.quitCompleted.promise
     if (stuck) {
-      expect(console.error).toHaveBeenCalledWith('dsh desktop: operation report Worker has not exited; continuing shutdown')
+      expect(console.error).toHaveBeenCalledWith('orbit-harness desktop: operation report Worker has not exited; continuing shutdown')
       finishReport({ appended: false, timedOut: false, cancelled: true })
     }
     expect(harness.app.relaunch).toHaveBeenCalledTimes(response === 0 ? 0 : 1)
@@ -3130,7 +3110,7 @@ describe('desktop main startup', () => {
       expect(console.info).not.toHaveBeenCalled()
     }
     expect(harness.dialog.showMessageBox).toHaveBeenCalledOnce()
-    expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/'])
+    expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/'])
   })
 
   it('creates the Host only after the login-shell read and ends the read on quit', async () => {
@@ -3145,7 +3125,7 @@ describe('desktop main startup', () => {
     expect(harness.hosts).toHaveLength(0)
     finishRead()
     await harness.hostStarted.promise
-    expect(harness.hosts[0]!.options.environment?.DSH_TEST_LOGIN_SHELL).toBe('login')
+    expect(harness.hosts[0]!.options.environment?.ORBIT_HARNESS_TEST_LOGIN_SHELL).toBe('login')
     harness.hosts[0]!.ready.resolve()
     await Promise.all([boot, harness.navigated.promise])
     const { signal } = harness.loginShell.mock.calls[0]![2]
@@ -3161,20 +3141,20 @@ describe('desktop main startup', () => {
     const window = harness.windows[0]!
     expect(window.options.show).toBe(false)
     expect(window.show).not.toHaveBeenCalled()
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
     expect(harness.hosts).toHaveLength(0)
     const retry = invoke(DESKTOP_IPC.boot)
     const secondRetry = invoke(DESKTOP_IPC.boot)
     harness.prepared.resolve()
     await harness.hostStarted.promise
     expect(harness.hosts).toHaveLength(1)
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
     harness.hosts[0]!.ready.resolve()
     await Promise.all([retry, secondRetry, harness.navigated.promise])
     expect(harness.applyRelease).toHaveBeenCalledTimes(1)
     expect(harness.hosts[0]).toMatchObject({
       node: process.execPath,
-      runtime: join(harness.app.getAppPath(), 'dsh'),
+      runtime: join(harness.app.getAppPath(), 'orbit'),
       options: {
         primaryRuntime: join('desktop-test-resources', 'runtime', 'primary-runtime'),
         frameReceiverPath: join('desktop-test-resources', 'app.asar.unpacked', 'lib', 'native', 'win32-x64', 'frame-forwarding.node'),
@@ -3182,18 +3162,18 @@ describe('desktop main startup', () => {
       profile: 'desktop-test-profile',
     })
     expect(harness.hosts[0]!.options.environment).not.toBe(process.env)
-    expect(harness.hosts[0]!.options.environment?.DSH_CLIENT_VERSION).toBe('1.2.3')
-    expect(harness.hosts[0]!.options.environment?.DSH_TEST_LOGIN_SHELL).toBe('login')
+    expect(harness.hosts[0]!.options.environment?.ORBIT_HARNESS_CLIENT_VERSION).toBe('1.2.3')
+    expect(harness.hosts[0]!.options.environment?.ORBIT_HARNESS_TEST_LOGIN_SHELL).toBe('login')
     expect(console.warn).toHaveBeenCalledWith('desktop login shell: /account/shell failed (timeout)')
-    expect(harness.analytics).toHaveBeenCalledExactlyOnceWith({ eventName: 'desktop_app_launch', timestamp: Date.now(), attributes: {} })
+    expect(harness.analytics).not.toHaveBeenCalled()
     expect(harness.hosts[0]!.start).toHaveBeenCalledExactlyOnceWith()
     expect(harness.windows).toHaveLength(1)
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
   })
 
   it('prepares an independent plugin profile for the unpackaged Host', async () => {
     harness.app.isPackaged = false
-    vi.stubEnv('DSH_DESKTOP_DSH_DIR', undefined)
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_ORBIT_HARNESS_DIR', undefined)
     await import('../src/main.ts')
     await harness.preparing.promise
     harness.prepared.resolve()
@@ -3215,11 +3195,11 @@ describe('desktop main startup', () => {
 
   it('fails an unpackaged launch that receives no primary runtime directory', async () => {
     harness.app.isPackaged = false
-    vi.stubEnv('DSH_DESKTOP_PRIMARY_RUNTIME_DIR', undefined)
+    vi.stubEnv('ORBIT_HARNESS_DESKTOP_PRIMARY_RUNTIME_DIR', undefined)
     await import('../src/main.ts')
     await harness.dialogShown.promise
     const options = harness.dialog.showMessageBox.mock.calls[0]![0] as MessageBoxOptions
-    expect(options.detail).toContain('DSH_DESKTOP_PRIMARY_RUNTIME_DIR is required for an unpackaged launch')
+    expect(options.detail).toContain('ORBIT_HARNESS_DESKTOP_PRIMARY_RUNTIME_DIR is required for an unpackaged launch')
     expect(harness.hosts).toHaveLength(0)
   })
 
@@ -3232,9 +3212,9 @@ describe('desktop main startup', () => {
     first.exited.resolve()
     first.ready.reject(new Error('plugin composition failed'))
     await harness.dialogShown.promise
-    expect(harness.windows[0]!.urls).toEqual(['dsh-app://app/'])
+    expect(harness.windows[0]!.urls).toEqual(['orbit-app://app/'])
     expect(harness.dialog.showMessageBox).toHaveBeenCalledOnce()
-    expect(harness.handlers.has('dsh-desktop:backend-retry')).toBe(false)
+    expect(harness.handlers.has('orbit-desktop:backend-retry')).toBe(false)
     expect(harness.hosts).toHaveLength(1)
   })
 
@@ -3254,7 +3234,7 @@ describe('desktop main startup', () => {
     await harness.dialogShown.promise
     preferences.resolve(Response.json({ hasApiKey: true, localePreference: null }))
     await startup
-    expect(harness.windows[0]!.urls).not.toContain('http://127.0.0.1:3080/')
+    expect(harness.windows[0]!.urls).not.toContain('http://127.0.0.1:3180/')
     const failureDialog = harness.dialog.showMessageBox.mock.calls[0]![0] as { detail: string }
     expect(failureDialog.detail).toContain('backend exited during startup preferences')
     expect(harness.windows[0]!.show).not.toHaveBeenCalled()
@@ -3276,12 +3256,12 @@ describe('desktop main startup', () => {
     host.exited.resolve()
     await harness.quitCompleted.promise
     expect(host.stop).toHaveBeenCalledTimes(1)
-    expect(window.urls).toEqual(['dsh-app://app/'])
+    expect(window.urls).toEqual(['orbit-app://app/'])
     expect(harness.windows).toHaveLength(1)
   })
 })
 
-it.each(['failed', 'expired'] as const)('focuses DSH once when browser authorization becomes %s', async (phase) => {
+it.each(['failed', 'expired'] as const)('ignores account focus requests when authorization becomes %s', async (phase) => {
   await import('../src/main.ts')
   await harness.preparing.promise
   harness.prepared.resolve()
@@ -3291,15 +3271,15 @@ it.each(['failed', 'expired'] as const)('focuses DSH once when browser authoriza
   const window = harness.windows[0]!
   window.focus.mockClear()
   const state: AccountView = {
-    status: 'signed-out', links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' },
+    status: 'signed-out', links: { usageUrl: 'https://unconfigured.invalid/usage', topUpUrl: 'https://unconfigured.invalid/top_up' },
     attempt: { id: 'test-failed-attempt' as NonNullable<AccountView['attempt']>['id'], phase },
   }
   harness.publishAccount(state)
   harness.publishAccount(state)
-  expect(window.focus).toHaveBeenCalledTimes(1)
+  expect(window.focus).not.toHaveBeenCalled()
 })
 
-it.each([['light', false], ['dark', true]] as const)('opens Platform authorization in the effective %s palette', async (theme, shouldUseDarkColors) => {
+it.each([['light', false], ['dark', true]] as const)('does not open hosted authorization in the %s palette', async (_theme, shouldUseDarkColors) => {
   await import('../src/main.ts')
   await harness.preparing.promise
   harness.prepared.resolve()
@@ -3308,13 +3288,13 @@ it.each([['light', false], ['dark', true]] as const)('opens Platform authorizati
   await Promise.resolve(invoke(DESKTOP_IPC.boot))
   harness.nativeTheme.shouldUseDarkColors = shouldUseDarkColors
   const state: AccountView = {
-    status: 'signed-out', links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' },
+    status: 'signed-out', links: { usageUrl: 'https://unconfigured.invalid/usage', topUpUrl: 'https://unconfigured.invalid/top_up' },
     attempt: { id: 'test-theme-attempt' as NonNullable<AccountView['attempt']>['id'], phase: 'waiting-browser',
-      authorizeUrl: 'https://platform.deepseek.com/dsh/authorize?state=state-1' },
+      authorizeUrl: 'https://unconfigured.invalid/orbit/authorize?state=state-1' },
   }
   harness.publishAccount(state)
   harness.publishAccount(state)
-  expect(harness.openExternal).toHaveBeenCalledExactlyOnceWith(`https://platform.deepseek.com/dsh/authorize?state=state-1&theme=${theme}`)
+  expect(harness.openExternal).not.toHaveBeenCalled()
 })
 
 it('disables native product events for a disabled Desktop launch', async () => {

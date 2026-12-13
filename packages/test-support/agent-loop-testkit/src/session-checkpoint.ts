@@ -3,13 +3,13 @@
  * as stored rows, and replay a complete log that resumes from such rows, so a
  * test can check that a checkpoint plus the remaining events equals a full
  * replay.
- * @module @deepseek-ai/dsh-agent-loop-testkit/session-checkpoint
+ * @module @orbit/agent-loop-testkit/session-checkpoint
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session, SessionSeqCursor } from '@deepseek-ai/dsh-session'
-import type { ReadonlySessionData } from '@deepseek-ai/dsh-session-data'
-import type { ProjectionSnapshot } from '@deepseek-ai/dsh-session-projection'
+import type { Context } from '@orbit/cordis'
+import type { Session, SessionSeqCursor } from '@orbit/session'
+import type { ReadonlySessionData } from '@orbit/session-data'
+import type { ProjectionSnapshot } from '@orbit/session-projection'
 import { MemorySessionDataService } from './session-data.ts'
 import type { DecodedSessionLog } from './session-data.ts'
 

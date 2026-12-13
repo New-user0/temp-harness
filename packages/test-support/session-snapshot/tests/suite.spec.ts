@@ -103,7 +103,7 @@ const REPLAY_SCENARIOS: Scenario[] = [
     hasModelTurn: true,
     recorded: true,
     headerClass: 'main',
-    env: { DSH_PERMISSION_MODE: 'never' },
+    env: { ORBIT_HARNESS_PERMISSION_MODE: 'never' },
     configPath: AGENT.configPath,
     workspaceParent: tmpdir(),
     pinsChildToolSchemas: [1],
@@ -557,8 +557,8 @@ describe('Session generation filename helpers', () => {
     expect(sessionFixtureName(0, 2)).toBe('session.v2.jsonl')
     expect(sessionFixtureName(3, 0)).toBe('session.3.jsonl')
     expect(sessionFixtureName(3, 2)).toBe('session.3.v2.jsonl')
-    expect(persistedSessionFilename(0)).toBe('session.jsonl')
-    expect(persistedSessionFilename(2, 'zstd')).toBe('session.v2.jsonl.zstd')
+    expect(persistedSessionFilename(0)).toBe('orbit-session.jsonl')
+    expect(persistedSessionFilename(2, 'zstd')).toBe('orbit-session.v2.jsonl.zstd')
   })
 
   it.each([
@@ -576,24 +576,24 @@ describe('Session generation filename helpers', () => {
     expect(parseSessionFixtureName('notes.jsonl')).toBeUndefined()
     expect(() => parseSessionFixtureName(`session.${'9'.repeat(400)}.jsonl`))
       .toThrow('invalid session fixture name')
-    expect(parsePersistedSessionFilename('session.jsonl')).toEqual({ version: 0, compression: 'raw', name: 'session.jsonl' })
-    expect(parsePersistedSessionFilename('session.v4.jsonl.zstd')).toEqual({ version: 4, compression: 'zstd', name: 'session.v4.jsonl.zstd' })
+    expect(parsePersistedSessionFilename('orbit-session.jsonl')).toEqual({ version: 0, compression: 'raw', name: 'orbit-session.jsonl' })
+    expect(parsePersistedSessionFilename('orbit-session.v4.jsonl.zstd')).toEqual({ version: 4, compression: 'zstd', name: 'orbit-session.v4.jsonl.zstd' })
     expect(parsePersistedSessionFilename('session.1.jsonl')).toBeUndefined()
-    expect(parsePersistedSessionFilename(`session.v${'9'.repeat(400)}.jsonl`)).toBeUndefined()
+    expect(parsePersistedSessionFilename(`orbit-session.v${'9'.repeat(400)}.jsonl`)).toBeUndefined()
   })
 
   it('selects one highest persisted generation per directory and compression', () => {
     const paths = [
-      'b/session.v1.jsonl',
-      'b/session.jsonl',
-      'a/session.jsonl',
-      'a/session.v2.jsonl',
-      'a/session.v3.jsonl.zstd',
-      'a/session.v2.20260101.backup.jsonl',
+      'b/orbit-session.v1.jsonl',
+      'b/orbit-session.jsonl',
+      'a/orbit-session.jsonl',
+      'a/orbit-session.v2.jsonl',
+      'a/orbit-session.v3.jsonl.zstd',
+      'a/orbit-session.v2.20260101.backup.jsonl',
       'noise.jsonl',
     ]
-    expect(latestPersistedSessionPaths(paths)).toEqual(['a/session.v2.jsonl', 'b/session.v1.jsonl'])
-    expect(latestPersistedSessionPaths(paths, 'zstd')).toEqual(['a/session.v3.jsonl.zstd'])
+    expect(latestPersistedSessionPaths(paths)).toEqual(['a/orbit-session.v2.jsonl', 'b/orbit-session.v1.jsonl'])
+    expect(latestPersistedSessionPaths(paths, 'zstd')).toEqual(['a/orbit-session.v3.jsonl.zstd'])
   })
 
   it('validates filename and header generation equality', () => {
@@ -601,17 +601,17 @@ describe('Session generation filename helpers', () => {
     const v1 = '{"type":"session","version":1}\n'
     expect(sessionHeaderVersion(v1, 'fixture')).toBe(1)
     expect(assertSessionFixtureVersion('session.jsonl', v0)).toBe(0)
-    expect(assertPersistedSessionVersion('session.v1.jsonl', v1)).toBe(1)
+    expect(assertPersistedSessionVersion('orbit-session.v1.jsonl', v1)).toBe(1)
     expect(() => assertSessionFixtureVersion('notes.jsonl', v0)).toThrow('not a session fixture name')
     expect(assertSessionFixtureVersion('session.jsonl', '{"type":"session"}\n')).toBe(0)
     expect(() => assertSessionFixtureVersion('session.v1.jsonl', '{"type":"session"}\n'))
       .toThrow('a versionless projected Session header is format v0')
     expect(() => assertSessionFixtureVersion('session.jsonl', '')).toThrow('session fixture is empty')
     expect(() => assertSessionFixtureVersion('session.jsonl', '{')).toThrow('session header contains invalid JSON')
-    expect(() => assertPersistedSessionVersion('session.1.jsonl', v0)).toThrow('not a canonical Session persistence filename')
+    expect(() => assertPersistedSessionVersion('orbit-session.1.jsonl', v0)).toThrow('not a canonical Session persistence filename')
     expect(() => assertSessionFixtureVersion('session.v1.jsonl', v0))
       .toThrow('filename declares Session format v1, header declares v0')
-    expect(() => assertPersistedSessionVersion('session.jsonl', v1))
+    expect(() => assertPersistedSessionVersion('orbit-session.jsonl', v1))
       .toThrow('filename declares Session format v0, header declares v1')
   })
 
@@ -1114,7 +1114,7 @@ describe('refreshFixtureReplacements', () => {
 
   it('stabilizes moved snapshot spill paths by filename while skipping unchanged or unmatched names', () => {
     const spill = (session: string, hash: string, name: string): string =>
-      `/tmp/dsh-acp-snapshot-spill/session-${session}/${hash}-${name}`
+      `/tmp/orbit-acp-snapshot-spill/session-${session}/${hash}-${name}`
     const record = (text: string): string =>
       `${JSON.stringify({ type: 'session', id: 'same', cwd: '/same' })}\n`
       + `${JSON.stringify({ type: 'tool/result', data: { content: [{ type: 'text', text: `stored at: ${text} ` }] } })}\n`
@@ -1400,8 +1400,8 @@ describe('stabilizeRefreshLog', () => {
   it('preserves normalized volatile fields while accepting fresh semantic fields', () => {
     const freshApprovalId = '11111111-1111-4111-8111-111111111111'
     const existingApprovalId = '22222222-2222-4222-8222-222222222222'
-    const freshSpill = '/tmp/dsh-acp-snap-012345678/session-111111111111/222222222222-bash.txt'
-    const existingSpill = '/tmp/dsh-acp-snap-012345678/session-aaaaaaaaaaaa/bbbbbbbbbbbb-bash.txt'
+    const freshSpill = '/tmp/orbit-acp-snap-012345678/session-111111111111/222222222222-bash.txt'
+    const existingSpill = '/tmp/orbit-acp-snap-012345678/session-aaaaaaaaaaaa/bbbbbbbbbbbb-bash.txt'
     const freshEventRead = [
       'Session main — title',
       'Target event seq 4:',

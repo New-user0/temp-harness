@@ -32,4 +32,4 @@ export interface StallProfileReader {
 export const MAX_STALL_PROFILES = 20
 
 /** Source URL of the profiler's own main-thread rotation scripts, which the Host Sources catalog omits. */
-export const STALL_ROTATION_SOURCE_URL = 'dsh-inspector-stall-rotation'
+export const STALL_ROTATION_SOURCE_URL = 'orbit-inspector-stall-rotation'

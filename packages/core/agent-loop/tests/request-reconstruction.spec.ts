@@ -5,27 +5,27 @@
  * replacement or header change explains the difference.
  */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { EpochHeader, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { canonicalHeader } from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId  } from '@orbit/llm'
+import type { GenerateOptions, LlmModelReasoningInfo, LlmResolvedModelInfo, StreamChunk } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import type { EpochHeader, SessionId } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionStore, { canonicalHeader } from '@orbit/session-store'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime from '@orbit/tools'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
+import AgentRegistry, { type Agent } from '@orbit/agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@orbit/agent-loop'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { createDetachedSession } from '@orbit/agent-loop-testkit'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'outer-wrapper': { kind: 'outer-wrapper' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
@@ -293,15 +293,15 @@ describe('request stability across the loop', () => {
   })
 
   it('rematerializes the selected adapter maxTokens default after a provider switch', async () => {
-    const deepseek = new MockAdapter([textResponse('deepseek')], undefined, 256_000)
+    const hosted = new MockAdapter([textResponse('hosted')], undefined, 256_000)
     const other = new MockAdapter([textResponse('other')], undefined, 8_192)
     const ctx = await harnessRoutes([
-      ['deepseek', deepseek],
+      ['hosted', hosted],
       ['other', other],
     ])
     const agent = await ctx.agentLoop.create(brandString<SessionId>('adapter-max-tokens-switch'), {
-      provider: 'deepseek',
-      model: 'deepseek-model',
+      provider: 'hosted',
+      model: 'hosted-model',
     })
     send(agent, 'first')
     await waitForIdle(ctx, agent)
@@ -309,7 +309,7 @@ describe('request stability across the loop', () => {
     send(agent, 'second')
     await waitForIdle(ctx, agent)
 
-    expect(deepseek.requests[0]?.maxTokens).toBe(256_000)
+    expect(hosted.requests[0]?.maxTokens).toBe(256_000)
     expect(other.requests[0]?.maxTokens).toBe(8_192)
     const headers = agent.session.snapshotEvents().filter(event => event.type === 'request/header')
     expect(headers.map(event => event.data.header.config.maxTokens)).toEqual([256_000, 8_192])
@@ -320,15 +320,15 @@ describe('request stability across the loop', () => {
   })
 
   it('preserves an explicit agent maxTokens cap across a provider switch', async () => {
-    const deepseek = new MockAdapter([textResponse('deepseek')], undefined, 256_000)
+    const hosted = new MockAdapter([textResponse('hosted')], undefined, 256_000)
     const other = new MockAdapter([textResponse('other')], undefined, 8_192)
     const ctx = await harnessRoutes([
-      ['deepseek', deepseek],
+      ['hosted', hosted],
       ['other', other],
     ])
     const agent = await ctx.agentLoop.create(brandString<SessionId>('explicit-max-tokens-switch'), {
-      provider: 'deepseek',
-      model: 'deepseek-model',
+      provider: 'hosted',
+      model: 'hosted-model',
       maxTokens: 4_096,
     })
     send(agent, 'first')
@@ -337,7 +337,7 @@ describe('request stability across the loop', () => {
     send(agent, 'second')
     await waitForIdle(ctx, agent)
 
-    expect(deepseek.requests[0]?.maxTokens).toBe(4_096)
+    expect(hosted.requests[0]?.maxTokens).toBe(4_096)
     expect(other.requests[0]?.maxTokens).toBe(4_096)
     const headers = agent.session.snapshotEvents().filter(event => event.type === 'request/header')
     expect(headers.map(event => event.data.header.config.maxTokens)).toEqual([4_096, 4_096])

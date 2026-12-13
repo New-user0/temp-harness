@@ -14,7 +14,7 @@ import { inspectorId } from '../../shared/identity.ts'
 import { STALL_ROTATION_SOURCE_URL, type StallProfileSummary } from '../../shared/stalls.ts'
 
 /** Title prefix of the console profiles used for rotation; DevTools connections never receive them. */
-export const STALL_ROTATION_TITLE_PREFIX = 'dsh-inspector-stall-rotation '
+export const STALL_ROTATION_TITLE_PREFIX = 'orbit-inspector-stall-rotation '
 
 /** One captured stall. */
 export interface StallProfile extends StallProfileSummary {
@@ -173,7 +173,7 @@ export class StallProfiler implements StallProfileFeed {
         () => { this.schedule(tracker) },
         (error: unknown) => {
           if (this.closed) return
-          console.error('dsh inspector: stall profiling stopped', error)
+          console.error('orbit inspector: stall profiling stopped', error)
           this.close()
         },
       )

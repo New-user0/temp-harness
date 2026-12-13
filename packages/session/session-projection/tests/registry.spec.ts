@@ -9,10 +9,10 @@
 
 import {
   checkpointRowsOf, createLiveSession, createUnpublishedSession, MemorySessionDataService, prepareStoredSession, restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@orbit/agent-loop-testkit'
+import type { DecodedSessionLog } from '@orbit/agent-loop-testkit'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { z } from 'zod'
 import {
   buildSessionHeader,
@@ -21,22 +21,22 @@ import {
   SessionLogOffset,
   SessionSeq,
   type SessionSeqCursor,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition, ProjectionStateMeta } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SessionStore, { type Session } from '@orbit/session-store'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { ProjectionDefinition, ProjectionStateMeta } from '@orbit/session-projection'
+import { brandString } from '@orbit/brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@orbit/session-projection/types' {
   interface SessionProjectionMap {
     'test/marks': { marks: string[] }
     'test/stable-view': { marks: string[] }
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@orbit/session/types' {
   interface SessionEventMap {
     'test/mark': { marks: string[] }
   }

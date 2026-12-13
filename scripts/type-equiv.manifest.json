@@ -4,12 +4,12 @@
     {
       "doc": "docs/subsystems/session.md",
       "symbol": "SessionLogUploadRequest",
-      "source": "packages/session/session-log-deepseek/src/types.ts"
+      "source": "packages/session/session-log-hosted/src/types.ts"
     },
     {
       "doc": "docs/subsystems/session.md",
       "symbol": "SessionLogUploadExclusion",
-      "source": "packages/session/session-log-deepseek/src/types.ts"
+      "source": "packages/session/session-log-hosted/src/types.ts"
     },
     {
       "doc": "docs/subsystems/compaction.md",
@@ -1830,12 +1830,12 @@
     },
     {
       "doc": "docs/subsystems/subprocess.md",
-      "symbol": "DshEnvironmentKey",
+      "symbol": "OrbitEnvironmentKey",
       "source": "packages/subprocess/subprocess/src/types.ts"
     },
     {
       "doc": "docs/subsystems/subprocess.md",
-      "symbol": "DshEnvironment",
+      "symbol": "OrbitEnvironment",
       "source": "packages/subprocess/subprocess/src/types.ts"
     },
     {

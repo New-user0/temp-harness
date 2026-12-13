@@ -13,7 +13,7 @@ let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let window = NSWindow(contentRect: NSRect(x: 40, y: 120, width: 320, height: 240), styleMask: [.borderless],
                       backing: .buffered, defer: false)
-window.title = "DSH capture test"
+window.title = "ORBIT_HARNESS capture test"
 window.level = .floating
 let view = SourceView(frame: window.contentView!.bounds)
 view.autoresizingMask = [.width, .height]
@@ -33,7 +33,7 @@ DispatchQueue.global().async {
             if line.hasPrefix("s") {
                 let tiny = NSWindow(contentRect: NSRect(x: 600, y: 600, width: 60, height: 50), styleMask: [.titled],
                                     backing: .buffered, defer: false)
-                tiny.title = "DSH tiny window"
+                tiny.title = "ORBIT_HARNESS tiny window"
                 tiny.orderFrontRegardless()
                 tinyWindow = tiny
                 print("{\"tiny\":\"\(tiny.windowNumber)\"}"); fflush(stdout)
@@ -54,7 +54,7 @@ DispatchQueue.global().async {
                 // A document whose own content holds a button with the indicator's title, one accessibility level down.
                 let nested = NSWindow(contentRect: NSRect(x: 420, y: 120, width: 200, height: 120), styleMask: [.titled],
                                       backing: .buffered, defer: false)
-                nested.title = "DSH nested button window"
+                nested.title = "ORBIT_HARNESS nested button window"
                 let box = NSBox(frame: NSRect(x: 10, y: 10, width: 180, height: 100))
                 let button = NSButton(title: "WindowSharingSessionButton", target: nil, action: nil)
                 button.frame = NSRect(x: 10, y: 10, width: 140, height: 30)

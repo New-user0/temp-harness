@@ -46,7 +46,7 @@ export async function prepareDesktopRollout(directory: string, manifest: Desktop
     throw /* plain-error: The packaging CLI reports invalid publication settings and exits. */ new Error('desktop rollout: Linux supports only the test nightly feed')
   }
   const platform = ({ 'mac-arm64': 'darwin', 'mac-x64': 'darwin', 'win-x64': 'win32', 'linux-x64': 'linux' } as const)[source.target]
-  const update = resolveDesktopUploadConfig({ ...environment, DSH_DESKTOP_UPDATE_CHANNEL: targetChannel },
+  const update = resolveDesktopUploadConfig({ ...environment, ORBIT_HARNESS_DESKTOP_UPDATE_CHANNEL: targetChannel },
     platform, source.target === 'mac-arm64' ? 'arm64' : 'x64')
   if (update.environment !== source.preset) throw new Error('desktop rollout: environment differs from original package')
   const sourceFilename = desktopUpdateMetadataFilename(source.version, platform, source.channel)

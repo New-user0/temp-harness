@@ -2,17 +2,17 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type {
   SessionListState, SessionProjectionMap, SessionProjectionSnapshot, SessionSummary,
-} from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@orbit/api-session-controller/client'
+import type { SessionStatusSnapshot } from '@orbit/client-ui-session-status/client'
+import type { SubagentAddress } from '@orbit/subagent/client'
+import type { SessionId } from '@orbit/session/types'
 import {
   IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconRefreshOutlineRegular, StateDot, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@orbit/client-ui-primitives/client'
+import type { SessionPanelActivityItem } from '@orbit/client-ui-session-panel/client'
+import type { TranslateNS } from '@orbit/client-ui-slots/client'
 import type { NS } from './locales.ts'
-import type {} from '@deepseek-ai/dsh-token-meter/client'
+import type {} from '@orbit/token-meter/client'
 import css from './SubagentCatalog.module.css'
 
 /** One Session's direct subagents with their live activity. */

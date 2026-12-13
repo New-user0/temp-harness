@@ -1,6 +1,6 @@
 /** The animator process class over scripted managed processes. */
 import { dirname, join } from 'node:path'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import { afterEach, expect, test, vi } from 'vitest'
 import { Animator, animatorExecutable, type AnimatorMessage } from '../src/animator.ts'
 import { processes } from './process.ts'
@@ -14,7 +14,7 @@ afterEach(async () => {
 const clear: AnimatorMessage = { method: 'clear', owner: 'session' }
 /** How an instruction rejects when its animator exits or is stopped before answering it. */
 const exited = { code: 'CUA_ANIMATOR_EXITED' }
-const executable = join('package', 'native', 'bin', 'dsh-cua-animator')
+const executable = join('package', 'native', 'bin', 'orbit-cua-animator')
 
 function fixture(...behavior: Parameters<typeof processes>) {
   const p = processes(...behavior)
@@ -26,11 +26,11 @@ function fixture(...behavior: Parameters<typeof processes>) {
 
 test('the executable is named for the platform and architecture, and a packaged Desktop runs the unpacked copy', () => {
   expect(animatorExecutable(join('root', 'package'), 'win32', 'x64'))
-    .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'win32-x64', 'dsh-cua-animator.exe'))
+    .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'win32-x64', 'orbit-cua-animator.exe'))
   expect(animatorExecutable(join('root', 'package'), 'darwin', 'arm64'))
-    .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'darwin-arm64', 'dsh-cua-animator'))
+    .toBe(join(process.cwd(), 'root', 'package', 'native', 'bin', 'darwin-arm64', 'orbit-cua-animator'))
   expect(animatorExecutable(join('Resources', 'app.asar', 'node_modules', 'package'), 'darwin', 'arm64'))
-    .toBe(join(process.cwd(), 'Resources', 'app.asar.unpacked', 'node_modules', 'package', 'native', 'bin', 'darwin-arm64', 'dsh-cua-animator'))
+    .toBe(join(process.cwd(), 'Resources', 'app.asar.unpacked', 'node_modules', 'package', 'native', 'bin', 'darwin-arm64', 'orbit-cua-animator'))
 })
 
 test('instructions sent together start one animator, and each settles with its own answer', async () => {
@@ -81,9 +81,9 @@ test('an animator that exits unsuccessfully on its own is reported with its erro
   await unanswered
   expect(report).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
     code: 'CUA_ANIMATOR_EXITED', message: 'The animator exited (1, null): device lost' }))
-  expect(report.mock.calls[0]![0]).toBeInstanceOf(HarnessError)
+  expect(report.mock.calls[0]![0]).toBeInstanceOf(OrbitError)
 
-  const failure = new Error('spawn dsh-cua-animator ENOENT')
+  const failure = new Error('spawn orbit-cua-animator ENOENT')
   const missing = expect(animator.request(clear)).rejects.toMatchObject(exited)
   ;(await p.animator(1)).exit.reject(failure)
   await missing

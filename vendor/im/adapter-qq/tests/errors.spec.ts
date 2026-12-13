@@ -1,10 +1,10 @@
 /**
  * Error classification of : the platform code table, the `304…` quota family, HTTP-status fallbacks and the
- * `published` verdict that dsh-im receipts depend on.
+ * `published` verdict that orbit-im receipts depend on.
  */
 import { describe, expect, it } from 'vitest'
-import { PlatformError } from '@deepseek-ai/cordis-plugin-im-core'
-import { classify, ruleFor, QQ_ERRORS, QqApiError } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
+import { PlatformError } from '@orbit/cordis-plugin-im-core'
+import { classify, ruleFor, QQ_ERRORS, QqApiError } from '@orbit/cordis-plugin-im-adapter-qq'
 
 /** A QqApiError as the REST client raises one. */
 function apiError(code: number | undefined, status: number | undefined = 400) {

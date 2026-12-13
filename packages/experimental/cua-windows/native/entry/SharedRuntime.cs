@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class SharedRuntime
 {
@@ -19,7 +19,7 @@ internal static class SharedRuntime
         using var process = Process.GetCurrentProcess();
         var user = identity.User?.Value ?? throw new NativeFailure("NATIVE_STARTUP", "The Windows user identity is unavailable");
         var scope = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{user}:{process.SessionId}")));
-        return $"dsh-cua-{scope}-{runtime}";
+        return $"orbit-cua-{scope}-{runtime}";
     }
 
     internal static string JobName(string runtime) => @"Local\" + PipeName(runtime) + "-job";

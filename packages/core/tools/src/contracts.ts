@@ -1,12 +1,12 @@
 /** Tool definitions and invocation data shared by tool registries. @module */
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 import { HOST_UNAVAILABLE, HOST_UNSUPPORTED, TOOL_CONTEXT_UNAVAILABLE } from './error-codes.ts'
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId, ContentBlock, ToolSchema } from '@deepseek-ai/dsh-llm'
-import type { PromptSectionOrderName } from '@deepseek-ai/dsh-system-prompt'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Branded } from '@orbit/brand'
+import type { ToolCallId, ContentBlock, ToolSchema } from '@orbit/llm'
+import type { PromptSectionOrderName } from '@orbit/system-prompt'
+import type { Agent } from '@orbit/agent'
+import type { UserMessage } from '@orbit/session'
+import type { JsonValue } from '@orbit/util-values'
 import type { JsonSchemaNode } from './json-schema.ts'
 import type { ToolCallView, ToolResultView } from './presentation.ts'
 import type { ToolStep } from './step.ts'
@@ -92,7 +92,7 @@ export interface ToolDefinition extends ToolSchema {
   finalizeContent?(exec: Readonly<ToolExecution>, result: Readonly<ToolExecutionResult>): ContentBlock[] | undefined
   /**
    * Cooperative tool-call timeout budget in milliseconds. Omit for no deadline.
-   * Enforced by `@deepseek-ai/dsh-tool-call-timeout-policy` (a `tools/execute` wrapper); it
+   * Enforced by `@orbit/tool-call-timeout-policy` (a `tools/execute` wrapper); it
    * is NEVER sent to the model — `projectToolSchema()` keeps only name/description/
    * parameters. Declaring it asserts this tool forwards `exec.signal` to a
    * cooperative implementation that can reach quiescence when the signal aborts.
@@ -176,7 +176,7 @@ export interface ToolDefinition extends ToolSchema {
  * A tool name resolves to more than one candidate in the scope that decides it,
  * or a registry inclusion reaches the registry that is being queried.
  */
-export class ToolCompositionError extends HarnessError {
+export class ToolCompositionError extends OrbitError {
   /**
    * @param message - names the ambiguous tool or the inclusion cycle.
    */
@@ -218,7 +218,7 @@ export interface ToolHostTarget {
 }
 
 /** A call targets a non-local host that its tool does not support. */
-export class HostUnsupportedError extends HarnessError {
+export class HostUnsupportedError extends OrbitError {
   /**
    * @param toolName - called tool.
    * @param host - host the call targets.
@@ -230,7 +230,7 @@ export class HostUnsupportedError extends HarnessError {
 }
 
 /** A call targets a non-local host, but no execution host registry is loaded to run it. */
-export class HostUnavailableError extends HarnessError {
+export class HostUnavailableError extends OrbitError {
   /** @param host - host the call targets. */
   constructor(readonly host: ToolHostId) {
     super(`host "${host}" is unavailable: no execution host registry is loaded`, HOST_UNAVAILABLE)
@@ -390,11 +390,11 @@ export interface ToolFailure {
 
 /**
  * Thrown (internally) when a call names no definition its caller may execute.
- * Extends {@link HarnessError} (`code: 'UNKNOWN_TOOL'`) so an unknown-tool
+ * Extends {@link OrbitError} (`code: 'UNKNOWN_TOOL'`) so an unknown-tool
  * failure is as routable as a tool-thrown one — retry/sandbox/replay code can
  * distinguish it from a tool body's own error.
  */
-export class ToolNotFoundError extends HarnessError {
+export class ToolNotFoundError extends OrbitError {
   /**
    * @param toolName - the name the caller asked for.
    * @param callable - the entries the caller can call directly, which the message
@@ -419,7 +419,7 @@ export class ToolNotFoundError extends HarnessError {
  * The failure is not an argument the model can correct; `message` names the
  * missing context.
  */
-export class ToolContextUnavailableError extends HarnessError {
+export class ToolContextUnavailableError extends OrbitError {
   /**
    * @param message - names the tool and the missing context.
    * @param options - standard `cause` chaining.
@@ -431,7 +431,7 @@ export class ToolContextUnavailableError extends HarnessError {
 }
 
 /** Thrown when a tool body or post-policy value violates its declared output. */
-export class ToolOutputError extends HarnessError {
+export class ToolOutputError extends OrbitError {
   /** Schema/value violations in validation order. */
   readonly violations: string[]
 

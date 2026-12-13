@@ -7,10 +7,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { internals, provideCmdline } from '@deepseek-ai/dsh-cmdline'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import Include from '@orbit/cordis-plugin-include'
+import { internals, provideCmdline } from '@orbit/cmdline'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apply, WEB_STARTUP_SERVICE, type WebStartupValues } from '../src/startup.ts'
 
@@ -42,7 +42,7 @@ async function bootProvider(args: string[]): Promise<{
   values: WebStartupValues | undefined
   observed: Observed
 }> {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-web-startup-'))
+  const dir = mkdtempSync(join(tmpdir(), 'orbit-web-startup-'))
   tempDirs.push(dir)
   const observed: Observed = { exits: [], out: '' }
   writeFileSync(join(dir, 'reader.mjs'), `
@@ -62,7 +62,7 @@ export const apply = ctx => globalThis.__webStartupApply(ctx)
     '  config:',
     "    host: !!js ctx.webStartup.host ?? '127.0.0.1'",
     '    openBrowser: !!js ctx.webStartup.openBrowser',
-    '    port: !!js ctx.webStartup.port ?? 3080',
+    '    port: !!js ctx.webStartup.port ?? 3180',
     '    publicUrl: !!js ctx.webStartup.publicUrl',
     '    trustedHosts: !!js ctx.webStartup.trustedHosts',
     '    tls: !!js ctx.webStartup.tls',
@@ -131,14 +131,14 @@ describe('web command-line provider', () => {
     expect(observed.readerConfig).toEqual({
       host: '127.0.0.1',
       openBrowser: true,
-      port: 3080,
+      port: 3180,
       trustedHosts: [],
     })
   })
 
   it('prints its own help and leaves the consumer pending', async () => {
     const { values, observed } = await bootProvider(['--help'])
-    expect(observed.out).toContain('dsh --profile web')
+    expect(observed.out).toContain('orbit-harness --profile web')
     expect(observed.out).toContain('--no-open')
     expect(observed.out).toContain('--public-url')
     expect(observed.out).toContain('--trusted-host')
@@ -168,7 +168,7 @@ describe('web command-line provider', () => {
     expect(observed.readerConfig).toEqual({
       host: '127.0.0.1',
       openBrowser: true,
-      port: 3080,
+      port: 3180,
       publicUrl: 'https://web.example/ui',
       trustedHosts: ['lab.internal'],
     })

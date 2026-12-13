@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type {} from '@deepseek-ai/dsh-agent'
+import type {} from '@orbit/agent'
 import {
   assertFixtureInventory,
   compareOrRefreshGolden,
@@ -43,7 +43,7 @@ describe.skipIf(MODE === 'record')('web e2e: Sidebar Browser', () => {
         body: `<h1>${name}</h1><a href="/inside">Inside navigation</a><p>isolated HTTPS fixture</p>`,
       })
     })
-    await page.route('http://127.0.0.1:3080/**', async route => route.fulfill({
+    await page.route('http://127.0.0.1:3180/**', async route => route.fulfill({
       contentType: 'text/html',
       body: '<h1>loopback</h1>',
     }))
@@ -96,7 +96,7 @@ describe.skipIf(MODE === 'record')('web e2e: Sidebar Browser', () => {
     await column.getByRole('button', { name: 'Forward', exact: true }).click()
     await page.frameLocator('[data-sidebar-browser-frame]').getByRole('heading', { name: 'two' }).waitFor()
 
-    await input.fill('http://127.0.0.1:3080/preview')
+    await input.fill('http://127.0.0.1:3180/preview')
     await input.press('Enter')
     await page.frameLocator('[data-sidebar-browser-frame]').getByRole('heading', { name: 'loopback' }).waitFor()
     expect(await frame.getAttribute('sandbox')).toBe('allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox')

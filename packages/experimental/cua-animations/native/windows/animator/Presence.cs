@@ -1,6 +1,6 @@
 // The owners that keep one border or one pointer on screen, and the fade that follows the last of them.
 // Presence.swift in the macOS animator implements the same rules.
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 internal enum Stage { Shown, Fading, Gone }
 

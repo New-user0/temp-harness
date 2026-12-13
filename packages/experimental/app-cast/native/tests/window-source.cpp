@@ -15,7 +15,7 @@ int main() {
         || FAILED(adapter->GetDesc1(&desc))) return 1;
     // Physical pixels keep the captured size equal to the requested window size at any display scale.
     if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) return 1;
-    HWND hwnd = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"DSH capture test", WS_POPUP | WS_VISIBLE | SS_CENTER,
+    HWND hwnd = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"ORBIT_HARNESS capture test", WS_POPUP | WS_VISIBLE | SS_CENTER,
         20, 20, 320, 240, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!hwnd) return 1;
     // Owned, non-activating popups carry the styles of a menu window.
@@ -24,9 +24,9 @@ int main() {
             40, 40, 80, 60, owner, nullptr, GetModuleHandleW(nullptr), nullptr);
     };
     HWND menu = popup(hwnd), nested = popup(menu);
-    HWND document = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"DSH capture test", WS_OVERLAPPEDWINDOW,
+    HWND document = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"ORBIT_HARNESS capture test", WS_OVERLAPPEDWINDOW,
         350, 20, 320, 240, hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
-    HWND empty = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"DSH empty capture test", WS_POPUP | WS_VISIBLE,
+    HWND empty = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"ORBIT_HARNESS empty capture test", WS_POPUP | WS_VISIBLE,
         20, 20, 0, 0, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!empty || !menu || !nested || !document) return 1;
     std::cout << "{\"windowId\":\"" << reinterpret_cast<uintptr_t>(hwnd)

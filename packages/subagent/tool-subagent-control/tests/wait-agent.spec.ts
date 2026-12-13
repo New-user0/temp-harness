@@ -1,16 +1,16 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@orbit/tool-testkit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { agentCarrier, emitAgentEvent } from '@deepseek-ai/dsh-agent'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
+import { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import { agentCarrier, emitAgentEvent } from '@orbit/agent'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm/types'
+import { createUserMessage, OrbitError } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import SubagentRuntime from '@orbit/subagent'
+import { renderContextSnapshot } from '@orbit/system-prompt'
+import { projectToolSchema } from '@orbit/tools'
 import * as control from '../src/index.ts'
 
 const contexts: Context[] = []
@@ -246,7 +246,7 @@ describe('wait_agent', () => {
     vi.useFakeTimers()
     const controller = new AbortController()
     const { result } = await startWait(ctx, agent, {}, controller.signal)
-    controller.abort(new HarnessError('caller stopped waiting', 'CALLER_STOPPED'))
+    controller.abort(new OrbitError('caller stopped waiting', 'CALLER_STOPPED'))
     expect(await result).toMatchObject({ isError: true, error: { info: { code: 'CALLER_STOPPED' }, message: 'caller stopped waiting' } })
     expect(vi.getTimerCount()).toBe(0)
     agent.inject(input('after cancellation'))
@@ -271,7 +271,7 @@ describe('wait_agent', () => {
     const definition = ctx.tools.get('wait_agent')!
     const execute = definition.execute.bind(definition)
     vi.spyOn(definition, 'execute').mockImplementation((args, exec) => {
-      controller.abort(new HarnessError('cancelled at entry', 'CALLER_STOPPED'))
+      controller.abort(new OrbitError('cancelled at entry', 'CALLER_STOPPED'))
       return execute(args, exec)
     })
     const { result } = await startWait(ctx, agent, {}, controller.signal)

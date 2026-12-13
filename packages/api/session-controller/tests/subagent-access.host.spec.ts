@@ -2,23 +2,23 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
-import type { RemoteAccessBinding } from '@deepseek-ai/dsh-api-remote-access'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { PeerId, PeerScope, Principal } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import TypertGatewayService from '@orbit/api-gateway'
+import type { RemoteAccessBinding } from '@orbit/api-remote-access'
+import type { SessionId } from '@orbit/session'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SubagentRuntime from '@orbit/subagent'
+import type { PeerId, PeerScope, Principal } from '@orbit/typert-protocol'
+import TypertRegistry from '@orbit/typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import { createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
@@ -34,7 +34,7 @@ afterEach(async () => {
 })
 
 async function harness() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-subagent-access-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-subagent-access-'))
   const ctx = new Context()
   cleanups.push(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) }

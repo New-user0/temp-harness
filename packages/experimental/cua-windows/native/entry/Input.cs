@@ -1,9 +1,9 @@
 // Global key and pointer injection requires an explicitly foregrounded target.
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 using Forms = System.Windows.Forms;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal readonly record struct ResolvedKey(Forms.Keys Key, bool Extended, Forms.Keys[] Modifiers);
 

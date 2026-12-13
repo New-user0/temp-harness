@@ -1,9 +1,9 @@
 /** Lazy source preview keeps the CodeMirror runtime and grammars out of application startup. */
 import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { ObservableSnapshot } from '@orbit/client-store'
+import type { InjectFace, PropsLocale } from '@orbit/client-ui-slots/client'
+import { parseFileAddress } from '@orbit/util-workspace-path'
 import type { DocumentPreviewProps } from '../document/contract.ts'
 import { LoadingIndicator } from '../LoadingIndicator.tsx'
 import type {} from './locales.ts'

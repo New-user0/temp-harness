@@ -22,10 +22,10 @@ describe('desktop build paths', () => {
       'unnotarizedArtifacts',
       'runtime',
       'packageSet',
-      'dsh',
-      'dshPnpm',
+      'orbit',
+      'orbitPnpm',
       'electron',
-      'packedDsh',
+      'packedOrbit',
       'packedVendor',
       'packedLandlock',
     ] as const
@@ -34,7 +34,7 @@ describe('desktop build paths', () => {
       expect(new Set([arm64[key], x64[key], windows[key]]).size).toBe(3)
     }
     expect(arm64.artifacts).toContain(join('targets', 'mac-arm64', 'artifacts'))
-    expect(x64.dsh).toContain(join('targets', 'mac-x64', 'dsh'))
+    expect(x64.orbit).toContain(join('targets', 'mac-x64', 'orbit'))
     expect(windows.runtime).toContain(join('targets', 'win-x64', 'runtime'))
   })
 
@@ -49,7 +49,7 @@ describe('desktop build paths', () => {
 
   it('retains target outputs while relocating caches through the supplied environment', () => {
     const cache = resolve('external-package-cache')
-    const environment = { DSH_DESKTOP_PACKAGE_CACHE_DIR: cache }
+    const environment = { ORBIT_HARNESS_DESKTOP_PACKAGE_CACHE_DIR: cache }
     const defaults = desktopTargetBuildPaths('win-x64', {})
     const paths = resolveDesktopTargetBuildPaths(environment, 'win32', 'x64')
     expect(paths).toEqual({ ...defaults, downloads: join(cache, 'downloads'), pnpmStore: join(cache, 'pnpm-store') })
@@ -64,8 +64,8 @@ describe('desktop build paths', () => {
   })
 
   it.each(['', ' ', 'relative/cache', './cache', 'cache\0invalid'])('rejects invalid cache directory %j', (directory) => {
-    expect(() => desktopTargetBuildPaths('win-x64', { DSH_DESKTOP_PACKAGE_CACHE_DIR: directory }))
-      .toThrow('DSH_DESKTOP_PACKAGE_CACHE_DIR')
+    expect(() => desktopTargetBuildPaths('win-x64', { ORBIT_HARNESS_DESKTOP_PACKAGE_CACHE_DIR: directory }))
+      .toThrow('ORBIT_HARNESS_DESKTOP_PACKAGE_CACHE_DIR')
   })
 
   it('resolves the development primary runtime from the build target rather than the host architecture', () => {
@@ -82,7 +82,7 @@ describe('desktop build paths', () => {
     expect(preparedElectronExecutable(paths.electron, 'linux')).toBe(join(paths.electron, 'electron'))
     const unpacked = join(paths.unsignedArtifacts, 'linux-unpacked')
     expect(unpackedDesktopPaths(paths.unsignedArtifacts, 'linux-x64')).toEqual({
-      executable: join(unpacked, 'deepseek-harness'), resources: join(unpacked, 'resources'),
+      executable: join(unpacked, 'orbit-harness'), resources: join(unpacked, 'resources'),
     })
   })
 
@@ -95,8 +95,8 @@ describe('desktop build paths', () => {
 
   it('resolves environment overrides and rejects unsupported targets', () => {
     expect(resolveDesktopBuildTarget({
-      DSH_DESKTOP_TARGET_PLATFORM: 'darwin',
-      DSH_DESKTOP_TARGET_ARCH: 'x64',
+      ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: 'darwin',
+      ORBIT_HARNESS_DESKTOP_TARGET_ARCH: 'x64',
     }, 'darwin', 'arm64')).toBe('mac-x64')
     expect(resolveDesktopBuildTarget({}, 'win32', 'x64')).toBe('win-x64')
     expect(resolveDesktopBuildTarget({}, 'linux', 'x64')).toBe('linux-x64')

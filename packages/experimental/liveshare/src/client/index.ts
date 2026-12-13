@@ -3,21 +3,21 @@
  *
  * The served viewer page is the owner's own Web shell with every owner plugin, so this one face
  * decides which half it mounts from the page global the Relay's carrier installs
- * (`__DSH_LIVESHARE_VIEWER__`): absent on the owner's page, present on a viewer page.
+ * (`__ORBIT_HARNESS_LIVESHARE_VIEWER__`): absent on the owner's page, present on a viewer page.
  *
  * The owner half mounts the generated `liveshareShares` Remote before it contributes the header
  * action, because that action and its dialogs address every share-management call through it.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import liveshareSharesRemote from '@deepseek-ai/dsh-experimental-liveshare/remote'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
+import type { Context as ClientContext } from '@orbit/cordis'
+import type { SessionId } from '@orbit/session/types'
+import liveshareSharesRemote from '@orbit/experimental-liveshare/remote'
+import type {} from '@orbit/api-remotes/client'
+import type {} from '@orbit/client-locale/client'
+import type {} from '@orbit/client-ui-conversation/client'
+import type {} from '@orbit/client-ui-renderer/client'
+import type {} from '@orbit/client-ui-session/client'
+import type {} from '@orbit/client-ui-workspace/client'
 import { LIVESHARE_VIEWER_GLOBAL } from '../viewer-channel.ts'
 import { LiveshareShareAction } from './ShareAction.tsx'
 import type { OwnerShares } from './owner-shares.ts'
@@ -32,7 +32,7 @@ import * as viewerPermission from './viewer-permission.tsx'
 import * as viewerSession from './viewer-session-plugin.ts'
 import * as viewerSessionRow from './viewer-session-row.tsx'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     liveshare: LiveshareKey
   }

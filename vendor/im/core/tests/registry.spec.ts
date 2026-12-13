@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { type Element, h, normalize, type Tag, tags, variantTable } from '@deepseek-ai/satori-element'
+import { type Element, h, normalize, type Tag, tags, variantTable } from '@orbit/satori-element'
 import {
   type Bot, ElementRegistry, MAX_FALLBACK_STEPS, type Mode,
   type RenderContext, type RenderReport, transform,
-} from '@deepseek-ai/cordis-plugin-im-core'
+} from '@orbit/cordis-plugin-im-core'
 
 // ---- fixtures -----------------------------------------------------------------------------------------------------
 

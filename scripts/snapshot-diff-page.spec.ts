@@ -14,7 +14,7 @@ describe('snapshot diff page', () => {
       'not json',
       '',
     ].join('\n')
-    expect(readableUnits('s/session.jsonl', jsonl)).toEqual([
+    expect(readableUnits('s/orbit-session.jsonl', jsonl)).toEqual([
       '# user/message\ntype: user/message\ndata:\n  text: |-\n    a\n    b\n',
       '# session.event turn/start\nmethod: session.event\nparams:\n  event:\n    type: turn/start\n',
       '# ping\nmethod: ping\n',

@@ -4,7 +4,7 @@ using Vortice.Direct3D;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 /// The D3D12 device that every border draws with. The first border creates it and the last one to go releases it.
 internal static class BorderLighting

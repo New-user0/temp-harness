@@ -1,11 +1,11 @@
 /** Polling, recovery, and cancellation of a held device directory. */
 import { afterEach, expect, it, vi } from 'vitest'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import { RemoteError, type RemoteResult } from '@orbit/typert-protocol'
 import type { DeviceId, DeviceList } from '../src/types.ts'
 import { deviceResource } from '../src/client/device-resource.ts'
 
 const value: DeviceList = { hostId: 'host' as DeviceId, currentDeviceId: null, devices: [], pollIntervalMs: 2000 }
-const address = 'dsh-resource://device-hub/devices'
+const address = 'orbit-resource://device-hub/devices'
 afterEach(() => { vi.useRealTimers() })
 
 it('polls at the Host interval and lets an explicit refresh recover a failed read', async () => {

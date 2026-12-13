@@ -1,12 +1,12 @@
-import { freezeMessage, type MessageId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Session as SessionInterface, SessionEvent } from '@deepseek-ai/dsh-session'
-import { SessionFormatUnsupportedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { freezeMessage, type MessageId } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
+import { Context } from '@orbit/cordis'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import { createUnpublishedSession, MemorySessionDataService, replaySessionFixture } from '@orbit/agent-loop-testkit'
+import type { Session as SessionInterface, SessionEvent } from '@orbit/session'
+import { SessionFormatUnsupportedError } from '@orbit/session-persistence'
+import type { SessionHandle } from '@orbit/session-persistence'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -19,7 +19,7 @@ let root: string
 const contexts: Context[] = []
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dsh-v2-system-migration-'))
+  root = await mkdtemp(join(tmpdir(), 'orbit-v2-system-migration-'))
 })
 
 afterEach(async () => {
@@ -163,7 +163,7 @@ describe('V2 system prompts through current Session and JSONL persistence', () =
     }
     expect(await observeFile(sourcePath)).toEqual(original)
     expect((await readdir(directory)).filter(name => name.endsWith('.jsonl')).sort())
-      .toEqual(['session.v2.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+      .toEqual(['orbit-session.v2.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
     const publishedPath = generationLogPath(root, undefined, id, SESSION_FORMAT_VERSION, 'none')
     const published = (await readFile(publishedPath, 'utf8')).trimEnd().split('\n').map(line => JSON.parse(line) as unknown)
     expect(published[0]).toMatchObject({ type: 'session', version: SESSION_FORMAT_VERSION, id })
@@ -219,7 +219,7 @@ describe('V2 system prompts through current Session and JSONL persistence', () =
       await reader.close()
     }
     expect(await observeFile(sourcePath)).toEqual(original)
-    expect(await readdir(dirname(sourcePath))).toEqual(['session.v2.jsonl'])
+    expect(await readdir(dirname(sourcePath))).toEqual(['orbit-session.v2.jsonl'])
 
     const writer = await ctx.sessionPersistence.open(id, 'write')
     let expected: readonly SessionEvent[]
@@ -272,7 +272,7 @@ describe('V2 system prompts through current Session and JSONL persistence', () =
     expect(await observeFile(sourcePath)).toEqual(original)
     expect(await observeFile(lowerPath)).toEqual(lower)
     expect((await readdir(dirname(sourcePath))).filter(name => name !== 'session.lock').sort())
-      .toEqual(['session.v1.jsonl', 'session.v2.jsonl'])
+      .toEqual(['orbit-session.v1.jsonl', 'orbit-session.v2.jsonl'])
   })
 
   it('persists current system appends after the protected head without converting them to user messages', async () => {

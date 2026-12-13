@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-workspace-dependencies",
+  "name": "@orbit/tool-workspace-dependencies",
   "description": "The load_workspace_dependencies tool: absolute paths into a bundled Python, Node.js, and pnpm payload",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/skill/tool-workspace-dependencies"
   },
   "type": "module",
@@ -31,25 +31,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/error": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/brand": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/schemastery": "workspace:~"
   }
 }

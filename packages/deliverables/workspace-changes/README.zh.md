@@ -3,7 +3,7 @@ description: "用 git 工作树快照和文件工具编辑前后的整文件捕�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-workspace-changes
+# @orbit/workspace-changes
 
 [English](README.md) | 中文
 
@@ -28,7 +28,7 @@ kind: "package-reference"
 正式提供的 Web bundle 挂载本插件。任何具备 `subprocess` 能力且 Host 上有 git 可执行文件的组合都可以挂载它：
 
 ```yaml
-- name: '@deepseek-ai/dsh-workspace-changes'
+- name: '@orbit/workspace-changes'
   config:
     maxFiles: 500
 ```
@@ -70,7 +70,7 @@ git 通过 `subprocess` 能力运行，使用净化后的环境、`GIT_CONFIG_CO
 
 - [Web 产出物](../../client/ui-deliverables/README.zh.md)——读取所提供摘要并打开其文件的改动文件卡片。
 - [子进程能力](../../subprocess/README.zh.md)——git 运行所经过的接缝。
-- [历史本轮改动文件卡片决策](../../../.agents/notes/archived/feature/2026-09-11-turn-changed-files-card.md)——快照设计、覆盖规则、暂缓的影子仓库与被否决的备选方案。
+- 历史本轮改动文件卡片决策——快照设计、覆盖规则、暂缓的影子仓库与被否决的备选方案。
 
 <a id="model-experience"></a>
 ## 模型体验

@@ -5,8 +5,8 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectorOperationId } from '@deepseek-ai/dsh-client-ui-connector-account/types'
+import type { Context } from '@orbit/cordis'
+import type { ConnectorOperationId } from '@orbit/client-ui-connector-account/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { executableFileName } from '../src/directory.ts'
 import * as TencentMeeting from '../src/index.ts'
@@ -204,8 +204,8 @@ describe('Tencent Meeting guide a check waits for', () => {
   const published = (): string => join(home, 'cache', 'tencent-meeting', `skills-${TMEET_SKILLS.sha256.slice(0, 16)}`)
 
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), 'dsh-tencent-meeting-home-'))
-    vi.stubEnv('DSH_HOME', home)
+    home = await mkdtemp(join(tmpdir(), 'orbit-tencent-meeting-home-'))
+    vi.stubEnv('ORBIT_HARNESS_HOME', home)
     vi.stubGlobal('fetch', (_url: string, init: { signal: AbortSignal }) => archive(init.signal))
   })
 

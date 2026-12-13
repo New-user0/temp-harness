@@ -1,11 +1,11 @@
 {
-  "name": "@deepseek-ai/dsh-host-authentication-token",
+  "name": "@orbit/host-authentication-token",
   "description": "Default token authentication provider and HTTP cookie exchange",
   "version": "0.3.0-rc.1",
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/host/authentication-token"
   },
   "type": "module",
@@ -27,30 +27,30 @@
   "files": ["locale/de.json", "locale/en.json", "locale/es.json", "locale/fr.json", "locale/ja.json", "locale/pt.json", "locale/ru.json", "locale/zh.json", "lib/index.js", "lib/types/**/*.d.ts", "lib/types/**/*.d.ts.map", "lib/**/*.js.map", "src"],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-device-hub": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*"
+    "@orbit/device-hub": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/host-webserver": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/dsh-device-hub": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-credentials-local": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-host-frontend-static": "workspace:*"
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/typert-registry": "workspace:*",
+    "@orbit/device-hub": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/credentials-local": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/host-frontend-static": "workspace:*"
   }
 }

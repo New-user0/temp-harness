@@ -1,17 +1,17 @@
 /** Registered parent fixtures for external backend activation tests. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 
 import { randomUUID } from 'node:crypto'
 import { onTestFinished } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, unsupportedModel, createInboxStub } from '@deepseek-ai/dsh-agent-loop-testkit'
+import type { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import { createLiveSession, unsupportedModel, createInboxStub } from '@orbit/agent-loop-testkit'
 import type { SubagentActivation, SubagentStartRequest } from '../src/types.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const parents = new WeakMap<Context, Promise<WeakMap<Agent, Agent>>>()
 

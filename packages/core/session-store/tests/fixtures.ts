@@ -5,10 +5,10 @@ import {
   createLiveSession,
   createUnpublishedSession,
   replaySessionFixture,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { FiberState } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import { buildSessionHeader } from '@deepseek-ai/dsh-session'
+} from '@orbit/agent-loop-testkit'
+import { FiberState } from '@orbit/cordis'
+import type { Context } from '@orbit/cordis'
+import { buildSessionHeader } from '@orbit/session'
 import type {
   SessionEvent,
   SessionHeader,
@@ -17,10 +17,10 @@ import type {
   SessionLogOffset,
   SessionMessageProjection,
   SessionSeedEventState,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import type { Session } from '@deepseek-ai/dsh-session-store'
+} from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import type { SessionData } from '@orbit/session-data'
+import type { Session } from '@orbit/session-store'
 
 /** Borrowed or adopted Session construction inputs. */
 export type FixtureLiveOptions =

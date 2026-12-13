@@ -1,13 +1,13 @@
 /**
  * LLM failure codes and helpers over the shared Harness error base. The base
- * class lives in `@deepseek-ai/dsh-error` and is re-exported here, so both
+ * class lives in `@orbit/error` and is re-exported here, so both
  * import paths name the same class.
- * @module @deepseek-ai/dsh-llm/error
+ * @module @orbit/llm/error
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
-export { HarnessError }
+export { OrbitError }
 
 /**
  * Every failure code the built-in providers and the LLM runtime raise. An entry
@@ -169,7 +169,7 @@ export function isQuotaExceededError(detail: string): boolean {
  * surface the underlying failure instead of masking it. Plain structured
  * failures render their own data-backed `message`. Diagnostic-surface
  * rendering only (messages, notices, logs) — never parse the result; route on
- * {@link HarnessError.code}.
+ * {@link OrbitError.code}.
  * @param value - the caught value (`unknown` in catch clauses).
  * @returns the outermost message first, each cause appended with `: ` (skipped
  * when it repeats the wrapper message verbatim), and AggregateError members
@@ -199,7 +199,7 @@ export function errorChain(value: unknown): string {
       const causeText = current.cause === undefined || current.cause === null
         ? ''
         : render(current.cause)
-      // Wrappers like `new HarnessError(String(value), code, { cause: value })`
+      // Wrappers like `new OrbitError(String(value), code, { cause: value })`
       // repeat their cause verbatim; rendering it again would only add noise.
       const cause = causeText === '' || causeText === message ? '' : `: ${causeText}`
       return `${message}${members}${cause}`
@@ -218,19 +218,19 @@ export function errorChain(value: unknown): string {
 }
 
 /**
- * Narrow an arbitrary thrown value to a HarnessError (for `instanceof` at runtime boundaries).
+ * Narrow an arbitrary thrown value to a OrbitError (for `instanceof` at runtime boundaries).
  * @param value - the caught value (`unknown` in catch clauses).
  * @returns true only for real instances; duck-typed or cross-realm errors do not narrow.
  */
-export function isHarnessError(value: unknown): value is HarnessError {
-  return value instanceof HarnessError
+export function isOrbitError(value: unknown): value is OrbitError {
+  return value instanceof OrbitError
 }
 
 /**
  * Canonical code for a request an image-capable route cannot send until more
  * of its images are offloaded. The failure's `offloadImages` names how many
  * more of the oldest retained occurrences must be offloaded;
- * `dsh-compaction-image-offload` records an `image/offload` selection before
+ * `orbit-compaction-image-offload` records an `image/offload` selection before
  * the agent or summarizer retries with freshly derived input.
  */
 export const IMAGE_OFFLOAD_REQUIRED_CODE = 'IMAGE_OFFLOAD_REQUIRED' satisfies BuiltinLlmFailureCode

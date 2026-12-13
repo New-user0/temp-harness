@@ -1,7 +1,7 @@
 /** What the plugin remembers about the composer preset notice: its dismissal and the Sessions it stepped aside in. */
 
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
+import type { SessionId } from '@orbit/session/types'
 
 /**
  * Create the record of the composer preset notice's dismissal.
@@ -9,7 +9,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
  * from then on in every Session; unavailable storage only disables persistence.
  */
 export function createComposerNoticeStore(): SnapshotStore<boolean> {
-  return createSnapshotStore(false, { persist: { name: 'dsh.agent-preset.composer-notice-dismissed' } })
+  return createSnapshotStore(false, { persist: { name: 'orbit.agent-preset.composer-notice-dismissed' } })
 }
 
 /**

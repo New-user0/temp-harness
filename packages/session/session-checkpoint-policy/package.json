@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-session-checkpoint-policy",
+  "name": "@orbit/session-checkpoint-policy",
   "description": "Semantic session durability checkpoints before model requests and tool side effects",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/session/session-checkpoint-policy"
   },
   "type": "module",
@@ -32,30 +32,30 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/tools": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/brand": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
   }
 }

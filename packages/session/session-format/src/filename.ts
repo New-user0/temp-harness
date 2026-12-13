@@ -2,18 +2,18 @@
 
 import { sessionFormatVersion } from './json.ts'
 
-const CANONICAL_LOG_FILENAME = /^session(?:\.v([1-9][0-9]*))?\.jsonl$/u
+const CANONICAL_LOG_FILENAME = /^orbit-session(?:\.v([1-9][0-9]*))?\.jsonl$/u
 
 /**
  * Name the raw JSONL log of one immutable Session format generation. Version
- * zero keeps the original `session.jsonl`; every later generation carries a
+ * zero keeps the original `orbit-session.jsonl`; every later generation carries a
  * lowercase numeric `.vN` component before the `.jsonl` suffix.
  * @param version - non-negative safe integer Session format version.
  * @returns the canonical basename, without any compression suffix.
  */
 export function sessionFormatLogFilename(version: number): string {
   const generation = sessionFormatVersion(version, 'Session log generation version')
-  return generation === 0 ? 'session.jsonl' : `session.v${generation}.jsonl`
+  return generation === 0 ? 'orbit-session.jsonl' : `orbit-session.v${generation}.jsonl`
 }
 
 /**

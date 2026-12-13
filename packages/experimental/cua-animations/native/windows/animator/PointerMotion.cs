@@ -1,4 +1,4 @@
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 /// Virtual pointer curves and timings. Every method is pure; the macOS animator's PointerMotion.swift mirrors
 /// them and both test suites share their vectors.

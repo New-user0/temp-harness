@@ -66,7 +66,7 @@ export class StallCapture implements StallProfileFeed {
       profiler = await this.start(config)
     } catch (error) {
       // Stall capture is ancillary to inspection: the rest of the Inspector keeps running without it.
-      console.error('dsh inspector: stall profiling could not start', error)
+      console.error('orbit inspector: stall profiling could not start', error)
       return
     }
     this.adopt(profiler)

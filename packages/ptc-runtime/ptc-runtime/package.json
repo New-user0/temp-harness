@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-ptc-runtime",
-  "description": "Abstract PTC execution seam (ctx.ptcRuntime) for the DeepSeek Harness",
+  "name": "@orbit/ptc-runtime",
+  "description": "Abstract PTC execution seam (ctx.ptcRuntime) for the Orbit",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/ptc-runtime/ptc-runtime"
   },
   "type": "module",
@@ -30,15 +30,15 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/error": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/error": "workspace:*"
   }
 }

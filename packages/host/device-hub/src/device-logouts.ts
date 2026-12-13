@@ -1,6 +1,6 @@
 /** Coordinates a single device logout across the credential issuers registered for this request. */
-import type { Context } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { Context } from '@orbit/cordis'
+import { OrbitError } from '@orbit/error'
 import { z } from 'zod'
 import type { DeviceLogoutIssuer, DeviceLogoutProvider, DeviceLogoutResult, LogoutFailure } from './login-types.ts'
 import type { DeviceId } from './types.ts'
@@ -51,7 +51,7 @@ export class DeviceLogouts {
    * @returns disposer for the owning plugin's scope.
    */
   register(issuer: string, provider: DeviceLogoutProvider): () => void {
-    if (this.providers.has(issuer)) throw new HarnessError('Duplicate device logout provider: ' + issuer, 'DEVICE_HUB_DUPLICATE')
+    if (this.providers.has(issuer)) throw new OrbitError('Duplicate device logout provider: ' + issuer, 'DEVICE_HUB_DUPLICATE')
     const registration = { issuer, provider }
     this.providers.set(issuer, registration)
     return () => { if (this.providers.get(issuer) === registration) this.providers.delete(issuer) }
@@ -156,7 +156,7 @@ export class DeviceLogouts {
       if (details === undefined) return { issuer, state: outcome }
       const snapshot = snapshotDeviceJson(details)
       if (snapshot === undefined) {
-        throw new HarnessError('Device revocation details require lossless JSON without "__proto__" keys.', 'DEVICE_HUB_INVALID_REVOKE_DETAILS')
+        throw new OrbitError('Device revocation details require lossless JSON without "__proto__" keys.', 'DEVICE_HUB_INVALID_REVOKE_DETAILS')
       }
       // A codec failure belongs to this issuer even when the request includes other issuers.
       return { issuer, state: outcome, details: publicDetails.parse(snapshot) }

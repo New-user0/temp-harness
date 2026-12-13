@@ -1,12 +1,12 @@
 /**
  * Exclusive named registration for the browser-use capability.
- * @module @deepseek-ai/dsh-browser-use
+ * @module @orbit/browser-use
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@orbit/cordis'
 import type { BrowserUseProviderName } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     browserUse: BrowserUseRegistry
   }

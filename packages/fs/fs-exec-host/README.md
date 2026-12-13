@@ -3,13 +3,13 @@ description: "The execution-host filesystem for ctx.fs, for deployments and main
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-fs-exec-host
+# @orbit/fs-exec-host
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh-fs-exec-host` to read, list, write, edit, patch, delete, and move files in a registered execution host. An exec host may be the local host itself or another machine, so callers name a handle rather than a local path. The operations apply the file rules of `dsh-util-file-operations`, which `dsh-fs-local` also runs, on the machine where the files are; this keeps the two providers from diverging.
+Use `orbit-fs-exec-host` to read, list, write, edit, patch, delete, and move files in a registered execution host. An exec host may be the local host itself or another machine, so callers name a handle rather than a local path. The operations apply the file rules of `orbit-util-file-operations`, which `orbit-fs-local` also runs, on the machine where the files are; this keeps the two providers from diverging.
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ Use `dsh-fs-exec-host` to read, list, write, edit, patch, delete, and move files
 Construct `ExecHostFiles` over the exec-host registry, then ask it for the operations of one exec host. The constructor defines each exec-host function once; it contacts no exec host.
 
 ```ts ignore-check
-import { ExecHostFiles } from '@deepseek-ai/dsh-fs-exec-host'
+import { ExecHostFiles } from '@orbit/fs-exec-host'
 
 const files = new ExecHostFiles(ctx.execHosts).files(handle)
 const target = await files.resolve('src/index.ts', { cwd: '/srv/app' })
@@ -41,11 +41,11 @@ await files.writeText(target, `${text}\n`, undefined, signal, { mode: 'workspace
 
 ### When to choose it
 
-Choose this package when a tool call names an execution host that is not the process serving it, which is what `dsh-tool-fs`, `dsh-tool-fs-search`, `dsh-tool-bash`, and `dsh-skill-filesystem` do for a session that selected one. Choose [`fs-local`](../fs-local/README.md) for the host filesystem in the serving process, and [`fs-sandbox`](../fs-sandbox/README.md) when the session's writes must be confined.
+Choose this package when a tool call names an execution host that is not the process serving it, which is what `orbit-tool-fs`, `orbit-tool-fs-search`, `orbit-tool-bash`, and `orbit-skill-filesystem` do for a session that selected one. Choose [`fs-local`](../fs-local/README.md) for the host filesystem in the serving process, and [`fs-sandbox`](../fs-sandbox/README.md) when the session's writes must be confined.
 
 ### Sandbox policy
 
-A mutation takes its sandbox policy per call, through the same `sandboxPolicy` argument every `FileSystem` mutation has, and each of its runs carries it to the exec host, which enforces it against its own paths: the daemon's file guard refuses a denied write before it touches the file, and the denial arrives here as `FS_SANDBOX_DENIED`. The policy's paths are that machine's, so a caller maps its workspace root onto the exec host first, as `remoteSandboxPolicy` from `@deepseek-ai/dsh-sandbox` does; an omitted policy runs the mutation unconfined. Reads carry no policy, because no mode restricts reading.
+A mutation takes its sandbox policy per call, through the same `sandboxPolicy` argument every `FileSystem` mutation has, and each of its runs carries it to the exec host, which enforces it against its own paths: the daemon's file guard refuses a denied write before it touches the file, and the denial arrives here as `FS_SANDBOX_DENIED`. The policy's paths are that machine's, so a caller maps its workspace root onto the exec host first, as `remoteSandboxPolicy` from `@orbit/sandbox` does; an omitted policy runs the mutation unconfined. Reads carry no policy, because no mode restricts reading.
 
 -----
 
@@ -57,7 +57,7 @@ A mutation takes its sandbox policy per call, through the same `sandboxPolicy` a
 
 ### Design concept
 
-The operations are the same function the local provider runs. This package hands `fileOperation` from `@deepseek-ai/dsh-util-file-operations` to `ctx.execHosts.define()`, so an exec host's files and the local provider's cannot diverge: a rule fixed for one is fixed for both. What this package owns is the exec-host half — one runner per operation, the sandbox policy each mutation's runs carry, the result-size bound it passes as `maxTextUnits`, and turning a run's failure into an `FsError`.
+The operations are the same function the local provider runs. This package hands `fileOperation` from `@orbit/util-file-operations` to `ctx.execHosts.define()`, so an exec host's files and the local provider's cannot diverge: a rule fixed for one is fixed for both. What this package owns is the exec-host half — one runner per operation, the sandbox policy each mutation's runs carry, the result-size bound it passes as `maxTextUnits`, and turning a run's failure into an `FsError`.
 
 ### Source map
 
@@ -87,7 +87,7 @@ Each operation is one run against the exec host, except that a patch or move loa
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through `dsh-tool-fs`, which renders this provider's line-windowed UTF-8 content, mutation acknowledgements, and exact provider messages in capped retained results while versions, atomic-write attempts, and exec-host handles remain internal.
+Indirectly, through `orbit-tool-fs`, which renders this provider's line-windowed UTF-8 content, mutation acknowledgements, and exact provider messages in capped retained results while versions, atomic-write attempts, and exec-host handles remain internal.
 
 #### KV Cache effect
 
@@ -102,7 +102,7 @@ These limits define when this provider is a poor fit or needs special operationa
 
 - **No lock spans two runs** — a patch or move loads, applies, and stores across separate runs, so a concurrent writer on the exec host between the version check and publication is not detected. Version tokens still catch a change that happened before the load.
 - **Large results fail instead of streaming** — a single result above half the connection's message limit fails `FS_TOO_LARGE`, and `streamText` yields the whole text as one chunk; a caller reading a very large file must window its own reads.
-- **Both providers change together** — the rules live in `dsh-util-file-operations`, so a change made for the local filesystem changes what runs on every exec host, including the daemon shipped to another machine.
+- **Both providers change together** — the rules live in `orbit-util-file-operations`, so a change made for the local filesystem changes what runs on every exec host, including the daemon shipped to another machine.
 - **`~` is not expanded** — relative paths resolve against `cwd` and then the daemon's working directory; the local provider's home-directory handling does not apply here.
 
 <a id="dev-note"></a>

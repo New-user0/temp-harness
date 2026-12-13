@@ -149,7 +149,7 @@ describe('Worker stall feed', () => {
     const failed = feed.configure(LIMITS)
     await release(failure)
     await expect(failed).resolves.toBeUndefined()
-    expect(error).toHaveBeenCalledExactlyOnceWith('dsh inspector: stall profiling could not start', failure)
+    expect(error).toHaveBeenCalledExactlyOnceWith('orbit inspector: stall profiling could not start', failure)
     expect(feed.retained()).toEqual([])
 
     const started = feed.configure(LIMITS)

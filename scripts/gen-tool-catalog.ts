@@ -8,99 +8,99 @@
 
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type OfficeKit from '@deepseek-ai/dsh-office-kit'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionPersistence from '@deepseek-ai/dsh-session-persistence'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
-import GoalService from '@deepseek-ai/dsh-goal'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { projectToolSchema, RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
-import NodePtcRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import LocalSandboxProvider from '@deepseek-ai/dsh-sandbox-local'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import { PwshLocalExecutor } from '@deepseek-ai/dsh-pwsh-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as ToolSessionControl from '@deepseek-ai/dsh-tool-session-control'
-import * as ToolWorktree from '@deepseek-ai/dsh-experimental-tool-worktree'
-import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as WebDeepSeekApi from '@deepseek-ai/dsh-web-deepseek-api'
-import * as WebFetchLocal from '@deepseek-ai/dsh-web-fetch-http'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentProvider } from '@deepseek-ai/dsh-subagent'
-import * as ToolSubagentControl from '@deepseek-ai/dsh-tool-subagent-control'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolAskUser from '@deepseek-ai/dsh-tool-ask-user'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
-import * as ToolBashPersistent from '@deepseek-ai/dsh-tool-bash-persistent'
-import * as ToolPwshPersistent from '@deepseek-ai/dsh-tool-pwsh-persistent'
-import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
-import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
-import * as ToolPresent from '@deepseek-ai/dsh-tool-present'
-import * as ToolDocument from '@deepseek-ai/dsh-tool-document'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import * as ToolStrReplaceEditor from '@deepseek-ai/dsh-tool-str-replace-editor'
-import TerminalSessionService from '@deepseek-ai/dsh-terminal'
-import * as ToolPty from '@deepseek-ai/dsh-tool-terminal'
-import * as ToolExecHost from '@deepseek-ai/dsh-tool-exec-host'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as TerminalPanel from '@deepseek-ai/dsh-terminal-panel'
-import * as ToolGoal from '@deepseek-ai/dsh-tool-goal'
-import { Config as ImConfig } from '@deepseek-ai/dsh-im/src/config.ts'
-import type { ImToolHost } from '@deepseek-ai/dsh-im/src/tools.ts'
-import { applyTools as applyImTools } from '@deepseek-ai/dsh-im/src/tools.ts'
-import * as ToolSchedule from '@deepseek-ai/dsh-tool-schedule'
-import ScheduleService from '@deepseek-ai/dsh-schedule'
-import Lsp from '@deepseek-ai/dsh-lsp'
-import * as ToolLsp from '@deepseek-ai/dsh-tool-lsp'
-import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
-import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
-import * as ToolSessionList from '@deepseek-ai/dsh-tool-session-list'
-import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
-import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
-import TeamService from '@deepseek-ai/dsh-agent-team'
-import * as ToolTeam from '@deepseek-ai/dsh-tool-agent-team'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import type PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import * as PluginManagerTools from '@deepseek-ai/dsh-plugin-manager/tools'
-import type PluginMarket from '@deepseek-ai/dsh-plugin-market'
-import * as PluginMarketTools from '@deepseek-ai/dsh-plugin-market/tools'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
-import * as ToolSubagentOar from '@deepseek-ai/dsh-experimental-tool-subagent-oar'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
-import WorkflowEngine from '@deepseek-ai/dsh-workflow'
-import type { WorkflowRun, WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
-import * as ToolRalph from '@deepseek-ai/dsh-tool-ralph'
-import * as ToolWorkflow from '@deepseek-ai/dsh-tool-workflow'
-import * as ToolWorkspaceDependencies from '@deepseek-ai/dsh-tool-workspace-dependencies'
+import { Context, Service } from '@orbit/cordis'
+import LlmRuntime from '@orbit/llm'
+import type { ToolSchema } from '@orbit/llm'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import type OfficeKit from '@orbit/office-kit'
+import { createScope } from '@orbit/scope'
+import { type Session, type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import SessionPersistence from '@orbit/session-persistence'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SqliteSessionQueryEngine from '@orbit/session-query-sqlite'
+import GoalService from '@orbit/goal'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { projectToolSchema, RUN_CODE_NAME } from '@orbit/tools'
+import { NativeToolRegistry } from '@orbit/tool-registry-native'
+import { PtcToolRegistry } from '@orbit/tool-registry-ptc'
+import NodePtcRuntime from '@orbit/ptc-runtime-node'
+import LocalSandboxProvider from '@orbit/sandbox-local'
+import LocalBashExecutor from '@orbit/bash-local'
+import * as BashEnvPlugin from '@orbit/shell-env'
+import { PwshLocalExecutor } from '@orbit/pwsh-local'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import LocalFileSystem from '@orbit/fs-local'
+import WorkingDirectory from '@orbit/working-directory'
+import * as ToolSessionControl from '@orbit/tool-session-control'
+import * as ToolWorktree from '@orbit/experimental-tool-worktree'
+import { AttachmentStore } from '@orbit/attachment'
+import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@orbit/attachment'
+import UserQuestionService from '@orbit/user-questions'
+import PlanModeController from '@orbit/plan-mode'
+import WebRuntime from '@orbit/web'
+import HostedAuth from '@orbit/hosted-auth'
+import * as WebHostedApi from '@orbit/web-hosted-api'
+import * as WebFetchLocal from '@orbit/web-fetch-http'
+import SubagentRuntime from '@orbit/subagent'
+import type { SubagentProvider } from '@orbit/subagent'
+import * as ToolSubagentControl from '@orbit/tool-subagent-control'
+import SkillRegistry from '@orbit/skill'
+import * as SkillFileSystem from '@orbit/skill-filesystem'
+import LocalJobRegistry from '@orbit/jobs-local'
+import * as ToolAskUser from '@orbit/tool-ask-user'
+import * as ToolBash from '@orbit/tool-bash'
+import * as ToolPwsh from '@orbit/tool-pwsh'
+import * as ToolBashPersistent from '@orbit/tool-bash-persistent'
+import * as ToolPwshPersistent from '@orbit/tool-pwsh-persistent'
+import CordisHostRunner from '@orbit/cordis-host-runner'
+import * as ToolCordis from '@orbit/tool-cordis'
+import * as ToolPresent from '@orbit/tool-present'
+import * as ToolDocument from '@orbit/tool-document'
+import * as ToolFs from '@orbit/tool-fs'
+import * as ToolFsSearch from '@orbit/tool-fs-search'
+import * as ToolStrReplaceEditor from '@orbit/tool-str-replace-editor'
+import TerminalSessionService from '@orbit/terminal'
+import * as ToolPty from '@orbit/tool-terminal'
+import * as ToolExecHost from '@orbit/tool-exec-host'
+import ExecHostRegistry from '@orbit/exec-host'
+import * as TerminalPanel from '@orbit/terminal-panel'
+import * as ToolGoal from '@orbit/tool-goal'
+import { Config as ImConfig } from '@orbit/im/src/config.ts'
+import type { ImToolHost } from '@orbit/im/src/tools.ts'
+import { applyTools as applyImTools } from '@orbit/im/src/tools.ts'
+import * as ToolSchedule from '@orbit/tool-schedule'
+import ScheduleService from '@orbit/schedule'
+import Lsp from '@orbit/lsp'
+import * as ToolLsp from '@orbit/tool-lsp'
+import * as ToolSkill from '@orbit/tool-skill'
+import * as ToolSessionQuery from '@orbit/tool-session-query'
+import * as ToolSessionList from '@orbit/tool-session-list'
+import WorkspaceRegistry from '@orbit/workspace'
+import * as ToolJobs from '@orbit/tool-jobs'
+import BrowserUseRegistry from '@orbit/browser-use'
+import * as StagehandBrowserTools from '@orbit/experimental-browser-use-stagehand-native'
+import TeamService from '@orbit/agent-team'
+import * as ToolTeam from '@orbit/tool-agent-team'
+import * as ToolTodo from '@orbit/tool-todo'
+import type PluginManager from '@orbit/plugin-manager'
+import * as PluginManagerTools from '@orbit/plugin-manager/tools'
+import type PluginMarket from '@orbit/plugin-market'
+import * as PluginMarketTools from '@orbit/plugin-market/tools'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import McpResources from '@orbit/mcp-resources'
+import * as ToolSubagent from '@orbit/tool-subagent'
+import * as ToolSubagentOar from '@orbit/experimental-tool-subagent-oar'
+import * as ToolWeb from '@orbit/tool-web'
+import WorkflowEngine from '@orbit/workflow'
+import type { WorkflowRun, WorkflowStartRequest } from '@orbit/workflow'
+import * as ToolRalph from '@orbit/tool-ralph'
+import * as ToolWorkflow from '@orbit/tool-workflow'
+import * as ToolWorkspaceDependencies from '@orbit/tool-workspace-dependencies'
 import { githubSlug } from './verify-md-links.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 /** Attachment seam marker that makes the attachments-conditional `read_image` schema harvestable. */
 class CatalogAttachmentStore extends AttachmentStore {
@@ -224,7 +224,7 @@ export interface ToolPackage {
  */
 const TOOL_PACKAGES: ToolPackage[] = [
   {
-    pkg: '@deepseek-ai/dsh-im',
+    pkg: '@orbit/im',
     dir: 'im',
     source: 'packages/experimental/im/src/tools.ts',
     requires: ['ctx.tools', 'ctx.im', 'ctx.systemPrompt', 'ctx.fs + ctx.workingDirectory (im_send_file)'],
@@ -238,7 +238,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Read messages, history pages, and the media of the chats the caller may use, explicitly publish markdown messages, replies, or files, and read one image or one file of a message. `tools.readOnly` registers only the reads. Assistant output remains private unless the session streams replies; uncertain sends are never automatically repeated.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-session-control',
+    pkg: '@orbit/tool-session-control',
     dir: 'tool-session-control',
     source: 'packages/session/tool-session-control/src/index.ts',
     requires: ['ctx.tools', 'ctx.sessionController', 'ctx.workspaceRegistry', 'a calling Agent'],
@@ -249,10 +249,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       ctx.provide('workspaceRegistry', {} as Context['workspaceRegistry'])
       await ctx.plugin(ToolSessionControl)
     },
-    note: 'The dsh-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.',
+    note: 'The orbit-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.',
   },
   {
-    pkg: '@deepseek-ai/dsh-plugin-manager',
+    pkg: '@orbit/plugin-manager',
     dir: 'plugin-manager',
     source: 'packages/boot/plugin-manager/src/tools.ts',
     requires: ['ctx.tools', 'ctx.pluginManager', 'ctx.sandboxPolicy'],
@@ -265,7 +265,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-plugin-market',
+    pkg: '@orbit/plugin-market',
     dir: 'plugin-market',
     source: 'packages/boot/plugin-market/src/tools.ts',
     requires: ['ctx.tools', 'ctx.pluginMarket'],
@@ -277,7 +277,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-mcp-resources',
+    pkg: '@orbit/mcp-resources',
     dir: 'mcp-resources',
     source: 'packages/mcp/mcp-resources/src/tools.ts',
     requires: ['ctx.tools', 'ctx.mcpResources'],
@@ -290,7 +290,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-experimental-browser-use-stagehand-native',
+    pkg: '@orbit/experimental-browser-use-stagehand-native',
     dir: 'browser-use-stagehand-native',
     source: 'packages/experimental/browser-use-stagehand-native/src/index.ts',
     requires: ['ctx.browserUse', 'ctx.agents', 'ctx.tools', 'ctx.systemPrompt'],
@@ -304,7 +304,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-ask-user',
+    pkg: '@orbit/tool-ask-user',
     dir: 'tool-ask-user',
     source: 'packages/interaction/tool-ask-user/src/index.ts',
     requires: ['ctx.tools', 'ctx.userQuestions'],
@@ -317,7 +317,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'ask_user_question keeps the original blocking behavior by default; set `mode: timed` to opt into a foreground timeout and pending result while the question remains answerable. In timed mode, `timeout: -1` keeps that call blocking indefinitely.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-registry-ptc',
+    pkg: '@orbit/tool-registry-ptc',
     dir: 'tool-registry-ptc',
     source: 'packages/core/tool-registry-ptc/src/ptc.ts',
     requires: ['ctx.workingDirectory (Agent executions)', 'ctx.tools', 'ctx.ptcRuntime', 'ctx.systemPrompt'],
@@ -333,7 +333,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'A PTC root registry exposes only run_code to the model and declares the other tools its scope offers in a generated TypeScript SDK. Program bindings enter the shared guarded tool pipeline in submission order; concurrency-safe bodies overlap up to maxParallelSubCalls, and nested results remain linked to the outer program. The resolved timeout and maxSubCallsPerMinute set the total call allowance; exceeding it terminates the program.',
   },
   {
-    pkg: '@deepseek-ai/dsh-plan-mode',
+    pkg: '@orbit/plan-mode',
     dir: 'plan-mode',
     source: 'packages/plan/plan-mode/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.agents', 'ctx.userQuestions (execution time, opportunistic)'],
@@ -346,7 +346,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'exit_plan_mode stays in the model-facing schema while planning is inactive so transitions add no tool-catalog churn on top of the plan-policy change. Its execute path rejects calls outside plan mode; in plan mode it presents the plan over the user-questions seam (approve / keep planning with feedback), and approval logs plan mode inactive at the step boundary.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-bash',
+    pkg: '@orbit/tool-bash',
     dir: 'tool-bash',
     source: 'packages/shell/tool-bash/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.shell', 'ctx.systemPrompt', 'ctx.shellEnv', 'ctx.jobs for run_in_background and the job-backed foreground path'],
@@ -361,10 +361,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolBash)
     },
     note:
-      'The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@deepseek-ai/dsh-tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter.',
+      'The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@orbit/tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-document',
+    pkg: '@orbit/tool-document',
     dir: 'tool-document',
     source: 'packages/document/tool-document/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents', 'ctx.officeKit', 'ctx.attachments and ctx.llm for document_render'],
@@ -378,7 +378,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service\'s unavailable error when LibreOffice Kit is not installed.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-present',
+    pkg: '@orbit/tool-present',
     dir: 'tool-present',
     source: 'packages/deliverables/tool-present/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents'],
@@ -390,7 +390,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Deliveries belong to the calling Session; Web ui-deliverables supplies source-file opening and cards.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-pwsh',
+    pkg: '@orbit/tool-pwsh',
     dir: 'tool-pwsh',
     source: 'packages/shell/tool-pwsh/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.shell', 'ctx.systemPrompt', 'ctx.shellEnv', 'ctx.jobs for run_in_background and the job-backed foreground path'],
@@ -407,10 +407,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolPwsh)
     },
     note:
-      'The pwsh tool is the PowerShell-dialect consumer of the bash executor seam for Windows compositions (a PowerShell executor such as `@deepseek-ai/dsh-pwsh-local` backs `ctx.shell`); it mirrors the bash tool call-for-call minus sandbox controls — `run_in_background` runs register with the generic `ctx.jobs` runtime and are collected/stopped through the `job_*` tools, and the managed `DSH_*` environment comes from `@deepseek-ai/dsh-shell-env`. Each call runs in a fresh process (no persistent PTY session), with native `C:\\...` paths and `$env:NAME` variables.',
+      'The pwsh tool is the PowerShell-dialect consumer of the bash executor seam for Windows compositions (a PowerShell executor such as `@orbit/pwsh-local` backs `ctx.shell`); it mirrors the bash tool call-for-call minus sandbox controls — `run_in_background` runs register with the generic `ctx.jobs` runtime and are collected/stopped through the `job_*` tools, and the managed `ORBIT_HARNESS_*` environment comes from `@orbit/shell-env`. Each call runs in a fresh process (no persistent PTY session), with native `C:\\...` paths and `$env:NAME` variables.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-cordis',
+    pkg: '@orbit/tool-cordis',
     dir: 'tool-cordis',
     source: 'packages/extensions/tool-cordis/src/index.ts',
     requires: ['ctx.tools', 'ctx.cordisInspect'],
@@ -423,7 +423,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The Desktop Standard and Creator modes and the SDK profile provide one read-only runtime inspection tool. Omit query for the provider directory; pass query to inspect a declared method. The Cordis host runner supplies the inspection registry; Client queries require a connected page. Author persistent changes as bundles and install them with plugin_manager.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-bash-persistent',
+    pkg: '@orbit/tool-bash-persistent',
     dir: 'tool-bash-persistent',
     source: 'packages/shell/tool-bash-persistent/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.terminals', 'an owning Agent at execution time'],
@@ -436,7 +436,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'One owner-isolated persistent bash tool; deployment composition supplies the PTY backend and may override the model-facing environment description.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-pwsh-persistent',
+    pkg: '@orbit/tool-pwsh-persistent',
     dir: 'tool-pwsh-persistent',
     source: 'packages/shell/tool-pwsh-persistent/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.terminals', 'an owning Agent at execution time'],
@@ -449,7 +449,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'One owner-isolated persistent pwsh tool, the Windows counterpart of the persistent bash tool; deployment composition supplies a pwsh-dialect PTY backend and may override the model-facing environment description.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-str-replace-editor',
+    pkg: '@orbit/tool-str-replace-editor',
     dir: 'tool-str-replace-editor',
     source: 'packages/fs/tool-str-replace-editor/src/index.ts',
     requires: ['ctx.tools', 'ctx.fs'],
@@ -461,7 +461,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'Standalone view/create/unique literal replace/line insert tool over the filesystem seam; it composes with any shell or terminal API.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-fs',
+    pkg: '@orbit/tool-fs',
     dir: 'tool-fs',
     source: 'packages/fs/tool-fs/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.systemPrompt', 'ctx.attachments (image-tool registration)', 'ctx.llm + an image-capable route (image-tool execution)'],
@@ -473,10 +473,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolFs)
     },
     note:
-      'The read-before-write/edit policy is added by `@deepseek-ai/dsh-fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers when `applyPatch` resolves to true; unset, it follows `edit`, so every shipped composition that keeps `edit` offers it, including the Web `standard`, `ptc`, and `cordis` presets.',
+      'The read-before-write/edit policy is added by `@orbit/fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers when `applyPatch` resolves to true; unset, it follows `edit`, so every shipped composition that keeps `edit` offers it, including the Web `standard`, `ptc`, and `cordis` presets.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-fs-search',
+    pkg: '@orbit/tool-fs-search',
     dir: 'tool-fs-search',
     source: 'packages/fs/tool-fs-search/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.subprocess', 'ctx.systemPrompt'],
@@ -494,7 +494,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'glob and grep are unconditional discovery tools that spawn the packaged ripgrep binary (`@vscode/ripgrep`) through ctx.subprocess as ordinary foreground calls (never background jobs) — no host `rg` install and no shell layer. The catalog uses `sampleOverCapGlobResults: true`; deployments must choose that behavior explicitly. Capped results save the complete formatted list through the optional ctx.spillStore backend; returned locators are follow-up-readable/searchable when the backend exposes local paths in co-located deployments.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-exec-host',
+    pkg: '@orbit/tool-exec-host',
     dir: 'tool-exec-host',
     source: {
       change_host: 'packages/experimental/tool-exec-host/src/change-host.ts',
@@ -509,7 +509,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'In the switch style, `allowHostSwitch: true` registers `list_host` and `change_host`; the catalog opts in. With the flag off, the switch-style mount registers neither tool, but Host plugins can still select a host through `ctx.toolExecHosts`. The `parameter` and `prefix` styles register neither tool and add a host parameter or prefixed copies to the tools that support execution hosts.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-terminal',
+    pkg: '@orbit/tool-terminal',
     dir: 'tool-terminal',
     source: 'packages/experimental/tool-terminal/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.terminals', 'ctx.systemPrompt', 'ctx.jobs at call time for run_in_background'],
@@ -522,7 +522,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The six terminal tools are opt-in and complement one-shot shell/filesystem tools. `terminal_send(run_in_background: true)` registers with `ctx.jobs`; TUI, named key sequences, BEL, resize, auto-start, and cross-agent sharing are absent from the schema.',
   },
   {
-    pkg: '@deepseek-ai/dsh-terminal-panel',
+    pkg: '@orbit/terminal-panel',
     dir: 'terminal-panel',
     source: 'packages/experimental/terminal-panel/src/tools.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.terminals', 'ctx.terminalController', 'ctx.sandboxPolicy', 'a calling Agent'],
@@ -538,7 +538,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The package also serves the six `terminal_*` tools from Web sidebar terminals. `user_terminal_list` and `user_terminal_read` only read terminals the user controls; `readUserTerminals: false` removes both.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-goal',
+    pkg: '@orbit/tool-goal',
     dir: 'tool-goal',
     source: 'packages/goal/tool-goal/src/index.ts',
     requires: ['ctx.tools', 'ctx.agents', 'ctx.goals', 'ctx.systemPrompt', 'ctx.sessionProjections', 'a calling Agent in an authorized open turn'],
@@ -552,7 +552,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'create, edit, pause, and resume require direct-human root authority; complete and blocked also accept the exact current goal round. The default blocked lower bound is three admitted rounds.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-schedule',
+    pkg: '@orbit/tool-schedule',
     dir: 'tool-schedule',
     source: 'packages/schedule/tool-schedule/src/index.ts',
     requires: ['ctx.tools', 'ctx.schedule', 'ctx.systemPrompt'],
@@ -572,7 +572,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       + 'Delegated subagents cannot call these tools.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-lsp',
+    pkg: '@orbit/tool-lsp',
     dir: 'tool-lsp',
     source: 'packages/lsp/tool-lsp/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.lsp', 'ctx.systemPrompt'],
@@ -583,10 +583,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolLsp)
     },
     note:
-      'The lsp tool keeps provider selection and language-server subprocesses behind ctx.lsp, so its model-visible schema stays stable across providers. Requires a registered provider (e.g. `@deepseek-ai/dsh-lsp-stdio`) at runtime; without one, a query returns the structured `LSP_UNAVAILABLE` error rather than changing the schema.',
+      'The lsp tool keeps provider selection and language-server subprocesses behind ctx.lsp, so its model-visible schema stays stable across providers. Requires a registered provider (e.g. `@orbit/lsp-stdio`) at runtime; without one, a query returns the structured `LSP_UNAVAILABLE` error rather than changing the schema.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-ralph',
+    pkg: '@orbit/tool-ralph',
     dir: 'tool-ralph',
     source: 'packages/experimental/tool-ralph/src/index.ts',
     requires: ['ctx.tools', 'ctx.workflowEngine', 'ctx.subagents', 'ctx.systemPrompt', 'a calling Agent (exec.agent parents every fresh round)'],
@@ -601,7 +601,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'A fixed foreground workflow starts one fresh structured child per round; the model selects only the immutable objective and an optional round cap.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-skill',
+    pkg: '@orbit/tool-skill',
     dir: 'tool-skill',
     source: 'packages/skill/tool-skill/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.agents', 'ctx.skills'],
@@ -610,14 +610,14 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(SkillRegistry)
       await ctx.plugin(SkillFileSystem, {
-        dshHome: resolve(root, '.tmp/tool-catalog/.dsh'),
+        orbitHome: resolve(root, '.tmp/tool-catalog/.orbit-harness'),
         agentsHome: resolve(root, '.tmp/tool-catalog/.agents'),
       })
       await ctx.plugin(ToolSkill)
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-session-list',
+    pkg: '@orbit/tool-session-list',
     dir: 'tool-session-list',
     source: 'packages/session-query/tool-session-list/src/index.ts',
     requires: ['ctx.tools', 'ctx.sessions', 'ctx.sessionQuery', 'ctx.workspaceRegistry', 'ctx.sessionProjections'],
@@ -631,7 +631,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Opt-in access to all Workspace and Session list metadata in the mounted runtime. Cold titles and activity use the optional projection cache; absent values become null titles and creation-time recency. No Agent is activated.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-session-query',
+    pkg: '@orbit/tool-session-query',
     dir: 'tool-session-query',
     source: 'packages/experimental/tool-session-query/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.sessionQuery', 'ctx.agents', 'a calling Agent for workspace authority'],
@@ -646,7 +646,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is opt-in; compositions that need enforced deadlines or bounded inline output also mount the generic timeout or spill policies.',
   },
   {
-    pkg: '@deepseek-ai/dsh-experimental-tool-subagent-oar',
+    pkg: '@orbit/experimental-tool-subagent-oar',
     dir: 'tool-subagent-oar',
     source: 'packages/experimental/tool-subagent-oar/src/index.ts',
     requires: ['ctx.tools', 'ctx.subagents'],
@@ -660,7 +660,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'The subagent_oar tool selects among configured aliases for external providers. This catalog shows Codex and Claude Code aliases; each deployment chooses its providers. Native model and permission settings belong to the selected provider configuration.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-subagent',
+    pkg: '@orbit/tool-subagent',
     dir: 'tool-subagent',
     source: {
       list_subagent_models: 'packages/subagent/tool-subagent/src/list-models.ts',
@@ -679,7 +679,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The load-time `toolName` selects the delegation name (default `subagent`); `modelSelection` adds optional route fields. `modelDiscovery` defaults off and registers shared discovery on one instance per scope. Web and Desktop presets enable spawn discovery and route fields and leave `subagent_fork` route fields disabled. The Host settings service records authorization for each new top-level Session; child Sessions inherit it. Without a recorded policy, discovery and explicit selection permit only the current parent route. Every delegation returns the child\'s name promptly; local children accept follow-ups, while external backends report their single execution automatically.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-subagent-control',
+    pkg: '@orbit/tool-subagent-control',
     dir: 'tool-subagent-control',
     source: {
       interrupt_agent: 'packages/subagent/tool-subagent-control/src/index.ts',
@@ -700,7 +700,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The shared control tools discover and contact agents in the subagent tree, interrupt owned descendants, and wait for input in the caller’s inbox. Provider-bound `tool-subagent` instances supply delegation tools.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-jobs',
+    pkg: '@orbit/tool-jobs',
     dir: 'tool-jobs',
     source: 'packages/jobs/tool-jobs/src/index.ts',
     requires: ['ctx.tools', 'ctx.jobs', 'ctx.systemPrompt'],
@@ -713,7 +713,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The kind-agnostic background-job controller: background bash commands and PTY sends are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers\' `ctx.jobs.start()`.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-agent-team',
+    pkg: '@orbit/tool-agent-team',
     dir: 'tool-agent-team',
     source: 'packages/team/tool-agent-team/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.agentTeams', 'ctx.subagents', 'an exact live Team member Agent'],
@@ -761,7 +761,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-todo',
+    pkg: '@orbit/tool-todo',
     dir: 'tool-todo',
     source: 'packages/todo/tool-todo/src/index.ts',
     requires: ['ctx.tools', 'owning Agent session'],
@@ -773,7 +773,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.',
   },
   {
-    pkg: '@deepseek-ai/dsh-experimental-tool-worktree',
+    pkg: '@orbit/experimental-tool-worktree',
     dir: 'tool-worktree',
     source: 'packages/experimental/tool-worktree/src/index.ts',
     requires: ['ctx.tools', 'ctx.worktrees', 'a calling Agent'],
@@ -789,7 +789,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Enabled through the Change requests & worktrees bundle on Web and Desktop; other profiles can select the standalone bundle. `enter_worktree` moves the Session into the worktree a name selects in the pool of the checkout it works in, creating a new branch and checkout from a pinned local commit under existing write permissions when none has that name. `exit_worktree` returns the Session to the checkout it came from; the branch and checkout remain.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-workflow',
+    pkg: '@orbit/tool-workflow',
     dir: 'tool-workflow',
     source: 'packages/workflow/tool-workflow/src/index.ts',
     requires: ['ctx.tools', 'ctx.workflowEngine', 'ctx.systemPrompt', 'a calling Agent (exec.agent parents the script children)'],
@@ -802,7 +802,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-workspace-dependencies',
+    pkg: '@orbit/tool-workspace-dependencies',
     dir: 'tool-workspace-dependencies',
     source: 'packages/skill/tool-workspace-dependencies/src/index.ts',
     requires: ['ctx.tools'],
@@ -813,19 +813,19 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-web',
+    pkg: '@orbit/tool-web',
     dir: 'tool-web',
     source: 'packages/web/tool-web/src/index.ts',
     requires: ['ctx.tools', 'ctx.web', 'ctx.systemPrompt', 'ctx.agents'],
     writes: ['tool/call', 'tool/result'],
     async mount(ctx) {
       // Mount search and fetch providers so both tools register. Their schemas
-      // do not depend on provider identity or availability. The DeepSeek
+      // do not depend on provider identity or availability. The Hosted
       // provider starts only beside the authentication service.
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(WebRuntime)
-      await ctx.plugin(DeepSeekAuth)
-      await ctx.plugin(WebDeepSeekApi)
+      await ctx.plugin(HostedAuth)
+      await ctx.plugin(WebHostedApi)
       await ctx.plugin(WebFetchLocal)
       await ctx.plugin(ToolWeb)
     },

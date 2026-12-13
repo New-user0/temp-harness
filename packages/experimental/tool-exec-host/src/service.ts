@@ -5,16 +5,16 @@
  */
 
 import { isAbsolute } from 'node:path'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import { Service, type Context } from '@orbit/cordis'
+import type { ExecHostRegistry } from '@orbit/exec-host'
+import { OrbitError } from '@orbit/llm'
+import type { Session } from '@orbit/session'
+import type { WorkingDirectoryService } from '@orbit/working-directory'
 import type { ExecHostAliases } from './aliases.ts'
 import type { DirectoryRunner } from './change-host.ts'
 import type { ExecHostSelection } from './selection.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     toolExecHosts: ToolExecHostService
   }
@@ -26,7 +26,7 @@ export interface ToolExecHost {
   readonly handle: string
   /** User-facing name. */
   readonly displayName: string
-  /** Whether this is the machine dsh runs on, which always uses the Session's working directory. */
+  /** Whether this is the machine orbit runs on, which always uses the Session's working directory. */
   readonly local: boolean
   /**
    * Platform of the host, such as `darwin`; given for the local host only, because another host's platform
@@ -44,7 +44,7 @@ export interface ToolExecHostSelection {
 }
 
 /** A caller named a host or directory a Session's tool calls cannot use. */
-export class ToolExecHostSelectionError extends HarnessError {
+export class ToolExecHostSelectionError extends OrbitError {
   /** @param message - the refused host or directory and how to correct it. */
   constructor(message: string) {
     super(message, 'TOOL_EXEC_HOST_SELECTION_INVALID')

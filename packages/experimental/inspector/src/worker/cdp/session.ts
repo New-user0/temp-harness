@@ -50,7 +50,7 @@ export class CdpSession implements NetworkSink {
     this.runtime.setObjectObserver((objectId, realm, reference, group) =>
       this.dom.bindObject(objectId, realm, reference, group))
     this.unsubscribeSources = sources.subscribeStatus(() => {
-      if (this.diagnosticsEnabled) this.sendEvent('DSHInspector.sourcesChanged', { sources: this.visibleSources() })
+      if (this.diagnosticsEnabled) this.sendEvent('ORBIT_HARNESSInspector.sourcesChanged', { sources: this.visibleSources() })
     })
   }
 
@@ -87,15 +87,15 @@ export class CdpSession implements NetworkSink {
         this.unsubscribeStalls?.()
         this.unsubscribeStalls = undefined
         result = {}
-      } else if (request.method === 'DSHInspector.enable') {
+      } else if (request.method === 'ORBIT_HARNESSInspector.enable') {
         this.diagnosticsEnabled = true
         result = { sources: this.visibleSources() }
-      } else if (request.method === 'DSHInspector.disable') {
+      } else if (request.method === 'ORBIT_HARNESSInspector.disable') {
         this.diagnosticsEnabled = false
         result = {}
-      } else if (request.method === 'DSHInspector.getSources') {
+      } else if (request.method === 'ORBIT_HARNESSInspector.getSources') {
         result = { sources: this.visibleSources() }
-      } else if (request.method === 'DSHInspector.getCordisTree') {
+      } else if (request.method === 'ORBIT_HARNESSInspector.getCordisTree') {
         void this.cordisTrees.getTree().then(
           (tree) => { this.transport.send({ id: request.id, result: { tree: this.visibleTree(tree) } }) },
           (error: unknown) => {

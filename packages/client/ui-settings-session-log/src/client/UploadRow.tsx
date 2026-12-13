@@ -1,9 +1,9 @@
 /** General settings row and persistent shell notice for API log uploads. */
 import { useCallback } from 'react'
-import { Switch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Switch, Toast } from '@orbit/client-ui-primitives/client'
+import type { ObservableSnapshot } from '@orbit/client-store'
+import type { ConfigFormSnapshot } from '@orbit/client-ui-settings/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
 import type { UploadMutation, UploadSettings } from './upload-preference.ts'
 import css from './UploadRow.module.css'
 

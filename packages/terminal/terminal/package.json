@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-terminal",
-  "description": "Persistent PTY session seam for the DeepSeek Harness — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup",
+  "name": "@orbit/terminal",
+  "description": "Persistent PTY session seam for the Orbit — owner-scoped ids, backend registry, interactive sends, reads, signals, and awaited cleanup",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/terminal/terminal"
   },
   "type": "module",
@@ -32,20 +32,20 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/agent": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*"
+    "@orbit/brand": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-data-persisted": "workspace:*"
   }
 }

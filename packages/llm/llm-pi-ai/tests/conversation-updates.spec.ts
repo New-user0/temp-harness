@@ -1,10 +1,10 @@
 /** Capability-driven transcript updates through the real pi-ai serializers and shared runtime. */
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createMessage, createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, ToolSchema, ToolUpdate } from '@deepseek-ai/dsh-llm'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import LlmRuntime, { createAssistantMessage, createDeveloperMessage, createMessage, createUserMessage, type ReasoningEffortId } from '@orbit/llm'
+import type { GenerateOptions, ToolSchema, ToolUpdate } from '@orbit/llm'
+import * as LlmPiAi from '@orbit/llm-pi-ai'
 import type { Api, Model } from '@earendil-works/pi-ai'
 import type { PiAiCompatProfile } from '../src/catalog.ts'
 import { resolveProfiles } from '../src/config.ts'
@@ -195,7 +195,7 @@ describe('serialized conversation updates', () => {
   })
 
   it.each([
-    { provider: 'deepseek', modelId: 'deepseek-flash', field: 'messages', role: 'system' },
+    { provider: 'hosted', modelId: 'hosted-flash', field: 'messages', role: 'system' },
     { provider: 'moonshotai', modelId: 'kimi-k3', field: 'messages', role: 'system' },
     { provider: 'openai', modelId: 'gpt-5.4', field: 'input', role: 'developer' },
   ])('preserves update placement through $provider', async ({ provider, modelId, field, role }) => {
@@ -223,8 +223,8 @@ describe('serialized conversation updates', () => {
     expect(requests[0]).not.toHaveProperty('tools.0.function.strict')
   })
 
-  it('sends a late system message as a reminder on DeepSeek V4 Pro', async () => {
-    const { requests } = await send('deepseek', 'deepseek-v4-pro', {
+  it('sends a late system message as a reminder on Hosted V4 Pro', async () => {
+    const { requests } = await send('hosted', 'hosted-v4-pro', {
       messages: [system('initial'), user('first'), system('updated')],
     })
     expect(requests[0]).toMatchObject({ messages: [

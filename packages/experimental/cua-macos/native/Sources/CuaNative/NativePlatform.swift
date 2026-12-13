@@ -188,9 +188,9 @@ enum NativePlatform {
     static func frontWindow() -> WindowInfo? {
         windows().first { $0.isOnScreen && !isAnimator($0.pid) }
     }
-    /// Whether `pid` runs the animator that the `dsh-cua-animations` plugin starts, which it names `dsh-cua-animator`.
+    /// Whether `pid` runs the animator that the `orbit-cua-animations` plugin starts, which it names `orbit-cua-animator`.
     static func isAnimator(_ pid: Int32) -> Bool {
-        executablePath(pid).map { URL(fileURLWithPath: $0).lastPathComponent } == "dsh-cua-animator"
+        executablePath(pid).map { URL(fileURLWithPath: $0).lastPathComponent } == "orbit-cua-animator"
     }
     /// App observations include floating panels and menus, with the same Space metadata as normal windows.
     static func applicationWindows(_ pid: Int32) -> [WindowInfo] {

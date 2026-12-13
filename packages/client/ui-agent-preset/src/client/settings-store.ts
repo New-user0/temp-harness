@@ -6,11 +6,11 @@
  * the surface that writes them.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@orbit/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { AgentPresetRoster } from '@deepseek-ai/dsh-agent-preset-registry/types'
+import type {} from '@orbit/api-remotes/client'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
+import type { AgentPresetRoster } from '@orbit/agent-preset-registry/types'
 import { isBuiltInPreset } from './locales.ts'
 
 /** The agent-preset settings namespace on the host wire. */

@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-只有模型带有 `supportsMidConvoSystemMessages` 和 `supportsMidConvoToolChanges` 时，pi-ai 路由才[在历史中发送工具变化](2026-09-20-dynamic-tool-updates.zh.md)。pi-ai 的已安装目录为其具名提供商的 Claude 模型设置这两个字段。手写的 `anthropic-messages` 路由没有目录条目，晚于已安装目录发布的模型在任何路由上都没有条目：dsh 0.2.2-rc.5 携带的 pi-ai 1.3.0 没有收录 `claude-fable-5-2`。没有这两个字段的模型在每次请求的 `tools` 中发送当前工具。
+只有模型带有 `supportsMidConvoSystemMessages` 和 `supportsMidConvoToolChanges` 时，pi-ai 路由才[在历史中发送工具变化](2026-09-20-dynamic-tool-updates.zh.md)。pi-ai 的已安装目录为其具名提供商的 Claude 模型设置这两个字段。手写的 `anthropic-messages` 路由没有目录条目，晚于已安装目录发布的模型在任何路由上都没有条目：orbit 0.2.2-rc.5 携带的 pi-ai 1.3.0 没有收录 `claude-fable-5-2`。没有这两个字段的模型在每次请求的 `tools` 中发送当前工具。
 
 skill 在工具轮次中添加工具时，该列表发生变化，而未结束的 assistant 消息保留已签名的 thinking，这是[手动思考的要求](../../../../packages/llm/llm-pi-ai/README.zh.md#known-limitations-and-deferred-work)。把 thinking 签名绑定到请求前缀的端点随后拒绝该轮次的每个请求，原因是 `tools` 列表与生成该 thinking 块时的列表不同。
 

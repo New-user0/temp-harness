@@ -22,17 +22,17 @@
  */
 
 import { posix, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-persistence'
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Remote, RemoteError, TypertRemoteService, type TypertLookup } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-working-directory'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type {} from '@orbit/fs'
+import type { FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@orbit/fs'
+import type {} from '@orbit/sandbox-policy'
+import type {} from '@orbit/session'
+import type {} from '@orbit/session-persistence'
+import type {} from '@orbit/session-projection'
+import type { SessionId } from '@orbit/session/types'
+import { Remote, RemoteError, TypertRemoteService, type TypertLookup } from '@orbit/typert-protocol'
+import type {} from '@orbit/working-directory'
 import { WorkspaceChangeFeed } from './changes.ts'
 import { DesktopFiles } from './desktop-files.ts'
 import { workspaceDescent } from './descent.ts'
@@ -53,7 +53,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Host owner of the `workspaceFiles` Remote namespace. */
     workspaceFiles: WorkspaceFiles
@@ -92,7 +92,7 @@ async function workspaceFileScopeOf(
   return { sessionId, workspaceRoot: cached ?? stored.header.cwd ?? ctx.sandboxPolicy.workspaceRoot }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface TypertLookupMap {
     /** Resolve a Session id to its workspace root without loading its event body or activating an Agent. */
     workspaceFileScope: TypertLookup<WorkspaceFileScope, SessionId>
@@ -250,8 +250,8 @@ export class WorkspaceFiles extends TypertRemoteService {
         parameter: 'workspaceFileScope',
         wire: 'workspaceFileScopeId',
         resource: 'session',
-        hostTypeSymbol: '@deepseek-ai/dsh-api-workspace-files#WorkspaceFileScope',
-        wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+        hostTypeSymbol: '@orbit/api-workspace-files#WorkspaceFileScope',
+        wireTypeSymbol: '@orbit/session/types#SessionId',
         resolve: sessionId => workspaceFileScopeOf(scope, sessionId),
       })
     })
@@ -564,7 +564,7 @@ export class WorkspaceFiles extends TypertRemoteService {
 
 /**
  * The backend's non-text refusal, recognized by its code alone: the error class
- * belongs to whichever `dsh-fs` instance the provider loaded, so no class
+ * belongs to whichever `orbit-fs` instance the provider loaded, so no class
  * identity is shared across the package boundary.
  */
 function isNotTextRefusal(error: unknown): boolean {

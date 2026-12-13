@@ -4,20 +4,20 @@
  * removed checkout.
  */
 
-import { Context, Service, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import * as sandboxPolicyGit from '@deepseek-ai/dsh-sandbox-policy-git'
-import type {} from '@deepseek-ai/dsh-settings'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { Context, Service, type Volatile } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type { Agent } from '@orbit/agent'
+import type {} from '@orbit/fs'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
+import type {} from '@orbit/sandbox-policy'
+import * as sandboxPolicyGit from '@orbit/sandbox-policy-git'
+import type {} from '@orbit/settings'
+import { appendPluginRecord } from '@orbit/session-store'
+import type { Session, SessionId } from '@orbit/session'
+import type { ProjectionHandle } from '@orbit/session-projection'
+import type {} from '@orbit/working-directory'
+import { OrbitError } from '@orbit/error'
+import { MAX_TIMER_DELAY_MS } from '@orbit/timeout'
 import { within, WorktreeReclamation } from './archive.ts'
 import { WorktreeError } from './error.ts'
 import { PREPARE_DIRECTORY } from './directory.ts'
@@ -81,7 +81,7 @@ const REMOTE_REFS = 'refs/remotes/'
 /** Runs one confined Git command; output with an exit code outside `allowedExitCodes` throws. */
 type GitRun = (directory: string, args: string[], allowedExitCodes?: number[], env?: NodeJS.ProcessEnv) => ReturnType<typeof runCommand>
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     worktrees: WorktreeService
   }
@@ -105,7 +105,7 @@ export class WorktreeService extends Service {
   static Config = z.object({
     retainOnArchive: z.boolean().default(false).volatile(),
     directory: z.string().default('.agents/worktrees'),
-    namePrefix: z.string().default('dsh-'),
+    namePrefix: z.string().default('orbit-'),
     gitCommand: z.string().default('git'),
     nodeCommand: z.string().default('node'),
     timeoutMs: z.number().default(300_000),
@@ -519,8 +519,8 @@ async function fetchRemoteBranch(run: GitRun, repositoryRoot: string, ref: strin
 
 /**
  * Add retained-artifact context to a failure without changing its routable identity:
- * a `HarnessError` keeps its `name` and `code`, and caller cancellation stays an `AbortError`.
- * A `HarnessError` subclass other than `WorktreeError` is rebuilt as a plain `HarnessError`, so
+ * a `OrbitError` keeps its `name` and `code`, and caller cancellation stays an `AbortError`.
+ * A `OrbitError` subclass other than `WorktreeError` is rebuilt as a plain `OrbitError`, so
  * callers route on `name` and `code` rather than on `instanceof` the original subclass.
  * @param context - operation summary placed before the original message.
  * @param error - failure thrown after allocation began.
@@ -530,8 +530,8 @@ async function fetchRemoteBranch(run: GitRun, repositoryRoot: string, ref: strin
 function retainedFailure(context: string, error: unknown, signal: AbortSignal): Error {
   const message = `${context} ${error instanceof Error ? error.message : String(error)}`
   if (error instanceof WorktreeError) return new WorktreeError(message, error.code, { cause: error })
-  if (error instanceof HarnessError) {
-    const wrapped = new HarnessError(message, error.code, { cause: error })
+  if (error instanceof OrbitError) {
+    const wrapped = new OrbitError(message, error.code, { cause: error })
     wrapped.name = error.name
     return wrapped
   }

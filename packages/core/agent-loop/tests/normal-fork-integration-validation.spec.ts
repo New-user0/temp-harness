@@ -1,17 +1,17 @@
 /** Fork creation stores the supplied seed without reading the parent through persistence. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { createDetachedSession, createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentLoop from '@orbit/agent-loop'
+import { SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import { buildForkSeed } from '@orbit/session'
+import * as persistence from '@orbit/session-persistence-jsonl'
+import { createDetachedSession, createLiveSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
 
 async function fixture(cold: boolean) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-fork-load-cancel-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-fork-load-cancel-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-web",
-  "description": "Abstract web access capability seam (ctx.web) for the DeepSeek Harness — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy",
+  "name": "@orbit/web",
+  "description": "Abstract web access capability seam (ctx.web) for the Orbit — search/fetch provider registry, registration-order-independent selection, request/result vocabulary, and the WebError taxonomy",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/web/web"
   },
   "type": "module",
@@ -50,16 +50,16 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@orbit/package-manifest": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/typert-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
   }
 }

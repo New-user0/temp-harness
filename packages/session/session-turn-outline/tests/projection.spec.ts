@@ -10,21 +10,21 @@
  */
 
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as SessionTurnOutlinePlugin from '@deepseek-ai/dsh-session-turn-outline'
-import { turnOutlineProjectionDefinition } from '@deepseek-ai/dsh-session-turn-outline/src/projection.ts'
-import type { TurnOutlineEntry, TurnOutlineState } from '@deepseek-ai/dsh-session-turn-outline/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import { createAssistantMessage, createUserMessage } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import { type SessionId, SessionSeq } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { Session, SessionEvent } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import * as SessionTurnOutlinePlugin from '@orbit/session-turn-outline'
+import { turnOutlineProjectionDefinition } from '@orbit/session-turn-outline/src/projection.ts'
+import type { TurnOutlineEntry, TurnOutlineState } from '@orbit/session-turn-outline/types'
+import { brandString } from '@orbit/brand'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@orbit/agent-loop-testkit'
+import type { DecodedSessionLog } from '@orbit/agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test-injector': { kind: 'test-injector' } & ContextFormed
   }
@@ -65,7 +65,7 @@ function appendAssistant(session: Session, turn: number, step: number, text: str
     step,
     message: createAssistantMessage({
       content: [{ type: 'text', text }],
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
 }

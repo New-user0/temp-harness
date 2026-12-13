@@ -30,7 +30,7 @@ The GitLab provider served only the hosts of its `hosts` setting. A user whose G
 
 ## Consequences
 
-- A host is served although no DSH setting names it: the provider reads merge requests on every host glab is signed in to, with glab's credentials. The provider's README states this.
+- A host is served although no ORBIT_HARNESS setting names it: the provider reads merge requests on every host glab is signed in to, with glab's credentials. The provider's README states this.
 - The provider starts one more `glab` process when it starts and after each readiness probe, and glab checks every host it knows during it.
 - A test that mounts the provider with its defaults starts the machine's glab. The provider's plugin tests configure a command that does not exist, and the Web end-to-end launch gives glab an empty configuration directory.
 - The GitHub provider still serves only its configured hosts. `gh auth status --json hosts` offers the same kind of report from gh 2.81.0.

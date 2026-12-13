@@ -2,11 +2,11 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 using Forms = System.Windows.Forms;
 using Timer = System.Threading.Timer;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed class MtaDispatcher : IAsyncDisposable
 {
@@ -30,7 +30,7 @@ internal sealed class MtaDispatcher : IAsyncDisposable
             }
             catch (Exception error) { ready.TrySetException(error); }
             finally { if (initialized) Win32.RoUninitialize(); stopped.TrySetResult(null); }
-        }) { IsBackground = true, Name = "dsh-cua-uia" };
+        }) { IsBackground = true, Name = "orbit-cua-uia" };
         thread.SetApartmentState(ApartmentState.MTA);
         thread.Start();
     }
@@ -71,7 +71,7 @@ internal sealed class StaDispatcher : IAsyncDisposable
     private readonly Thread thread;
     private ServiceControl? service;
 
-    internal StaDispatcher(string threadName = "dsh-cua-desktop")
+    internal StaDispatcher(string threadName = "orbit-cua-desktop")
     {
         thread = new Thread(() =>
         {

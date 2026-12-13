@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.RegularExpressions;
-using DeepSeek.Cua.Protocol;
-using DeepSeek.Cua.Windows;
+using Hosted.Cua.Protocol;
+using Hosted.Cua.Windows;
 
 internal static class SharedJobChecks
 {
     internal static void Run(Action<bool, string> check)
     {
-        var name = @"Local\dsh-cua-job-test-" + Guid.NewGuid().ToString("N");
+        var name = @"Local\orbit-cua-job-test-" + Guid.NewGuid().ToString("N");
         var first = SharedJob.OpenOrCreate(name);
         Process? joined = null;
         SharedJob? second = null;
@@ -32,7 +32,7 @@ internal static class SharedJobChecks
         }
 
         // Idle children stand in for Hosts: each keeps its copy of the handle until the kernel closes it at process exit.
-        var shared = @"Local\dsh-cua-job-test-" + Guid.NewGuid().ToString("N");
+        var shared = @"Local\orbit-cua-job-test-" + Guid.NewGuid().ToString("N");
         var connector = SharedJob.OpenOrCreate(shared);
         Process? service = null, firstHost = null, secondHost = null;
         try
@@ -59,7 +59,7 @@ internal static class SharedJobChecks
 
         try
         {
-            using var unowned = SharedJob.OpenOrCreate(@"Local\dsh-cua-job-test-" + Guid.NewGuid().ToString("N"));
+            using var unowned = SharedJob.OpenOrCreate(@"Local\orbit-cua-job-test-" + Guid.NewGuid().ToString("N"));
             unowned.HandTo(0);
             check(false, "A Host that cannot be opened must not receive the Job");
         }
@@ -70,7 +70,7 @@ internal static class SharedJobChecks
 
         // The descriptor, not its creator's elevation, decides who may open the Job: the unelevated service must
         // be able to join a Job that an elevated Host created.
-        var described = @"Local\dsh-cua-job-test-" + Guid.NewGuid().ToString("N");
+        var described = @"Local\orbit-cua-job-test-" + Guid.NewGuid().ToString("N");
         using (SharedJob.OpenOrCreate(described))
         using (var identity = WindowsIdentity.GetCurrent())
         {
@@ -86,7 +86,7 @@ internal static class SharedJobChecks
 
         try
         {
-            using var missing = SharedJob.Open(@"Local\dsh-cua-missing-" + Guid.NewGuid().ToString("N"));
+            using var missing = SharedJob.Open(@"Local\orbit-cua-missing-" + Guid.NewGuid().ToString("N"));
             check(false, "A missing lifetime Job must not open");
         }
         catch (NativeFailure failure)

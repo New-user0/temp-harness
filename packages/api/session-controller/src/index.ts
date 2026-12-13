@@ -1,16 +1,16 @@
 /** Session Remote owner: cold reads, explicit Agent commands, and live control state. */
 
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { errorChain, type MessageSource } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-client-file-upload'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
-import { Remote, RemoteError, TypertRemoteService, principalOf } from '@deepseek-ai/dsh-typert-protocol'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-api-remote-access'
+import type { Agent } from '@orbit/agent'
+import { Context, Service } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import { errorChain, type MessageSource } from '@orbit/llm'
+import type {} from '@orbit/client-file-upload'
+import type { SessionId } from '@orbit/session'
+import type { SessionObservation } from '@orbit/session-query'
+import { Remote, RemoteError, TypertRemoteService, principalOf } from '@orbit/typert-protocol'
+import { canonicalClientTimeZone } from '@orbit/util-time'
+import { assertNever } from '@orbit/util-values'
+import type {} from '@orbit/api-remote-access'
 import {
   ApiSessionAgentController,
   type ApiSessionAgentResult,
@@ -59,7 +59,7 @@ export type * from './types.ts'
 export { ApiSessionNotFound } from './agent.ts'
 export { SessionSkillCatalog } from './skill-catalog.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Host Session business API and Remote namespace owner. */
     sessionController: SessionController

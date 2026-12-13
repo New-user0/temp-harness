@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-pwsh-sandbox",
-  "description": "Sandbox-consuming implementation of the DeepSeek Harness PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
+  "name": "@orbit/pwsh-sandbox",
+  "description": "Sandbox-consuming implementation of the Orbit PowerShell executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/shell/pwsh-sandbox"
   },
   "type": "module",
@@ -32,21 +32,21 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-pwsh-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/shell": "workspace:*",
+    "@orbit/pwsh-local": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-pwsh-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/shell": "workspace:*",
+    "@orbit/pwsh-local": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-data-persisted": "workspace:*"
   }
 }

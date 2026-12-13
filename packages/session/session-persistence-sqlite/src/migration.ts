@@ -1,10 +1,10 @@
 /** Exclusive legacy Session import with same-provider open sequencing. @module */
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { JsonlSessionPersistence } from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import type { SessionId } from '@orbit/session'
+import type { JsonlSessionPersistence } from '@orbit/session-persistence-jsonl'
+import { OrbitError } from '@orbit/llm'
 import { setTimeout } from 'node:timers/promises'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionAccess, SessionHandle, SessionPersistenceOpenOptions } from '@deepseek-ai/dsh-session-persistence'
+import { SessionAlreadyOwnedError } from '@orbit/session-persistence'
+import type { SessionAccess, SessionHandle, SessionPersistenceOpenOptions } from '@orbit/session-persistence'
 import type { SqliteStore } from './sqlite.ts'
 
 /** Historical reads used by the persistence service; no JSONL writes or live handles. */
@@ -26,7 +26,7 @@ export class LegacySessionMigration {
    * @returns SQLite handle; a write handle retains the import lease without a release/reacquire gap.
    */
   open(id: SessionId, access: SessionAccess, options?: SessionPersistenceOpenOptions): Promise<SessionHandle> {
-    if (this.closing) return Promise.reject(new HarnessError('Session migration is closing', 'SESSION_STORAGE_CLOSED'))
+    if (this.closing) return Promise.reject(new OrbitError('Session migration is closing', 'SESSION_STORAGE_CLOSED'))
     const previous = this.pending.get(id) ?? Promise.resolve()
     const next = previous.catch((_error: unknown) => { /* A failed caller does not cancel the next open. */ })
       .then(() => this.migrate(id, access, options?.signal))
@@ -46,7 +46,7 @@ export class LegacySessionMigration {
       if (await this.selected(id)) return this.sqlite.open(id, access, signal)
       // The reader owns precise absent/malformed-header diagnostics.
       await this.jsonl.prepare(id, signal)
-      throw new HarnessError('Legacy Session has no readable metadata', 'SESSION_STORAGE_CORRUPT')
+      throw new OrbitError('Legacy Session has no readable metadata', 'SESSION_STORAGE_CORRUPT')
     }
     let lease: Awaited<ReturnType<SqliteStore['acquireSessionLease']>> | undefined
     const waitingSignal = signal === undefined ? this.stopped.signal : AbortSignal.any([signal, this.stopped.signal])
@@ -89,7 +89,7 @@ export class LegacySessionMigration {
   /** Stop admission and settle accepted imports before SQLite closes. @returns settled cleanup. */
   async close(): Promise<void> {
     this.closing = true
-    this.stopped.abort(new HarnessError('Session migration is closing', 'SESSION_STORAGE_CLOSED'))
+    this.stopped.abort(new OrbitError('Session migration is closing', 'SESSION_STORAGE_CLOSED'))
     await Promise.allSettled([...this.pending.values()])
   }
 }

@@ -31,7 +31,7 @@ class PublicationCases:
         self.companion.with_suffix(".LICENSE").write_text("frame-forwarding notice")
         self.plist = self.root / "Info.plist"
         self.plist.write_text("application identity")
-        self.icon = self.root / "DSHComputerUse.icns"
+        self.icon = self.root / "ORBIT_HARNESSComputerUse.icns"
         self.icon.write_bytes(b"computer use icon")
         for filename in ["LICENSE.computer-use-icon", "LICENSE.cua-driver"]:
             (self.root / filename).write_text("fixture license notice")
@@ -45,7 +45,7 @@ class PublicationCases:
 
     def test_unchanged_bundles_reuse_the_inode_and_changed_bundles_leave_old_clients_intact(self):
         first = self.publish()
-        self.assertEqual((first.parents[1] / "Resources/DSHComputerUse.icns").read_bytes(), self.icon.read_bytes())
+        self.assertEqual((first.parents[1] / "Resources/ORBIT_HARNESSComputerUse.icns").read_bytes(), self.icon.read_bytes())
         inode = first.stat().st_ino
         self.assertEqual(self.publish(), first)
         self.assertEqual(first.stat().st_ino, inode)
@@ -62,9 +62,9 @@ class PublicationCases:
         self.companion.write_bytes(b"updated capture")
         second = self.publish()
         self.assertNotEqual(first, second)
-        self.assertEqual((second.parents[1] / "Helpers/dsh-app-cast-helper").read_bytes(), self.companion.read_bytes())
+        self.assertEqual((second.parents[1] / "Helpers/orbit-app-cast-helper").read_bytes(), self.companion.read_bytes())
         signed = [Path(call.args[0][-1]).name for call in self.commands.call_args_list if call.args[0][1] == "--force"]
-        self.assertEqual(signed[-2:], ["dsh-app-cast-helper", second.parents[2].name])
+        self.assertEqual(signed[-2:], ["orbit-app-cast-helper", second.parents[2].name])
 
     def test_signing_failure_keeps_the_previous_selected_application(self):
         first = self.publish()
@@ -109,7 +109,7 @@ class ReleasePublicationTests(PublicationCases, unittest.TestCase):
 
     def test_release_publication_keeps_info_plist_bytes_and_records_no_sources(self):
         first = self.publish()
-        self.assertEqual(first.parents[2].name, "DSH Computer Use.app")
+        self.assertEqual(first.parents[2].name, "ORBIT_HARNESS Computer Use.app")
         self.assertEqual((first.parents[1] / "Info.plist").read_text(), "application identity")
         self.assertEqual(sorted(path.name for path in self.output.iterdir()), sorted([first.parents[3].name, "current.json"]))
 
@@ -118,7 +118,7 @@ class DevelopmentPublicationTests(PublicationCases, unittest.TestCase):
     def setUp(self):
         super().setUp()
         self.plist.write_bytes(plistlib.dumps({"CFBundleIdentifier": "com.example.helper", "CFBundleName": "Helper",
-                                               "CFBundleDisplayName": "Helper", "CFBundleExecutable": "dsh-cua-native"}))
+                                               "CFBundleDisplayName": "Helper", "CFBundleExecutable": "orbit-cua-native"}))
         # Certificate signatures embed a signing time, so each signing pass produces different bytes.
         def sign(command, check):
             if command[1] == "--force" and Path(command[-1]).suffix == ".app":
@@ -145,20 +145,20 @@ class DevelopmentPublicationTests(PublicationCases, unittest.TestCase):
 
     def test_development_bundle_has_its_own_identifier_and_display_name(self):
         executable = self.publish()
-        self.assertEqual(executable.parents[2].name, "DSH Computer Use Dev.app")
+        self.assertEqual(executable.parents[2].name, "ORBIT_HARNESS Computer Use Dev.app")
         info = plistlib.loads((executable.parents[1] / "Info.plist").read_bytes())
         self.assertEqual(info["CFBundleIdentifier"], "com.example.helper.dev")
-        self.assertEqual((info["CFBundleName"], info["CFBundleDisplayName"]), ("DSH Computer Use Dev", "DSH Computer Use Dev"))
-        self.assertEqual(info["CFBundleExecutable"], "dsh-cua-native")
+        self.assertEqual((info["CFBundleName"], info["CFBundleDisplayName"]), ("ORBIT_HARNESS Computer Use Dev", "ORBIT_HARNESS Computer Use Dev"))
+        self.assertEqual(info["CFBundleExecutable"], "orbit-cua-native")
 
     def test_old_bundle_filename_is_republished_without_deleting_the_running_generation(self):
         first = self.publish()
-        legacy = first.parents[2].with_name("DSH Computer Use.app")
+        legacy = first.parents[2].with_name("ORBIT_HARNESS Computer Use.app")
         first.parents[2].rename(legacy)
         second = self.publish()
-        self.assertEqual(second.parents[2].name, "DSH Computer Use Dev.app")
+        self.assertEqual(second.parents[2].name, "ORBIT_HARNESS Computer Use Dev.app")
         self.assertTrue(second.is_file())
-        self.assertTrue((legacy / "Contents/MacOS/dsh-cua-native").is_file())
+        self.assertTrue((legacy / "Contents/MacOS/orbit-cua-native").is_file())
         self.assertEqual(len(self.signings()), 2)
 
     def test_development_signing_uses_the_local_keychain_without_a_timestamp_server(self):
@@ -219,7 +219,7 @@ class SigningOptionsTests(unittest.TestCase):
             self.assertEqual(publish.call_args.args[5:], ("dev", keychain))
 
     def test_invalid_or_retired_signing_options_fail_before_building(self):
-        for flags in (["--signing", "local-identity"], ["--dsh-home", "/home/example"],
+        for flags in (["--signing", "local-identity"], ["--orbit-home", "/home/example"],
                       ["--keychain", "/keychains/user"], ["--identity", "Example", "--keychain", "relative"], ["--identity", " "]):
             with self.subTest(flags=flags), patch.object(sys, "argv", ["build_app.py", *flags]), \
                  patch.object(builder.subprocess, "run") as run, contextlib.redirect_stderr(io.StringIO()):

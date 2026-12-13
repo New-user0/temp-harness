@@ -16,7 +16,7 @@
       name: './mock-llm.ts'
 
     - id: time-context
-      name: '@deepseek-ai/dsh-time-context'
+      name: '@orbit/time-context'
 
     - id: fixture-root-agent
       name: '../../../../test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'
@@ -28,5 +28,5 @@
 - id: sandbox-policy
   inject: []
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
     workspaceRoot: !!js process.cwd()

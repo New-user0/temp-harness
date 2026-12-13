@@ -1,10 +1,10 @@
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /** Code of every {@link Win32Error}; the failing API and its numeric code stay in `api`, `win32Code`, and `message`. */
 export const WIN32_ERROR = 'WIN32_ERROR'
 
 /** Win32 call failure with the exact API name and error code. */
-export class Win32Error extends HarnessError {
+export class Win32Error extends OrbitError {
   /** Win32 function whose checked result failed. */
   readonly api: string
   /** Exact GetLastError value or direct Win32 API error code. */

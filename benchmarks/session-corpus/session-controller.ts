@@ -1,8 +1,8 @@
 /** Session-controller initialization for synthetic corpus workers without attachment I/O. */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
-import SessionController, { type Config } from '@deepseek-ai/dsh-api-session-controller'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
+import { Service, type Context } from '@orbit/cordis'
+import SessionController, { type Config } from '@orbit/api-session-controller'
+import LlmRuntime from '@orbit/llm'
 
 class BenchmarkSessionController extends SessionController {
   initialize(): Promise<void> {

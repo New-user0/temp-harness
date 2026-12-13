@@ -2,24 +2,24 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as CommandGoal from '@deepseek-ai/dsh-command-goal'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import GoalService from '@deepseek-ai/dsh-goal'
-import * as GoalDriver from '@deepseek-ai/dsh-goal-round-driver'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as GoalTools from '@deepseek-ai/dsh-tool-goal'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import * as CommandGoal from '@orbit/command-goal'
+import CommandRuntime from '@orbit/commands'
+import GoalService from '@orbit/goal'
+import * as GoalDriver from '@orbit/goal-round-driver'
+import type { SessionId } from '@orbit/session'
+import * as GoalTools from '@orbit/tool-goal'
 import { expect, it } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
 import { modelInput } from './command-model-input.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 async function scenario(path: 'sdk' | 'native', cwd: string) {
   const ctx = new Context()
-  let server: HarnessSdkJsonRpcServer | undefined
+  let server: OrbitSdkJsonRpcServer | undefined
   try {
     await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
     await ctx.plugin(AgentLoop, {})
@@ -30,7 +30,7 @@ async function scenario(path: 'sdk' | 'native', cwd: string) {
     await ctx.plugin(GoalTools, {})
     const model = new MockAdapter([textResponse('READY'), textResponse('FIRST'), textResponse('SECOND')])
     ctx.effect(() => ctx.llm.registerAdapter(['goal-parity'], model))
-    server = new HarnessSdkJsonRpcServer(ctx, {
+    server = new OrbitSdkJsonRpcServer(ctx, {
       notify: () => {}, request: async () => { throw new Error('Goal commands must not request client input') },
     })
     await server.initialize({ cwd, provider: 'goal-parity', model: 'model', maxTokens: 123 })

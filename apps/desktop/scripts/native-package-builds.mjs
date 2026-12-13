@@ -1,7 +1,7 @@
 /**
  * Shared by Desktop's native builds and the packaging checks of their binaries: the environment a build for a target
  * runs in, which on Windows is the MSVC developer environment `vcvarsall.bat` sets up for the target, with
- * `DSH_NODE_API_HEADERS` naming the root of Desktop's `node-api-headers` package (`include/` headers, `def/` Windows
+ * `ORBIT_HARNESS_NODE_API_HEADERS` naming the root of Desktop's `node-api-headers` package (`include/` headers, `def/` Windows
  * symbol lists); and the check that a binary's object header matches the packaged operating system and CPU.
  */
 import { spawnSync } from 'node:child_process'
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
 /** Separates `vcvarsall.bat` output from the environment it leaves. */
-const ENVIRONMENT_MARKER = '--- dsh native build environment ---'
+const ENVIRONMENT_MARKER = '--- orbit native build environment ---'
 
 /**
  * Whether a native binary's object header matches the packaged operating system and CPU.
@@ -68,14 +68,14 @@ export function parseDeveloperEnvironment(output) {
 /**
  * The environment native builds for a target run in: the packaging environment, or on Windows the MSVC developer
  * environment that `vcvarsall.bat` of the newest Visual Studio installation with the target's C++ tools sets up, with
- * `DSH_NODE_API_HEADERS` added.
+ * `ORBIT_HARNESS_NODE_API_HEADERS` added.
  * @param {string} arch - Target architecture.
  * @param {NodeJS.ProcessEnv} environment - Packaging environment.
  * @returns {NodeJS.ProcessEnv} The build environment; throws when Windows lacks the target's C++ tools.
  */
 export function nativeBuildEnvironment(arch, environment = process.env) {
   const headers = dirname(createRequire(import.meta.url).resolve('node-api-headers/package.json'))
-  return { ...toolchainEnvironment(arch, environment), DSH_NODE_API_HEADERS: headers }
+  return { ...toolchainEnvironment(arch, environment), ORBIT_HARNESS_NODE_API_HEADERS: headers }
 }
 
 /**

@@ -1,11 +1,11 @@
 /** Token plugin owns its HTTP exchange and returns existing Connection Peers. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { afterEach, expect, it, vi } from 'vitest'
-import { ConnectionAuthentication, type AuthenticationProvider, type HostConnectionHandle, type PeerScope } from '@deepseek-ai/dsh-client-connection'
+import { ConnectionAuthentication, type AuthenticationProvider, type HostConnectionHandle, type PeerScope } from '@orbit/client-connection'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { once } from 'node:events'
 import { PassThrough } from 'node:stream'
-import type { WebEntryUrl, WebRoute, WebServer } from '@deepseek-ai/dsh-host-webserver'
+import type { WebEntryUrl, WebRoute, WebServer } from '@orbit/host-webserver'
 import * as Token from '../src/index.ts'
 import { RecordCredentials } from './browser-credentials.ts'
 import { BrowserAuth } from '../src/browser-auth.ts'
@@ -72,31 +72,31 @@ function response() {
   return { res, state }
 }
 function request(url: string, method = 'GET'): IncomingMessage {
-  return { url, method, headers: { host: 'localhost:3080' }, socket: { destroyed: false } } as IncomingMessage
+  return { url, method, headers: { host: 'localhost:3180' }, socket: { destroyed: false } } as IncomingMessage
 }
 
 it('keeps login URL construction internal and registers only the standard plugin exports', async () => {
   expect(Object.keys(Token).sort()).toEqual(['Config', 'apply', 'inject', 'name'])
   const { providers, createPeer, auth } = await mounted()
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/mount/?other=1'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/mount/?other=1'))
   expect(url.pathname).toBe('/mount/')
   expect(url.searchParams.get('token')).toMatch(/^[A-Za-z0-9_-]{43}$/)
   expect(url.searchParams.get('other')).toBe('1')
   expect(providers).toHaveLength(1)
-  expect(providers[0]!.authenticate({ headers: { host: 'localhost:3080' } })).toBeUndefined()
+  expect(providers[0]!.authenticate({ headers: { host: 'localhost:3180' } })).toBeUndefined()
   expect(createPeer).not.toHaveBeenCalled()
 })
 
 it('exchanges a root token, passes other routes on, and reuses the Peer for the same authenticated browser', async () => {
   const { ctx, providers, createPeer, auth } = await mounted()
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/'))
   const reply = response(); const next = vi.fn(async () => {})
   await ctx.waterfall('webserver/request', request(url.pathname + url.search), reply.res, next)
   expect(reply.state.status).toBe(303)
   expect(next).not.toHaveBeenCalled()
   const cookie = reply.state.headers?.['set-cookie']?.split(';', 1)[0]
   expect(cookie).toBeDefined()
-  const facts = { headers: { host: 'localhost:3080', cookie } }
+  const facts = { headers: { host: 'localhost:3180', cookie } }
   expect(providers[0]!.authenticate({ ...facts, signal: AbortSignal.abort() })).toBeUndefined()
   expect(createPeer).not.toHaveBeenCalled()
   const peer = providers[0]!.authenticate(facts)
@@ -125,7 +125,7 @@ it('delegates synthetic Worker requests without a native socket', async () => {
   await ctx.waterfall('webserver/request', synthetic, response().res, next)
   expect(next).toHaveBeenCalledOnce()
 
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/connect'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/connect'))
   const connect = request(url.pathname + url.search)
   Reflect.deleteProperty(connect, 'socket')
   const reply = response()
@@ -135,13 +135,13 @@ it('delegates synthetic Worker requests without a native socket', async () => {
 
 it('creates socket-owned API Peers usable by authenticated routes', async () => {
   const { providers, routes, createPeer, auth } = await mounted()
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/connect'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/connect'))
   const reply = response()
   await routes[0]!.handler(request(url.pathname + url.search), reply.res)
   expect(reply.state.status).toBe(302)
   expect(createPeer).toHaveBeenLastCalledWith({ principal: { kind: 'owner' }, interactions: 'none' })
   const cookie = reply.state.headers?.['set-cookie']?.split(';', 1)[0]
-  const facts = { headers: { host: 'localhost:3080', cookie } }
+  const facts = { headers: { host: 'localhost:3180', cookie } }
   expect(routes[0]!.auth).toBe('anonymous')
   expect(providers[0]!.authenticate(facts)).toBe(createPeer.mock.results[0]!.value)
   const before = createPeer.mock.calls.length
@@ -153,11 +153,11 @@ it('creates socket-owned API Peers usable by authenticated routes', async () => 
 
 it('does not claim an API Peer when an upgrade has no request target', async () => {
   const { ctx, providers, routes, auth } = await mounted()
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/connect'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/connect'))
   const reply = response()
   await routes[0]!.handler(request(url.pathname + url.search), reply.res)
   const cookie = reply.state.headers?.['set-cookie']?.split(';', 1)[0]
-  const facts = { headers: { host: 'localhost:3080', cookie } }
+  const facts = { headers: { host: 'localhost:3180', cookie } }
   const peer = providers[0]!.authenticate(facts)
   if (peer === undefined) throw new Error('fixture API Cookie was refused')
   const incoming = request('/')
@@ -186,7 +186,7 @@ it('delegates a queued root request after its token middleware has unloaded', as
       await next()
     })
   })
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/'))
   const reply = response()
   const next = vi.fn(async () => {})
   const pending = ctx.waterfall('webserver/request', request(url.pathname + url.search), reply.res, next)
@@ -200,7 +200,7 @@ it('delegates a queued root request after its token middleware has unloaded', as
 
 it('refuses invalid API interaction declarations without creating a Peer', async () => {
   const { routes, createPeer, auth } = await mounted()
-  const url = new URL(auth.authenticatedUrl('http://localhost:3080/connect?interactions=invalid'))
+  const url = new URL(auth.authenticatedUrl('http://localhost:3180/connect?interactions=invalid'))
   const reply = response()
   await routes[0]!.handler(request(url.pathname + url.search), reply.res)
   expect(reply.state.status).toBe(400)
@@ -223,7 +223,7 @@ it('contributes its complete login URL only while the provider is mounted', asyn
   const { ctx, fiber, auth } = await mounted()
   const entries: WebEntryUrl[] = []
   ctx.emit('webserver/entry-url', 'https://public.test/ui/', entries)
-  expect(entries).toEqual([{ label: 'dsh web', url: auth.authenticatedUrl('https://public.test/ui/'), open: true }])
+  expect(entries).toEqual([{ label: 'orbit-harness web', url: auth.authenticatedUrl('https://public.test/ui/'), open: true }])
   await fiber.dispose()
   const after: WebEntryUrl[] = []
   ctx.emit('webserver/entry-url', 'https://public.test/ui/', after)

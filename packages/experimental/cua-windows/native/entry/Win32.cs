@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.WindowsAPICodePack.Shell.PropertySystem;
 using Forms = System.Windows.Forms;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class Win32
 {

@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session-store",
-  "description": "Event-sourced session store for the DeepSeek Harness: the plugin that provides ctx.sessions",
+  "name": "@orbit/session-store",
+  "description": "Event-sourced session store for the Orbit: the plugin that provides ctx.sessions",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/core/session-store"
   },
   "type": "module",
@@ -32,24 +32,24 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/error": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/typert-registry": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@orbit/llm": "workspace:*",
+    "@orbit/util-values": "workspace:*"
   }
 }

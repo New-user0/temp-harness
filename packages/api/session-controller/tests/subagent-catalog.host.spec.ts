@@ -1,13 +1,13 @@
-import { prepareStoredSession, createLiveSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { buildSessionHeader, SESSION_FORMAT_VERSION, SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
+import { prepareStoredSession, createLiveSession, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { Agent } from '@orbit/agent'
+import { buildSessionHeader, SESSION_FORMAT_VERSION, SessionSeq, type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
+import SubagentRuntime from '@orbit/subagent'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createSessionTestController,
@@ -15,7 +15,7 @@ import {
   mountTestPersistence,
   storeSession,
 } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const defaults = {
   defaultModelSelection: () => ({ provider: 'fixture', model: 'fixture-model' }),

@@ -1,16 +1,16 @@
 /** Covers fail-closed per-call classification and model-schema isolation. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { ToolExecutionPipeline } from '@orbit/tools/pipeline'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolDefinition, type ToolExecutionInput, type ToolExecutionMode } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { type ToolDefinition, type ToolExecutionInput, type ToolExecutionMode } from '@orbit/tools'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
 
 const testToolSignal = new AbortController().signal
 

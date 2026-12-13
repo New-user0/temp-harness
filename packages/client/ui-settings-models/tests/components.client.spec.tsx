@@ -3,13 +3,13 @@ import { es, fr, de, ru, pt } from '../src/client/locales.ts'
 /** Section, setup-card, and hand-written editor behavior over a scripted wire face. */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Schema from '@deepseek-ai/schemastery'
-import { Context } from '@deepseek-ai/cordis'
-import { bindSnapshotSelector, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
+import Schema from '@orbit/schemastery'
+import { Context } from '@orbit/cordis'
+import { bindSnapshotSelector, RemoteError } from '@orbit/client-test-runtime'
 import type {
   CredentialInfo, RemoteResult, SettingsNamespaceView,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@orbit/api-remotes/client'
+import type { JsonValue } from '@orbit/util-values'
 import {
   ModelsSection, needsSetup, providerCopy, providerTargetLabel, removeProviderProfile,
 } from '../src/client/ModelsSection.tsx'
@@ -18,10 +18,10 @@ import { ApiKeyInput } from '../src/client/ApiKeyInput.tsx'
 import { ProviderEditor, pathOps } from '../src/client/ProviderEditor.tsx'
 import type { ProviderEditorProps } from '../src/client/ProviderEditor.tsx'
 import {
-  DeepSeekModelsEditor, formatCapacity, modelDrafts, modelRowFailures, parseCapacity, validateDeepSeekModels,
-} from '../src/client/DeepSeekModelsEditor.tsx'
+  HostedModelsEditor, formatCapacity, modelDrafts, modelRowFailures, parseCapacity, validateHostedModels,
+} from '../src/client/HostedModelsEditor.tsx'
 import { apiKeyFailure } from '../src/client/apiKey.ts'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
+import { SettingsDescribeMirror } from '@orbit/client-ui-settings/src/client/settings-mirror.ts'
 import { deriveKeyRef, ModelsSettingsStore } from '../src/client/store.ts'
 import { createModelsOperations } from '../src/client/operations.ts'
 import type { ModelsOperations } from '../src/client/operations.ts'
@@ -34,8 +34,8 @@ afterEach(cleanup)
 const t: ModelsSectionInjected['t'] = key => en[key]
 const OPENAI_TARGET = { provider: 'openai', displayName: 'openai' }
 const openaiCopy = (template: string): string => providerCopy(template, OPENAI_TARGET)
-const DEEPSEEK_TARGET = { provider: 'deepseek-official', displayName: 'DeepSeek' }
-const deepSeekCopy = (template: string): string => providerCopy(template, DEEPSEEK_TARGET)
+const HOSTED_TARGET = { provider: 'hosted-official', displayName: 'Hosted' }
+const hostedCopy = (template: string): string => providerCopy(template, HOSTED_TARGET)
 
 /** One model row's fold button (1-based, as the labels read). */
 function rowToggle(position: number): HTMLElement {
@@ -92,7 +92,7 @@ const PiAiProfile = Schema.object({
 
 const PiAiConfig = Schema.object({ providers: Schema.dict(PiAiProfile) })
 
-const DeepSeekConfig = Schema.object({
+const HostedConfig = Schema.object({
   apiKeyEnv: Schema.string().role('credential-ref'),
   baseURL: Schema.string().pattern(/^https:\/\//),
   reasoningEffort: Schema.union(['off', 'low', 'high', 'max']),
@@ -106,43 +106,43 @@ const DeepSeekConfig = Schema.object({
   // composition entry, which is what the restore-defaults path has to read.
   })).default([
     {
-      id: 'deepseek-v4-flash',
-      name: 'DeepSeek-V4-Flash',
+      id: 'hosted-v4-flash',
+      name: 'Hosted-V4-Flash',
       description: '',
       contextWindow: 1_000_000,
     },
     {
-      id: 'deepseek-v4-pro',
-      name: 'DeepSeek-V4-Pro',
+      id: 'hosted-v4-pro',
+      name: 'Hosted-V4-Pro',
       description: '',
       contextWindow: 1_000_000,
     },
   ]),
 })
 
-const DEFAULT_DEEPSEEK_MODELS = [
+const DEFAULT_HOSTED_MODELS = [
   {
-    id: 'deepseek-v4-flash',
-    name: 'DeepSeek-V4-Flash',
+    id: 'hosted-v4-flash',
+    name: 'Hosted-V4-Flash',
     description: 'Preserved hidden detail',
     contextWindow: 1_000_000,
   },
-  { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro', contextWindow: 1_000_000 },
+  { id: 'hosted-v4-pro', name: 'Hosted-V4-Pro', contextWindow: 1_000_000 },
 ]
 
 function wireNamespaces(): SettingsNamespaceView[] {
   return [
     {
-      ns: 'llm-deepseek',
-      schema: JSON.parse(JSON.stringify(DeepSeekConfig.toJSON())) as JsonValue,
+      ns: 'llm-hosted',
+      schema: JSON.parse(JSON.stringify(HostedConfig.toJSON())) as JsonValue,
       value: {
-        apiKeyEnv: 'DEEPSEEK_API_KEY',
+        apiKeyEnv: 'HOSTED_API_KEY',
         baseURL: 'https://base',
         defaultContextWindow: 1_000_000,
         maxTokens: 256_000,
-        models: DEFAULT_DEEPSEEK_MODELS,
+        models: DEFAULT_HOSTED_MODELS,
       },
-      base: { defaultContextWindow: 1_000_000, maxTokens: 256_000, models: DEFAULT_DEEPSEEK_MODELS },
+      base: { defaultContextWindow: 1_000_000, maxTokens: 256_000, models: DEFAULT_HOSTED_MODELS },
       user: { baseURL: 'https://base' },
       autoGenerate: true, applies: 'live',
       secrets: [],
@@ -176,15 +176,15 @@ function wireNamespaces(): SettingsNamespaceView[] {
       revision: 4,
     },
     {
-      ns: 'llm-deepseek-account',
-      schema: JSON.parse(JSON.stringify(DeepSeekConfig.toJSON())) as JsonValue,
+      ns: 'llm-hosted-account',
+      schema: JSON.parse(JSON.stringify(HostedConfig.toJSON())) as JsonValue,
       value: {
         baseURL: 'https://base',
         defaultContextWindow: 1_000_000,
         maxTokens: 256_000,
-        models: DEFAULT_DEEPSEEK_MODELS,
+        models: DEFAULT_HOSTED_MODELS,
       },
-      base: { defaultContextWindow: 1_000_000, maxTokens: 256_000, models: DEFAULT_DEEPSEEK_MODELS },
+      base: { defaultContextWindow: 1_000_000, maxTokens: 256_000, models: DEFAULT_HOSTED_MODELS },
       user: {},
       autoGenerate: true, applies: 'live',
       secrets: [],
@@ -202,7 +202,7 @@ type RefusalCode = 'credential/rejected' | 'gateway/internal' | 'settings/confli
 
 /** One refusal per code, each carrying the details its own code declares. */
 const REFUSALS: { [Code in RefusalCode]: (message: string) => RemoteError<Code> } = {
-  'credential/rejected': message => new RemoteError('credential/rejected', message, { ref: 'DEEPSEEK_API_KEY' }),
+  'credential/rejected': message => new RemoteError('credential/rejected', message, { ref: 'HOSTED_API_KEY' }),
   'gateway/internal': message => new RemoteError('gateway/internal', message, {}),
   'settings/conflict': message =>
     new RemoteError('settings/conflict', message, { ns: 'llm-pi-ai', expected: 4, actual: 5 }),
@@ -226,11 +226,11 @@ function scriptedFace(overrides: {
   const face = {
     llm: {
       listProviders: vi.fn((): ReturnType<PageContext['remote']['llm']['listProviders']> => Promise.resolve(remoteOk([
-        { id: 'deepseek-official', name: 'DeepSeek' },
+        { id: 'hosted-official', name: 'Hosted' },
         { id: 'openai', name: 'openai' },
       ]))),
       listConfigurableProviders: vi.fn(() => Promise.resolve(remoteOk([
-        { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [], active: true },
+        { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [], active: true },
         {
           provider: 'openai', displayName: 'openai', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai'], active: true,
           defaultBaseURL: 'https://api.openai.com/v1', baseURLEnv: ['FIXTURE_ENDPOINT'], nativeAuth: { env: ['OPENAI_API_KEY'], oauth: false },
@@ -380,7 +380,7 @@ async function mountSection(overrides: Parameters<typeof scriptedFace>[0] = {}) 
 
 /**
  * Mount for a user who cannot reach any provider yet: no credential is stored
- * anywhere, so the whole-section DeepSeek route owns the first-run setup card.
+ * anywhere, so the whole-section Hosted route owns the first-run setup card.
  */
 async function mountFirstRun(overrides: Parameters<typeof scriptedFace>[0] = {}) {
   const scripted = scriptedFace(overrides)
@@ -392,13 +392,13 @@ async function mountFirstRun(overrides: Parameters<typeof scriptedFace>[0] = {})
 }
 
 /**
- * Mount and open the DeepSeek editor. The shared fixture already has a usable
- * openai route, so DeepSeek is an ordinary row whose card opens through Edit
+ * Mount and open the Hosted editor. The shared fixture already has a usable
+ * openai route, so Hosted is an ordinary row whose card opens through Edit
  * rather than by itself.
  */
-async function mountDeepSeekCard(overrides: Parameters<typeof scriptedFace>[0] = {}) {
+async function mountHostedCard(overrides: Parameters<typeof scriptedFace>[0] = {}) {
   const mounted = await mountSection(overrides)
-  fireEvent.click(screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }))
+  fireEvent.click(screen.getByRole('button', { name: hostedCopy(en.editProvider) }))
   return mounted
 }
 
@@ -524,10 +524,10 @@ describe('ModelsSection', () => {
   it('waits for the current snapshot when a setup surface remounts during refresh', async () => {
     const { view, controller, face, mirror, mutate } = await mountFirstRun()
     view.unmount()
-    const before = controller.store.getSnapshot().namespaces.get('llm-deepseek')!
+    const before = controller.store.getSnapshot().namespaces.get('llm-hosted')!
     mirror.acceptView({
       ...before,
-      value: { apiKeyEnv: 'DEEPSEEK_API_KEY', baseURL: 'https://current.example', models: DEFAULT_DEEPSEEK_MODELS },
+      value: { apiKeyEnv: 'HOSTED_API_KEY', baseURL: 'https://current.example', models: DEFAULT_HOSTED_MODELS },
       user: { baseURL: 'https://current.example' },
       revision: 1,
     })
@@ -537,7 +537,7 @@ describe('ModelsSection', () => {
     let refreshing: Promise<void> | undefined
     try {
       await act(async () => { refreshing = controller.load(); await started.promise })
-      expect(controller.store.getSnapshot().namespaces.get('llm-deepseek')?.revision).toBe(0)
+      expect(controller.store.getSnapshot().namespaces.get('llm-hosted')?.revision).toBe(0)
       render(<ModelsSection
         controller={controller}
         useSnapshot={bindSnapshotSelector(controller.store)}
@@ -559,7 +559,7 @@ describe('ModelsSection', () => {
     fireEvent.change(url, { target: { value: 'https://next.example' } })
     fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledWith(
-      'llm-deepseek', [{ op: 'set', path: ['baseURL'], value: 'https://next.example' }], 1,
+      'llm-hosted', [{ op: 'set', path: ['baseURL'], value: 'https://next.example' }], 1,
     ) })
     await screen.findByRole('status')
   })
@@ -572,10 +572,10 @@ describe('ModelsSection', () => {
     await act(async () => { await controller.load() })
     expect(screen.queryByLabelText(en.keyInput)).toBeNull()
     expect(screen.getByText(`${en.loadFailed}: directory unavailable`)).toBeTruthy()
-    const before = controller.store.getSnapshot().namespaces.get('llm-deepseek')!
+    const before = controller.store.getSnapshot().namespaces.get('llm-hosted')!
     mirror.acceptView({
       ...before,
-      value: { apiKeyEnv: 'DEEPSEEK_API_KEY', baseURL: 'https://recovered.example', models: DEFAULT_DEEPSEEK_MODELS },
+      value: { apiKeyEnv: 'HOSTED_API_KEY', baseURL: 'https://recovered.example', models: DEFAULT_HOSTED_MODELS },
       user: { baseURL: 'https://recovered.example' },
       revision: 2,
     })
@@ -592,7 +592,7 @@ describe('ModelsSection', () => {
       await act(async () => { await started.promise })
       expect(load).toHaveBeenCalledOnce()
       expect(controller.store.getSnapshot()).toMatchObject({ status: 'loading' })
-      expect(controller.store.getSnapshot().namespaces.get('llm-deepseek')?.revision).toBe(0)
+      expect(controller.store.getSnapshot().namespaces.get('llm-hosted')?.revision).toBe(0)
       expect(screen.getByRole('heading', { name: en.title })).toBeTruthy()
       expect(screen.queryByLabelText(en.keyInput)).toBeNull()
     } finally {
@@ -608,7 +608,7 @@ describe('ModelsSection', () => {
     fireEvent.change(url, { target: { value: 'https://after-retry.example' } })
     fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledWith(
-      'llm-deepseek', [{ op: 'set', path: ['baseURL'], value: 'https://after-retry.example' }], 2,
+      'llm-hosted', [{ op: 'set', path: ['baseURL'], value: 'https://after-retry.example' }], 2,
     ) })
     await screen.findByRole('status')
   })
@@ -633,7 +633,7 @@ describe('ModelsSection', () => {
 
   it('checks current readiness before opening an editor and preserves an open draft during refresh', async () => {
     const { controller } = await mountSection()
-    const edit = screen.getByRole('button', { name: deepSeekCopy(en.editProvider) })
+    const edit = screen.getByRole('button', { name: hostedCopy(en.editProvider) })
     const ready = controller.store.getSnapshot()
     const snapshot = vi.spyOn(controller.store, 'getSnapshot').mockReturnValue({ ...ready, status: 'loading' })
     try {
@@ -648,12 +648,12 @@ describe('ModelsSection', () => {
     act(() => { controller.store.update((state) => { state.status = 'loading' }) })
     expect((key as HTMLInputElement).value).toBe('sk-unsaved-draft')
     // The open row offers no Edit, and no other row opens over the draft until the refresh lands.
-    expect(screen.queryByRole('button', { name: deepSeekCopy(en.editProvider) })).toBeNull()
+    expect(screen.queryByRole('button', { name: hostedCopy(en.editProvider) })).toBeNull()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: openaiCopy(en.editProvider) }).disabled).toBe(true)
     // The card's own Cancel still dismisses it during the refresh.
     fireEvent.click(screen.getByText(en.cancel))
     expect(screen.queryByLabelText(en.keyInput)).toBeNull()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: deepSeekCopy(en.editProvider) }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: hostedCopy(en.editProvider) }).disabled).toBe(true)
   })
 
   it('checks current readiness before adding or starting removal from rendered rows', async () => {
@@ -709,7 +709,7 @@ describe('ModelsSection', () => {
   })
 
   it('waits for saved credential confirmation before removing its managed key', async () => {
-    const configured = new Set(['DEEPSEEK_API_KEY'])
+    const configured = new Set(['HOSTED_API_KEY'])
     const set = vi.fn((ref: string) => { configured.add(ref); return Promise.resolve(remoteOk(undefined)) })
     const scripted = scriptedFace({ set })
     const read = Promise.withResolvers<RemoteResult<Record<string, CredentialInfo>>>()
@@ -737,7 +737,7 @@ describe('ModelsSection', () => {
       fireEvent.click(remove)
       expect(screen.queryByRole('dialog', { name: openaiCopy(en.deleteTitle) })).toBeNull()
       holdJoin = false
-      await act(async () => { read.resolve(answer(['DEEPSEEK_API_KEY', 'OPENAI_API_KEY'])) })
+      await act(async () => { read.resolve(answer(['HOSTED_API_KEY', 'OPENAI_API_KEY'])) })
       await screen.findByText(openaiCopy(en.savedProvider))
       fireEvent.click(remove)
       const dialog = screen.getByRole('dialog', { name: openaiCopy(en.deleteTitle) })
@@ -748,7 +748,7 @@ describe('ModelsSection', () => {
       await waitFor(() => { expect(screen.queryByRole('dialog', { name: openaiCopy(en.deleteTitle) })).toBeNull() })
     } finally {
       holdJoin = false
-      await act(async () => { read.resolve(answer(['DEEPSEEK_API_KEY', 'OPENAI_API_KEY'])) })
+      await act(async () => { read.resolve(answer(['HOSTED_API_KEY', 'OPENAI_API_KEY'])) })
     }
   })
 
@@ -799,27 +799,27 @@ describe('ModelsSection', () => {
     const scripted = scriptedFace()
     const failure = 'The provider configuration needs repair'
     scripted.face.llm.listProviders.mockResolvedValue(remoteOk([
-      { id: 'deepseek-official', name: 'DeepSeek' },
+      { id: 'hosted-official', name: 'Hosted' },
     ]))
     scripted.face.llm.listConfigurableProviders.mockResolvedValue(remoteOk([
-      { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [], error: failure },
+      { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [], error: failure },
     ]))
     scripted.face.credentials.describe.mockResolvedValue(remoteOk({
-      DEEPSEEK_API_KEY: { configured: false, writable: true },
+      HOSTED_API_KEY: { configured: false, writable: true },
     }))
     await mountFace(scripted)
 
     const card = screen.getByRole('listitem')
     expect(within(card).getByRole('alert').textContent).toBe(failure)
     expect(within(card).getByLabelText(en.keyInput)).toBeTruthy()
-    expect(within(card).queryByRole('button', { name: deepSeekCopy(en.editProvider) })).toBeNull()
+    expect(within(card).queryByRole('button', { name: hostedCopy(en.editProvider) })).toBeNull()
   })
 
   it('dispatches the provider-card seat per rendered row, keyed by the namespace of the adapter that serves it', async () => {
     const { renderSlot } = await mountFace(await withProviderRows())
     const cards = cardSeatCalls(renderSlot)
     expect(cards).toContainEqual(['openai', true, true, 'llm-pi-ai'])
-    expect(cards).toContainEqual(['deepseek-official', true, false, 'llm-deepseek'])
+    expect(cards).toContainEqual(['hosted-official', true, false, 'llm-hosted'])
     // A pi-ai provider row is a namespace of its own, and its card goes to the same registrant as a dict route's.
     expect(cards).toContainEqual(['team-gateway', true, false, 'llm-pi-ai'])
     // The footer seat renders once below the rows and the add controls.
@@ -830,7 +830,7 @@ describe('ModelsSection', () => {
 
   it('dispatches the provider-card seat inside the first-run setup card', async () => {
     const { renderSlot } = await mountFirstRun()
-    expect(cardSeatCalls(renderSlot)).toContainEqual(['deepseek-official', true, false, 'llm-deepseek'])
+    expect(cardSeatCalls(renderSlot)).toContainEqual(['hosted-official', true, false, 'llm-hosted'])
   })
 
   it('dispatches the provider-card seat on the add-provider draft with its dormant row', async () => {
@@ -860,7 +860,7 @@ describe('ModelsSection', () => {
     const { renderSlot, face, controller } = await mountSection()
     fireEvent.click(screen.getByRole('button', { name: en.add }))
     const directory = [
-      { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [], active: true },
+      { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [], active: true },
       { provider: 'openai', displayName: 'openai', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai'], active: true },
     ].map(({ active: _active, ...entry }) => entry)
     const answer = Promise.withResolvers<ReturnType<typeof remoteOk<typeof directory>>>()
@@ -879,9 +879,9 @@ describe('ModelsSection', () => {
   })
   it('renders the unkeyed whole-section provider as an open setup card in the first-run posture', async () => {
     await mountFirstRun()
-    // Nothing is reachable yet, and DeepSeek has no configured credential and
+    // Nothing is reachable yet, and Hosted has no configured credential and
     // no stored apiKey → setup card.
-    expect(screen.getByText('DeepSeek')).toBeTruthy()
+    expect(screen.getByText('Hosted')).toBeTruthy()
     expect(screen.getByLabelText(en.keyInput)).toBeTruthy()
     expect(screen.getByText('openai')).toBeTruthy()
     expect(screen.queryByText('Active')).toBeNull()
@@ -900,11 +900,11 @@ describe('ModelsSection', () => {
     expect(configured.closest('li')?.textContent).toContain('openai')
     // A missing key is worded beside its dot; the dot alone carries no name.
     const missing = screen.getByText(en.credentialMissing)
-    expect(missing.closest('li')?.textContent).toContain('DeepSeek')
+    expect(missing.closest('li')?.textContent).toContain('Hosted')
     expect(missing.querySelector('[aria-hidden="true"]')?.className).toContain('credentialDotMissing')
     expect(screen.queryByRole('img', { name: en.credentialMissing })).toBeNull()
     // The card is still one click away.
-    fireEvent.click(screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }))
+    fireEvent.click(screen.getByRole('button', { name: hostedCopy(en.editProvider) }))
     expect(screen.getByLabelText(en.keyInput)).toBeTruthy()
   })
 
@@ -955,12 +955,12 @@ describe('ModelsSection', () => {
   })
 
   it('decides setup need from the joined credential state and the first-run posture', () => {
-    const entry = { provider: 'p', displayName: 'p', settingsNs: 'llm-deepseek', settingsPath: [], active: true }
+    const entry = { provider: 'p', displayName: 'p', settingsNs: 'llm-hosted', settingsPath: [], active: true }
     const row = (credential: ProviderRow['credential']): ProviderRow => ({
       entry,
       configured: true,
       removable: false,
-      adapterNs: 'llm-deepseek',
+      adapterNs: 'llm-hosted',
       apiKeyEnv: 'X',
       credential,
     })
@@ -982,9 +982,9 @@ describe('ModelsSection', () => {
   })
 
   it('uses one stable provider identity in action copy', () => {
-    const target = { provider: 'deepseek-official', displayName: 'DeepSeek' }
-    expect(providerTargetLabel(target)).toBe('DeepSeek (deepseek-official)')
-    expect(providerCopy(en.deleteTitle, target)).toBe('Delete DeepSeek (deepseek-official)?')
+    const target = { provider: 'hosted-official', displayName: 'Hosted' }
+    expect(providerTargetLabel(target)).toBe('Hosted (hosted-official)')
+    expect(providerCopy(en.deleteTitle, target)).toBe('Delete Hosted (hosted-official)?')
     expect(providerTargetLabel(OPENAI_TARGET)).toBe('openai')
   })
 
@@ -1006,16 +1006,16 @@ describe('ModelsSection', () => {
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     fireEvent.change(key, { target: { value: '  sk-live  ' } })
     fireEvent.click(screen.getByText(en.apply))
-    await waitFor(() => { expect(set).toHaveBeenCalledWith('DEEPSEEK_API_KEY', 'sk-live') })
+    await waitFor(() => { expect(set).toHaveBeenCalledWith('HOSTED_API_KEY', 'sk-live') })
     expect(mutate).not.toHaveBeenCalled()
     // The saved key re-loads the join; the settings answer rides the shared
     // mirror, so the reload shows as a directory read rather than a describe.
     await waitFor(() => { expect(face.llm.listProviders.mock.calls.length).toBeGreaterThan(1) })
     expect((await screen.findByRole('status')).textContent).toBe(
-      providerCopy(en.savedProvider, { provider: 'deepseek-official', displayName: 'DeepSeek' }),
+      providerCopy(en.savedProvider, { provider: 'hosted-official', displayName: 'Hosted' }),
     )
     fireEvent.click(screen.getByText(en.add))
-    expect(screen.queryByText(providerCopy(en.savedProvider, { provider: 'deepseek-official', displayName: 'DeepSeek' }))).toBeNull()
+    expect(screen.queryByText(providerCopy(en.savedProvider, { provider: 'hosted-official', displayName: 'Hosted' }))).toBeNull()
   })
 
   it('reuses the provider editor as a required credential-only onboarding form', async () => {
@@ -1029,8 +1029,8 @@ describe('ModelsSection', () => {
     const { ProviderEditor } = await import('../src/client/ProviderEditor.tsx')
 
     render(<ProviderEditor
-      provider="deepseek-official"
-      displayName="DeepSeek"
+      provider="hosted-official"
+      displayName="Hosted"
       hideTitle
       namespace={wireNamespaces()[0]!}
       schema={settingsSchema}
@@ -1067,7 +1067,7 @@ describe('ModelsSection', () => {
 
     // An ill-formed key leaves Save available; pressing it stores nothing and
     // returns the keyboard to the field.
-    fireEvent.change(key, { target: { value: 'DEEPSEEK_API_KEY=sk-onboarding' } })
+    fireEvent.change(key, { target: { value: 'HOSTED_API_KEY=sk-onboarding' } })
     expect(screen.getByText(en.keyIllegalCharacters)).toBeTruthy()
     expect(key.getAttribute('aria-invalid')).toBe('true')
     expect(save.disabled).toBe(false)
@@ -1086,7 +1086,7 @@ describe('ModelsSection', () => {
 
     expect(onSubmitCredential).toHaveBeenCalledOnce()
     expect(await screen.findByText(en.onboardingSaving)).toBeTruthy()
-    expect(set).toHaveBeenCalledWith('DEEPSEEK_API_KEY', 'sk-onboarding')
+    expect(set).toHaveBeenCalledWith('HOSTED_API_KEY', 'sk-onboarding')
     expect(mutate).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
 
@@ -1098,43 +1098,43 @@ describe('ModelsSection', () => {
     expect(onClose).toHaveBeenCalledWith(true)
   })
 
-  it('applies customized deepseek fields as path ops', async () => {
-    const { mutate } = await mountDeepSeekCard({
+  it('applies customized hosted fields as path ops', async () => {
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     fireEvent.click(screen.getByText(en.customized))
     const baseURL = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
-    // The deepseek placeholder is pinned to the public endpoint, not the
+    // The hosted placeholder is pinned to the public endpoint, not the
     // effective value (which may reflect a launch-environment override).
-    expect(baseURL.placeholder).toBe('https://api.deepseek.com/anthropic (Default to use DEEPSEEK_BASE_URL)')
+    expect(baseURL.placeholder).toBe('https://api.example.com/anthropic')
     fireEvent.change(baseURL, { target: { value: 'https://next2' } })
     fireEvent.click(screen.getByText(en.apply))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     // Only the field that actually changed: reasoningEffort was already
     // 'high' in the loaded profile, so it produces no op.
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{ op: 'set', path: ['baseURL'], value: 'https://next2' }],
       0,
     ])
   })
 
-  it('materializes inherited models and adds an arbitrary DeepSeek id', async () => {
-    const { mutate } = await mountDeepSeekCard({
+  it('materializes inherited models and adds an arbitrary Hosted id', async () => {
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     // An inherited list carries no state text and nothing to restore, and its
     // rows read as text until one is unfolded.
     expect(screen.queryByText(en.modelsCustomized)).toBeNull()
     expect(screen.queryByText(en.resetModels)).toBeNull()
-    expect(foldedModelIds()).toEqual(['deepseek-v4-flash', 'deepseek-v4-pro'])
+    expect(foldedModelIds()).toEqual(['hosted-v4-flash', 'hosted-v4-pro'])
     expect(screen.queryByLabelText(new RegExp(en.modelId))).toBeNull()
 
     fireEvent.click(screen.getByText(en.addModel))
     // The row without an ID joins unfolded, since only its fields can name it;
     // the named rows stay folded.
     expect(rowToggle(3).getAttribute('aria-expanded')).toBe('true')
-    expect(foldedModelIds()).toEqual(['deepseek-v4-flash', 'deepseek-v4-pro'])
+    expect(foldedModelIds()).toEqual(['hosted-v4-flash', 'hosted-v4-pro'])
     expect(screen.getByText(en.modelsCustomized)).toBeTruthy()
     fireEvent.change(screen.getByLabelText(`${en.modelId} 3`), { target: { value: 'private-preview' } })
     fireEvent.change(screen.getByLabelText(`${en.modelName} 3`), { target: { value: 'Private Preview' } })
@@ -1145,12 +1145,12 @@ describe('ModelsSection', () => {
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{
         op: 'set',
         path: ['models'],
         value: [
-          ...DEFAULT_DEEPSEEK_MODELS,
+          ...DEFAULT_HOSTED_MODELS,
           { id: 'private-preview', name: 'Private Preview', contextWindow: 131_072, inputModalities: ['text', 'image'] },
         ],
       }],
@@ -1158,11 +1158,11 @@ describe('ModelsSection', () => {
     ])
   })
 
-  it('edits the DeepSeek endpoint and credential without a protocol selection', async () => {
+  it('edits the Hosted endpoint and credential without a protocol selection', async () => {
     const namespace: SettingsNamespaceView = {
       ...wireNamespaces()[0]!,
-      ns: 'llm-deepseek',
-      value: { apiKeyEnv: 'DEEPSEEK_API_KEY', models: DEFAULT_DEEPSEEK_MODELS },
+      ns: 'llm-hosted',
+      value: { apiKeyEnv: 'HOSTED_API_KEY', models: DEFAULT_HOSTED_MODELS },
       user: {},
     }
     const { face, mutate, set } = scriptedFace({
@@ -1170,8 +1170,8 @@ describe('ModelsSection', () => {
     })
     const { ProviderEditor } = await import('../src/client/ProviderEditor.tsx')
     render(<ProviderEditor
-      provider="deepseek-official"
-      displayName="DeepSeek"
+      provider="hosted-official"
+      displayName="Hosted"
       namespace={namespace}
       schema={settingsSchema}
       settingsPath={[]}
@@ -1182,33 +1182,33 @@ describe('ModelsSection', () => {
     />)
     fireEvent.click(screen.getByText(en.customized))
     expect(screen.getByLabelText<HTMLInputElement>(en.baseUrl).placeholder)
-      .toBe('https://api.deepseek.com/anthropic (Default to use DEEPSEEK_BASE_URL)')
+      .toBe('https://api.example.com/anthropic')
     expect(screen.queryByLabelText(en.customApi)).toBeNull()
-    expect(screen.getByText(en.deepSeekEndpointHint)).toBeTruthy()
+    expect(screen.getByText(en.hostedEndpointHint)).toBeTruthy()
     fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-messages-test' } })
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://messages.example/anthropic' } })
     expandRow(1)
     fireEvent.change(screen.getByLabelText(`${en.modelName} 1`), { target: { value: 'Messages Flash' } })
     fireEvent.click(screen.getByText(en.apply))
-    await waitFor(() => { expect(set).toHaveBeenCalledWith('DEEPSEEK_API_KEY', 'sk-messages-test') })
+    await waitFor(() => { expect(set).toHaveBeenCalledWith('HOSTED_API_KEY', 'sk-messages-test') })
     expect(mutate.mock.calls).toEqual([[
-      'llm-deepseek',
+      'llm-hosted',
       [
         { op: 'set', path: ['baseURL'], value: 'https://messages.example/anthropic' },
         { op: 'set', path: ['models'], value: [
-          { ...DEFAULT_DEEPSEEK_MODELS[0], name: 'Messages Flash' },
-          DEFAULT_DEEPSEEK_MODELS[1],
+          { ...DEFAULT_HOSTED_MODELS[0], name: 'Messages Flash' },
+          DEFAULT_HOSTED_MODELS[1],
         ] },
       ],
       0,
     ]])
   })
 
-  it('rejects duplicate DeepSeek model ids before writing', async () => {
-    const { mutate } = await mountDeepSeekCard()
+  it('rejects duplicate Hosted model ids before writing', async () => {
+    const { mutate } = await mountHostedCard()
     fireEvent.click(screen.getByText(en.addModel))
     const id = screen.getByLabelText<HTMLInputElement>(`${en.modelId} 3`)
-    fireEvent.change(id, { target: { value: 'deepseek-v4-flash' } })
+    fireEvent.change(id, { target: { value: 'hosted-v4-flash' } })
     // Nothing is marked while the row is typed, and Apply stays available.
     expect(refusalOf(id)).toBeNull()
     expect(screen.queryByText(en.modelIdDuplicate)).toBeNull()
@@ -1224,14 +1224,14 @@ describe('ModelsSection', () => {
     expect(editorFooter().className).toContain('editorFooterSticky')
     expect(mutate).not.toHaveBeenCalled()
 
-    fireEvent.change(id, { target: { value: 'deepseek-v4-max' } })
+    fireEvent.change(id, { target: { value: 'hosted-v4-max' } })
     expect(refusalOf(id)).toBeNull()
     expect(screen.queryByText(en.modelIdDuplicate)).toBeNull()
     expect(id.closest('[data-row-key]')?.hasAttribute('data-invalid')).toBe(false)
   })
 
   it('marks every refused model field on its own row, unfolds what hides them, and writes once each is fixed', async () => {
-    const { mutate } = await mountDeepSeekCard({
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     const field = (label: string, position: number) => screen.getByLabelText<HTMLInputElement>(`${label} ${String(position)}`)
@@ -1243,7 +1243,7 @@ describe('ModelsSection', () => {
     fireEvent.click(rowToggle(2))
     fireEvent.click(screen.getByText(en.addModel))
     fireEvent.click(screen.getByText(en.addModel))
-    fireEvent.change(field(en.modelId, 4), { target: { value: 'deepseek-v4-flash' } })
+    fireEvent.change(field(en.modelId, 4), { target: { value: 'hosted-v4-flash' } })
     fireEvent.click(screen.getByRole('button', { name: en.models }))
     expect(marked()).toEqual([false, false, false, false])
 
@@ -1271,13 +1271,13 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByText(en.apply))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{
         op: 'set',
         path: ['models'],
         value: [
-          DEFAULT_DEEPSEEK_MODELS[0],
-          { ...DEFAULT_DEEPSEEK_MODELS[1], maxTokens: 64_000 },
+          DEFAULT_HOSTED_MODELS[0],
+          { ...DEFAULT_HOSTED_MODELS[1], maxTokens: 64_000 },
           { id: 'private-preview' },
           { id: 'private-preview-2' },
         ],
@@ -1289,25 +1289,25 @@ describe('ModelsSection', () => {
   it('validates every adapter-owned model catalog invariant', () => {
     expect(modelDrafts(undefined)).toEqual([])
     expect(modelDrafts([null, 'bad', { id: 'ok' }])).toEqual([{}, {}, { id: 'ok' }])
-    expect(validateDeepSeekModels([{}])).toEqual({ index: 0, key: 'modelIdRequired' })
-    expect(validateDeepSeekModels([{ id: 'same' }, { id: 'same' }]))
+    expect(validateHostedModels([{}])).toEqual({ index: 0, key: 'modelIdRequired' })
+    expect(validateHostedModels([{ id: 'same' }, { id: 'same' }]))
       .toEqual({ index: 1, key: 'modelIdDuplicate' })
-    expect(validateDeepSeekModels([{ id: 'model', name: '' }]))
+    expect(validateHostedModels([{ id: 'model', name: '' }]))
       .toEqual({ index: 0, key: 'modelNameInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', contextWindow: null }]))
+    expect(validateHostedModels([{ id: 'model', contextWindow: null }]))
       .toEqual({ index: 0, key: 'modelContextInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', contextWindow: 1.5 }]))
+    expect(validateHostedModels([{ id: 'model', contextWindow: 1.5 }]))
       .toEqual({ index: 0, key: 'modelContextInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', contextWindow: 0 }]))
+    expect(validateHostedModels([{ id: 'model', contextWindow: 0 }]))
       .toEqual({ index: 0, key: 'modelContextInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', contextWindow: 1 }])).toBeUndefined()
-    expect(validateDeepSeekModels([{ id: 'model', maxTokens: null }]))
+    expect(validateHostedModels([{ id: 'model', contextWindow: 1 }])).toBeUndefined()
+    expect(validateHostedModels([{ id: 'model', maxTokens: null }]))
       .toEqual({ index: 0, key: 'modelMaxTokensInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', maxTokens: 1.5 }]))
+    expect(validateHostedModels([{ id: 'model', maxTokens: 1.5 }]))
       .toEqual({ index: 0, key: 'modelMaxTokensInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', maxTokens: 0 }]))
+    expect(validateHostedModels([{ id: 'model', maxTokens: 0 }]))
       .toEqual({ index: 0, key: 'modelMaxTokensInvalid' })
-    expect(validateDeepSeekModels([{ id: 'model', maxTokens: 8192 }])).toBeUndefined()
+    expect(validateHostedModels([{ id: 'model', maxTokens: 8192 }])).toBeUndefined()
   })
 
   it('reports every failing field of every row, and the first of them as the catalog failure', () => {
@@ -1323,7 +1323,7 @@ describe('ModelsSection', () => {
       [['id', 'modelIdDuplicate'], ['contextWindow', 'modelContextInvalid'], ['maxTokens', 'modelMaxTokensInvalid']],
       [['id', 'modelIdRequired']],
     ])
-    expect(validateDeepSeekModels(models)).toEqual({ index: 0, key: 'modelNameInvalid' })
+    expect(validateHostedModels(models)).toEqual({ index: 0, key: 'modelNameInvalid' })
     // A value that is not a list has no rows to refuse.
     expect(modelRowFailures(undefined)).toEqual([])
     expect(modelRowFailures('models')).toEqual([])
@@ -1364,7 +1364,7 @@ describe('ModelsSection', () => {
   })
 
   it('accepts a suffixed context window and stores the plain count', async () => {
-    const { mutate } = await mountDeepSeekCard({
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     expandRow(1)
@@ -1389,13 +1389,13 @@ describe('ModelsSection', () => {
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{
         op: 'set',
         path: ['models'],
         value: [
-          { ...DEFAULT_DEEPSEEK_MODELS[0], contextWindow: 1_000_000 },
-          { ...DEFAULT_DEEPSEEK_MODELS[1], contextWindow: 256_000 },
+          { ...DEFAULT_HOSTED_MODELS[0], contextWindow: 1_000_000 },
+          { ...DEFAULT_HOSTED_MODELS[1], contextWindow: 256_000 },
         ],
       }],
       0,
@@ -1403,7 +1403,7 @@ describe('ModelsSection', () => {
   })
 
   it('keeps unreadable context-window text on screen and refuses the write', async () => {
-    const { mutate } = await mountDeepSeekCard()
+    const { mutate } = await mountHostedCard()
     expandRow(1)
     expandRow(2)
     const windows = capacityInputs(en.contextWindow)
@@ -1438,8 +1438,8 @@ describe('ModelsSection', () => {
     const { face } = scriptedFace()
     const stored = { models: [{ id: 'user-only-model', name: 'User Only' }] }
     const overridden: SettingsNamespaceView = {
-      ns: 'llm-deepseek',
-      schema: JSON.parse(JSON.stringify(DeepSeekConfig.toJSON())) as JsonValue,
+      ns: 'llm-hosted',
+      schema: JSON.parse(JSON.stringify(HostedConfig.toJSON())) as JsonValue,
       value: { ...stored, defaultContextWindow: 1_000_000 },
       ...base === undefined ? {} : { base },
       user: stored,
@@ -1449,8 +1449,8 @@ describe('ModelsSection', () => {
     }
     const { ProviderEditor } = await import('../src/client/ProviderEditor.tsx')
     render(<ProviderEditor
-      provider="deepseek-official"
-      displayName="DeepSeek"
+      provider="hosted-official"
+      displayName="Hosted"
       namespace={overridden}
       schema={settingsSchema}
       settingsPath={[]}
@@ -1468,14 +1468,14 @@ describe('ModelsSection', () => {
     expect(screen.queryByText(en.modelsCustomized)).toBeNull()
     expect(screen.queryByText(en.resetModels)).toBeNull()
     expect(foldedModelIds())
-      .toEqual(base === undefined ? ['deepseek-v4-flash', 'deepseek-v4-pro'] : ['pinned-by-deployment'])
+      .toEqual(base === undefined ? ['hosted-v4-flash', 'hosted-v4-pro'] : ['pinned-by-deployment'])
   })
 
   it('keeps every row\'s unreadable text, not just the last one edited', async () => {
     // The regression: one active buffer meant editing a second row displaced
     // the first, which then fell back to rendering its stored NaN as `NaN` —
     // losing the text the user was told they could still correct.
-    await mountDeepSeekCard()
+    await mountHostedCard()
     expandRow(1)
     expandRow(2)
     const windows = capacityInputs(en.contextWindow)
@@ -1488,7 +1488,7 @@ describe('ModelsSection', () => {
   })
 
   it('re-keys the typed text around a removed row', async () => {
-    await mountDeepSeekCard()
+    await mountHostedCard()
     const windows = (): HTMLInputElement[] => capacityInputs(en.contextWindow)
     const removeRow = (at: number): void => {
       fireEvent.click(screen.getAllByLabelText(new RegExp(en.removeModel))[at] as HTMLElement)
@@ -1522,7 +1522,7 @@ describe('ModelsSection', () => {
     // The regression: reset removed the override but left the buffer, so an
     // inherited row displayed text no settings layer stores — and because an
     // unreadable buffer never settles, it stayed there indefinitely.
-    const { mutate } = await mountDeepSeekCard({
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     expandRow(1)
@@ -1544,7 +1544,7 @@ describe('ModelsSection', () => {
   })
 
   it('edits an output cap per model and carries its text across a removal', async () => {
-    const { mutate } = await mountDeepSeekCard({
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     expandRow(1)
@@ -1562,41 +1562,41 @@ describe('ModelsSection', () => {
     // A second press folds the row back to its text.
     fireEvent.click(rowToggle(1))
     expect(screen.queryByLabelText(`${en.maxTokens} 1`)).toBeNull()
-    expect(foldedModelIds()).toEqual(['deepseek-v4-pro'])
+    expect(foldedModelIds()).toEqual(['hosted-v4-pro'])
 
     fireEvent.click(screen.getByText(en.apply))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{
         op: 'set',
         path: ['models'],
-        value: [{ ...DEFAULT_DEEPSEEK_MODELS[1], maxTokens: 64_000 }],
+        value: [{ ...DEFAULT_HOSTED_MODELS[1], maxTokens: 64_000 }],
       }],
       0,
     ])
   })
 
   it('settles a pasted id and refuses whitespace that would never match', async () => {
-    await mountDeepSeekCard()
+    await mountHostedCard()
     expandRow(1)
     const id = screen.getByLabelText<HTMLInputElement>(`${en.modelId} 1`)
-    fireEvent.change(id, { target: { value: '  deepseek-v4-flash  ' } })
+    fireEvent.change(id, { target: { value: '  hosted-v4-flash  ' } })
     fireEvent.blur(id)
-    expect(id.value).toBe('deepseek-v4-flash')
+    expect(id.value).toBe('hosted-v4-flash')
     // A settled id needs no second trim.
     fireEvent.blur(id)
-    expect(id.value).toBe('deepseek-v4-flash')
+    expect(id.value).toBe('hosted-v4-flash')
 
     // An id that is only whitespace is as absent as an empty one, and a padded
     // id is a duplicate of its trimmed twin.
-    expect(validateDeepSeekModels([{ id: '   ' }])).toEqual({ index: 0, key: 'modelIdRequired' })
-    expect(validateDeepSeekModels([{ id: 'model' }, { id: 'model ' }]))
+    expect(validateHostedModels([{ id: '   ' }])).toEqual({ index: 0, key: 'modelIdRequired' })
+    expect(validateHostedModels([{ id: 'model' }, { id: 'model ' }]))
       .toEqual({ index: 1, key: 'modelIdDuplicate' })
   })
 
   it('renders malformed draft fallbacks without inventing catalog values', () => {
-    render(<DeepSeekModelsEditor
+    render(<HostedModelsEditor
       models={[{}]}
       overridden={false}
       defaultContextWindow={undefined}
@@ -1621,7 +1621,7 @@ describe('ModelsSection', () => {
   })
 
   it('can empty and reset the model override, then clear optional fields without dropping hidden data', async () => {
-    const { mutate } = await mountDeepSeekCard({
+    const { mutate } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteOk(wireNamespaces()[0]))),
     })
     fireEvent.click(screen.getAllByLabelText(new RegExp(en.removeModel))[0] as HTMLElement)
@@ -1631,7 +1631,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByText(en.resetModels))
     expect(screen.queryByText(en.modelsEmpty)).toBeNull()
     expect(screen.queryByText(en.modelsCustomized)).toBeNull()
-    expect(foldedModelIds()).toEqual(['deepseek-v4-flash', 'deepseek-v4-pro'])
+    expect(foldedModelIds()).toEqual(['hosted-v4-flash', 'hosted-v4-pro'])
 
     expandRow(1)
     const names = screen.getAllByLabelText(new RegExp(en.modelName))
@@ -1642,13 +1642,13 @@ describe('ModelsSection', () => {
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{
         op: 'set',
         path: ['models'],
         value: [
-          { id: 'deepseek-v4-flash', description: 'Preserved hidden detail' },
-          DEFAULT_DEEPSEEK_MODELS[1],
+          { id: 'hosted-v4-flash', description: 'Preserved hidden detail' },
+          DEFAULT_HOSTED_MODELS[1],
         ],
       }],
       0,
@@ -1657,7 +1657,7 @@ describe('ModelsSection', () => {
 
   it('clears an inherited override with an unset op, never a whole-section replace', async () => {
     // A whole-section replace would clobber sibling overrides to clear one field.
-    const { mutate } = await mountDeepSeekCard()
+    const { mutate } = await mountHostedCard()
     fireEvent.click(screen.getByText(en.customized))
     const url = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
     expect(url.value).toBe('https://base')
@@ -1667,17 +1667,17 @@ describe('ModelsSection', () => {
     // This editor clears one field through an unset op so it cannot clobber
     // sibling overrides with a whole-section replacement.
     expect(mutate.mock.calls[0]).toEqual([
-      'llm-deepseek',
+      'llm-hosted',
       [{ op: 'unset', path: ['baseURL'] }],
       0,
     ])
   })
 
-  it('pins the deepseek placeholder and clears typed input back to inherited', async () => {
+  it('pins the hosted placeholder and clears typed input back to inherited', async () => {
     const { face } = scriptedFace()
     const bare: SettingsNamespaceView = {
-      ns: 'llm-deepseek',
-      schema: JSON.parse(JSON.stringify(DeepSeekConfig.toJSON())) as JsonValue,
+      ns: 'llm-hosted',
+      schema: JSON.parse(JSON.stringify(HostedConfig.toJSON())) as JsonValue,
       value: {},
       autoGenerate: true, applies: 'live',
       secrets: [],
@@ -1685,8 +1685,8 @@ describe('ModelsSection', () => {
     }
     const { ProviderEditor } = await import('../src/client/ProviderEditor.tsx')
     render(<ProviderEditor
-      provider="deepseek-official"
-      displayName="DeepSeek"
+      provider="hosted-official"
+      displayName="Hosted"
       namespace={bare}
       schema={settingsSchema}
       settingsPath={[]}
@@ -1697,7 +1697,7 @@ describe('ModelsSection', () => {
     />)
     fireEvent.click(screen.getByText(en.customized))
     const baseURL = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
-    expect(baseURL.placeholder).toBe('https://api.deepseek.com/anthropic (Default to use DEEPSEEK_BASE_URL)')
+    expect(baseURL.placeholder).toBe('https://api.example.com/anthropic')
     fireEvent.change(baseURL, { target: { value: 'https://x' } })
     expect(baseURL.value).toBe('https://x')
     fireEvent.change(baseURL, { target: { value: '' } })
@@ -1705,7 +1705,7 @@ describe('ModelsSection', () => {
   })
 
   it('saves credentials without changing the default model', async () => {
-    const { ctx, set } = await mountDeepSeekCard()
+    const { ctx, set } = await mountHostedCard()
     const initialize = vi.spyOn(ctx.remote.models, 'initializeDefaultModel')
     fireEvent.change(await screen.findByLabelText(en.keyInput), { target: { value: 'test-key' } })
     fireEvent.click(screen.getByText(en.apply))
@@ -1715,7 +1715,7 @@ describe('ModelsSection', () => {
   })
 
   it('reveals only the current key draft and masks it again on change', async () => {
-    const { set } = await mountDeepSeekCard()
+    const { set } = await mountHostedCard()
     const input = await screen.findByLabelText<HTMLInputElement>(en.keyInput)
     expect(input.type).toBe('password')
     expect(input.value).toBe('')
@@ -1739,7 +1739,7 @@ describe('ModelsSection', () => {
   })
 
   it('rejects an invalid draft before writing', async () => {
-    const { mutate } = await mountDeepSeekCard()
+    const { mutate } = await mountHostedCard()
     fireEvent.click(screen.getByText(en.customized))
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'not-a-url' } })
     fireEvent.click(screen.getByText(en.apply))
@@ -1892,13 +1892,13 @@ describe('ModelsSection', () => {
       renderSlot={() => null}
     />)
     const key = await screen.findByLabelText<HTMLInputElement>(en.keyInput)
-    expect(key.placeholder).toBe(en.keyPlaceholderFallback.replace('{hint}', 'DEEPSEEK_API_KEY'))
+    expect(key.placeholder).toBe(en.keyPlaceholderFallback.replace('{hint}', 'HOSTED_API_KEY'))
   })
 
   it('tells the user to reopen when another writer moved the namespace first', async () => {
     // The stale-draft overwrite: two tabs open the same card, the other saves,
     // and this one must be refused rather than replay its opening snapshot.
-    const { set } = await mountDeepSeekCard({
+    const { set } = await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteFail('changed since it was read', 'settings/conflict'))),
     })
     fireEvent.click(screen.getByText(en.customized))
@@ -1911,7 +1911,7 @@ describe('ModelsSection', () => {
   })
 
   it('keeps the card usable after a refused write', async () => {
-    await mountDeepSeekCard({
+    await mountHostedCard({
       mutate: vi.fn(() => Promise.resolve(remoteFail('the host refused', 'settings/rejected'))),
     })
     fireEvent.click(screen.getByText(en.customized))
@@ -1932,13 +1932,13 @@ describe('ModelsSection', () => {
   it('surfaces a refused credential write on the card', async () => {
     await mountFirstRun({
       set: vi.fn(() => Promise.resolve(remoteFail(
-        'credentials-local: invalid document at /home/user/.dsh/.credentials.yaml: BAD_INDENT at line 3, column 1',
+        'credentials-local: invalid document at /home/user/.orbit-harness/.credentials.yaml: BAD_INDENT at line 3, column 1',
       ))),
     })
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     fireEvent.change(key, { target: { value: 'sk-live' } })
     fireEvent.click(screen.getByText(en.apply))
-    await screen.findByText(/invalid document at \/home\/user\/\.dsh\/\.credentials\.yaml/)
+    await screen.findByText(/invalid document at \/home\/user\/\.orbit-harness\/\.credentials\.yaml/)
     expect(screen.queryByRole('status')).toBeNull()
   })
 
@@ -2052,24 +2052,24 @@ describe('ModelsSection', () => {
 
   it('makes an open row the editing surface under its own name, closed by its own cancel', async () => {
     const { mutate } = await mountSection()
-    const row = screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }).closest('li')!
+    const row = screen.getByRole('button', { name: hostedCopy(en.editProvider) }).closest('li')!
     expect(row.className).not.toContain('rowCardOpen')
-    expect(within(row).queryByText('deepseek-official')).toBeNull()
+    expect(within(row).queryByText('hosted-official')).toBeNull()
 
-    fireEvent.click(within(row).getByRole('button', { name: deepSeekCopy(en.editProvider) }))
+    fireEvent.click(within(row).getByRole('button', { name: hostedCopy(en.editProvider) }))
     // The row head names the card and the route id its settings are stored
     // under, so the editor adds no title of its own and the row no second Edit.
     expect(row.className).toContain('rowCardOpen')
-    expect(within(row).getAllByText('DeepSeek')).toHaveLength(1)
-    expect(within(row).getByText('deepseek-official').className).toContain('editorRoute')
+    expect(within(row).getAllByText('Hosted')).toHaveLength(1)
+    expect(within(row).getByText('hosted-official').className).toContain('editorRoute')
     expect(within(row).getByLabelText(en.keyInput)).toBeTruthy()
-    expect(within(row).queryByRole('button', { name: deepSeekCopy(en.editProvider) })).toBeNull()
+    expect(within(row).queryByRole('button', { name: hostedCopy(en.editProvider) })).toBeNull()
 
     fireEvent.click(within(row).getByText(en.cancel))
     expect(screen.queryByLabelText(en.keyInput)).toBeNull()
     expect(row.className).not.toContain('rowCardOpen')
-    expect(within(row).queryByText('deepseek-official')).toBeNull()
-    expect(within(row).getByRole('button', { name: deepSeekCopy(en.editProvider) })).toBeTruthy()
+    expect(within(row).queryByText('hosted-official')).toBeNull()
+    expect(within(row).getByRole('button', { name: hostedCopy(en.editProvider) })).toBeTruthy()
     expect(mutate).not.toHaveBeenCalled()
   })
 
@@ -2084,7 +2084,7 @@ describe('ModelsSection', () => {
   })
 
   it('folds the model list and the advanced settings without discarding what they hold', async () => {
-    await mountDeepSeekCard()
+    await mountHostedCard()
     const models = screen.getByRole('button', { name: en.models })
     const advanced = screen.getByRole('button', { name: en.customized })
     // The list starts in view. The advanced fields start folded: mounted, but
@@ -2116,7 +2116,7 @@ describe('ModelsSection', () => {
   })
 
   it('points a fold heading\'s chevron right while folded and down while unfolded', async () => {
-    await mountDeepSeekCard()
+    await mountHostedCard()
     const chevron = (title: string): string | null | undefined =>
       screen.getByRole('button', { name: title }).querySelector('[data-icon]')?.getAttribute('data-icon')
     // The chevron adds nothing to the heading's name, which stays the title.
@@ -2213,7 +2213,7 @@ describe('ModelsSection', () => {
   it('opens on the custom mode when every catalog provider is already configured', async () => {
     const scripted = scriptedFace()
     scripted.face.llm.listConfigurableProviders.mockResolvedValue(remoteOk([
-      { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [] },
+      { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [] },
       { provider: 'openai', displayName: 'openai', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai'] },
     ]))
     await mountFace(scripted)
@@ -2266,7 +2266,7 @@ describe('ModelsSection', () => {
   it('picks a catalog target when the catalog becomes addable after the card opened', async () => {
     const scripted = scriptedFace()
     const exhausted = [
-      { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [] },
+      { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [] },
       { provider: 'openai', displayName: 'openai', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai'] },
     ]
     scripted.face.llm.listConfigurableProviders.mockResolvedValue(remoteOk(exhausted))
@@ -2447,12 +2447,12 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getAllByText(en.cancel)[0] as HTMLElement)
     // The add card kept its draft…
     expect(screen.getByLabelText(en.provider)).toBeTruthy()
-    // …and DeepSeek collapsed to an ordinary row that words its missing key.
+    // …and Hosted collapsed to an ordinary row that words its missing key.
     expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
     expect(screen.getAllByText(en.credentialMissing)
-      .some(mark => mark.closest('li')?.textContent?.includes('DeepSeek') === true)).toBe(true)
+      .some(mark => mark.closest('li')?.textContent?.includes('Hosted') === true)).toBe(true)
     // Its card reopens through Edit, which closes the add card as any row does.
-    fireEvent.click(screen.getByRole('button', { name: deepSeekCopy(en.editProvider) }))
+    fireEvent.click(screen.getByRole('button', { name: hostedCopy(en.editProvider) }))
     expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
     expect(screen.queryByLabelText(en.provider)).toBeNull()
   })
@@ -2468,7 +2468,7 @@ describe('ModelsSection', () => {
       t={t}
       renderSlot={() => null}
     />)
-    await screen.findByText('DeepSeek')
+    await screen.findByText('Hosted')
   })
 
   it('removes by unsetting the profile path, never by rebuilding the section', async () => {
@@ -2593,7 +2593,7 @@ describe('apiKeyFailure', () => {
   })
 
   it.each([
-    ['a pasted environment line', 'DEEPSEEK_API_KEY=sk-abc'],
+    ['a pasted environment line', 'HOSTED_API_KEY=sk-abc'],
     ['double quotes', '"sk-abc"'],
     ['single quotes', '\'sk-abc\''],
     ['backticks', '`sk-abc`'],
@@ -2635,7 +2635,7 @@ it.each([
   ['openai', `sk-proj-${'•'.repeat(8)}wxyz`],
   ['anthropic', `sk-ant-a${'•'.repeat(8)}wxyz`],
   ['google', `AIzaS${'•'.repeat(8)}wxyz`],
-  ['deepseek', `sk-abcde${'•'.repeat(8)}wxyz`],
+  ['hosted', `sk-abcde${'•'.repeat(8)}wxyz`],
   ['acme-gateway', `vendor_abcde${'•'.repeat(8)}wxyz`],
 ] as const)('shows the saved %s key read-only and edits its replacement on request', (provider, masked) => {
   renderPiAiEditor(provider, piAiNamespaceWith(provider, { apiKeyEnv: 'TEAM_API_KEY' }), {
@@ -3137,14 +3137,14 @@ it('shows endpoint configuration variables without presenting them as credential
 })
 
 it.each([true, false, undefined])('shows the confirmed fallback state without assuming a connection works: %s', (configured) => {
-  renderPiAiEditor('deepseek', wireNamespaces().find(view => view.ns === 'llm-pi-ai')!, {
-    nativeAuth: { env: ['DEEPSEEK_API_KEY'], oauth: false },
-    ...configured === undefined ? {} : { credentialChecks: { DEEPSEEK_API_KEY: { configured, writable: true } } },
+  renderPiAiEditor('hosted', wireNamespaces().find(view => view.ns === 'llm-pi-ai')!, {
+    nativeAuth: { env: ['HOSTED_API_KEY'], oauth: false },
+    ...configured === undefined ? {} : { credentialChecks: { HOSTED_API_KEY: { configured, writable: true } } },
   })
   const input = screen.getByLabelText<HTMLInputElement>(en.keyInput)
-  expect(input.placeholder).toBe(en.keyPlaceholderFallback.replace('{hint}', 'DEEPSEEK_API_KEY'))
-  const hint = configured === true ? en.keyFallbackDetected.replace('{hint}', 'DEEPSEEK_API_KEY')
-    : configured === false ? en.keyFallbackMissing.replace('{hint}', 'DEEPSEEK_API_KEY') : en.keyFallbackUnchecked
+  expect(input.placeholder).toBe(en.keyPlaceholderFallback.replace('{hint}', 'HOSTED_API_KEY'))
+  const hint = configured === true ? en.keyFallbackDetected.replace('{hint}', 'HOSTED_API_KEY')
+    : configured === false ? en.keyFallbackMissing.replace('{hint}', 'HOSTED_API_KEY') : en.keyFallbackUnchecked
   expect(screen.getByText(hint).getAttribute('role')).toBeNull()
   expect(document.getElementById(input.getAttribute('aria-describedby')!)?.textContent).toBe(hint)
   fireEvent.change(input, { target: { value: 'new-key' } })
@@ -3176,16 +3176,15 @@ it('keeps an inherited profile endpoint ahead of dynamic provider configuration'
   expect(input.getAttribute('aria-describedby')).toBeNull()
 })
 
-it('renders the localized account row as signed in without an edit action', async () => {
+it('does not claim a provider is signed in from legacy account metadata', async () => {
   const scripted = scriptedFace({})
   const { controller } = await mountFace(scripted)
   const row = controller.store.getSnapshot().rows[0]!
   await act(async () => { controller.store.update((state) => {
-    state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'deepseek-account' } }]
+    state.rows = [{ ...row, accountAvailable: true, entry: { ...row.entry, provider: 'hosted-account' } }]
   }) })
-  const item = screen.getByText(en.deepSeekAccount).closest('li')!
-  expect(within(item).getByText(en.accountSignedIn)).toBeTruthy()
-  expect(within(item).queryByText(en.edit)).toBeNull()
+  expect(screen.queryByText(en.hostedAccount)).toBeNull()
+  expect(screen.queryByText(en.accountSignedIn)).toBeNull()
 })
 
 it.each([es, fr, de, ru, pt])('keeps capacity examples in translated validation messages parseable', (dictionary) => {

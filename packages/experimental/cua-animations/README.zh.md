@@ -3,13 +3,13 @@ description: "自动电脑操作在所操作窗口上绘制的边框和虚拟指
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua-animations
+# @orbit/cua-animations
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-cua-animations` 用钴蓝色边框标出自动电脑操作的目标窗口，用虚拟指针指示操作位置。独立的原生进程 animator 绘制这两种覆盖层，鼠标点击可穿透。你可以在减少动态效果时保留提示，也可以关闭组件来隐藏两者。即使没有加载插件或构建 animator，自动电脑操作也能正常工作。
+`orbit-cua-animations` 用钴蓝色边框标出自动电脑操作的目标窗口，用虚拟指针指示操作位置。独立的原生进程 animator 绘制这两种覆盖层，鼠标点击可穿透。你可以在减少动态效果时保留提示，也可以关闭组件来隐藏两者。即使没有加载插件或构建 animator，自动电脑操作也能正常工作。
 
 ## 目录
 
@@ -56,7 +56,7 @@ Desktop 在打包时构建 animator。在源码检出中，如果 macOS 缺少 S
 |---|---|---|
 | `timeoutMs` | `10000` | animator 处理指针手势的时限，也是停止进程时留给它退出的宽限期，单位为毫秒。 |
 
-在动画模式下，animator 通常在指针按下或拖拽到达终点时应答。默认时限足以容纳指针移动后再拖拽 5000 毫秒。原生 helper 等待派发的时间最多为 2 秒，还会在自身截止时间前为手势耗时和额外的 1 秒留出余量。因此较长的动画可能在输入发出后仍在播放。可接受的配置值见[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-cua-animations)。
+在动画模式下，animator 通常在指针按下或拖拽到达终点时应答。默认时限足以容纳指针移动后再拖拽 5000 毫秒。原生 helper 等待派发的时间最多为 2 秒，还会在自身截止时间前为手势耗时和额外的 1 秒留出余量。因此较长的动画可能在输入发出后仍在播放。可接受的配置值见[配置目录](../../../docs/config-catalog.zh.md#orbitcua-animations)。
 
 ### 失败
 
@@ -92,7 +92,7 @@ Host 插件将 [`cua/*` 事件](../../../docs/subsystems/computer-use.zh.md#cua-
 - 收到 `turn/end` 或 `agent/disposed` 时，插件向运行中的 animator 发送 `clear`。
 - `cuaAnimationPreference` 变化时，插件向运行中的 animator 发送 `configure`。如果插件偏好设置关闭了动画，新启动的 animator 会在首次操作前收到 `configure`。
 
-插件加载后或 animator 退出后，插件在收到下一条指令时通过 `ctx.subprocess` 启动 animator。可执行文件是 [`native/build.mjs`](native/build.mjs) 产出的 `native/bin/<platform>-<arch>/dsh-cua-animator`，Windows 上带 `.exe`；在打包后的 Desktop 中，它是解包在 `app.asar` 旁的那一份。该文件不存在时，插件不注册任何监听器。animator 自身不需要任何授权：它从系统窗口列表读取窗口位置，不使用辅助功能 API，也不采集屏幕。
+插件加载后或 animator 退出后，插件在收到下一条指令时通过 `ctx.subprocess` 启动 animator。可执行文件是 [`native/build.mjs`](native/build.mjs) 产出的 `native/bin/<platform>-<arch>/orbit-cua-animator`，Windows 上带 `.exe`；在打包后的 Desktop 中，它是解包在 `app.asar` 旁的那一份。该文件不存在时，插件不注册任何监听器。animator 自身不需要任何授权：它从系统窗口列表读取窗口位置，不使用辅助功能 API，也不采集屏幕。
 
 ### 窗口跟踪与到期
 
@@ -124,7 +124,7 @@ animator 从标准输入读取 UTF-8 JSON 行。对于每条带数字 `id` 的�
 | [`native/window-border`](native/window-border) | Metal 与 HLSL 着色器共用的边框颜色公式。 |
 | [`native/build.mjs`](native/build.mjs) | 为 Host 所在平台把 animator 构建到 `native/bin`，并写出 Desktop 打包时核对的构建记录。在 macOS 上还把 Metal 源码放在可执行文件旁。 |
 
-两端的 animator 都在首次绘制时构建边框渲染管线。Windows 将编译好的着色器缓存在 `%LOCALAPPDATA%\DeepSeekHarness\cua\shaders`，重启后可复用。缓存键涵盖展开共用头文件后的 HLSL、入口函数、目标配置和编译选项。
+两端的 animator 都在首次绘制时构建边框渲染管线。Windows 将编译好的着色器缓存在 `%LOCALAPPDATA%\Orbit\cua\shaders`，重启后可复用。缓存键涵盖展开共用头文件后的 HLSL、入口函数、目标配置和编译选项。
 
 在 macOS 上，Metal 将边缘图块直接光栅化到 sRGB `CAMetalLayer` 的可绘制对象并交由 Core Animation 合成，无须 CPU 回读，入场期间每秒最多重绘 60 次。在 Windows 上，D3D12 将其光栅化到预乘 BGRA8 DirectComposition 交换链；像素着色器与 Metal 使用同一份颜色公式，所有边框隐藏后 animator 释放 D3D12 设备。
 
@@ -155,7 +155,7 @@ animator 从标准输入读取 UTF-8 JSON 行。对于每条带数字 `id` 的�
 
 - 如果系统漏发窗口通知，覆盖层可能暂时错位，直到下一次事件、操作或到期时才更新。
 - 只有窗口的宽和高都达到 80 点（macOS）或 80 个设备无关像素（Windows）时，才显示边框和指针。
-- 每个覆盖层都是 animator 进程的窗口，紧贴在被操作窗口之上。枚举屏幕上窗口的 helper 代码必须跳过它；macOS helper 读取最前面的窗口时，按可执行文件名 `dsh-cua-animator` 识别 animator。
+- 每个覆盖层都是 animator 进程的窗口，紧贴在被操作窗口之上。枚举屏幕上窗口的 helper 代码必须跳过它；macOS helper 读取最前面的窗口时，按可执行文件名 `orbit-cua-animator` 识别 animator。
 - 所有覆盖层消失后，animator 停止跟踪窗口，但进程继续运行，可能保留缓存的绘制资源。插件被释放或 Host 退出时它才退出。
 - animator 运行在 Host 自己的平台上。在 WSL 中驱动 Windows helper 的 Host 没有 animator，不绘制任何内容。
 - 本包发布 animator 的源码，不发布预先构建的可执行文件。

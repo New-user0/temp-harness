@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using Microsoft.WindowsAPICodePack.Shell;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class ApplicationIcons
 {

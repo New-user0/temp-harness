@@ -5,8 +5,8 @@ import * as nodePath from 'node:path'
 import {
   type ExecHostCapabilities, type ExecHostContext, type ExecHostDefineOptions, type ExecHostFunction,
   type ExecHostHandlers, type ExecHostInfo, type ExecHostRunner, type ExecHostValue,
-} from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+} from '@orbit/exec-host'
+import { OrbitError } from '@orbit/error'
 
 /** Message limits of the stand-in connection. */
 const LIMITS = { maxMessageBytes: 64 * 1024 }
@@ -17,8 +17,8 @@ const LIMITS = { maxMessageBytes: 64 * 1024 }
  * @param remote - name, message, and code of the error the execution-host function threw.
  * @returns the run failure the connection raises.
  */
-export function runFailure(remote: { readonly name: string; readonly message: string; readonly code?: string }): HarnessError {
-  return Object.assign(new HarnessError(remote.message, 'EXEC_HOST_RUN_FAILED'), { remote })
+export function runFailure(remote: { readonly name: string; readonly message: string; readonly code?: string }): OrbitError {
+  return Object.assign(new OrbitError(remote.message, 'EXEC_HOST_RUN_FAILED'), { remote })
 }
 
 /** A run confined by nothing: the stand-in runs a directory read, which only reads. */

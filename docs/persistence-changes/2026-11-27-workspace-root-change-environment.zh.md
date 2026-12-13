@@ -35,7 +35,7 @@ changes:
 <a id="compatibility"></a>
 ## 兼容性
 
-已有记录不含 `environment`，含义不变：不含该字段的事件选择本地环境。每个事件中的 `cwd` 仍是 Session 的本地工作目录，因此只认识 `cwd` 的读取方（工作目录 projection、workspace-changes、sandbox-policy-git 以及变更请求面板）仍然读到本地路径。较旧的读取方忽略这个额外属性；唯一写入 `environment` 的实验插件 dsh-tool-environment 会把当前本地目录写入 `cwd`。早于该字段的读取方会把选择事件当作移动到未变化的本地目录。
+已有记录不含 `environment`，含义不变：不含该字段的事件选择本地环境。每个事件中的 `cwd` 仍是 Session 的本地工作目录，因此只认识 `cwd` 的读取方（工作目录 projection、workspace-changes、sandbox-policy-git 以及变更请求面板）仍然读到本地路径。较旧的读取方忽略这个额外属性；唯一写入 `environment` 的实验插件 orbit-tool-environment 会把当前本地目录写入 `cwd`。早于该字段的读取方会把选择事件当作移动到未变化的本地目录。
 
 <a id="verification"></a>
 ## 验证

@@ -3,13 +3,13 @@ description: "面向模型的 read、read_image、write 与 edit 工具：供组
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-fs
+# @orbit/tool-fs
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-tool-fs` 可让模型带行号读取 UTF-8 文件、读取受支持的图片、创建或原子地替换文件，执行有针对性的字面量编辑，以及应用多文件补丁。结果都有上限，失败会提供稳定错误码与恢复指令。当写入和编辑必须在成功读取后执行时，请添加 `dsh-fs-observation-policy`；省略它时，变更仍是原子的，但不受此条件约束。图片读取需要持久附件存储和支持图片输入的路由模型。glob 或 grep 搜索请选择同级的发现工具包。
+使用 `orbit-tool-fs` 可让模型带行号读取 UTF-8 文件、读取受支持的图片、创建或原子地替换文件，执行有针对性的字面量编辑，以及应用多文件补丁。结果都有上限，失败会提供稳定错误码与恢复指令。当写入和编辑必须在成功读取后执行时，请添加 `orbit-fs-observation-policy`；省略它时，变更仍是原子的，但不受此条件约束。图片读取需要持久附件存储和支持图片输入的路由模型。glob 或 grep 搜索请选择同级的发现工具包。
 
 ## 目录
 
@@ -34,12 +34,12 @@ kind: "package-reference"
 一个后端、策略插件，然后是工具；附件存储为可选，用于启用 `read_image`。
 
 ```yaml
-- name: '@deepseek-ai/dsh-fs-local'
-- name: '@deepseek-ai/dsh-fs-observation-policy'
-- name: '@deepseek-ai/dsh-tool-fs'
+- name: '@orbit/fs-local'
+- name: '@orbit/fs-observation-policy'
+- name: '@orbit/tool-fs'
 ```
 
-策略插件是可选的：省略时，工具直接使用裸提供方（无条件写入、覆盖、编辑与补丁，无已观察状态），随发行版交付的组合就是这样运行的——[`dsh-base`](../../bundle/base/cordis.patch.yml) 中的 `fs-observation-policy` 行写着 `disabled: true`；改为 `false` 即对所有修改工具要求先读并拒绝过期版本。`read_image` 只在持久 `ctx.attachments` 服务已挂载时注册；执行时还拒绝确切模型未声明图像输入的路由，因此文本路由的持久历史不会出现图像块。
+策略插件是可选的：省略时，工具直接使用裸提供方（无条件写入、覆盖、编辑与补丁，无已观察状态），随发行版交付的组合就是这样运行的——[`orbit-base`](../../bundle/base/cordis.patch.yml) 中的 `fs-observation-policy` 行写着 `disabled: true`；改为 `false` 即对所有修改工具要求先读并拒绝过期版本。`read_image` 只在持久 `ctx.attachments` 服务已挂载时注册；执行时还拒绝确切模型未声明图像输入的路由，因此文本路由的持久历史不会出现图像块。
 
 ### 工具
 
@@ -69,7 +69,7 @@ kind: "package-reference"
 | `readMaxBytes` | `51200` | 一次 `read` 调用所选行的字节上限；溢出时以「已达上限」footer 结束窗口 |
 | `readStreamMinSize` | `10485760` | 大于等于该大小或大小未知的文件采用流式读取，而不是整体加载到内存 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-fs)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbittool-fs)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 挂载 `fs-observation-policy` 且关闭 `read` 时，`write` 仍可创建文件，成功写入或编辑会记录本会话后续修改所需的版本。未观察过的已有文件仍受保护；关闭 `read` 不会放宽策略。其他文件系统读取方必须发出 `fs/observed`，已有文件才会成为已观察状态。
 
@@ -81,13 +81,13 @@ kind: "package-reference"
 
 ### 工具执行主机
 
-`read`、`read_image`、`write`、`edit` 与 `apply_patch` 声明 `host: 'bound'`。主机样式将其中某次调用绑定到非本地执行主机时，工具通过可选的 `ctx.execHosts` 服务（`@deepseek-ai/dsh-exec-host`，本包仅以类型导入的开发依赖，安装本包不会安装它）在该执行主机上执行每个文件操作，相对路径按调用目标指定的目录解析，未指定时按该执行主机的默认目录解析；不使用 `ctx.fs` 与 Session 目录。这些操作是 `@deepseek-ai/dsh-fs-exec-host` 中的 [`ExecHostFiles`](../fs-exec-host/README.zh.md)：每个操作都在文件所在机器上运行 `LocalFileSystem` 在本地运行的同一函数，因此解析、版本令牌、原子发布、字面量编辑、CRLF 保留、二进制与 UTF-8 检查以及 `FsError` 错误码完全相同；`apply_patch` 在本进程中应用 hunk，前后分别是一次加载和一次以加载版本为防护的存储。目标键是执行主机句柄与远端 realpath 以 NUL 分隔的组合，因此仍在本进程中运行的 `fs/*` 观察与意图事件不会让一个执行主机上的观察授权另一个执行主机上的变更；结果报告远端 realpath。约束与本地路径一样随每次变更传递：变更工具把 `ctx.sandboxPolicy` 为该 Session 解析出的策略作为该次变更的 `sandboxPolicy` 传入，映射到那台机器自己的工作区根（调用目标的目录，否则是该执行主机的默认目录），由执行主机在发生任何文件效果之前用自己的路径施加。`read` 与 `read_image` 不传递策略，因为没有任何模式限制读取。与本地路径一致：挂载的 `ctx.fs` 不声明约束时不解析任何模式，没有挂载 `sandboxPolicy` 服务时同样不解析。变更工具的升权方式与本地调用相同：`sandbox_permissions` 与 `justification` 在该调用于那边运行之前经本机的 `ctx.approval` 请求审批，审批提示指明执行主机以及调用运行所在的目录，并且只有该次调用的运行携带获批的模式。执行主机上的拒绝报告与本地拒绝相同的 `[sandbox: …]` 标记与升级提示。执行主机本身的失败（不可达、连接断开）为 `FS_IO_ERROR`，取消为 `FS_ABORTED`；没有 `execHosts` 服务时，非本地调用以 `HOST_UNAVAILABLE` 失败。
+`read`、`read_image`、`write`、`edit` 与 `apply_patch` 声明 `host: 'bound'`。主机样式将其中某次调用绑定到非本地执行主机时，工具通过可选的 `ctx.execHosts` 服务（`@orbit/exec-host`，本包仅以类型导入的开发依赖，安装本包不会安装它）在该执行主机上执行每个文件操作，相对路径按调用目标指定的目录解析，未指定时按该执行主机的默认目录解析；不使用 `ctx.fs` 与 Session 目录。这些操作是 `@orbit/fs-exec-host` 中的 [`ExecHostFiles`](../fs-exec-host/README.zh.md)：每个操作都在文件所在机器上运行 `LocalFileSystem` 在本地运行的同一函数，因此解析、版本令牌、原子发布、字面量编辑、CRLF 保留、二进制与 UTF-8 检查以及 `FsError` 错误码完全相同；`apply_patch` 在本进程中应用 hunk，前后分别是一次加载和一次以加载版本为防护的存储。目标键是执行主机句柄与远端 realpath 以 NUL 分隔的组合，因此仍在本进程中运行的 `fs/*` 观察与意图事件不会让一个执行主机上的观察授权另一个执行主机上的变更；结果报告远端 realpath。约束与本地路径一样随每次变更传递：变更工具把 `ctx.sandboxPolicy` 为该 Session 解析出的策略作为该次变更的 `sandboxPolicy` 传入，映射到那台机器自己的工作区根（调用目标的目录，否则是该执行主机的默认目录），由执行主机在发生任何文件效果之前用自己的路径施加。`read` 与 `read_image` 不传递策略，因为没有任何模式限制读取。与本地路径一致：挂载的 `ctx.fs` 不声明约束时不解析任何模式，没有挂载 `sandboxPolicy` 服务时同样不解析。变更工具的升权方式与本地调用相同：`sandbox_permissions` 与 `justification` 在该调用于那边运行之前经本机的 `ctx.approval` 请求审批，审批提示指明执行主机以及调用运行所在的目录，并且只有该次调用的运行携带获批的模式。执行主机上的拒绝报告与本地拒绝相同的 `[sandbox: …]` 标记与升级提示。执行主机本身的失败（不可达、连接断开）为 `FS_IO_ERROR`，取消为 `FS_ABORTED`；没有 `execHosts` 服务时，非本地调用以 `HOST_UNAVAILABLE` 失败。
 
 ### 失败与恢复
 
-`apply_patch` 的语法与预检拒绝在磁盘变更前抛错，结果为 `isError: true`。`FsError` 保留文件系统错误码；`PatchToolError extends HarnessError` 携带 `PATCH_SYNTAX` 和 `PATCH_SYMLINK_SOURCE`。进入提交后，即使失败或结果不确定也返回 `isError: false` 的值，确保已知部分效果的 diff 元数据得以保留；提交期间被取消的调用与其他工具一样收到工具注册表的中止结果，已完成的变更仍可通过 Review 查看。`phase`、`cancelled`、有序 `operations` 与 `affectedPaths` 描述提交；每条操作保留索引、种类、展示路径、补丁行号、状态、诊断与已知变更。完整 `before`/`after` 文本供渲染和 PTC 使用；Session 保存渲染文本以及 `meta.diffs` 与 `meta.stopped`。新建与 `write` 一样不保存 diff；删除与移动源仅在提供方返回有界基线时保存删除 diff，并使用 `newText: ''`，因为 `FileDiff.newText` 不可为 null。
+`apply_patch` 的语法与预检拒绝在磁盘变更前抛错，结果为 `isError: true`。`FsError` 保留文件系统错误码；`PatchToolError extends OrbitError` 携带 `PATCH_SYNTAX` 和 `PATCH_SYMLINK_SOURCE`。进入提交后，即使失败或结果不确定也返回 `isError: false` 的值，确保已知部分效果的 diff 元数据得以保留；提交期间被取消的调用与其他工具一样收到工具注册表的中止结果，已完成的变更仍可通过 Review 查看。`phase`、`cancelled`、有序 `operations` 与 `affectedPaths` 描述提交；每条操作保留索引、种类、展示路径、补丁行号、状态、诊断与已知变更。完整 `before`/`after` 文本供渲染和 PTC 使用；Session 保存渲染文本以及 `meta.diffs` 与 `meta.stopped`。新建与 `write` 一样不保存 diff；删除与移动源仅在提供方返回有界基线时保存删除 diff，并使用 `newText: ''`，因为 `FileDiff.newText` 不可为 null。
 
-`read_image` 在存储图像前自行作出的拒绝抛出 `ImageInputError extends HarnessError`，错误码为 `ImageInputErrorCode`：`MODEL_DOES_NOT_SUPPORT_IMAGES`（切换到支持图像的模型）或 `IMAGE_UNSUPPORTED_FORMAT`（扩展名、文件签名或部署接受的媒体类型排除了该格式；转换文件）。附件存储作出的拒绝保留其 `AttachmentError` 的 `name` 与 `code`，例如 `INVALID_IMAGE`、`IMAGE_TYPE_MISMATCH` 或 `IMAGE_DIMENSION_TOO_LARGE`；对有明确补救办法的错误码，消息会写明文件与下一步，存储错误作为 `cause`。空 `file_path` 抛出 `ToolArgsError`（`INVALID_ARGS`）；缺少附件服务或无法解析模型路由时抛出 `ToolContextUnavailableError`（`TOOL_CONTEXT_UNAVAILABLE`）；文件系统失败保留其 `FsError` 错误码；存储抛出的其他失败（例如 `AbortError`、其他 `HarnessError` 或缺陷）原样传递。
+`read_image` 在存储图像前自行作出的拒绝抛出 `ImageInputError extends OrbitError`，错误码为 `ImageInputErrorCode`：`MODEL_DOES_NOT_SUPPORT_IMAGES`（切换到支持图像的模型）或 `IMAGE_UNSUPPORTED_FORMAT`（扩展名、文件签名或部署接受的媒体类型排除了该格式；转换文件）。附件存储作出的拒绝保留其 `AttachmentError` 的 `name` 与 `code`，例如 `INVALID_IMAGE`、`IMAGE_TYPE_MISMATCH` 或 `IMAGE_DIMENSION_TOO_LARGE`；对有明确补救办法的错误码，消息会写明文件与下一步，存储错误作为 `cause`。空 `file_path` 抛出 `ToolArgsError`（`INVALID_ARGS`）；缺少附件服务或无法解析模型路由时抛出 `ToolContextUnavailableError`（`TOOL_CONTEXT_UNAVAILABLE`）；文件系统失败保留其 `FsError` 错误码；存储抛出的其他失败（例如 `AbortError`、其他 `OrbitError` 或缺陷）原样传递。
 
 失败被规范化为 `Error: <message>`，并为调用方保留结构化错误码。稳定消息包括 `ToolArgsError`（`INVALID_ARGS`）消息 `invalid arguments: file_path must be a non-empty string` 与 `invalid arguments: limit must be less than or equal to <max>`、`cannot read "<path>": not found`、`cannot read "<path>": not a regular file`，以及图像路由拒绝 `cannot read "<path>" as an image: model "<model>" does not declare image input; switch to an image-capable model to read images`。无论拒绝来自策略还是提供方，`FS_NOT_OBSERVED` 都规范化为 `cannot modify "<path>": file has not been read — read the file, then retry`；`FS_STALE_VERSION` 保留提供方原因并追加 `— re-read the file, then retry`。该次重新读取确认缺失后，`edit` 报告 `FS_NOT_FOUND` 而不会重复陈旧恢复指令，`write` 则使用防护创建。
 
@@ -151,11 +151,11 @@ kind: "package-reference"
 当包级约定不够用时阅读以下页面。它们从工具逐步进入它们所组合的约定、后端与策略。
 
 - [文件系统子系统](../../../docs/subsystems/filesystem.zh.md)——穷尽式提供方约定、策略事件与错误分类体系。
-- [dsh-fs](../fs/README.zh.md)——这些工具消费的 `ctx.fs` 约定。
+- [orbit-fs](../fs/README.zh.md)——这些工具消费的 `ctx.fs` 约定。
 - [fs-local](../fs-local/README.zh.md)——这些工具运行于其上的宿主文件系统后端。
 - [fs-sandbox](../fs-sandbox/README.zh.md)——添加升权字段的沙箱强制后端。
 - [fs-observation-policy](../fs-observation-policy/README.zh.md)——通过 `fs/*` 事件防护变更的策略插件。
-- [生成工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-fs)——本包注册的穷尽式 schema。
+- [生成工具目录](../../../docs/tool-catalog.zh.md#orbittool-fs)——本包注册的穷尽式 schema。
 
 -----
 
@@ -198,7 +198,7 @@ Read a file before editing it unless you just created or edited it in this sessi
 
 #### 模型看到的内容
 
-模型会看到已生成的 [`read`、`read_image`、`write` 和 `edit` schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-fs)，参数使用 snake_case。图片工具只在持久附件存储已挂载时出现；schema 本身与路由无关，严格门禁在执行时拒绝。作用域工具限制可以为某个 agent 移除任一定义。
+模型会看到已生成的 [`read`、`read_image`、`write` 和 `edit` schema](../../../docs/tool-catalog.zh.md#orbittool-fs)，参数使用 snake_case。图片工具只在持久附件存储已挂载时出现；schema 本身与路由无关，严格门禁在执行时拒绝。作用域工具限制可以为某个 agent 移除任一定义。
 
 #### Token 影响
 
@@ -313,7 +313,7 @@ Patch rejected before any change (1 problems):
 这些限制说明工具套件何时不合适，或何时需要特别的运维注意。它们是当前包约束，不是通用文件系统对比或任务积压。
 
 - **补丁提交不回滚**——后续失败后，先前成功操作和已发布的移动目标仍保留在磁盘上，`unknown` 结果要求重读受影响文件后再重试。
-- **未交付面向模型的目录列表工具**：`ctx.fs.listDir` 服务于 skill（技能）发现等提供方代码，同级 `dsh-tool-fs-search` 包则提供基于 ripgrep 的 `glob` 与 `grep`，而不是扩展文件系统 seam。
+- **未交付面向模型的目录列表工具**：`ctx.fs.listDir` 服务于 skill（技能）发现等提供方代码，同级 `orbit-tool-fs-search` 包则提供基于 ripgrep 的 `glob` 与 `grep`，而不是扩展文件系统 seam。
 - **`read` 只处理 UTF-8 文本文件**：图像使用独立的 `read_image` 工具；PDF、音频和视频仍延期处理。目录目标为 `FS_NOT_REGULAR_FILE`。
 - **媒体类型按扩展名声明**：扩展名选择声明类型，附件存储的魔数校验保持权威；扩展名错误但格式正确的图像会得到改名修复提示，而不是被嗅探接受。只有没有扩展名的路径按文件签名识别格式。
 - **对象路径重新走源准入**：对规范化附件对象调用 `read_image` 会把其字节作为新来源重新准入，因此把 `maxImageBytes`/`maxMessageImageBytes` 配置得低于规范化图片字节预算的部署可能拒绝 `ctx.attachments.readImage` 仍可读取的对象路径；默认配置下规范化预算（4 MiB）远低于源上限（50 MiB）。

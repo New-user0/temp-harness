@@ -12,7 +12,7 @@ Web 与 Desktop 的 prompt 携带浏览器时区，Host 规范化后把它记录
 
 时区仍是请求本地的消息来源数据，与[显式定时任务时区决定](../simplification/2026-08-09-explicit-schedule-time-zone.zh.md)一致；SDK 逐条 prompt 提供它。
 
-- `session/prompt` 与 `session/query` 接受可选的 `timeZone`。TypeScript 客户端在 `HarnessClient.prompt()` 选项和 `run()` 选项中接受它；Python 客户端在 `session_prompt()` 和 `run()` 中接受 `time_zone` 关键字参数。
+- `session/prompt` 与 `session/query` 接受可选的 `timeZone`。TypeScript 客户端在 `OrbitClient.prompt()` 选项和 `run()` 选项中接受它；Python 客户端在 `session_prompt()` 和 `run()` 中接受 `time_zone` 关键字参数。
 - SDK server 用 Web Host 所用的同一检查 `canonicalClientTimeZone` 规范化显式值。被拒的值让该请求以 `TypeError` 失败，与 server 的其他参数错误一样应答为 JSON-RPC `-32603`，发生在创建 Session 或路由输入之前。
 - 省略时，在接受每条 prompt 时采样 `Intl.DateTimeFormat().resolvedOptions().timeZone`。采样值无法规范化时（例如 `TZ=GMT` 下的 `+00:00` 或 `Etc/Unknown`），不记录时区，也不让 prompt 失败。
 - prompt 记录不带 `rpcId` 的 `sdk-user` 消息来源 `{ kind: 'user', clientTimeZone? }`。`rpcId` 标识一次 Web 提交，用于 prompt 确认和附件回收，SDK 没有这样的提交。

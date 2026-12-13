@@ -4,9 +4,9 @@
 import { useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import {
-  FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
+  ORBIT_LOGO_PATH, ORBIT_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
+} from '@orbit/client-ui-primitives/client'
+import { workspaceTitleOf } from '@orbit/util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
 import css from './HeroShell.module.css'
 
@@ -73,7 +73,7 @@ export interface HeroShellProps {
   children?: ReactNode
 }
 
-/* Hover swim morph targets: the resting FISH_LOGO_PATH with weighted
+/* Hover swim morph targets: the resting ORBIT_LOGO_PATH with weighted
    regional deformation baked in (generated programmatically — parse the
    path's absolute M/C/L/Z commands, displace points with smoothstep falloff
    weights, emit the same command structure so SMIL can interpolate `d`
@@ -104,16 +104,16 @@ function HeroFish({ hovering }: { hovering: boolean }) {
     <svg
       className={css.fish}
       width={34}
-      height={(34 * FISH_LOGO_VIEWBOX.height) / FISH_LOGO_VIEWBOX.width}
-      viewBox={`0 0 ${FISH_LOGO_VIEWBOX.width} ${FISH_LOGO_VIEWBOX.height}`}
+      height={(34 * ORBIT_LOGO_VIEWBOX.height) / ORBIT_LOGO_VIEWBOX.width}
+      viewBox={`0 0 ${ORBIT_LOGO_VIEWBOX.width} ${ORBIT_LOGO_VIEWBOX.height}`}
       fill="none"
       aria-hidden="true"
     >
-      <path d={FISH_LOGO_PATH} fill="currentColor">
+      <path d={ORBIT_LOGO_PATH} fill="currentColor">
         {hovering && (
           <animate
             attributeName="d"
-            values={`${FISH_LOGO_PATH};${HERO_SWIM_UP_PATH};${FISH_LOGO_PATH};${HERO_SWIM_DOWN_PATH};${FISH_LOGO_PATH}`}
+            values={`${ORBIT_LOGO_PATH};${HERO_SWIM_UP_PATH};${ORBIT_LOGO_PATH};${HERO_SWIM_DOWN_PATH};${ORBIT_LOGO_PATH}`}
             keyTimes="0;0.35;0.55;0.75;1"
             calcMode="spline"
             keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1"

@@ -270,7 +270,7 @@ function inspectorStallConfig(spec: InspectorSpec): InspectorStallConfig | null 
 export async function startInspector(options: InspectorOptions = {}): Promise<InspectorHandle> {
   const spec = resolveInspectorOptions(options)
   const channel = new MessageChannel()
-  const clientProtocol = `dsh-inspector-v${String(INSPECTOR_PROTOCOL_VERSION)}-${randomBytes(32).toString('base64url')}`
+  const clientProtocol = `orbit-inspector-v${String(INSPECTOR_PROTOCOL_VERSION)}-${randomBytes(32).toString('base64url')}`
   const config: InspectorWorkerConfig = {
     host: spec.host,
     startPort: spec.port,
@@ -376,12 +376,12 @@ export async function startInspector(options: InspectorOptions = {}): Promise<In
     try {
       source.close()
     } catch (closeError) {
-      console.error('dsh inspector: Host source cleanup after Worker failure failed', closeError)
+      console.error('orbit inspector: Host source cleanup after Worker failure failed', closeError)
     }
     void fetchObserver?.stop().catch((stopError: unknown) => {
-      console.error('dsh inspector: fetch cleanup after Worker failure failed', stopError)
+      console.error('orbit inspector: fetch cleanup after Worker failure failed', stopError)
     })
-    console.error('dsh inspector: Worker stopped unexpectedly', error)
+    console.error('orbit inspector: Worker stopped unexpectedly', error)
   })
 
   let closing: Promise<void> | undefined

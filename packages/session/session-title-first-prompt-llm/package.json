@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-session-title-first-prompt-llm",
-  "description": "First-message LLM provider plugin for DeepSeek Harness session titles",
+  "name": "@orbit/session-title-first-prompt-llm",
+  "description": "First-message LLM provider plugin for Orbit session titles",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/session/session-title-first-prompt-llm"
   },
   "type": "module",
@@ -31,33 +31,33 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/session-title-llm": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-llm-pi-ai": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-title": "workspace:*",
-    "@deepseek-ai/dsh-session-title-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*"
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-hosted": "workspace:*",
+    "@orbit/llm-hosted-api-key": "workspace:*",
+    "@orbit/llm-pi-ai": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-title": "workspace:*",
+    "@orbit/session-title-llm": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/hosted-auth": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*"
   }
 }

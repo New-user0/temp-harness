@@ -1,18 +1,18 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import AgentRegistry from '@orbit/agent'
+import { createUserMessage } from '@orbit/llm'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as FirstMessageTitleProvider from '@deepseek-ai/dsh-session-title-first-prompt-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import LlmRuntime from '@orbit/llm'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
+import HostedAuth from '@orbit/hosted-auth'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import SessionTitleService from '@orbit/session-title'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import * as FirstMessageTitleProvider from '@orbit/session-title-first-prompt-llm'
+import { brandString } from '@orbit/brand'
 
 const contexts: Context[] = []
 
@@ -20,13 +20,13 @@ afterEach(async () => {
   await Promise.all(contexts.splice(0).map(ctx => ctx.fiber.dispose()))
 })
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('first-prompt title provider with real DeepSeek API', () => {
+describe.skipIf(!process.env.HOSTED_API_KEY)('first-prompt title provider with real Hosted API', () => {
   it('replaces the fallback with a short model title', async () => {
     const ctx = new Context()
     contexts.push(ctx)
     await ctx.plugin(LlmRuntime)
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(LlmDeepSeek, { thinking: 'disabled' })
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { thinking: 'disabled' })
     await ctx.plugin(SessionStore)
     await ctx.plugin(PersistedSessionDataService)
     await ctx.plugin(SessionProjectionRegistry)
@@ -42,8 +42,8 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('first-prompt title provider with
       maxInputBytes: 4_096,
       maxOutputTokens: 64,
       timeoutMs: 60_000,
-      provider: 'deepseek-official',
-      model: 'deepseek-v4-flash',
+      provider: 'hosted-official',
+      model: 'hosted-v4-flash',
     })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('real-title-provider') })
     session.append('turn/start', {
@@ -61,7 +61,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('first-prompt title provider with
       source: {
         kind: 'provider',
         provider: 'session-title-first-prompt-llm',
-        model: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+        model: { provider: 'hosted-official', model: 'hosted-v4-flash' },
       },
     })
     expect(title?.title.length).toBeGreaterThan(0)

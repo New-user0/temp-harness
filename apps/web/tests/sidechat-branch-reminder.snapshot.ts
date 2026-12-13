@@ -3,18 +3,18 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import type { Session } from '@deepseek-ai/dsh-session'
+import { createUserMessage } from '@orbit/llm'
+import { prepareSessionSnapshotFixtureForComparison } from '@orbit/llm-replay'
+import type { Session } from '@orbit/session'
 import {
   fixtureContext, formatSystemPromptSnapshot, normalizeSessionSnapshots,
   normalizedSystemPrompts, normalizedToolSchemas, parseToolSchemasSnapshot,
   redactSessionSnapshotIds, reconcileCatalogCreationTimes, refreshFixtureReplacements, scrubSessionSnapshot,
   stabilizeFixtureMessageIds, stabilizeRefreshLog, tokenizeSessionFixtureCwd,
-} from '@deepseek-ai/dsh-session-snapshot'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-client-ui-sidechat'
-import type {} from '@deepseek-ai/dsh-goal'
+} from '@orbit/session-snapshot'
+import type {} from '@orbit/api-session-controller'
+import type {} from '@orbit/client-ui-sidechat'
+import type {} from '@orbit/goal'
 import {
   launchWebScaffold, normalizeWebSessionVolatiles, rawSessionLog, readPersistedEvents,
   recordedSessionFixturePath, selectedSessionFixture, webSnapshotMode,

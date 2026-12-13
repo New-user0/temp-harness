@@ -2,34 +2,32 @@
  * JSON-RPC methods and notifications for out-of-process harness SDKs.
  * The surrounding context owns plugins, persistence, and configured adapters.
  *
- * @module @deepseek-ai/dsh-sdk-jsonrpc-server/server
+ * @module @orbit/sdk-jsonrpc-server/server
  */
 
-import type {} from '@deepseek-ai/dsh-fs'
-import { FiberState, type Context, type Fiber } from '@deepseek-ai/cordis'
+import type {} from '@orbit/fs'
+import { FiberState, type Context, type Fiber } from '@orbit/cordis'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { resolve } from 'node:path'
 import { QueryActivity } from './query-activity.ts'
 import { SdkUserQuestionBridge } from './user-questions.ts'
 import { queryCommand } from './query-input.ts'
 import { queryCommandImages, queryContent } from './query-content.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentHandle } from '@deepseek-ai/dsh-agent'
-import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { WorkingDirectoryError } from '@deepseek-ai/dsh-working-directory'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
+import { brandString } from '@orbit/brand'
+import type { Agent, AgentHandle } from '@orbit/agent'
+import { admitEncodedImages, type EncodedImageAttachment, type ImageAttachmentRef } from '@orbit/attachment'
+import { createUserMessage, type ReasoningEffortId, type ContentBlock, type LlmRuntime } from '@orbit/llm'
+import type { SessionId, SessionLogOffset } from '@orbit/session'
+import { canonicalClientTimeZone } from '@orbit/util-time'
+import { WorkingDirectoryError } from '@orbit/working-directory'
+import type { WorkingDirectoryService } from '@orbit/working-directory'
+import type {} from '@orbit/user-approval'
+import type {} from '@orbit/permission-presets'
 
-import type {} from '@deepseek-ai/dsh-schedule'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type { SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
+import type {} from '@orbit/schedule'
+import type {} from '@orbit/mcp-manager'
+import type {} from '@orbit/agent-preset-registry'
+import type { SubagentRunEndInfo } from '@orbit/subagent'
 import type {
   ApprovalRequestParams,
   CommandExecution,
@@ -49,9 +47,9 @@ import type {
   SdkEncodedImageBlock,
   SubagentFinishedNotification,
   SubagentStartedNotification,
-} from '@deepseek-ai/dsh-sdk-protocol'
+} from '@orbit/sdk-protocol'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     /** SDK prompt with its canonical user time zone, when one was reported or sampled. */
     'sdk-user': { kind: 'user'; clientTimeZone?: string }
@@ -122,7 +120,7 @@ function promptTimeZone(requested: string | undefined): string | undefined {
 }
 
 /** Deployment-specific status mapping for SDK turn and subagent outcomes. */
-export interface HarnessSdkJsonRpcServerOptions {
+export interface OrbitSdkJsonRpcServerOptions {
   /** Report max-token termination as an accepted result instead of an infrastructure error. */
   maxTokensAsSuccess?: boolean
   /** Runtime state that a liveness failure reports; without it the failure makes no statement about the runtime. */
@@ -131,7 +129,7 @@ export interface HarnessSdkJsonRpcServerOptions {
   startupWaitMs?: number
 }
 
-function successStatus(reason: string, options: HarnessSdkJsonRpcServerOptions): 'ok' | 'error' {
+function successStatus(reason: string, options: OrbitSdkJsonRpcServerOptions): 'ok' | 'error' {
   if (reason === 'completed') return 'ok'
   return reason === 'max-tokens' && options.maxTokensAsSuccess === true ? 'ok' : 'error'
 }
@@ -141,14 +139,12 @@ function successStatus(reason: string, options: HarnessSdkJsonRpcServerOptions):
  * subscribes to session, agent, and subagent lifecycle events until shutdown;
  * reinitialization is unsupported.
  */
-export class HarnessSdkJsonRpcServer {
+export class OrbitSdkJsonRpcServer {
   private cwd = process.cwd()
-  private provider = 'deepseek-official'
-  private model = 'deepseek-official'
+  private provider = 'unconfigured'
+  private model = 'unconfigured'
   private reasoningEffort: ReasoningEffortId | undefined
   private maxTokens: number | undefined
-  private llmFiber: { dispose(): Promise<void> } | undefined
-  private authFiber: { dispose(): Promise<void> } | undefined
   private readonly sessions = new Map<string, SessionRecord>()
   private readonly sessionCreations = new Map<string, Promise<SessionRecord>>()
   private readonly commandTasks = new Set<Promise<CommandExecution | undefined>>()
@@ -172,7 +168,7 @@ export class HarnessSdkJsonRpcServer {
   constructor(
     private readonly ctx: Context,
     private readonly transport: JsonRpcTransportPeer,
-    private readonly options: HarnessSdkJsonRpcServerOptions = {},
+    private readonly options: OrbitSdkJsonRpcServerOptions = {},
   ) {
     this.goalLifetime = ctx.inject(['goals'], (goalCtx) => {
       goalCtx.effect(() => () => {
@@ -280,7 +276,7 @@ export class HarnessSdkJsonRpcServer {
   }
 
   /**
-   * Validate and configure the SDK route, mounting the DeepSeek fallback only when unowned, then hold the answer for
+   * Validate and configure the SDK route, then hold the answer for
    * startup work for at most the configured `startupWaitMs`.
    * @param params - SDK handshake parameters.
    * @returns server identity for the handshake.
@@ -304,20 +300,8 @@ export class HarnessSdkJsonRpcServer {
       ? undefined
       : brandString<ReasoningEffortId>(params.reasoningEffort)
     if (!this.hasAdapterFor(provider)) {
-      if (provider !== 'deepseek-official') throw new Error(`no adapter registered for provider "${provider}"`)
-      // The route requires the DeepSeek authentication service; a composition without one gets it with the fallback route.
-      if (this.ctx.get('deepseekAuth') === undefined) this.authFiber = await this.ctx.plugin(DeepSeekAuth)
-      try {
-        this.llmFiber = await this.ctx.plugin(LlmDeepSeek)
-      } catch (error: unknown) {
-        // Without the route nothing here uses the authentication service this call mounted.
-        const mounted = this.authFiber
-        this.authFiber = undefined
-        await mounted?.dispose()
-        throw error
-      }
+      throw new Error(`no adapter registered for provider "${provider}"`)
     }
-    // Adapter presence was read from this service above; a successful fallback mount also requires it.
     const llm = this.ctx.get('llm') as LlmRuntime
     await llm.resolveCallConfig({
       provider,
@@ -335,7 +319,7 @@ export class HarnessSdkJsonRpcServer {
     this.userQuestions.enabled = params.capabilities?.userQuestions === true
     this.initialized = true
     this.initialization.resolve()
-    return { serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } }
+    return { serverInfo: { name: 'orbit-harness-sdk-runtime', version: '0.0.1' } }
   }
 
   /**
@@ -622,13 +606,7 @@ export class HarnessSdkJsonRpcServer {
     const teardownResults = await Promise.allSettled([
       this.goalLifetime.dispose(),
       ...records.map(rec => Promise.resolve().then(() => rec.handle.dispose())),
-      ...(this.llmFiber === undefined ? [] : [Promise.resolve().then(async () => {
-        // The route requires the authentication service, so the route goes first; its failure does not keep the service.
-        try { await this.llmFiber?.dispose() } finally { await this.authFiber?.dispose() }
-      })]),
     ])
-    this.llmFiber = undefined
-    this.authFiber = undefined
     failures.push(...teardownResults
       .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
       .map(result => result.reason as unknown))
@@ -699,7 +677,7 @@ export class HarnessSdkJsonRpcServer {
       case 'shutdown':
         return this.shutdown()
       default:
-        throw new Error(`unknown DeepSeek Harness SDK runtime method: ${method}`)
+        throw new Error(`unknown Orbit SDK runtime method: ${method}`)
     }
   }
 

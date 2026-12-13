@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 internal readonly record struct BorderTilePlacement(int Index, Int32Rect Region, int Surface, int AtlasX, int AtlasY);
 

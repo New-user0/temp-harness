@@ -9,21 +9,21 @@
  * a row); nothing folds otherwise and the open never throws for a row.
  * `getStatesFromCache` decodes the rows the cache accepts for a header without
  * opening the log.
- * @module @deepseek-ai/dsh-session-data-persisted
+ * @module @orbit/session-data-persisted
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@deepseek-ai/dsh-session-data'
+import { OrbitError } from '@orbit/error'
+import { checkSessionLog, interruptedTurnClosers, SessionLogOffset } from '@orbit/session'
+import type { CheckSessionLogResult, SessionHeader, SessionId } from '@orbit/session'
+import { appendInheritedSeedMarker, SESSION_DATA_CORRUPT, SessionDataService } from '@orbit/session-data'
 import type {
   ReadonlySessionData, SessionData, SessionDataCreateOptions, SessionDataReadOptions, SessionDataWriteOptions,
   SessionStateKeySelection, SessionStateSnapshot,
-} from '@deepseek-ai/dsh-session-data'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@deepseek-ai/dsh-session-persistence'
-import type { CachedSnapshotOptions } from '@deepseek-ai/dsh-session-projection-cache'
-import { validateSessionLog } from '@deepseek-ai/dsh-session-store'
+} from '@orbit/session-data'
+import { SessionPersistenceNotFoundError } from '@orbit/session-persistence'
+import type { SessionAccess, SessionHandle, SessionHandleReadResult } from '@orbit/session-persistence'
+import type { CachedSnapshotOptions } from '@orbit/session-projection-cache'
+import { validateSessionLog } from '@orbit/session-store'
 import { ReadonlyPersistedSessionData, PersistedSessionData } from './data.ts'
 
 /**
@@ -115,7 +115,7 @@ export class PersistedSessionDataService extends SessionDataService {
       log = checkSessionLog(id, structuredClone(handle.header), events, handle.inheritedEventCount, read.eventState)
       validateSessionLog(log.header, log.events, log.inheritedEventCount, read.eventState, this.ctx.get('sessions')?.messageProjections)
     } catch (error: unknown) {
-      throw new HarnessError(error instanceof Error ? error.message : 'unknown error', SESSION_DATA_CORRUPT, { cause: error })
+      throw new OrbitError(error instanceof Error ? error.message : 'unknown error', SESSION_DATA_CORRUPT, { cause: error })
     }
     const data = new ReadonlyPersistedSessionData(log, this, { persistedEventCount: SessionLogOffset(stored.length) })
     // Seed the cells from the cache rows that match this data, validating each row through the log;

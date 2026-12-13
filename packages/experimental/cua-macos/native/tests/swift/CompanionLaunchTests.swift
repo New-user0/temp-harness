@@ -11,7 +11,7 @@ private func failureCode(_ operation: () throws -> CompanionLaunch) -> String? {
 @MainActor @Suite struct CompanionLaunchTests {
     private func fixture(signed: Bool = true) throws -> URL {
         let app = FileManager.default.temporaryDirectory.appendingPathComponent("cast-\(UUID().uuidString).app")
-        let executable = app.appendingPathComponent("Contents/Helpers/dsh-app-cast-helper")
+        let executable = app.appendingPathComponent("Contents/Helpers/orbit-app-cast-helper")
         try FileManager.default.createDirectory(at: executable.deletingLastPathComponent(), withIntermediateDirectories: true)
         if signed {
             try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: executable.path)
@@ -40,7 +40,7 @@ private func failureCode(_ operation: () throws -> CompanionLaunch) -> String? {
     @Test func rejectsALinkToSignedCodeOutsideTheBundle() throws {
         let app = try fixture(signed: false)
         defer { try? FileManager.default.removeItem(at: app) }
-        let executable = app.appendingPathComponent("Contents/Helpers/dsh-app-cast-helper")
+        let executable = app.appendingPathComponent("Contents/Helpers/orbit-app-cast-helper")
         try FileManager.default.removeItem(at: executable)
         try FileManager.default.createSymbolicLink(atPath: executable.path, withDestinationPath: "/bin/cat")
         #expect(failureCode { try CompanionLaunch.start(kind: "app-cast", socket: "/nonexistent/companion.sock", application: app) } == "COMPANION_REJECTED")
@@ -55,7 +55,7 @@ private func failureCode(_ operation: () throws -> CompanionLaunch) -> String? {
     @Test func rejectsAChildThatExitsWithoutConfirmingReadiness() async throws {
         let app = try fixture()
         defer { try? FileManager.default.removeItem(at: app) }
-        let path = "/tmp/dsh-companion-\(UUID().uuidString.prefix(8)).sock"
+        let path = "/tmp/orbit-companion-\(UUID().uuidString.prefix(8)).sock"
         let listener = try listen(path)
         defer { close(listener); unlink(path) }
         let child = try CompanionLaunch.start(kind: "app-cast", socket: path, application: app)

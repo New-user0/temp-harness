@@ -38,7 +38,7 @@ if ($a[0] -eq 'manifest') {
 if ($a[0] -ne 'cached' -and $a[0] -ne 'install') { throw ('Unknown Node runtime operation ' + $a[0]) }
 $profileDir = $env:USERPROFILE
 if (-not [IO.Path]::IsPathRooted($profileDir)) { throw 'Remote USERPROFILE is not absolute' }
-$root = [IO.Path]::Combine([IO.Path]::GetFullPath($profileDir), '.cache', 'dsh\\daemon\\node', $a[1])
+$root = [IO.Path]::Combine([IO.Path]::GetFullPath($profileDir), '.cache', 'orbit\\daemon\\node', $a[1])
 $exe = [IO.Path]::Combine($root, 'node.exe')
 $receipt = $exe + '.sha256'
 function IsRegular($p) {

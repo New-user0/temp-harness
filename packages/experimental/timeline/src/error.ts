@@ -1,8 +1,8 @@
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import type { output, ZodType } from 'zod'
 
 /** A Timeline failure with a stable tool-result code. */
-export class TimelineError extends HarnessError {
+export class TimelineError extends OrbitError {
   constructor(
     message: string,
     code: 'TIMELINE_INVALID_ARGUMENT' | 'TIMELINE_PERSISTENCE' | 'TIMELINE_PLUGIN_CONFLICT' = 'TIMELINE_INVALID_ARGUMENT',

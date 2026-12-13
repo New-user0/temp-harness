@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-experimental-webworker-packer",
+  "name": "@orbit/experimental-webworker-packer",
   "description": "Build-time packer for the browser runtime's base VFS image and ordered data-overlay archives",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,14 +7,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/webworker-packer"
   },
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
   "bin": {
-    "dsh-pack-vfs-image": "./bin.js"
+    "orbit-pack-vfs-image": "./bin.js"
   },
   "exports": {
     ".": {
@@ -36,21 +36,21 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-experimental-webworker-runtime": "workspace:*",
-    "@deepseek-ai/dsh-official-bundles": "workspace:*",
-    "@deepseek-ai/dsh-session-format": "workspace:*",
-    "@deepseek-ai/dsh-session-format-catalog": "workspace:*",
-    "@deepseek-ai/dsh-session-format-v3-to-v4": "workspace:*",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/experimental-webworker-runtime": "workspace:*",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/session-format": "workspace:*",
+    "@orbit/session-format-catalog": "workspace:*",
+    "@orbit/session-format-v3-to-v4": "workspace:*",
     "picomatch": "^4.0.7"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-modules": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/client-modules": "workspace:*",
     "@types/picomatch": "^4.0.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   }
 }

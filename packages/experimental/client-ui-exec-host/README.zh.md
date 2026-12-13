@@ -3,7 +3,7 @@ description: "让会话的工具调用在一台已注册的执行主机上运行
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-client-ui-exec-host
+# @orbit/client-ui-exec-host
 
 [English](README.md) | 中文
 
@@ -25,15 +25,15 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，把 `@deepseek-ai/dsh-client-ui-exec-host` 加入 `dsh.profile.bundles`。**插件**页没有它的卡片，启用后也没有，因此配置是唯一的开关。
+在目标 [profile](../../boot/app-boot/README.zh.md#profiles) 的 `package.json` 中，把 `@orbit/client-ui-exec-host` 加入 `orbit.profile.bundles`。**插件**页没有它的卡片，启用后也没有，因此配置是唯一的开关。
 
 这个 bundle 插入四个插件行，每行都不带配置：
 
 | 行 id | 包 | 作用 |
 |---|---|---|
-| `exec-host` | [`@deepseek-ai/dsh-exec-host`](../exec-host/README.zh.md) | 执行主机注册表与远程执行 |
-| `exec-host-ssh-config` | [`@deepseek-ai/dsh-exec-host-ssh-config`](../exec-host-ssh-config/README.zh.md) | 为 `~/.ssh/config` 中每个具体 `Host` 别名提供一个以该别名命名的执行主机 |
-| `tool-exec-host` | [`@deepseek-ai/dsh-tool-exec-host`](../tool-exec-host/README.zh.md) | 会话已记录的选择，以及在默认 switch 风格下为支持执行主机的工具调用选择运行位置 |
+| `exec-host` | [`@orbit/exec-host`](../exec-host/README.zh.md) | 执行主机注册表与远程执行 |
+| `exec-host-ssh-config` | [`@orbit/exec-host-ssh-config`](../exec-host-ssh-config/README.zh.md) | 为 `~/.ssh/config` 中每个具体 `Host` 别名提供一个以该别名命名的执行主机 |
+| `tool-exec-host` | [`@orbit/tool-exec-host`](../tool-exec-host/README.zh.md) | 会话已记录的选择，以及在默认 switch 风格下为支持执行主机的工具调用选择运行位置 |
 | `client-ui-exec-host` | 本包 | 新建会话选项与会话面板中的一行 |
 
 `~/.ssh/config` 中有 `Host dev` 时，加入这个 bundle 就是全部设置：启动**新会话**，选择 `dev`，选择一个目录，会话的工具调用就在那里运行。SSH 连接在第一次读取目录时建立。目标机器需要 SSH 服务端和[单 SSH 提供方](../exec-host-ssh/README.zh.md#node-runtime)支持的登录 shell；提供方默认会为可识别的目标平台安装 Node。主机密钥必须已在 `known_hosts` 中或已固定在 `ssh.hostKeys` 中；参见 [SSH 配置提供方](../exec-host-ssh-config/README.zh.md#use-this-package)。profile patch 可以在 `exec-host-ssh-config` 行上调整发现方式，例如指定不在远程 `PATH` 上的 Node 可执行文件，或只列出部分别名：

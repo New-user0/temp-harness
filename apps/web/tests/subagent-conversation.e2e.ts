@@ -6,14 +6,14 @@ import { zstdCompressSync } from 'node:zlib'
 import type { Browser, Locator, Page, Response } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
+import { prepareSessionSnapshotFixtureForComparison } from '@orbit/llm-replay'
 import {
   SESSION_FORMAT_VERSION, type SessionId as sessionId, SessionSeq,
   type SessionEvent, type SessionHeader, type SessionId,
-} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent'
-import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { checkpointRecord, projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
+} from '@orbit/session'
+import type {} from '@orbit/agent'
+import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@orbit/subagent'
+import { checkpointRecord, projectionCacheDomainSpec } from '@orbit/session-projection-cache'
 import {
   acknowledgeReloadConnectionLoss, captureExpandedTurnProcessAria, captureStableAria,
   compareOrRefreshGolden,
@@ -24,7 +24,7 @@ import {
   connectFreshWorkspace, dismissSessionPanel, newEnglishPage,
   pinBrowserClock, pinHostClock, saveFailureShot, showSessionPanel, writeComposerDraft,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const BASE_FIXTURE = fileURLToPath(new URL('../../../snapshots/web/live-interactions/session.v3.jsonl', import.meta.url))
 const AVAILABLE_CHILD_EXPECTED = fileURLToPath(new URL('../../../snapshots/web/subagent-conversation/ui.expected.md', import.meta.url))
@@ -144,7 +144,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     const baseFixture = prepareSessionSnapshotFixtureForComparison(
       await readFile(selectedBaseFixture, 'utf8'),
     )
-    sidecarRoot = await mkdtemp(join(tmpdir(), 'dsh-web-subagent-'))
+    sidecarRoot = await mkdtemp(join(tmpdir(), 'orbit-web-subagent-'))
     const childFixturePath = join(sidecarRoot, 'child.jsonl')
     await writeFile(childFixturePath, childFixture(baseFixture, 'recorded-subagent', true))
     scaffold = await launchWebScaffold({
@@ -838,7 +838,7 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       await observerTrigger.waitFor({ timeout: 15_000 })
       await trigger.click()
       await page.getByRole('menuitem', { name: /^Model/ }).click()
-      await page.getByRole('menuitemradio', { name: 'DeepSeek-V4-Flash-Vision-Exp', exact: true }).click()
+      await page.getByRole('menuitemradio', { name: 'Hosted-V4-Flash-Vision-Exp', exact: true }).click()
       await expect.poll(() => trigger.getAttribute('aria-label')).toContain('Vision-Exp')
       await expect.poll(() => observerTrigger.getAttribute('aria-label')).toContain('Vision-Exp')
       await trigger.click()
@@ -854,16 +854,16 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
       expect(after.slice(before.length).map(event => event.type))
         .toEqual(['model/selection', 'session/end-seed', 'model/selection'])
       expect(after.at(-1)?.data).toEqual({
-        provider: 'deepseek-official', model: 'deepseek-v4-flash-vision-exp', reasoningEffort: 'max',
+        provider: 'hosted-official', model: 'hosted-v4-flash-vision-exp', reasoningEffort: 'max',
       })
       expect(scaffold.ctx.agentDefaultModel.currentSelection()).toEqual(defaults)
       await saveFailureShot(page, 'web-subagent-model-selection-preview')
       const input = page.getByRole('textbox', { name: 'Message or run a task, / commands, @ files or sessions' })
       await input.fill('/')
       await page.getByRole('option', { name: /^Model/ }).click()
-      await page.getByRole('option', { name: 'DeepSeek-V4-Flash', exact: true }).click()
-      await expect.poll(() => trigger.getAttribute('aria-label')).toBe('Select model, current DeepSeek-V4-Flash')
-      await expect.poll(() => observerTrigger.getAttribute('aria-label')).toBe('Select model, current DeepSeek-V4-Flash')
+      await page.getByRole('option', { name: 'Hosted-V4-Flash', exact: true }).click()
+      await expect.poll(() => trigger.getAttribute('aria-label')).toBe('Select model, current Hosted-V4-Flash')
+      await expect.poll(() => observerTrigger.getAttribute('aria-label')).toBe('Select model, current Hosted-V4-Flash')
       await expect.poll(() => scaffold.ctx.agents.get(childId), { timeout: 10_000 }).toBeUndefined()
       expect(scaffold.ctx.agentDefaultModel.currentSelection()).toEqual(defaults)
     } finally { await observer.close() }

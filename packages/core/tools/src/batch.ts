@@ -8,17 +8,17 @@
  * Abort records synthetic error results for skipped calls so replay stays
  * valid. A terminal scheduler failure rejects after draining; the owning step
  * records conservative recovery results before closing.
- * @module dsh-tools/batch
+ * @module orbit-tools/batch
  */
 
 import { ToolBatchExecutionError } from './registry.ts'
 import { TOOL_ABORTED_BEFORE_DISPATCH } from './contracts.ts'
 import type { ToolBatchInput, ToolBatchResult, ToolCallResult } from './registry.ts'
-import { createToolResultMessage, type ToolCallBlock } from '@deepseek-ai/dsh-llm'
-import type { SessionSeq, UserMessage } from '@deepseek-ai/dsh-session'
+import { createToolResultMessage, type ToolCallBlock } from '@orbit/llm'
+import type { SessionSeq, UserMessage } from '@orbit/session'
 import type { ToolExecutionInput, ToolExecutionMode, ToolExecutionResult, ToolRunContext } from './contracts.ts'
 import type { ScheduledToolDispatch, ToolExecutionPipeline } from './pipeline.ts'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { assertNever } from '@orbit/util-values'
 
 /** Concurrency-safe calls of one batch that run at once when the batch sets no `maxParallelToolCalls`. */
 export const DEFAULT_MAX_PARALLEL_TOOL_CALLS = 10

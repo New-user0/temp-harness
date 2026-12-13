@@ -1,12 +1,12 @@
-/** Seeds a private DSH home with synthetic projection-cache records, or times one built `dsh --profile web` launch over it. */
+/** Seeds a private ORBIT_HARNESS home with synthetic projection-cache records, or times one built `orbit-harness --profile web` launch over it. */
 
 import { spawn } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
-import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
+import { projectionCacheDomainSpec } from '@orbit/session-projection-cache'
+import { startMockLlmServer } from '@orbit/llm-mock-server'
 import { serializeRecord } from '../../packages/storage/storage-json/src/format.ts'
 import { assertBuiltBenchmarkRuntime } from '../support/built-worker.ts'
 import { syntheticRecord } from './projection-cache-shape.ts'
@@ -36,7 +36,7 @@ export interface LaunchReport {
 /** Any worker report. */
 export type WebStartupReport = SeedReport | LaunchReport
 
-const DSH_BIN = join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js')
+const ORBIT_HARNESS_BIN = join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js')
 const BASE_TIME = 1_760_000_000_000
 /** Concurrent document writes while seeding. */
 const IO_CONCURRENCY = 16
@@ -44,7 +44,7 @@ const IO_CONCURRENCY = 16
 const READY_TIMEOUT_MS = 120_000
 /** Bound on graceful shutdown after the measurement. */
 const EXIT_TIMEOUT_MS = 30_000
-const READY_LINE = /^dsh web: http:\/\/127\.0\.0\.1:\d+\//m
+const READY_LINE = /^orbit-harness web: http:\/\/127\.0\.0\.1:\d+\//m
 
 async function seed(home: string, records: number): Promise<SeedReport> {
   const directory = join(home, 'storages', projectionCacheDomainSpec.name, 'sessions')
@@ -86,11 +86,11 @@ async function launch(home: string): Promise<LaunchReport> {
   const model = await startMockLlmServer({ sequence: ['success'], repeatLast: true })
   try {
     const env: NodeJS.ProcessEnv = {
-      PATH: process.env.PATH, HOME: home, USERPROFILE: home, DSH_HOME: home, DSH_AGENTS_HOME: join(home, 'agents'),
-      DSH_TELEMETRY_DISABLED: '1', DEEPSEEK_API_KEY: 'synthetic-benchmark-key', DEEPSEEK_BASE_URL: model.baseURL,
+      PATH: process.env.PATH, HOME: home, USERPROFILE: home, ORBIT_HARNESS_HOME: home, ORBIT_HARNESS_AGENTS_HOME: join(home, 'agents'),
+      ORBIT_HARNESS_TELEMETRY_DISABLED: '1', HOSTED_API_KEY: 'synthetic-benchmark-key', HOSTED_BASE_URL: model.baseURL,
     }
     const started = performance.now()
-    const child = spawn(process.execPath, [DSH_BIN, '--profile', 'web', '--port', '0', '--no-open'], {
+    const child = spawn(process.execPath, [ORBIT_HARNESS_BIN, '--profile', 'web', '--port', '0', '--no-open'], {
       cwd: home, env, stdio: ['ignore', 'pipe', 'pipe'],
     })
     let stdout = ''
@@ -103,7 +103,7 @@ async function launch(home: string): Promise<LaunchReport> {
     })
     try {
       const readyMs = await new Promise<number>((resolve, reject) => {
-        const deadline = setTimeout(() => { reject(new Error('dsh web did not print its URL in time')) }, READY_TIMEOUT_MS)
+        const deadline = setTimeout(() => { reject(new Error('orbit-harness web did not print its URL in time')) }, READY_TIMEOUT_MS)
         child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
           stdout += chunk
           if (READY_LINE.test(stdout)) {
@@ -113,7 +113,7 @@ async function launch(home: string): Promise<LaunchReport> {
         })
         child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk })
         child.once('error', (error) => { clearTimeout(deadline); reject(error) })
-        void exited.then((code) => { clearTimeout(deadline); reject(new Error(`dsh web exited with ${String(code)} before printing its URL`)) })
+        void exited.then((code) => { clearTimeout(deadline); reject(new Error(`orbit-harness web exited with ${String(code)} before printing its URL`)) })
       })
       return { mode: 'launch', readyMs, peakRssMb: await peakRssMb(child.pid), modelRequests: model.requests.length }
     } catch (error: unknown) {
@@ -130,8 +130,8 @@ async function launch(home: string): Promise<LaunchReport> {
 }
 
 assertBuiltBenchmarkRuntime(import.meta.url, Object.fromEntries([
-  '@deepseek-ai/dsh-session',
-  '@deepseek-ai/dsh-session-projection-cache',
+  '@orbit/session',
+  '@orbit/session-projection-cache',
 ].map(name => [name, import.meta.resolve(name)])))
 
 const USAGE = 'usage: web-startup.worker.js <home> <seed records|launch>'

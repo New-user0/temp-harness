@@ -1,15 +1,15 @@
 /** Pull the owning connection's pending window notices before an accepted model step. */
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { CuaBackend, CuaWindowRead } from '@deepseek-ai/dsh-cua'
-import { NativeClient, type NativeChannelFactory } from '@deepseek-ai/dsh-cua/native-client'
+import type { Context } from '@orbit/cordis'
+import { createUserMessage } from '@orbit/llm'
+import type { CuaBackend, CuaWindowRead } from '@orbit/cua'
+import { NativeClient, type NativeChannelFactory } from '@orbit/cua/native-client'
 import { z } from 'zod'
 import { createSharedNativeChannel } from './shared-native.ts'
 import type { Config } from './index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     /** Activity detected since the Agent last used a window. */
     'cua-activity': { kind: 'cua-activity'; form: 'notice'; summary: string }

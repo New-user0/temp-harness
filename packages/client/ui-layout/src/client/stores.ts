@@ -3,7 +3,7 @@
  * The registration supplies a fresh store, binds its actions to ctx.layout,
  * and saves its width preferences.
  */
-import { defineStore, type EngineStoreHandle, type ObservableSnapshot, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { defineStore, type EngineStoreHandle, type ObservableSnapshot, type SnapshotStore } from '@orbit/client-store'
 import type { MainPanelId } from './service.ts'
 import {
   clampWidth, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN,
@@ -11,7 +11,7 @@ import {
 } from './columns.ts'
 
 /** localStorage key of the saved sidebar and right panel widths. */
-export const LAYOUT_WIDTHS_STORAGE_KEY = 'dsh.layout.widths'
+export const LAYOUT_WIDTHS_STORAGE_KEY = 'orbit.layout.widths'
 
 /**
  * Layout preferences. Only the sidebar and right panel widths survive a

@@ -2,12 +2,12 @@
  * Single-RPC execution-host instruction snapshot of a project checkout and home files, and its in-memory filesystem
  * adapter.
  *
- * @module @deepseek-ai/dsh-agent-instructions/snapshot
+ * @module @orbit/agent-instructions/snapshot
  */
 
 import type * as nodePath from 'node:path'
-import type { ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { FsError, FsTargetKey, FsVersion, type FsTarget } from '@deepseek-ai/dsh-fs'
+import type { ExecHostRegistry, ExecHostRunner } from '@orbit/exec-host'
+import { FsError, FsTargetKey, FsVersion, type FsTarget } from '@orbit/fs'
 import { z } from 'zod'
 import type { InstructionFileSystem } from './files.ts'
 
@@ -32,8 +32,8 @@ export interface ProjectSnapshotRequest {
    * Absolute paths of user-global instruction files in the home directory of the execution host, probed after every
    * project candidate within the message limit and keyed by their absolute path.
    */
-  // TODO: Resolve the remote host's effective DSH_HOME when it becomes available.
-  // Until then, look for DSH instructions under $HOME/.dsh.
+  // TODO: Resolve the remote host's effective ORBIT_HARNESS_HOME when it becomes available.
+  // Until then, look for ORBIT_HARNESS instructions under $HOME/.orbit-harness.
   readonly homeFiles?: readonly string[]
   /**
    * Candidate paths mapped to their already-rendered provider version tokens: project-relative paths for project

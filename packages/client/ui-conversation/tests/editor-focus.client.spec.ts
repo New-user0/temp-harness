@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Composer selection survives focus transfers and background editor reconciliation. */
-import * as uiPrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import * as uiPrimitives from '@orbit/client-ui-primitives/client'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { $getRoot, $getSelection, $isRangeSelection, SELECTION_CHANGE_COMMAND, UNDO_COMMAND } from 'lexical'
 import { DraftEditorRuntime } from '../src/client/input/editor/runtime.ts'
@@ -147,8 +147,8 @@ it('returns to the caret after a background insertion when focus arrives inside 
   f.outside.focus()
   f.editor.read(() => {})
   expect(f.runtime.insertFileReferences([{
-    source: 'reference', ref: '@[Research](dsh-session:x)', label: 'Research', appearance: 'session',
-    clipboardText: '@[Research](dsh-session:x)',
+    source: 'reference', ref: '@[Research](orbit-session:x)', label: 'Research', appearance: 'session',
+    clipboardText: '@[Research](orbit-session:x)',
   }])).toBe(true)
   // The caret follows the inserted reference in the editor state; the page selection stays where the unfocused edit left it.
   const inserted = f.selection()
@@ -176,7 +176,7 @@ it('hands mobile submission focus to the composer without stealing focus from an
   const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 Version/18.6 Mobile/15E148 Safari/604.1')
   onTestFinished(() => { userAgent.mockRestore() })
   vi.resetModules()
-  const detection = await import('@deepseek-ai/dsh-client-ui-primitives/src/client/focus.ts')
+  const detection = await import('@orbit/client-ui-primitives/src/client/focus.ts')
   const device = vi.spyOn(uiPrimitives, 'isMobileDevice').mockImplementation(detection.isMobileDevice)
   onTestFinished(() => { device.mockRestore() })
   const f = fixture()
@@ -197,7 +197,7 @@ it('retains mobile focus for a newer draft suffix and removes dismissal with the
   const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 Version/18.6 Mobile/15E148 Safari/604.1')
   onTestFinished(() => { userAgent.mockRestore() })
   vi.resetModules()
-  const detection = await import('@deepseek-ai/dsh-client-ui-primitives/src/client/focus.ts')
+  const detection = await import('@orbit/client-ui-primitives/src/client/focus.ts')
   const device = vi.spyOn(uiPrimitives, 'isMobileDevice').mockImplementation(detection.isMobileDevice)
   onTestFinished(() => { device.mockRestore() })
   const f = fixture()

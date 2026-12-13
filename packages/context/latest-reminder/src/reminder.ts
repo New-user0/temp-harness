@@ -1,4 +1,4 @@
-/** User-metadata line in the DeepSeek chat application's reminder format. */
+/** User-metadata line in the Hosted chat application's reminder format. */
 
 /** Languages with a weekday and language-name entry, by ISO 639 language code. */
 export const REMINDER_LANGUAGES = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const

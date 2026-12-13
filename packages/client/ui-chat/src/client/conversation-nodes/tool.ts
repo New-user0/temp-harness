@@ -1,11 +1,11 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import type {
   ConversationMatch, ConversationNodeContext, ConversationNodeDefinition, PreparingToolCall, StartedToolCall,
   ToolCallBlock, ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/types'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/client'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+} from '@orbit/client-ui-conversation/client'
+import { isAppendSurfaceEvent } from '@orbit/session/types'
+import type {} from '@orbit/tool-registry-ptc/client'
+import { PartialArguments } from '@orbit/util-values'
 import type { ChatNode, ToolChatData } from '../contract/chat-nodes.ts'
 import { CHAT_SYNTHETIC_SEQ_OFFSETS, chatNode, contextLocation } from './common.ts'
 

@@ -4,20 +4,20 @@
  * display session, chooser binary), mounts the matching backend as an
  * ordinary Loader entry in the in-memory root tree, and advertises the
  * resolved kind to every rendered page. Its browser face
- * (`exports["./client"]`, discovered through the package.json `dsh.client`
+ * (`exports["./client"]`, discovered through the package.json `orbit.client`
  * declaration) reads that advertisement and fills the workspace directory
  * flows with the matching surface Factory; both picking surfaces are always
  * registered in the browser independently of this plugin.
- * @module @deepseek-ai/dsh-host-directory-picker-auto
+ * @module @orbit/host-directory-picker-auto
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 // Empty type imports carry the `connection`, `loader`, and `webServer` Context
 // merges for the reads below.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import { launchedThroughSsh, launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
+import type {} from '@orbit/cordis-plugin-loader'
+import type {} from '@orbit/client-connection'
+import type {} from '@orbit/host-webserver'
+import { launchedThroughSsh, launchEnvironmentOf } from '@orbit/launch-environment'
 import { DIRECTORY_PICKER_BACKEND_KEY, type DirectoryPickerAdvertisement } from './advertisement.ts'
 import { canExecute, hasLinuxChooserBinary } from './probe.ts'
 import type { DirectoryPickerBackendKind } from './resolve.ts'
@@ -43,8 +43,8 @@ export const inject = ['webServer', 'connection', 'loader']
  * app composing this chooser to declare both values as dependencies.
  */
 export const BACKEND_PACKAGES: Record<DirectoryPickerBackendKind, string> = {
-  native: '@deepseek-ai/dsh-host-directory-picker-native',
-  browse: '@deepseek-ai/dsh-host-directory-picker-browse',
+  native: '@orbit/host-directory-picker-native',
+  browse: '@orbit/host-directory-picker-browse',
 }
 
 /**

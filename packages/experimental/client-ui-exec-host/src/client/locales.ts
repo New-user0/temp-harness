@@ -3,7 +3,7 @@
 /** Dictionary namespace owned by this plugin. */
 export const NS = 'execHost'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Execution-host option copy. */
     execHost: ExecHostLocaleKey

@@ -1,11 +1,11 @@
 /**
  * Keyless snapshot coverage for the TypeScript SDK path: each scenario spawns
- * the real `dsh --profile sdk`, `sdk-preset` or `sdk-minimal` runtime through
- * `@deepseek-ai/dsh-sdk-client`, drives recorded turns and standalone commands over stdio JSON-RPC,
+ * the real `orbit-harness --profile sdk`, `sdk-preset` or `sdk-minimal` runtime through
+ * `@orbit/sdk-client`, drives recorded turns and standalone commands over stdio JSON-RPC,
  * and pins the SDK `RunResult`, the complete notification stream, and the
  * persisted session logs. Replay serves recorded model
- * responses via `llm-replay` (`cordis.snapshot.yml`); `DSH_SNAPSHOT=record`
- * re-records against the live API; `DSH_SNAPSHOT=refresh` replays committed
+ * responses via `llm-replay` (`cordis.snapshot.yml`); `ORBIT_HARNESS_SNAPSHOT=record`
+ * re-records against the live API; `ORBIT_HARNESS_SNAPSHOT=refresh` replays committed
  * fixtures and rewrites expected outputs.
  */
 
@@ -54,18 +54,18 @@ import {
   type NormalizeContext,
   type SnapshotManifest,
   type WorkspaceSnapshotEntry,
-} from '@deepseek-ai/dsh-session-snapshot'
+} from '@orbit/session-snapshot'
 import {
-  DeepSeekHarness,
+  Orbit,
   type HarnessNotification,
   type NotificationSubscription,
   type RunResult,
   type SdkPromptContentBlock,
   type SdkUserQuestionRequest,
   type SdkUserQuestionResult,
-} from '@deepseek-ai/dsh-sdk-client'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import { deriveReplayScript, parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
+} from '@orbit/sdk-client'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
+import { deriveReplayScript, parseSessionLog } from '@orbit/llm-replay'
 import { startHttpMcpFixture } from '../../packages/mcp/mcp-client/tests/http-fixture.ts'
 
 const corpusRoot = fileURLToPath(new URL('../', import.meta.url))
@@ -80,7 +80,7 @@ const MINIMAL_BASH_DESCRIPTION = `Run commands in a bash shell
 * Please avoid commands that may produce a very large amount of output.
 * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.`
 
-const mode = process.env.DSH_SNAPSHOT ?? 'replay'
+const mode = process.env.ORBIT_HARNESS_SNAPSHOT ?? 'replay'
 /** Every input reports one fixed zone, so recorded prompts and their time context do not follow the host zone. */
 const SNAPSHOT_TIME_ZONE = 'UTC'
 const recording = mode === 'record'
@@ -88,17 +88,17 @@ const refreshing = mode === 'refresh'
 const sessionWriteMode = recording ? 'record' : refreshing ? 'refresh' : 'replay'
 const RUNTIME_WORKSPACE_ENTRIES = [
   '.agents',
-  '.child-dsh',
-  '.dsh',
+  '.child-orbit',
+  '.orbit-harness',
   '.replay-fixtures',
   '.snapshot-patches',
 ] as const
-const dshSdkDiagnosticChildPatch = fileURLToPath(new URL(
-  './subagent-dsh-sdk-diagnostic/child.cordis.yml',
+const orbitSdkDiagnosticChildPatch = fileURLToPath(new URL(
+  './subagent-orbit-sdk-diagnostic/child.cordis.yml',
   import.meta.url,
 ))
-const dshSdkChildConfig = fileURLToPath(new URL(
-  '../../packages/subagent/subagent-dsh-sdk/tests/fixtures/loader/child.patch.yml',
+const orbitSdkChildConfig = fileURLToPath(new URL(
+  '../../packages/subagent/subagent-orbit-sdk/tests/fixtures/loader/child.patch.yml',
   import.meta.url,
 ))
 
@@ -111,7 +111,7 @@ interface SdkAssertions {
   approvalOutcomes?: readonly ('allowed-once' | 'rejected')[]
   /** Additional profile patches applied after the shared composition. */
   patches?: readonly string[]
-  /** Captured model-request JSONL filename under this scenario's private DSH home. */
+  /** Captured model-request JSONL filename under this scenario's private ORBIT_HARNESS home. */
   modelRequestsFile?: string
   /** Replay caller-owned commands between turns; profile fixtures own any in-turn commands. */
   replayStandaloneCommands?: boolean
@@ -125,8 +125,8 @@ interface SdkAssertions {
   expectedFinalResponse?: string
   /** Environment overrides passed to the runtime subprocess. */
   environment?: Readonly<Record<string, string>>
-  /** A separate DSH SDK child whose persisted session joins the evidence. */
-  dshSdkChild?: {
+  /** A separate ORBIT_HARNESS SDK child whose persisted session joins the evidence. */
+  orbitSdkChild?: {
     /** Profile patch materialized for the child runtime. */
     config: string
     /** Exact request configuration committed by the child runtime. */
@@ -152,7 +152,7 @@ interface SdkAssertions {
     /** Profile patch only the replayed composition needs. */
     replayPatch?: string
   }
-  /** An HTTP MCP fixture at `DSH_MCP_DEMO_URL`; the first prompt follows `initialize` without waiting for it. */
+  /** An HTTP MCP fixture at `ORBIT_HARNESS_MCP_DEMO_URL`; the first prompt follows `initialize` without waiting for it. */
   mcpDemo?: {
     /** OAuth credential keys whose grants for the fixture URL are saved before the runtime starts. */
     oauthCredentialKeys: readonly string[]
@@ -164,7 +164,7 @@ interface SdkAssertions {
 const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   'session-resume': {
     resume: {
-      model: 'deepseek-v4-pro',
+      model: 'hosted-v4-pro',
       permissionMode: 'read-only',
       // Switching models on resume requires known capacity for the destination route.
       replayPatch: fileURLToPath(new URL('./session-resume/replay.cordis.yml', import.meta.url)),
@@ -181,7 +181,7 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   },
   'approval': {
     approvalOutcomes: ['allowed-once', 'rejected'],
-    environment: { DSH_PERMISSION_MODE: 'workspace-write' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./approval/runtime.cordis.yml', import.meta.url))],
   },
 
@@ -189,7 +189,7 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     expectedFinalResponse: 'SDK snapshot OK',
     runtimeContext: {
       includes: ['Current working directory:'],
-      excludes: ['Current DeepSeek Harness implementation checkout:', 'Current DeepSeek Harness Web GUI URL:'],
+      excludes: ['Current Orbit implementation checkout:', 'Current Orbit Web GUI URL:'],
     },
   },
   'desktop-ptc-context': { expectedFinalResponse: 'SDK snapshot OK' },
@@ -199,7 +199,7 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   },
   'cua-run-code': {
     expectedFinalResponse: 'The retained application and window report Count: 2. The counter persisted across calls, and the program exposes only tools.cua. The screenshot was attached after the first call.',
-    environment: { DSH_PERMISSION_MODE: 'danger-full-access' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'danger-full-access' },
     patches: [fileURLToPath(new URL('./cua-run-code/runtime.cordis.yml', import.meta.url))],
   },
   'manual-compact': {
@@ -210,34 +210,34 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   },
   'permission-switch': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
-    environment: { DSH_PERMISSION_MODE: 'danger-full-access' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'danger-full-access' },
     patches: [fileURLToPath(new URL('./permission-switch/capture.cordis.yml', import.meta.url))],
     modelRequestsFile: 'permission-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-identity': {
     expectedFinalResponse: 'SDK_PERMISSION_OK',
-    environment: { DSH_PERMISSION_MODE: 'danger-full-access' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'danger-full-access' },
     patches: [fileURLToPath(new URL('./command-identity/runtime.cordis.yml', import.meta.url))],
     modelRequestsFile: 'command-identity-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'plan-review': {
     expectedFinalResponse: 'SDK_PLAN_OK',
-    environment: { DSH_PERMISSION_MODE: 'workspace-write' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./plan-review/capture.cordis.yml', import.meta.url))],
     modelRequestsFile: 'plan-requests.jsonl',
     replayStandaloneCommands: true,
     planReviews: ['keep', 'approve', 'dismiss'],
   },
   'goal-rounds': {
-    environment: { DSH_PERMISSION_MODE: 'workspace-write' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./goal-rounds/capture.cordis.yml', import.meta.url))],
     modelRequestsFile: 'goal-requests.jsonl',
     replayStandaloneCommands: true,
   },
   'command-attachments': {
-    environment: { DSH_PERMISSION_MODE: 'workspace-write' },
+    environment: { ORBIT_HARNESS_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./command-attachments/capture.cordis.yml', import.meta.url))],
     modelRequestsFile: 'command-attachment-requests.jsonl',
     replayStandaloneCommands: true,
@@ -295,26 +295,26 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     patches: [fileURLToPath(new URL('./subagent-spawn-in-process/runtime.cordis.yml', import.meta.url))],
   },
   'subagent-continuable': {
-    environment: { DSH_SNAPSHOT_HUMAN_STEER: '1' },
+    environment: { ORBIT_HARNESS_SNAPSHOT_HUMAN_STEER: '1' },
   },
-  'subagent-dsh-sdk-diagnostic': {
-    expectedFinalResponse: 'PARENT_OBSERVED_DSH_SDK_DIAGNOSTIC',
-    environment: { DSH_TEST_CHILD_PATCH: dshSdkDiagnosticChildPatch },
+  'subagent-orbit-sdk-diagnostic': {
+    expectedFinalResponse: 'PARENT_OBSERVED_ORBIT_HARNESS_SDK_DIAGNOSTIC',
+    environment: { ORBIT_HARNESS_TEST_CHILD_PATCH: orbitSdkDiagnosticChildPatch },
   },
   'persistent-tools': {
-    environment: { DSH_SYSTEM_PROMPT: MINIMAL_SYSTEM_PROMPT },
+    environment: { ORBIT_HARNESS_SYSTEM_PROMPT: MINIMAL_SYSTEM_PROMPT },
     expectedTools: { bash: ['command'], str_replace_editor: ['command', 'path'] },
     expectedSystem: MINIMAL_SYSTEM_PROMPT,
     expectedToolDescriptions: { bash: MINIMAL_BASH_DESCRIPTION },
     runtimeContext: {
-      includes: ['Current working directory:', 'Current DSH file policy: danger-full-access', 'Approval prompts are disabled in this session'],
+      includes: ['Current working directory:', 'Current ORBIT_HARNESS file policy: danger-full-access', 'Approval prompts are disabled in this session'],
       excludes: ['workspace-write'],
     },
   },
-  'subagent-dsh-sdk-dynamic-route': {
-    environment: { DSH_TEST_PARENT_PROVIDER: 'deepseek-official' },
-    dshSdkChild: {
-      config: dshSdkChildConfig,
+  'subagent-orbit-sdk-dynamic-route': {
+    environment: { ORBIT_HARNESS_TEST_PARENT_PROVIDER: 'hosted-official' },
+    orbitSdkChild: {
+      config: orbitSdkChildConfig,
       agentConfig: {
         provider: 'mock',
         model: 'mock-routed',
@@ -323,10 +323,10 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
       },
     },
   },
-  'subagent-dsh-sdk-empty-route': {
-    environment: { DSH_TEST_PARENT_PROVIDER: 'deepseek-official', DSH_TEST_PARENT_ROUTE_SCRIPT: 'empty-after-denied' },
-    dshSdkChild: {
-      config: dshSdkChildConfig,
+  'subagent-orbit-sdk-empty-route': {
+    environment: { ORBIT_HARNESS_TEST_PARENT_PROVIDER: 'hosted-official', ORBIT_HARNESS_TEST_PARENT_ROUTE_SCRIPT: 'empty-after-denied' },
+    orbitSdkChild: {
+      config: orbitSdkChildConfig,
       agentConfig: {
         provider: 'mock',
         model: 'mock-routed',
@@ -730,19 +730,19 @@ async function waitForRootEvent(
 }
 
 /**
- * Save an OAuth grant for each credential key in the managed credential document of one DSH home.
- * @param dshHome - the runtime's DSH home.
+ * Save an OAuth grant for each credential key in the managed credential document of one ORBIT_HARNESS home.
+ * @param orbitHome - the runtime's ORBIT_HARNESS home.
  * @param url - the MCP server URL each grant is bound to.
  * @param keys - the OAuth credential keys to grant.
  */
-async function seedMcpGrants(dshHome: string, url: string, keys: readonly string[]): Promise<void> {
-  await mkdir(dshHome, { recursive: true })
+async function seedMcpGrants(orbitHome: string, url: string, keys: readonly string[]): Promise<void> {
+  await mkdir(orbitHome, { recursive: true })
   const records = Object.fromEntries(keys.map((key, index) => [key, { kind: 'grant', payload: {
     version: 1, type: 'mcp-oauth-grant', id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
     serverUrl: url, issuer: new URL(url).origin, clientKey: `${key}-client`, clientId: 'snapshot-client',
     tokens: { access_token: 'snapshot-mcp-access-token', token_type: 'Bearer' },
   } }]))
-  await writeFile(join(dshHome, '.credentials.yaml'), JSON.stringify({ version: 1, records }) + '\n', { mode: 0o600 })
+  await writeFile(join(orbitHome, '.credentials.yaml'), JSON.stringify({ version: 1, records }) + '\n', { mode: 0o600 })
 }
 
 /** Command lifecycle notifications precede the RPC result on the same ordered transport. */
@@ -795,8 +795,8 @@ const legacySdkCompositions = new Set([
   'ptc',
   'sdk-account-provider-signout',
   'sdk-default',
-  'sdk-dsh-sdk-diagnostic',
-  'sdk-dsh-sdk-dynamic-route',
+  'sdk-orbit-sdk-diagnostic',
+  'sdk-orbit-sdk-dynamic-route',
   'sdk-minimal',
   'sdk-serial-created',
   'sdk-team-session-mode',
@@ -847,8 +847,8 @@ async function runScenario(scenario: CorpusScenario): Promise<{
   }
   const cwd = await realpath(await mkdtemp(join(workspaceParent, workspacePrefix)))
   if (fixedWidthCwd) expect(JSON.stringify(cwd)).toHaveLength(192)
-  const dshHome = join(cwd, '.dsh')
-  const sessionsRoot = join(dshHome, 'sessions')
+  const orbitHome = join(cwd, '.orbit-harness')
+  const sessionsRoot = join(orbitHome, 'sessions')
   const replayFixtures = recording ? [] : await hydrateReplayFixtures(scenario, cwd)
   const fixtureContents = await Promise.all((await fixtureFiles(scenario)).map(file => readFile(file, 'utf8')))
   const primaryFixture = fixtureContents[0]
@@ -866,15 +866,15 @@ async function runScenario(scenario: CorpusScenario): Promise<{
     .map((patch, index) => materializeProfilePatch(patch, cwd, scenario.manifest.profile, patchRoot, index))
   let childSessionsRoot: string | undefined
   let childEnvironment: Record<string, string> = {}
-  if (assertions.dshSdkChild !== undefined) {
-    const childHome = join(cwd, '.child-dsh')
+  if (assertions.orbitSdkChild !== undefined) {
+    const childHome = join(cwd, '.child-orbit')
     const legacyChildPatch = materializeProfilePatch(legacySdkContextPatch, cwd, 'sdk', patchRoot, patches.length)
-    const childPatch = materializeProfilePatch(assertions.dshSdkChild.config, cwd, 'sdk', patchRoot, patches.length + 1)
+    const childPatch = materializeProfilePatch(assertions.orbitSdkChild.config, cwd, 'sdk', patchRoot, patches.length + 1)
     await mkdir(childHome, { recursive: true })
     childSessionsRoot = join(childHome, 'sessions')
     childEnvironment = {
-      DSH_TEST_CHILD_PATCHES: JSON.stringify([legacyChildPatch, childPatch]),
-      DSH_TEST_CHILD_HOME: childHome,
+      ORBIT_HARNESS_TEST_CHILD_PATCHES: JSON.stringify([legacyChildPatch, childPatch]),
+      ORBIT_HARNESS_TEST_CHILD_HOME: childHome,
     }
   }
   const workspaceDir = join(scenario.dir, 'workspace')
@@ -902,30 +902,30 @@ async function runScenario(scenario: CorpusScenario): Promise<{
   const firstTurn = actions.find(action => action.kind === 'turn')
   if (firstTurn !== undefined) await prepareTurnReplay(firstTurn.turn)
   const mcpDemo = assertions.mcpDemo === undefined ? undefined : await startHttpMcpFixture()
-  if (mcpDemo !== undefined) await seedMcpGrants(dshHome, mcpDemo.url, assertions.mcpDemo!.oauthCredentialKeys)
+  if (mcpDemo !== undefined) await seedMcpGrants(orbitHome, mcpDemo.url, assertions.mcpDemo!.oauthCredentialKeys)
   const env: Record<string, string> = {
     ...Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined)) as Record<string, string>,
     ...recording ? {} : REPLAY_CREDENTIAL_ENV,
     // A runtime that receives a prompt without a zone, such as an SDK subagent child, samples this process zone.
     TZ: SNAPSHOT_TIME_ZONE,
-    DSH_SNAPSHOT: mode,
-    DSH_SNAPSHOT_PROVIDER: route.provider,
-    DSH_SNAPSHOT_MODEL: route.model,
-    DSH_TELEMETRY_DISABLED: '1',
-    DSH_AGENTS_HOME: join(cwd, '.agents'),
+    ORBIT_HARNESS_SNAPSHOT: mode,
+    ORBIT_HARNESS_SNAPSHOT_PROVIDER: route.provider,
+    ORBIT_HARNESS_SNAPSHOT_MODEL: route.model,
+    ORBIT_HARNESS_TELEMETRY_DISABLED: '1',
+    ORBIT_HARNESS_AGENTS_HOME: join(cwd, '.agents'),
     NODE_OPTIONS: [process.env.NODE_OPTIONS, '--disable-warning=ExperimentalWarning'].filter(Boolean).join(' '),
     ...parentFixture === undefined ? {} : {
-      DSH_SNAPSHOT_FILE: parentFixture,
-      ...childFixtures.length > 0 ? { DSH_SNAPSHOT_CHILD_FILES: childFixtures.join(delimiter) } : {},
+      ORBIT_HARNESS_SNAPSHOT_FILE: parentFixture,
+      ...childFixtures.length > 0 ? { ORBIT_HARNESS_SNAPSHOT_CHILD_FILES: childFixtures.join(delimiter) } : {},
     },
     ...!recording && scenario.manifest.replay?.override === true
-      ? { DSH_SNAPSHOT_OVERRIDE: join(scenario.dir, 'replay.override.json') }
+      ? { ORBIT_HARNESS_SNAPSHOT_OVERRIDE: join(scenario.dir, 'replay.override.json') }
       : {},
     ...scenario.manifest.environment,
     ...assertions.environment,
     ...childEnvironment,
-    ...mcpDemo === undefined ? {} : { DSH_MCP_DEMO_URL: mcpDemo.url },
-    ...resumeReplayFile === undefined ? {} : { DSH_SNAPSHOT_OVERRIDE: resumeReplayFile },
+    ...mcpDemo === undefined ? {} : { ORBIT_HARNESS_MCP_DEMO_URL: mcpDemo.url },
+    ...resumeReplayFile === undefined ? {} : { ORBIT_HARNESS_SNAPSHOT_OVERRIDE: resumeReplayFile },
   }
 
   const planReviews = assertions.planReviews === undefined ? undefined : [...assertions.planReviews]
@@ -942,11 +942,11 @@ async function runScenario(scenario: CorpusScenario): Promise<{
       return { answers: [{ id: question.id, selected: [choice === 'approve' ? 'Approve' : 'Keep planning'],
         ...choice === 'keep' ? { custom: 'Add rollback.' } : {} }] }
     }
-  const createHarness = (model = route.model): DeepSeekHarness => new DeepSeekHarness({
+  const createHarness = (model = route.model): Orbit => new Orbit({
     profile: scenario.manifest.profile,
     ...(assertions.approvalOutcomes === undefined ? {} : { approvalRequests: true }),
     patches,
-    dshHome,
+    orbitHome,
     processCwd: cwd,
     env,
     initializeTimeoutMs: 110_000,
@@ -1104,7 +1104,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
             data: { turn: 2, message: { content: [{ type: 'text', text: 'SUBAGENT_SETTLED_NOTED' }] } },
           })
         }
-        if (scenario.manifest.environment?.DSH_SNAPSHOT_FEEDBACK === '1') {
+        if (scenario.manifest.environment?.ORBIT_HARNESS_SNAPSHOT_FEEDBACK === '1') {
           const feedback = result.events.filter(event => event.type.startsWith('feedback/'))
           expect(feedback.map(event => event.type)).toEqual([
             'feedback/record', 'feedback/record', 'feedback/message-put', 'feedback/message-put', 'feedback/message-delete',
@@ -1137,11 +1137,11 @@ async function runScenario(scenario: CorpusScenario): Promise<{
       ignoredRootEntries: RUNTIME_WORKSPACE_ENTRIES,
     })
     const modelRequests = assertions.modelRequestsFile !== undefined
-      ? records(await readFile(join(dshHome, assertions.modelRequestsFile), 'utf8'))
+      ? records(await readFile(join(orbitHome, assertions.modelRequestsFile), 'utf8'))
       : []
     if (scenario.name === 'cua-run-code') {
       const expected = new URL('../../packages/experimental/app-cast/tests/expected/cua-run-code-window.json', import.meta.url)
-      expect(JSON.parse(await readFile(join(dshHome, 'window-target.json'), 'utf8')))
+      expect(JSON.parse(await readFile(join(orbitHome, 'window-target.json'), 'utf8')))
         .toEqual(JSON.parse(await readFile(expected, 'utf8')))
     }
     if (planReviews !== undefined) expect(planReviews).toEqual([])
@@ -1155,8 +1155,8 @@ async function runScenario(scenario: CorpusScenario): Promise<{
 }
 
 /** Order logs parent-first, children by creation time (fixture layout order). */
-function orderLogs(logs: PersistedLog[], expectedCount: number, separateDshSdkChild: boolean): PersistedLog[] {
-  if (separateDshSdkChild) {
+function orderLogs(logs: PersistedLog[], expectedCount: number, separateOrbitSdkChild: boolean): PersistedLog[] {
+  if (separateOrbitSdkChild) {
     expect(logs).toHaveLength(expectedCount)
     return logs
   }
@@ -1215,7 +1215,7 @@ async function verifyHeaders(
   scenario: CorpusScenario,
   ordered: readonly PersistedLog[],
   ctx: NormalizeContext,
-  dshSdkChildConfig?: Readonly<Record<string, unknown>>,
+  orbitSdkChildConfig?: Readonly<Record<string, unknown>>,
 ): Promise<void> {
   const pin = headerPin(scenario)
   const [pinFixturePath] = await fixtureFiles(pin)
@@ -1257,8 +1257,8 @@ async function verifyHeaders(
     for (const [index, header] of headers.entries()) {
       const selectedSchemas = childSchemas.get(logIndex)?.[index]
       const base = reconstructed[index] ?? reconstructed[0]
-      const configured = logIndex === 1 && dshSdkChildConfig !== undefined
-        ? { ...base as JsonObject, config: dshSdkChildConfig }
+      const configured = logIndex === 1 && orbitSdkChildConfig !== undefined
+        ? { ...base as JsonObject, config: orbitSdkChildConfig }
         : base
       const expected = selectedSchemas === undefined
         ? configured
@@ -1296,7 +1296,7 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
       && (scenario.manifest.recording === 'authored' || scenario.manifest.sessionFormat !== undefined)
       ? it.skip
       : it
-    scenarioTest(`${mode}s ${scenario.name} through dsh --profile ${scenario.manifest.profile}`, async () => {
+    scenarioTest(`${mode}s ${scenario.name} through orbit-harness --profile ${scenario.manifest.profile}`, async () => {
       const scenarioDir = scenario.dir
       const retained = scenario.manifest.sessionFormat !== undefined
       const notificationsExpectedPath = join(scenarioDir, retained ? 'notifications.current.expected.jsonl' : 'notifications.expected.jsonl')
@@ -1316,7 +1316,7 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
       const ordered = orderLogs(
         logs,
         recording ? logs.length : files.length,
-        assertions.dshSdkChild !== undefined,
+        assertions.orbitSdkChild !== undefined,
       )
       reconcileCatalogCreationTimes(ordered.map(log => log.content), 'validate')
       const actualContext = contextOf(ordered, cwd)
@@ -1515,7 +1515,7 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
         }
         const runtimeContexts = continuationMessages.filter(message => (message.source as JsonObject | undefined)?.kind === 'runtime-context')
         const runtimeText = JSON.stringify(runtimeContexts.at(-1))
-        expect(runtimeText).toContain('Current DSH file policy: read-only.')
+        expect(runtimeText).toContain('Current ORBIT_HARNESS file policy: read-only.')
         const texts = continuationMessages.flatMap(message => message.content as JsonObject[])
           .flatMap(block => block.type === 'text' ? [block.text] : [])
         expect(texts).toContain('SDK_PERMISSION_READY')
@@ -1635,20 +1635,20 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
           .toBeGreaterThan(events.findIndex(event => event.type === 'compaction/summary'))
       }
       expect(logs.some(log => log.content.includes('llm-replay: script exhausted')), `${scenario.name}: replay script covers every model request`).toBe(false)
-      if (scenario.name === 'subagent-dsh-sdk-diagnostic' || scenario.name === 'subagent-dsh-sdk-dynamic-route'
-        || scenario.name === 'subagent-dsh-sdk-empty-route') {
+      if (scenario.name === 'subagent-orbit-sdk-diagnostic' || scenario.name === 'subagent-orbit-sdk-dynamic-route'
+        || scenario.name === 'subagent-orbit-sdk-empty-route') {
         const parentEvents = records(ordered[0]!.content)
         const notices = parentEvents.filter(event => event.type === 'user/message'
           && (event.data as JsonObject | undefined)?.source !== undefined
           && ((event.data as JsonObject).source as JsonObject).kind === 'subagent-settled')
-        const expectedCount = scenario.name === 'subagent-dsh-sdk-diagnostic' ? 2 : 1
+        const expectedCount = scenario.name === 'subagent-orbit-sdk-diagnostic' ? 2 : 1
         expect(notices).toHaveLength(expectedCount)
         const catalog = parentEvents.filter(event => event.type === 'subagent/catalog')
         expect(catalog).toHaveLength(expectedCount)
         expect(catalog.every(event => (event.data as JsonObject).mode === 'external')).toBe(true)
-        const expectedContent = scenario.name === 'subagent-dsh-sdk-diagnostic'
+        const expectedContent = scenario.name === 'subagent-orbit-sdk-diagnostic'
           ? 'partial child loader answer'
-          : scenario.name === 'subagent-dsh-sdk-empty-route'
+          : scenario.name === 'subagent-orbit-sdk-empty-route'
             ? 'child route: mock/mock-routed/default/777; cwd:'
             : 'child route: mock/mock-routed/max/777; cwd:'
         for (const notice of notices) expect(JSON.stringify(notice)).toContain(expectedContent)
@@ -1815,7 +1815,7 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
       const actualSnapshots = normalizeSessionSnapshots(ordered.map(log => log.content), actualContext, { nativeWriterOutput: true })
       const expectedSnapshots = normalizeSessionSnapshots(expectedContents, expectedContext, { nativeWriterOutput: true })
       expect(actualSnapshots.map(records), `${scenario.name}: sessions`).toEqual(expectedSnapshots.map(records))
-      await verifyHeaders(scenario, ordered, actualContext, assertions.dshSdkChild?.agentConfig)
+      await verifyHeaders(scenario, ordered, actualContext, assertions.orbitSdkChild?.agentConfig)
 
       // Genuine SDK protocol cases retain their secondary wire projections.
       const finalResult = results.at(-1)
@@ -1903,7 +1903,7 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
           { kind: 'completed' },
         ])
       }
-      if (ordered.length > 1 && assertions.dshSdkChild === undefined) {
+      if (ordered.length > 1 && assertions.orbitSdkChild === undefined) {
         expect(observedMethods.has('subagent.started')).toBe(true)
         expect(observedMethods.has('subagent.finished')).toBe(true)
         for (const notification of notifications.filter(item => item.method === 'subagent.finished')) {

@@ -1,22 +1,22 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import { createUserMessage } from '@orbit/llm'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { MessageSource } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import LlmRuntime from '@orbit/llm'
+import type { MessageSource } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime from '@orbit/tools'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'p': { kind: 'p' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed

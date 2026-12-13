@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
-import { createScope, scopeOf } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@orbit/cordis'
+import { createScope, scopeOf } from '@orbit/api-session-controller/client'
+import type { ToolCallId } from '@orbit/llm'
+import type { SessionId } from '@orbit/session/types'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApprovalCard } from '../src/client/ApprovalCard.tsx'
 import { ApprovalWarning } from '../src/client/ApprovalWarning.tsx'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { createDocumentPortal } from '@orbit/client-ui-renderer/src/client/document-portal.tsx'
+import { Modal } from '@orbit/client-ui-primitives/client'
+import type { FactoryComponentPropsOf } from '@orbit/client-ui-slots/client'
 import { ApprovalPanel } from '../src/client/ApprovalPanel.tsx'
 import type { ApprovalCardInput, ApprovalComposerProps, ApprovalInjected } from '../src/client/contract/slots.ts'
 import { PendingApproval } from '../src/client/contract/slots.ts'
@@ -594,7 +594,7 @@ it('opens and dismisses risk details without answering the approval', () => {
   const onAllow = vi.fn(async () => {}), onReject = vi.fn(async () => {})
   const props = {
     requestKey: 'risk-approval', title: 'Control this app?',
-    warning: { label: 'Risks', title: 'Computer use risks', detail: 'Background control.\n\nAccount restrictions.\n\nStop in DSH.' },
+    warning: { label: 'Risks', title: 'Computer use risks', detail: 'Background control.\n\nAccount restrictions.\n\nStop in ORBIT_HARNESS.' },
     canAnswer: () => true, onAllow, onReject, renderSlot: () => null, t: (key: string) => key,
     useDocumentPortal: () => Portal,
   } as FactoryComponentPropsOf<'conversation.approval.card'>

@@ -90,7 +90,7 @@ async function transferFile(
 }
 
 /**
- * Request a copy from the daemon and run the dsh host's end of it.
+ * Request a copy from the daemon and run the orbit host's end of it.
  * @param peer - the authenticated RPC peer of the execution host's copy connection.
  * @param request - copy direction and absolute paths.
  * @param options - cancellation and transfer settings.

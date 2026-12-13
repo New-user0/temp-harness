@@ -3,8 +3,8 @@ import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type 
 import {
   Button, IconWarningOutlineRegular, MenuSurface, Tag,
   isBehindModal, observeComposition, useDismissOnOutsidePointer, usePointerGrace,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@orbit/client-ui-primitives/client'
+import type { GlobalStandardProps } from '@orbit/client-ui-slots/client'
 import type { ApprovalCardInput } from './contract/slots.ts'
 import css from './ApprovalPanel.module.css'
 
@@ -22,7 +22,7 @@ export function ApprovalWarning({ warning, Portal }: {
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
   const titleId = useId()
-  const anchorName = `--dsh-approval-warning-${id.replace(/[^\w-]/g, '')}`
+  const anchorName = `--orbit-approval-warning-${id.replace(/[^\w-]/g, '')}`
   useDismissOnOutsidePointer(anchor, open, setOpen, panel)
   const { arm: armClose, cancel: cancelClose } = usePointerGrace(() => {
     if (anchor.current?.matches(':focus-visible')

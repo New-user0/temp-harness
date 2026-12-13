@@ -6,7 +6,7 @@
  */
 import type { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 import { APPLICATION_ID, SCHEMA_VERSION, TABLES } from '../schema.ts'
 import { cold } from './cold.ts'
 import { frames } from './frames.ts'
@@ -22,7 +22,7 @@ export const MIGRATIONS: readonly Migration[] = [frames, cold]
  * @param db - open database inside an immediate transaction.
  * @param options - database path, SQL files, store settings for rows a step writes, and the step notice.
  * @param migrations - upgrade steps; the package's own unless a test substitutes others.
- * @throws {HarnessError} `SESSION_STORAGE_FORMAT` for an unrelated or foreign database, a version newer
+ * @throws {OrbitError} `SESSION_STORAGE_FORMAT` for an unrelated or foreign database, a version newer
  * than this build, a version no step reads, or a database without the current tables;
  * `SESSION_STORAGE_UPGRADE`, with the step's error as cause, when a step fails.
  */
@@ -30,7 +30,7 @@ export function prepareSchema(db: DatabaseSync, options: MigrationOptions, migra
   const tables = (): Set<string> => new Set(db.prepare(options.sql.text('store/table-names')).all()
     .map(row => z.object({ name: z.string() }).parse(row).name))
   const refuse = (reason: string): never => {
-    throw new HarnessError(`SQLite persistence database "${options.path}" ${reason}; it is left unchanged`, 'SESSION_STORAGE_FORMAT')
+    throw new OrbitError(`SQLite persistence database "${options.path}" ${reason}; it is left unchanged`, 'SESSION_STORAGE_FORMAT')
   }
   // The identity pragmas stay inline: their text is the pragma name, and the stamps interpolate package constants.
   let version = z.object({ user_version: z.number() }).parse(db.prepare('PRAGMA user_version').get()).user_version
@@ -52,7 +52,7 @@ export function prepareSchema(db: DatabaseSync, options: MigrationOptions, migra
     options.onStep(step)
     try { step.apply(db, options) }
     catch (error: unknown) {
-      throw new HarnessError(`Upgrading SQLite persistence database "${options.path}" from schema version ${step.from} to ${step.to} failed; `
+      throw new OrbitError(`Upgrading SQLite persistence database "${options.path}" from schema version ${step.from} to ${step.to} failed; `
         + 'it is left unchanged. Restore a backup, or open it with the release that wrote it', 'SESSION_STORAGE_UPGRADE', { cause: error })
     }
     version = step.to

@@ -1,6 +1,6 @@
 {
-  "name": "@deepseek-ai/dsh-cua-mcp",
-  "description": "Computer Use as an MCP stdio server: a dsh profile bundle that exposes cua_run_code to external agent harnesses",
+  "name": "@orbit/cua-mcp",
+  "description": "Computer Use as an MCP stdio server: a orbit profile bundle that exposes cua_run_code to external agent harnesses",
   "version": "0.3.0-rc.1",
   "icon": "./icon.svg",
   "publishConfig": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/cua-mcp"
   },
   "type": "module",
@@ -35,61 +35,61 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "orbit": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/app-boot": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-attachment-local": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-cmdline": "workspace:*",
-    "@deepseek-ai/dsh-computer-use": "workspace:*",
-    "@deepseek-ai/dsh-cua": "workspace:*",
-    "@deepseek-ai/dsh-fs-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-storage": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*",
-    "@deepseek-ai/dsh-storage-json": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-preset": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/attachment-local": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/cmdline": "workspace:*",
+    "@orbit/computer-use": "workspace:*",
+    "@orbit/cua": "workspace:*",
+    "@orbit/fs-sandbox": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/sandbox-local": "workspace:*",
+    "@orbit/sandbox-policy": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/storage-json": "workspace:*",
+    "@orbit/subprocess-local": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "@modelcontextprotocol/server": "2.2.0",
     "commander": "^15.0.0"
   },
   "optionalDependencies": {
-    "@deepseek-ai/dsh-cua-macos": "workspace:*",
-    "@deepseek-ai/dsh-cua-windows": "workspace:*"
+    "@orbit/cua-macos": "workspace:*",
+    "@orbit/cua-windows": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/ptc-runtime-node": "workspace:*",
     "@modelcontextprotocol/client": "2.2.0"
   }
 }

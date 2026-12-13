@@ -1,47 +1,47 @@
 /**
- * High-level run API over {@link HarnessClient}: route text to prompts or native
+ * High-level run API over {@link OrbitClient}: route text to prompts or native
  * commands and collect prompt activity for text and image input.
  *
- * @module @deepseek-ai/dsh-sdk-client/api
+ * @module @orbit/sdk-client/api
  */
 
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
-import type { SessionResumeParams } from '@deepseek-ai/dsh-sdk-protocol'
-import type { SessionEvent, TurnEndReason } from '@deepseek-ai/dsh-session'
-import { createProcessHarnessClient, HarnessClient, isRecord, queryInput, SdkProtocolError } from './client.ts'
+import type { SessionResumeParams } from '@orbit/sdk-protocol'
+import type { SessionEvent, TurnEndReason } from '@orbit/session'
+import { createProcessOrbitClient, OrbitClient, isRecord, queryInput, SdkProtocolError } from './client.ts'
 import type { RuntimeProcessOptions } from './launch.ts'
-import type { ContentBlock, DeepSeekHarnessOptions, HarnessNotification, RunResult, SdkPromptContentBlock } from './types.ts'
+import type { ContentBlock, OrbitOptions, HarnessNotification, RunResult, SdkPromptContentBlock } from './types.ts'
 
 /**
- * Reusable SDK for running DeepSeek Harness agent turns in a runtime
+ * Reusable SDK for running Orbit agent turns in a runtime
  * subprocess. The subprocess starts lazily on first use and stays owned by
  * this instance until {@link close}; always close (or `await using`) so the
  * child is reaped.
  */
-export class DeepSeekHarness implements AsyncDisposable {
-  private clientInstance: HarnessClient
-  private readonly createClient: () => HarnessClient
+export class Orbit implements AsyncDisposable {
+  private clientInstance: OrbitClient
+  private readonly createClient: () => OrbitClient
   private readonly cwd: string
   private readonly provider: string
   private readonly model: string
-  private readonly reasoningEffort: DeepSeekHarnessOptions['reasoningEffort']
+  private readonly reasoningEffort: OrbitOptions['reasoningEffort']
   private readonly maxTokens: number | undefined
   private readonly approvalRequests: boolean | undefined
   private initialized: Promise<void> | undefined
   private closed = false
 
-  /** @param options - dsh launch configuration plus the session route, effort, and output cap. */
-  constructor(options?: DeepSeekHarnessOptions)
-  constructor(options: DeepSeekHarnessOptions = {}, clientFactory?: () => HarnessClient) {
-    this.createClient = clientFactory ?? (() => new HarnessClient(options))
+  /** @param options - orbit launch configuration plus the session route, effort, and output cap. */
+  constructor(options?: OrbitOptions)
+  constructor(options: OrbitOptions = {}, clientFactory?: () => OrbitClient) {
+    this.createClient = clientFactory ?? (() => new OrbitClient(options))
     this.clientInstance = this.createClient()
     // Absolute before the handshake: the child spawns relative to THIS
     // process's cwd, but the wire cwd is resolved again inside the child — a
     // relative value would double-resolve (e.g. `worker` → `worker/worker`).
     this.cwd = resolve(options.cwd ?? options.processCwd ?? process.cwd())
-    this.provider = options.provider ?? 'deepseek-official'
-    this.model = options.model ?? 'deepseek-v4-flash'
+    this.provider = options.provider ?? 'unconfigured'
+    this.model = options.model ?? 'unconfigured'
     this.reasoningEffort = options.reasoningEffort
     this.maxTokens = options.maxTokens
     this.approvalRequests = options.approvalRequests
@@ -54,14 +54,14 @@ export class DeepSeekHarness implements AsyncDisposable {
    * failed {@link start}.
    * @returns the client currently owning the runtime subprocess.
    */
-  get client(): HarnessClient {
+  get client(): OrbitClient {
     return this.clientInstance
   }
 
   /**
    * Start the subprocess and perform the `initialize` handshake once. On
    * failure, successful SDK-owned cleanup reaps the runtime and installs a
-   * fresh client (`HarnessClient.close` is permanent), so a later call retries
+   * fresh client (`OrbitClient.close` is permanent), so a later call retries
    * with a new subprocess unless {@link close} already ended this harness. If
    * cleanup also fails, rejects with an `AggregateError` whose ordered errors
    * preserve both causes and retains the failed client rather than spawning
@@ -87,7 +87,7 @@ export class DeepSeekHarness implements AsyncDisposable {
         } catch (cleanupError: unknown) {
           throw new AggregateError(
             [error, cleanupError],
-            'DeepSeek Harness initialization and cleanup failed',
+            'Orbit initialization and cleanup failed',
           )
         }
         if (!this.closed) this.clientInstance = this.createClient()
@@ -103,8 +103,8 @@ export class DeepSeekHarness implements AsyncDisposable {
    * @param sessionId - explicit id to reuse; omitted mints a fresh one.
    * @returns the session handle.
    */
-  session(sessionId?: string): HarnessSession {
-    return new HarnessSession(this, sessionId ?? `session-${randomUUID().replaceAll('-', '')}`)
+  session(sessionId?: string): OrbitSession {
+    return new OrbitSession(this, sessionId ?? `session-${randomUUID().replaceAll('-', '')}`)
   }
 
   /**
@@ -114,10 +114,10 @@ export class DeepSeekHarness implements AsyncDisposable {
    * @param options - explicit permission preset to persist before execution; omission retains saved permissions.
    * @returns a handle ready to run new prompts on the restored history.
    */
-  async resumeSession(sessionId: string, options: Omit<SessionResumeParams, 'sessionId'> = {}): Promise<HarnessSession> {
+  async resumeSession(sessionId: string, options: Omit<SessionResumeParams, 'sessionId'> = {}): Promise<OrbitSession> {
     await this.start()
     await this.client.resumeSession(sessionId, options)
-    return new HarnessSession(this, sessionId)
+    return new OrbitSession(this, sessionId)
   }
 
   /**
@@ -150,18 +150,18 @@ export class DeepSeekHarness implements AsyncDisposable {
 }
 
 /** Construct the high-level API against a generic process for package-local fake-runtime tests. */
-export function createProcessDeepSeekHarness(
+export function createProcessOrbit(
   runtime: RuntimeProcessOptions,
-  options: DeepSeekHarnessOptions = {},
-): DeepSeekHarness {
-  const Constructor = DeepSeekHarness as new (
-    publicOptions: DeepSeekHarnessOptions,
-    clientFactory: () => HarnessClient,
-  ) => DeepSeekHarness
+  options: OrbitOptions = {},
+): Orbit {
+  const Constructor = Orbit as new (
+    publicOptions: OrbitOptions,
+    clientFactory: () => OrbitClient,
+  ) => Orbit
   return new Constructor({
     ...runtime.cwd === undefined ? {} : { processCwd: runtime.cwd },
     ...options,
-  }, () => createProcessHarnessClient(runtime))
+  }, () => createProcessOrbitClient(runtime))
 }
 
 /** Per-run Session identity, prompt time zone, and notification observer. */
@@ -226,12 +226,12 @@ class RunActivity {
 /**
  * One SDK session: a stable id plus owned activity intervals.
  */
-export class HarnessSession {
+export class OrbitSession {
   /**
    * @param harness - the owning harness (supplies the client and handshake).
    * @param id - the wire session id this handle runs on.
    */
-  constructor(readonly harness: DeepSeekHarness, readonly id: string) {}
+  constructor(readonly harness: Orbit, readonly id: string) {}
 
   /**
    * Read the effective directory and recover a missing directory to the Session origin.

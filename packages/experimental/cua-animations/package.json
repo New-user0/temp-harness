@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-cua-animations",
+  "name": "@orbit/cua-animations",
   "description": "Experimental border and pointer animations on the windows that Computer Use operates",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/cua-animations"
   },
   "type": "module",
@@ -40,23 +40,23 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-cua": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/cua": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/subprocess": "workspace:*"
   }
 }

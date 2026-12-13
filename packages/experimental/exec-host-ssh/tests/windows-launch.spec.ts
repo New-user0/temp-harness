@@ -56,7 +56,7 @@ it('keeps literal data out of the Windows login shell command', () => {
 
 const lanes = [{ name: 'Node replay', native: false }, ...process.platform === 'win32' ? [{ name: 'cmd.exe and Windows PowerShell', native: true }] : []]
 it.each(lanes)('installs a daemon and preserves binary stdin and stdout through $name', async ({ native }) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-win-launch-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-win-launch-'))
   onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
   await writeFile(join(root, 'package.json'), '{"type":"commonjs"}')
   const directory = join(root, "spaces and 'quote’ & punctuation Ω")
@@ -65,7 +65,7 @@ it.each(lanes)('installs a daemon and preserves binary stdin and stdout through 
   const metadata = { version: '1.2.3', protocol: { major: 1, minor: 1 }, capabilities: [], node: process.versions.node }
   const target = `${process.platform}-${process.arch}`
   const ripgrep = join(directory, `rg-${metadata.version}-${target}`)
-  const source = `// dsh-exec-host-daemon ${JSON.stringify(metadata)}\n` + `/* ${'large É\n'.repeat(3000)} */\n` + `
+  const source = `// orbit-exec-host-daemon ${JSON.stringify(metadata)}\n` + `/* ${'large É\n'.repeat(3000)} */\n` + `
     import { stdin, stdout } from 'node:process';
     stdout.write(JSON.stringify(process.argv.slice(1)) + '\\n');
     stdin.pipe(stdout);

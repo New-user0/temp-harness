@@ -5,18 +5,18 @@
 - id: headless-runner
   disabled: true
 
-- id: llm-deepseek
+- id: llm-hosted
   disabled: true
 
 - id: llm-pi-ai
   config:
     providers:
-      deepseek:
-        apiKeyEnv: DEEPSEEK_API_KEY
-        baseURL: !!js process.env.DSH_SNAPSHOT_BASE_URL
+      hosted:
+        apiKeyEnv: HOSTED_API_KEY
+        baseURL: !!js process.env.ORBIT_HARNESS_SNAPSHOT_BASE_URL
         reasoning: low
         modelOverrides:
-          deepseek-flash:
+          hosted-flash:
             maxTokens: 1024
         streamIdleTimeoutMs: 1000
 
@@ -31,13 +31,13 @@
 - id: sandbox-policy
   inject: []
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
     workspaceRoot: !!js process.cwd()
 
 - insert:
     - id: fixture-root-agent
       name: '../../../../../../../packages/test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'
       config:
-        provider: deepseek
-        model: deepseek-flash
+        provider: hosted
+        model: hosted-flash
         cwd: !!js process.cwd()

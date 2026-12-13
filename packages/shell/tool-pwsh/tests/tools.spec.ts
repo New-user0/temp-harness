@@ -4,42 +4,42 @@
  * registry. The fake executor makes every seam outcome scriptable — output
  * text, truncation, timeout, abort, nonzero exits, background handles — so
  * these tests verify the schema, argument validation, workdir derivation,
- * managed `DSH_*` collection, abort translation, canonical result projection,
+ * managed `ORBIT_HARNESS_*` collection, abort translation, canonical result projection,
  * sandbox denial rendering with the escalation surface, rendering,
  * background job wiring, and the UI presenters. Real-pwsh behavior
  * is pinned separately in integration.spec.ts.
  */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@orbit/tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
 import { afterAll, afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve as resolvePath } from 'node:path'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { escalationHintMarker, sandboxDenialMarker } from '@deepseek-ai/dsh-sandbox'
-import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import type { ToolCallId } from '@orbit/llm'
+import SystemPrompt, { renderPrompt } from '@orbit/system-prompt'
+import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@orbit/tools'
+import LocalJobRegistry from '@orbit/jobs-local'
+import * as ToolJobs from '@orbit/tool-jobs'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import type { Session, SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import ApprovalService from '@orbit/user-approval'
+import type { ApprovalOutcome } from '@orbit/user-approval'
+import { ShellExecutor } from '@orbit/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@orbit/shell'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import { escalationHintMarker, sandboxDenialMarker } from '@orbit/sandbox'
+import * as ToolPwsh from '@orbit/tool-pwsh'
+import * as BashEnvPlugin from '@orbit/shell-env'
 import { processOutcome } from '../src/background.ts'
 import { renderPwshJobRead, renderPwshResult } from '../src/render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 /** Empty offset readers for fakes that never produce output. */
 const silentReader = { readFrom: (fromByte: number) => ({ text: '', nextOffset: fromByte, lossy: false }) }
@@ -82,7 +82,7 @@ class FakeBash extends ShellExecutor {
       ...request.signal ? { signal: request.signal } : {},
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.orbitEnv !== undefined ? { orbitEnv: request.orbitEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -151,7 +151,7 @@ function killableProcess(): ShellProcess {
   return proc
 }
 
-async function setup(toolConfig: Partial<ToolPwsh.Config> = {}, dshHome?: string) {
+async function setup(toolConfig: Partial<ToolPwsh.Config> = {}, orbitHome?: string) {
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
   await ctx.plugin(PersistedSessionDataService)
@@ -160,7 +160,7 @@ async function setup(toolConfig: Partial<ToolPwsh.Config> = {}, dshHome?: string
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(AgentRegistry)
-  await ctx.plugin(BashEnvPlugin, dshHome === undefined ? {} : { dshHome })
+  await ctx.plugin(BashEnvPlugin, orbitHome === undefined ? {} : { orbitHome })
   await ctx.plugin(FakeBash)
   await ctx.plugin(ToolPwsh, toolConfig)
   const bash = ctx.shell as FakeBash
@@ -168,7 +168,7 @@ async function setup(toolConfig: Partial<ToolPwsh.Config> = {}, dshHome?: string
 }
 
 /** Full harness: the generic job runtime + its controller, then the pwsh tool. */
-async function setupWithJobs(toolConfig: Partial<ToolPwsh.Config> = {}, dshHome?: string) {
+async function setupWithJobs(toolConfig: Partial<ToolPwsh.Config> = {}, orbitHome?: string) {
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
   await ctx.plugin(PersistedSessionDataService)
@@ -179,7 +179,7 @@ async function setupWithJobs(toolConfig: Partial<ToolPwsh.Config> = {}, dshHome?
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(LocalJobRegistry)
   await ctx.plugin(ToolJobs)
-  await ctx.plugin(BashEnvPlugin, dshHome === undefined ? {} : { dshHome })
+  await ctx.plugin(BashEnvPlugin, orbitHome === undefined ? {} : { orbitHome })
   await ctx.plugin(FakeBash)
   await ctx.plugin(ToolPwsh, toolConfig)
   const bash = ctx.shell as FakeBash
@@ -210,7 +210,7 @@ class ConfiningFakeBash extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.orbitEnv !== undefined ? { orbitEnv: request.orbitEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -435,10 +435,10 @@ describe('argument validation', () => {
 })
 
 describe('execution through the bash seam', () => {
-  it('forwards command, session cwd, timeout, and managed DSH_* environment', async () => {
-    const dshHome = mkdtempSync(join(tmpdir(), 'dsh-tool-pwsh-home-'))
-    tempDirs.push(dshHome)
-    const { ctx, bash } = await setup({}, dshHome)
+  it('forwards command, session cwd, timeout, and managed ORBIT_HARNESS_* environment', async () => {
+    const orbitHome = mkdtempSync(join(tmpdir(), 'orbit-tool-pwsh-home-'))
+    tempDirs.push(orbitHome)
+    const { ctx, bash } = await setup({}, orbitHome)
     bash.handler = () => runResult('hi\n')
     const agent = await registerFakeAgent(ctx, 'session-1', '/sessions/s1')
     const result = await call(ctx, 'pwsh', {
@@ -451,11 +451,11 @@ describe('execution through the bash seam', () => {
     expect(request?.command).toBe('Write-Output hi')
     expect(request?.workdir).toBe('/sessions/s1')
     expect(request?.timeoutMs).toBe(1234)
-    expect(request?.dshEnv).toEqual({
-      DSH_HOME: dshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SHELL: '1',
-      DSH_SESSION_ID: 'session-1',
+    expect(request?.orbitEnv).toEqual({
+      ORBIT_HARNESS_HOME: orbitHome,
+      ORBIT_HARNESS_NODE_EXECUTABLE: process.execPath,
+      ORBIT_HARNESS_SHELL: '1',
+      ORBIT_HARNESS_SESSION_ID: 'session-1',
     })
     expect(bash.specs[0]?.workdir).toBe('/sessions/s1')
   })
@@ -475,11 +475,11 @@ describe('execution through the bash seam', () => {
     bash.handler = () => runResult('ok\n')
     await call(ctx, 'pwsh', { command: 'Write-Output ok', description: 'ok' })
     expect(bash.requests[0]).not.toHaveProperty('workdir')
-    const dshEnv = bash.requests[0]?.dshEnv
-    expect(dshEnv).toBeDefined()
-    expect(dshEnv?.['DSH_SHELL']).toBe('1')
-    expect(dshEnv?.['DSH_HOME']).toEqual(expect.any(String))
-    expect(dshEnv).not.toHaveProperty('DSH_SESSION_ID')
+    const orbitEnv = bash.requests[0]?.orbitEnv
+    expect(orbitEnv).toBeDefined()
+    expect(orbitEnv?.['ORBIT_HARNESS_SHELL']).toBe('1')
+    expect(orbitEnv?.['ORBIT_HARNESS_HOME']).toEqual(expect.any(String))
+    expect(orbitEnv).not.toHaveProperty('ORBIT_HARNESS_SESSION_ID')
   })
 
   it('forwards exec.signal into the resolved request', async () => {
@@ -575,7 +575,7 @@ describe('execution through the bash seam', () => {
     expect(text(result)).toBe('tail\n[output truncated; full output: (unavailable)]')
   })
 
-  it('translates an aborted run into the TOOL_ABORTED HarnessError', async () => {
+  it('translates an aborted run into the TOOL_ABORTED OrbitError', async () => {
     const { ctx, bash } = await setup()
     bash.handler = () => runResult('', { aborted: true, exitCode: null, signal: 'SIGTERM' })
     const result = await call(ctx, 'pwsh', { command: 'Start-Sleep -Seconds 60', description: 'sleep' })
@@ -587,7 +587,7 @@ describe('execution through the bash seam', () => {
 describe('per-call sandbox policy resolution', () => {
   it('stamps the CALLING SESSION\'s resolved policy onto the request (session cwd, not the server launch dir)', async () => {
     const { ctx, bash } = await setupSandboxed()
-    const sessionCwd = mkdtempSync(join(tmpdir(), 'dsh-tool-pwsh-policy-'))
+    const sessionCwd = mkdtempSync(join(tmpdir(), 'orbit-tool-pwsh-policy-'))
     tempDirs.push(sessionCwd)
     const agent = await registerFakeAgent(ctx, 'policy-session', sessionCwd)
     const result = await call(ctx, 'pwsh', { command: 'Write-Output hi', description: 'say hi' }, agent)
@@ -877,7 +877,7 @@ describe('background execution through the job runtime', () => {
       isError: true,
       error: { info: { name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' } },
     })
-    expect(text(result)).toContain('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+    expect(text(result)).toContain('background jobs unavailable: load @orbit/jobs and @orbit/tool-jobs')
   })
 
   it('a pre-aborted call is skipped before the process starts', async () => {
@@ -1267,7 +1267,7 @@ describe('resolved launch directory metadata', () => {
     { background: true, workdir: 'relative' },
   ])('records the executor directory for background=$background and workdir=$workdir', async ({ background, workdir }) => {
     const { ctx, bash } = await setupWithJobs()
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-pwsh-cwd-meta-'))
+    const directory = mkdtempSync(join(tmpdir(), 'orbit-pwsh-cwd-meta-'))
     bash.handler = () => runResult('metadata-ok')
     bash.backgroundHandler = () => fakeProcess('metadata-ok')
     const current = join(directory, 'current')

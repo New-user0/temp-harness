@@ -1,10 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { expect, it, onTestFinished } from 'vitest'
-import type { HarnessClientOptions } from '../src/types.ts'
-import { createProcessHarnessClient } from '../src/client.ts'
+import type { OrbitClientOptions } from '../src/types.ts'
+import { createProcessOrbitClient } from '../src/client.ts'
 
-async function client(onUserQuestion?: HarnessClientOptions['onUserQuestion'], explicitStart = true) {
-  const result = createProcessHarnessClient({
+async function client(onUserQuestion?: OrbitClientOptions['onUserQuestion'], explicitStart = true) {
+  const result = createProcessOrbitClient({
     command: process.execPath,
     args: [fileURLToPath(new URL('./fixtures/user-questions.ts', import.meta.url))],
     environment: () => ({ ...process.env }),

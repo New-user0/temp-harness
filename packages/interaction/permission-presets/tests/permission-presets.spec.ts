@@ -2,20 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vit
 import {
   checkpointRowsOf, createDetachedSession, createUnpublishedSession, MemorySessionDataService,
   mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
+} from '@orbit/agent-loop-testkit'
+import { Context } from '@orbit/cordis'
 import {
   SessionId,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+} from '@orbit/session'
+import SessionStore, { type Session } from '@orbit/session-store'
+import type { SandboxMode } from '@orbit/sandbox'
+import type { ApprovalPolicy } from '@orbit/user-approval'
 import PermissionPresetService, {
   AUTO_PRESET, CUSTOM_PRESET,
-} from '@deepseek-ai/dsh-permission-presets'
+} from '@orbit/permission-presets'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const configurations = new WeakMap<Context, Awaited<ReturnType<typeof liveConfig>>>()
 

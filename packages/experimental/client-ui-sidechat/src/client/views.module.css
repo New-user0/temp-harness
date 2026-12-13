@@ -17,7 +17,7 @@
   margin: 0;
   padding: 12px 16px;
   color: var(--dsw-alias-label-secondary);
-  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-size: var(--orbit-content-font-size-secondary, 13px);
 }
 
 .titleIcon {
@@ -112,8 +112,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(28px + var(--dsh-content-font-delta, 0px));
-  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  width: calc(28px + var(--orbit-content-font-delta, 0px));
+  height: calc(28px + var(--orbit-content-font-delta, 0px));
   padding: 6px;
   border: none;
   border-radius: var(--dsw-radius-sm);
@@ -124,8 +124,8 @@
 
 .assistantAction svg {
   flex: none;
-  width: calc(16px + var(--dsh-content-font-delta, 0px));
-  height: calc(16px + var(--dsh-content-font-delta, 0px));
+  width: calc(16px + var(--orbit-content-font-delta, 0px));
+  height: calc(16px + var(--orbit-content-font-delta, 0px));
 }
 
 @media (hover: hover) {

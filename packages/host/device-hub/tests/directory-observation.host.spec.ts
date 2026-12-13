@@ -1,10 +1,10 @@
 /** Host plugins can track the content of the whole device directory with one subscription. */
-import type { DeviceDirectoryObservation } from '@deepseek-ai/dsh-device-hub/types'
+import type { DeviceDirectoryObservation } from '@orbit/device-hub/types'
 import { expect, it, vi } from 'vitest'
 import { newDeviceId } from '../src/identity.ts'
 import { fixture, gateway } from './host-fixture.ts'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceAttributeMap {
     'inventory/tags': string[]
   }
@@ -40,7 +40,7 @@ it('starts with every existing row, then reports only additions, changed records
     [{ type: 'updated', device: disconnected }],
     [{ type: 'removed', deviceId: device.id }],
     [{ type: 'removed', deviceId: applicant.id }],
-    [{ type: 'updated', device: { ...applicant, states: [{ source: 'dsh/admission', status: 'pending' }] } }],
+    [{ type: 'updated', device: { ...applicant, states: [{ source: 'orbit/admission', status: 'pending' }] } }],
     [{ type: 'removed', deviceId: applicant.id }],
     [{ type: 'updated', device: hub.get(replacement.id) }],
   ])

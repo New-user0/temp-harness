@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough, Readable, Transform, Writable } from 'node:stream'
 import { finished } from 'node:stream/promises'
-import { Context } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { Context } from '@orbit/cordis'
+import { OrbitError } from '@orbit/llm'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import ExecHostRegistry, {
@@ -18,7 +18,7 @@ import { frame } from './fixtures/frames.ts'
 type NativeCopy = NonNullable<ExecHostTransport['copy']>
 
 async function fixture(config: Partial<Config> = {}) {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-exec-host-copy-'))
+  const directory = await mkdtemp(join(tmpdir(), 'orbit-exec-host-copy-'))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()
@@ -155,7 +155,7 @@ describe('host file copy', () => {
 
   it('reports a native provider failure without retrying or opening a daemon', async () => {
     const { registry, handle, register, request } = await fixture()
-    const reported = new HarnessError('native copy failed', 'TEST_COPY_FAILED')
+    const reported = new OrbitError('native copy failed', 'TEST_COPY_FAILED')
     const unexpected = new Error('unexpected native failure')
     const copy = vi.fn<NativeCopy>().mockRejectedValueOnce(reported).mockRejectedValueOnce(unexpected)
     const open = vi.fn<ExecHostTransport['open']>().mockRejectedValue(new Error('daemon must not open'))

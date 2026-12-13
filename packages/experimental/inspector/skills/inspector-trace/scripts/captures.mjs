@@ -51,21 +51,21 @@ function download(url, maximum) {
 }
 
 // Announcements link to the raw capture on the Worker before a browser Client connects, and afterwards to the
-// Host's DevTools timeline entry, whose `dshProfile` names the Host-served copy. Both forms yield the capture id;
+// Host's DevTools timeline entry, whose `orbitProfile` names the Host-served copy. Both forms yield the capture id;
 // the helper always reads the capture from the Worker origin, which needs no Web login.
 function captureId(link, origin) {
   const url = new URL(link)
   const raw = /^\/stall-profiles\/([1-9][0-9]*)\.cpuprofile$/.exec(url.pathname)?.[1]
   if (raw !== undefined) return url.origin === origin && url.hash === '' && capturedAtOnly(url) ? raw : undefined
   if (!url.pathname.endsWith('/inspector/devtools/devtools_app.html') || url.searchParams.get('panel') !== 'timeline') return
-  const profile = new URL(url.searchParams.get('dshProfile') ?? '')
+  const profile = new URL(url.searchParams.get('orbitProfile') ?? '')
   if (profile.origin !== url.origin || !capturedAtOnly(profile)) return
   return /\/inspector\/stall-profiles\/([1-9][0-9]*)\.cpuprofile$/.exec(profile.pathname)?.[1]
 }
 
 function atOf(link) {
   const url = new URL(link)
-  const at = url.searchParams.get('at') ?? new URL(url.searchParams.get('dshProfile') ?? link).searchParams.get('at')
+  const at = url.searchParams.get('at') ?? new URL(url.searchParams.get('orbitProfile') ?? link).searchParams.get('at')
   return at ?? ''
 }
 

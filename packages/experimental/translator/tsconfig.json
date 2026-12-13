@@ -39,13 +39,13 @@
       "path": "../../llm/llm"
     },
     {
-      "path": "../../llm/llm-deepseek"
+      "path": "../../llm/llm-hosted"
     },
     {
-      "path": "../../llm/llm-deepseek-api-key"
+      "path": "../../llm/llm-hosted-api-key"
     },
     {
-      "path": "../../llm/llm-deepseek-account"
+      "path": "../../llm/llm-hosted-account"
     },
     {
       "path": "../../credentials/credentials"

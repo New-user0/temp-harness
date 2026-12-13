@@ -1,34 +1,34 @@
 /** MCP admission, token retention, recovery files, and PTC forwarding together. */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { executeToolFixture, executeModelToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import * as PtcToolRegistry from '@orbit/tool-registry-ptc'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AttachmentStore from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import FileSystem from '@deepseek-ai/dsh-fs-local'
-import { LlmAdapter, LlmRuntime, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk, ImageBlock, LlmImageRequestPricing, LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import { deepSeekImageTokens } from '@deepseek-ai/dsh-llm-deepseek'
-import { estimateContent } from '@deepseek-ai/dsh-token-meter/estimate'
-import { createMcpToolDefinition } from '@deepseek-ai/dsh-mcp-client'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import LocalSpillStore from '@deepseek-ai/dsh-spill-local'
-import { PtcInspectableValue, PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcRunRequest, PtcRunSpec, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { Context } from '@orbit/cordis'
+import { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import type { Agent } from '@orbit/agent'
+import AttachmentStore from '@orbit/attachment'
+import type { AttachmentId } from '@orbit/attachment/types'
+import { brandString } from '@orbit/brand'
+import type { ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@orbit/attachment'
+import FileSystem from '@orbit/fs-local'
+import { LlmAdapter, LlmRuntime, type ToolCallId } from '@orbit/llm'
+import type { GenerateOptions, StreamChunk, ImageBlock, LlmImageRequestPricing, LlmResolvedModelInfo } from '@orbit/llm'
+import { hostedImageTokens } from '@orbit/llm-hosted'
+import { estimateContent } from '@orbit/token-meter/estimate'
+import { createMcpToolDefinition } from '@orbit/mcp-client'
+import { type SessionId } from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime from '@orbit/tools'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
+import LocalSpillStore from '@orbit/spill-local'
+import { PtcInspectableValue, PtcRuntime } from '@orbit/ptc-runtime'
+import type { PtcRunRequest, PtcRunSpec, PtcRunResult } from '@orbit/ptc-runtime'
+import type { JsonValue } from '@orbit/util-values'
 import * as SpillPolicy from '../src/index.ts'
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWNgZGIGAAAOAAeCcsnOAAAAAElFTkSuQmCC', 'base64')
@@ -64,14 +64,14 @@ class VisionAdapter extends LlmAdapter {
   }
   override imageRequestPricing(): LlmImageRequestPricing {
     return { priceImages: images => images.map(({ attachment }) => ({
-      visualTokens: deepSeekImageTokens(attachment.width, attachment.height), text: '',
+      visualTokens: hostedImageTokens(attachment.width, attachment.height), text: '',
     })) }
   }
   stream(_options: GenerateOptions): AsyncIterable<StreamChunk> { throw new Error('fixture does not stream') }
 }
 
 async function setup(content: JsonValue[], maxInlineTokens: number, mode: 'native' | 'ptc' = 'native') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-multimodal-spill-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-multimodal-spill-'))
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx, root)
   onTestFinished(async () => {
@@ -131,7 +131,7 @@ describe('multimodal spill', () => {
     expect(paths).toHaveLength(2)
     for (const path of paths) expect(await readFile(path)).toEqual(PNG)
     const visual = result.content.filter((block): block is ImageBlock => block.type === 'image')
-      .reduce((total, block) => total + deepSeekImageTokens(block.attachment.width, block.attachment.height) + 4, 0)
+      .reduce((total, block) => total + hostedImageTokens(block.attachment.width, block.attachment.height) + 4, 0)
     expect(visual + estimateContent(result.content.filter(block => block.type === 'text'))).toBeLessThanOrEqual(1000)
   })
 

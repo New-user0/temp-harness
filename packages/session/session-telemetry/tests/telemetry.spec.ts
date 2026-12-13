@@ -10,12 +10,12 @@ import {
   createUnpublishedSession,
   MemorySessionDataService,
   replaySessionFixture,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createAssistantMessage, createToolResultMessage, createUserMessage, type ReasoningEffortId, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@orbit/agent-loop-testkit'
+import { createAssistantMessage, createToolResultMessage, createUserMessage, type ReasoningEffortId, type ToolCallId } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import {
   buildForkSeed,
   buildSessionHeader,
@@ -23,10 +23,10 @@ import {
   type SessionId,
   SessionLogOffset,
   type SessionEvent,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+} from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { Agent } from '@orbit/agent'
 import {
   SessionTelemetryCoordinator,
   type SessionTelemetrySink,
@@ -34,7 +34,7 @@ import {
   type SessionTelemetryRecord,
 } from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@orbit/session/types' {
   interface SessionEventMap {
     /**
      * Test-only merged event proving unknown types flow through unchanged.

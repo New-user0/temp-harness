@@ -1,15 +1,15 @@
 ---
-description: "按 DeepSeek 聊天应用的 reminder 格式逐轮提供用户元信息，供组装聊天类 preset 的用户与维护者阅读。"
+description: "按 Hosted 聊天应用的 reminder 格式逐轮提供用户元信息，供组装聊天类 preset 的用户与维护者阅读。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-latest-reminder
+# @orbit/latest-reminder
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-latest-reminder` 把对话者的日期、星期、平台和语言告诉模型，使用 DeepSeek 聊天应用称为 latest reminder 的单行格式。每个接纳用户消息的步骤都会在其后追加一行持久、带来源标记的内容。随附 Web 组合不带它的 Host 行；`chat` preset 声明它。
+`orbit-latest-reminder` 把对话者的日期、星期、平台和语言告诉模型，使用 Hosted 聊天应用称为 latest reminder 的单行格式。每个接纳用户消息的步骤都会在其后追加一行持久、带来源标记的内容。随附 Web 组合不带它的 Host 行；`chat` preset 声明它。
 
 ## 目录
 
@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-当 preset 的模型应当不调用工具就知道今天的日期，并且按 DeepSeek 聊天应用的写法读到它时，挂载本插件。每一行都是持久历史中额外的一条 user 角色消息。还需要当天时刻、浏览器时区策略或已过时长的 preset 改为挂载 [`dsh-time-context`](../time-context/README.zh.md)。
+当 preset 的模型应当不调用工具就知道今天的日期，并且按 Hosted 聊天应用的写法读到它时，挂载本插件。每一行都是持久历史中额外的一条 user 角色消息。还需要当天时刻、浏览器时区策略或已过时长的 preset 改为挂载 [`orbit-time-context`](../time-context/README.zh.md)。
 
 ### 模型能得到什么
 
@@ -36,7 +36,7 @@ kind: "package-reference"
 最小挂载不需要任何配置。
 
 ```yaml
-- name: '@deepseek-ai/dsh-latest-reminder'
+- name: '@orbit/latest-reminder'
   config:
     language: zh
 ```
@@ -46,11 +46,11 @@ kind: "package-reference"
 | `language` | Host 进程语言；没有对应条目时为 `en` | 星期与语言字段使用的语言：`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru` 或 `pt` |
 | `timeZone` | 进程时区 | 用户消息没有报告浏览器时区时，日期所用的时区 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-latest-reminder)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitlatest-reminder)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 ### 选择日期与语言
 
-日期是最新一条进入步骤的用户消息所带 `clientTimeZone` 中的日历日期：Web Host 在那里记录经过校验的浏览器时区。没有该字段的消息使用配置的 `timeZone`；省略时在插件加载时解析一次 Node 进程时区，显式值在加载时校验：平台不接受的时区使加载失败，错误是 `code` 为 `LATEST_REMINDER_INVALID_CONFIG` 的 `HarnessError`。语言在插件加载时确定：配置值优先，其次是 Node 进程 locale 的语言子标签，否则为英语。Host 收不到浏览器的界面语言。
+日期是最新一条进入步骤的用户消息所带 `clientTimeZone` 中的日历日期：Web Host 在那里记录经过校验的浏览器时区。没有该字段的消息使用配置的 `timeZone`；省略时在插件加载时解析一次 Node 进程时区，显式值在加载时校验：平台不接受的时区使加载失败，错误是 `code` 为 `LATEST_REMINDER_INVALID_CONFIG` 的 `OrbitError`。语言在插件加载时确定：配置值优先，其次是 Node 进程 locale 的语言子标签，否则为英语。Host 收不到浏览器的界面语言。
 
 -----
 
@@ -87,8 +87,8 @@ kind: "package-reference"
 当包级约定不够用时阅读以下页面。
 
 - [context 分组地图](../README.zh.md)——同组的请求上下文包。
-- [`dsh-time-context`](../time-context/README.zh.md)——带当天时刻、浏览器时区策略和已过时长的时钟上下文。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-latest-reminder)——每个受支持配置字段及其源声明。
+- [`orbit-time-context`](../time-context/README.zh.md)——带当天时刻、浏览器时区策略和已过时长的时钟上下文。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#orbitlatest-reminder)——每个受支持配置字段及其源声明。
 
 -----
 
@@ -124,7 +124,7 @@ kind: "package-reference"
 
 这些限制说明本 reminder 何时不合适。它们是当前包约束。
 
-- **载体与聊天应用不同**——DeepSeek API 接受把这一行作为 `latest_reminder` 消息放在用户消息之前；本插件把它作为 `<system-reminder>` user 消息放在其后，因此每条模型路由收到相同的文本。
+- **载体与聊天应用不同**——Hosted API 接受把这一行作为 `latest_reminder` 消息放在用户消息之前；本插件把它作为 `<system-reminder>` user 消息放在其后，因此每条模型路由收到相同的文本。
 - **没有地名**——地名字段始终为空。
 - **语言是 Host 的事实**——语言跟随 Host 进程或该行的配置，而不是每个浏览器的界面语言。启动时没有 locale 环境的 Host 会报告英语。
 - **八种语言**——`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru`、`pt` 之外的进程语言使用英语。

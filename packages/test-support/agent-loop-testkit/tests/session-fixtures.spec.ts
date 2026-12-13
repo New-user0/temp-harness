@@ -1,7 +1,7 @@
 /** Shared Session fixtures: independent writable logs, Store-published live Sessions, and decoded-log replay. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, type UserMessage } from '@deepseek-ai/dsh-llm'
+import { Context } from '@orbit/cordis'
+import { createUserMessage, type UserMessage } from '@orbit/llm'
 import {
   buildSessionHeader,
   deriveEventMessage,
@@ -10,16 +10,16 @@ import {
   SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
+} from '@orbit/session'
 import type {
   Session as SessionInterface,
   SessionEvent,
   SessionHeader,
   SessionMessageProjection,
-} from '@deepseek-ai/dsh-session'
-import { ArraySessionData, SessionDataService } from '@deepseek-ai/dsh-session-data'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
+} from '@orbit/session'
+import { ArraySessionData, SessionDataService } from '@orbit/session-data'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionStore, { Session } from '@orbit/session-store'
 import {
   MemorySessionDataService,
   createDetachedSession,
@@ -30,7 +30,7 @@ import {
 } from '../src/index.ts'
 import type { ReplaySessionFixtureOptions } from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@orbit/session/types' {
   interface SessionEventMap {
     'testkit/message-edit': { seq: SessionSeq; text: string }
   }

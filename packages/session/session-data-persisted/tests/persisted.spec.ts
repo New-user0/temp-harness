@@ -4,20 +4,20 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import { SESSION_DATA_CORRUPT, SESSION_DATA_READONLY, SESSION_DATA_SERVICE_UNAVAILABLE } from '@deepseek-ai/dsh-session-data'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import type { SessionHandle, SessionHandleReadResult } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context, FiberState } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { buildSessionHeader, checkSessionLog, SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { SessionEvent, SessionHeader, SessionId } from '@orbit/session'
+import { SESSION_DATA_CORRUPT, SESSION_DATA_READONLY, SESSION_DATA_SERVICE_UNAVAILABLE } from '@orbit/session-data'
+import type { SessionStateDefinition } from '@orbit/session-data'
+import SessionStore from '@orbit/session-store'
+import { SessionPersistenceNotFoundError } from '@orbit/session-persistence'
+import type { SessionHandle, SessionHandleReadResult } from '@orbit/session-persistence'
+import * as JsonlPersistence from '@orbit/session-persistence-jsonl'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Mock } from 'vitest'
 import { z } from 'zod'
-import { PersistedSessionData, ReadonlyPersistedSessionData } from '@deepseek-ai/dsh-session-data-persisted/src/data.ts'
+import { PersistedSessionData, ReadonlyPersistedSessionData } from '@orbit/session-data-persisted/src/data.ts'
 import PersistedSessionDataService from '../src/index.ts'
 
 const id = (raw: string): SessionId => brandString<SessionId>(raw)
@@ -92,7 +92,7 @@ function persistedData(
 const kinds = ['writable', 'read-only'] as const
 
 async function jsonlRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-data-persisted-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-session-data-persisted-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   return root
 }
@@ -502,7 +502,7 @@ describe('ReadonlyPersistedSessionData', () => {
     contexts.push(ctx)
     const data = persistedData('read-only', ctx, 'read-only')
     expect(() => { data.append(turn(2)) }).toThrow(expect.objectContaining({
-      name: 'HarnessError', code: SESSION_DATA_READONLY, message: 'session "read-only" data is read-only',
+      name: 'OrbitError', code: SESSION_DATA_READONLY, message: 'session "read-only" data is read-only',
     }))
     expect(data.seq).toBe(2)
     expect(data.persistedEventCount).toBe(2)

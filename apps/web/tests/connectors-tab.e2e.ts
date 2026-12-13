@@ -11,9 +11,9 @@ import { expect, it, onTestFinished } from 'vitest'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
 
-const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
-const FEISHU = '@deepseek-ai/dsh-feishu'
-const WECOM = '@deepseek-ai/dsh-wecom'
+const BUNDLE = '@orbit/client-ui-connectors'
+const FEISHU = '@orbit/feishu'
+const WECOM = '@orbit/wecom'
 const EXPECTED = fileURLToPath(new URL('./expected/connectors-tab/connectors-tab.expected.md', import.meta.url))
 const EXPECTED_PAGE = fileURLToPath(new URL('./expected/connectors-tab/connector-page.expected.md', import.meta.url))
 
@@ -22,12 +22,12 @@ const EXPECTED_PAGE = fileURLToPath(new URL('./expected/connectors-tab/connector
  * same name resolves first as the bundle layer and inserts the same row, which imports this entry.
  */
 const connectorFiles = (name: string, id: string, version: string) => ({
-  'package.json': JSON.stringify({ name, version, type: 'module', main: 'index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } }),
+  'package.json': JSON.stringify({ name, version, type: 'module', main: 'index.js', orbit: { bundle: { patch: './cordis.patch.yml' } } }),
   'cordis.patch.yml': `- insert:\n    - id: ${id}\n      name: '${name}'\n`,
   'index.js': 'export function apply() {}\n',
 })
 
-it('lists the official connectors, opens and switches an installed one, shows a missing one on its own page, and installs it at the running DSH version', async () => {
+it('lists the official connectors, opens and switches an installed one, shows a missing one on its own page, and installs it at the running ORBIT_HARNESS version', async () => {
   const root = await mkdtemp(join(tmpdir(), 'connectors-tab-web-'))
   const owned: { scaffold?: WebScaffold; browser?: Browser } = {}
   onTestFinished(async () => {
@@ -103,7 +103,7 @@ it('lists the official connectors, opens and switches an installed one, shows a 
   await compareOrRefreshGolden(EXPECTED_PAGE, await captureStableAria(page, '[data-connectors]', scaffold.workspaceCwd), webSnapshotMode())
   await panel.getByRole('button', { name: '返回 连接器', exact: true }).click()
 
-  // Install hands the page's dialog the connector at the running DSH version; the dialog names it by the tab's title.
+  // Install hands the page's dialog the connector at the running ORBIT_HARNESS version; the dialog names it by the tab's title.
   await wecomRow.getByRole('button', { name: '安装 企业微信', exact: true }).click()
   const dialog = page.getByRole('dialog')
   const enableNow = dialog.getByRole('button', { name: '立即启用', exact: true })

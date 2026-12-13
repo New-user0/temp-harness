@@ -5,5 +5,5 @@ export function matchingArchitecture(bytes: Buffer, target: { platform: string; 
 export function vcvarsallTarget(host: string, arch: string): string
 /** Read the environment `set` printed after the build environment marker; throws when the marker is missing. */
 export function parseDeveloperEnvironment(output: string): Record<string, string>
-/** The build environment for a target: on Windows the MSVC developer environment; always with `DSH_NODE_API_HEADERS`. */
+/** The build environment for a target: on Windows the MSVC developer environment; always with `ORBIT_HARNESS_NODE_API_HEADERS`. */
 export function nativeBuildEnvironment(arch: string, environment?: NodeJS.ProcessEnv): NodeJS.ProcessEnv

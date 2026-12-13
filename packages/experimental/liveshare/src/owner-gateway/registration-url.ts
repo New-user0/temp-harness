@@ -11,7 +11,7 @@ import {
   LIVESHARE_CAPABILITIES,
   LIVESHARE_PROTOCOL_VERSION,
   type TunnelShareSpec,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@orbit/experimental-liveshare-protocol'
 import { relayEndpoint } from '../host/relay-url.ts'
 
 /**
@@ -32,8 +32,8 @@ export function registrationUrl(spec: TunnelShareSpec): URL {
   url.searchParams.set('sessionTitle', spec.sessionTitle)
   url.searchParams.set('accessMode', spec.accessMode)
   url.searchParams.set('ownerDisplayName', spec.ownerDisplayName)
-  if (spec.dshVersion !== undefined && spec.dshVersion !== '') {
-    url.searchParams.set('dshVersion', spec.dshVersion)
+  if (spec.orbitVersion !== undefined && spec.orbitVersion !== '') {
+    url.searchParams.set('orbitVersion', spec.orbitVersion)
   }
   if (spec.platform !== undefined) {
     url.searchParams.set('platform', spec.platform)

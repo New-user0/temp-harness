@@ -3,11 +3,11 @@ import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promise
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import type { JsonlCompression } from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { SessionAlreadyOwnedError } from '@deepseek-ai/dsh-session-persistence'
-import { JsonlSessionPersistence } from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
+import type { JsonlCompression } from '@orbit/session-persistence-jsonl'
+import { SessionAlreadyOwnedError } from '@orbit/session-persistence'
+import { JsonlSessionPersistence } from '@orbit/session-persistence-jsonl'
 import { generationLogPath } from '../../session-persistence-jsonl/src/format.ts'
 import { SessionWriteLease } from '../src/lease.ts'
 import { meta, oneTurnLog } from '../../session-persistence/tests/contract.ts'
@@ -50,8 +50,8 @@ describe('JSONL import through the SQLite provider', () => {
     expect((await imported.read()).events).toEqual(expected.events)
     await imported.close()
     expect(await readFile(path)).toEqual(bytes)
-    expect(await readdir(dirname(path))).toContain('session.v3.jsonl')
-    expect(await readdir(dirname(path))).not.toContain('session.v4.jsonl')
+    expect(await readdir(dirname(path))).toContain('orbit-session.v3.jsonl')
+    expect(await readdir(dirname(path))).not.toContain('orbit-session.v4.jsonl')
   })
 
   it('imports the complete prefix of a torn JSONL tail without adding semantic repair events', async () => {

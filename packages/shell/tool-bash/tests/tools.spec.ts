@@ -1,35 +1,35 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@deepseek-ai/dsh-shell'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { escalationHintMarker, sandboxDenialMarker } from '@deepseek-ai/dsh-sandbox'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import { Context } from '@orbit/cordis'
+import type { ToolCallId } from '@orbit/llm'
+import { ShellExecutor } from '@orbit/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess, ShellRunResult } from '@orbit/shell'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@orbit/tools'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import type { SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import LocalJobRegistry from '@orbit/jobs-local'
+import * as ToolJobs from '@orbit/tool-jobs'
+import ApprovalService from '@orbit/user-approval'
+import type { ApprovalOutcome } from '@orbit/user-approval'
+import { LocalBashExecutor } from '@orbit/bash-local'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import { escalationHintMarker, sandboxDenialMarker } from '@orbit/sandbox'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import * as ToolBash from '@orbit/tool-bash'
+import * as BashEnvPlugin from '@orbit/shell-env'
 import { processOutcome } from '../src/background.ts'
 import { renderJobRead, renderResult } from '../src/render.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 /** Use the newest id returned by the real registry, including settled jobs. */
 function currentId(ctx: Context, owner?: Agent): string {
@@ -43,7 +43,7 @@ const silentReader = { readFrom: (fromByte: number) => ({ text: '', nextOffset: 
 
 const testToolSignal = new AbortController().signal
 
-const spillDir = mkdtempSync(join(tmpdir(), 'dsh-tool-bash-spec-'))
+const spillDir = mkdtempSync(join(tmpdir(), 'orbit-tool-bash-spec-'))
 
 afterAll(() => {
   rmSync(spillDir, { recursive: true, force: true })
@@ -347,7 +347,7 @@ describe('bash tool', () => {
 
   it('surfaces spawn failures as isError', async () => {
     const ctx = await setup()
-    const result = await call(ctx, 'bash', { command: 'true', description: 'test command', workdir: '/nonexistent-dsh' })
+    const result = await call(ctx, 'bash', { command: 'true', description: 'test command', workdir: '/nonexistent-orbit' })
     expect(result.isError).toBe(true)
     expect(text(result)).toMatch(/ENOENT/)
   })
@@ -659,7 +659,7 @@ describe('background execution through the job runtime', () => {
       isError: true,
       error: { info: { name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' } },
     })
-    expect(text(result)).toContain('background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs')
+    expect(text(result)).toContain('background jobs unavailable: load @orbit/jobs and @orbit/tool-jobs')
   })
 
   it('a pre-aborted call is skipped before the process starts', async () => {
@@ -1343,7 +1343,7 @@ describe('tool-owned UI presentation (presentCall / presentResult)', () => {
 })
 
 describe('the model-facing bash tool builds its request from named args only (no {...args} forward)', () => {
-  const recordingDshHome = join(spillDir, 'dsh-home')
+  const recordingOrbitHome = join(spillDir, 'orbit-home')
 
   /**
    * Records every {@link ShellExecRequest} the consumer hands to `resolve()`, so a
@@ -1354,7 +1354,7 @@ describe('the model-facing bash tool builds its request from named args only (no
    * future refactor that blindly forwards `...args` — which would silently thread
    * model input into the post-scrub `env` merge or per-run capture budget — NOT
    * to defend a trust boundary
-   * (the credential scrub in dsh-bash-local is the security control; see the
+   * (the credential scrub in orbit-bash-local is the security control; see the
    * bash-stdin-env Agent Note). Foreground `run()` returns a canned result; `start()`
    * hands back an already-settled fake handle so the task registration completes.
    */
@@ -1371,7 +1371,7 @@ describe('the model-facing bash tool builds its request from named args only (no
         ...request.signal ? { signal: request.signal } : {},
         ...request.stdin !== undefined ? { stdin: request.stdin } : {},
         ...request.env !== undefined ? { env: request.env } : {},
-        ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+        ...request.orbitEnv !== undefined ? { orbitEnv: request.orbitEnv } : {},
         sandboxPolicy: request.sandboxPolicy,
       }
     }
@@ -1402,7 +1402,7 @@ describe('the model-facing bash tool builds its request from named args only (no
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(LocalJobRegistry)
     await ctx.plugin(ToolJobs)
-    await ctx.plugin(BashEnvPlugin, { dshHome: recordingDshHome })
+    await ctx.plugin(BashEnvPlugin, { orbitHome: recordingOrbitHome })
     await ctx.plugin(RecordingBashExecutor)
     await ctx.plugin(ToolBash)
     return { ctx, bash: ctx.shell as RecordingBashExecutor }
@@ -1411,13 +1411,13 @@ describe('the model-facing bash tool builds its request from named args only (no
   it('describes the managed harness environment namespace to the model', async () => {
     const { ctx } = await setupRecording()
     const description = ctx.tools.get('bash')?.description ?? ''
-    expect(description).toContain('$DSH_*')
+    expect(description).toContain('$ORBIT_HARNESS_*')
   })
 
   it('injects built-ins and the stable session id into a foreground request', async () => {
     const { ctx, bash } = await setupRecording()
     const agent = await registerFakeAgent(ctx, 'request-fg', () => undefined)
-    const ambient = process.env.DSH_SESSION_ID
+    const ambient = process.env.ORBIT_HARNESS_SESSION_ID
 
     await executeToolFixture(ctx, {
       signal: testToolSignal,
@@ -1427,13 +1427,13 @@ describe('the model-facing bash tool builds its request from named args only (no
       agent,
     })
 
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DSH_HOME: recordingDshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SESSION_ID: 'request-fg',
-      DSH_SHELL: '1',
+    expect(bash.requests[0]?.orbitEnv).toEqual({
+      ORBIT_HARNESS_HOME: recordingOrbitHome,
+      ORBIT_HARNESS_NODE_EXECUTABLE: process.execPath,
+      ORBIT_HARNESS_SESSION_ID: 'request-fg',
+      ORBIT_HARNESS_SHELL: '1',
     })
-    expect(process.env.DSH_SESSION_ID).toBe(ambient)
+    expect(process.env.ORBIT_HARNESS_SESSION_ID).toBe(ambient)
   })
 
   it('injects the same trusted variables into a background request without forwarding model env', async () => {
@@ -1448,17 +1448,17 @@ describe('the model-facing bash tool builds its request from named args only (no
         command: 'sleep 1',
         description: 'run command',
         run_in_background: true,
-        env: { DSH_SESSION_ID: 'spoofed' },
+        env: { ORBIT_HARNESS_SESSION_ID: 'spoofed' },
       },
       agent,
     })
 
     expect(bash.requests[0]?.env).toBeUndefined()
-    expect(bash.requests[0]?.dshEnv).toEqual({
-      DSH_HOME: recordingDshHome,
-      DSH_NODE_EXECUTABLE: process.execPath,
-      DSH_SESSION_ID: 'request-bg',
-      DSH_SHELL: '1',
+    expect(bash.requests[0]?.orbitEnv).toEqual({
+      ORBIT_HARNESS_HOME: recordingOrbitHome,
+      ORBIT_HARNESS_NODE_EXECUTABLE: process.execPath,
+      ORBIT_HARNESS_SESSION_ID: 'request-bg',
+      ORBIT_HARNESS_SHELL: '1',
     })
   })
 
@@ -1477,18 +1477,18 @@ describe('the model-facing bash tool builds its request from named args only (no
       })
     }
 
-    expect(bash.requests.map(request => request.dshEnv)).toEqual([
+    expect(bash.requests.map(request => request.orbitEnv)).toEqual([
       {
-        DSH_HOME: recordingDshHome,
-        DSH_NODE_EXECUTABLE: process.execPath,
-        DSH_SESSION_ID: 'request-parent',
-        DSH_SHELL: '1',
+        ORBIT_HARNESS_HOME: recordingOrbitHome,
+        ORBIT_HARNESS_NODE_EXECUTABLE: process.execPath,
+        ORBIT_HARNESS_SESSION_ID: 'request-parent',
+        ORBIT_HARNESS_SHELL: '1',
       },
       {
-        DSH_HOME: recordingDshHome,
-        DSH_NODE_EXECUTABLE: process.execPath,
-        DSH_SESSION_ID: 'request-child',
-        DSH_SHELL: '1',
+        ORBIT_HARNESS_HOME: recordingOrbitHome,
+        ORBIT_HARNESS_NODE_EXECUTABLE: process.execPath,
+        ORBIT_HARNESS_SESSION_ID: 'request-child',
+        ORBIT_HARNESS_SHELL: '1',
       },
     ])
   })
@@ -1555,7 +1555,7 @@ describe('resolved launch directory metadata', () => {
     { background: true, workdir: 'relative' },
   ])('records the executor directory for background=$background and workdir=$workdir', async ({ background, workdir }) => {
     const ctx = await setupWithJobs()
-    const directory = mkdtempSync(join(tmpdir(), 'dsh-bash-cwd-meta-'))
+    const directory = mkdtempSync(join(tmpdir(), 'orbit-bash-cwd-meta-'))
     const current = join(directory, 'current')
     const ensure = vi.spyOn(ctx.workingDirectory, 'ensure').mockResolvedValue(current)
     const resolve = ctx.shell.resolve.bind(ctx.shell)

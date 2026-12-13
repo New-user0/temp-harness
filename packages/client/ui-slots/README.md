@@ -1,15 +1,15 @@
 ---
-description: "Slot registry pure core for the dsh web client: ordinary extension slots, reusable Component Factories, derived props types, store seats, and the renderer install contract."
+description: "Slot registry pure core for the orbit-harness web client: ordinary extension slots, reusable Component Factories, derived props types, store seats, and the renderer install contract."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-slots
+# @orbit/client-ui-slots
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-client-ui-slots` lets web client plugins define and compose typed UI regions. Ordinary Slots provide parent-owned extension positions; Component Factories provide reusable assemblies with caller-selected local Components. Both APIs derive scoped state, injection, locale, and child-render props from declaration-merged types and report conflicting definitions during plugin loading. Pair this React-free package with `ui-renderer` when the client needs rendering.
+`orbit-client-ui-slots` lets web client plugins define and compose typed UI regions. Ordinary Slots provide parent-owned extension positions; Component Factories provide reusable assemblies with caller-selected local Components. Both APIs derive scoped state, injection, locale, and child-render props from declaration-merged types and report conflicting definitions during plugin loading. Pair this React-free package with `ui-renderer` when the client needs rendering.
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ A designer may choose a Component Factory for a component or assembly they consi
 
 Factory `children` remain ordinary global Slots and must match `SlotMap`, while local `slots` select one Component per occurrence. An occurrence inherits its render-position scope; `renderFactorySlot()` does not accept a Session identity. Shared Store handles use ordinary scope resolution. A Store factory stays lazy until an occurrence first materializes, then creates one handle for that render position and rejects a persistent Store spec whose key would collide across occurrences.
 
-In DOM queries, `[data-slot-factory]` marks a rendered Factory, and `[data-slot-factory-children]` marks a mounted local component explicitly selected by its caller. See the [Factory DOM migration guide](../../../docs/upgrade-guide/v0.2.3-alpha.2/factory-content-roots/guide.md) for selector examples and how to declare inline roots.
+In DOM queries, `[data-slot-factory]` marks a rendered Factory, and `[data-slot-factory-children]` marks a mounted local component explicitly selected by its caller. See the Factory DOM migration guide for selector examples and how to declare inline roots.
 
 ### The five framework props shares
 

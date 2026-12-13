@@ -5,19 +5,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Session } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import { createLiveSession, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
+import LocalFileSystem from '@orbit/fs-local'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import { brandString } from '@orbit/brand'
+import type { Session } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import WorkingDirectoryService from '@orbit/working-directory'
 
 const execute = promisify(execFile)
 
@@ -42,7 +42,7 @@ afterEach(async () => {
 
 /** A scratch directory holding a committed repository and room for checkouts beside it. */
 async function scratch(): Promise<{ base: string; repo: string }> {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'dsh-policy-root-')))
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'orbit-policy-root-')))
   cleanups.push(() => rm(base, { recursive: true, force: true }))
   const repo = join(base, 'repo')
   await mkdir(repo)

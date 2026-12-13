@@ -12,13 +12,13 @@ import { cpus, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
+import { Context } from '@orbit/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import * as ToolFsSearch from '@orbit/tool-fs-search'
 
 const TARGET = 'packages/core/agent-loop/src'
 const SAMPLES = 5
@@ -32,7 +32,7 @@ async function measure(): Promise<void> {
     ? ToolFsSearch
     : await import(pathToFileURL(resolve(values.plugin)).href) as typeof ToolFsSearch
   const temporary = values.workspace === undefined
-  const root = values.workspace === undefined ? await mkdtemp(join(tmpdir(), 'dsh-native-glob-perf-')) : resolve(values.workspace)
+  const root = values.workspace === undefined ? await mkdtemp(join(tmpdir(), 'orbit-native-glob-perf-')) : resolve(values.workspace)
   const ctx = new Context()
   try {
     if (temporary) {

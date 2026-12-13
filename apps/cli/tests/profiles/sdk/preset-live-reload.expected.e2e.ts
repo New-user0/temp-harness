@@ -9,14 +9,14 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { parseEntryYaml, stringifyEntryYaml } from '@orbit/cordis-plugin-include'
+import { Orbit } from '@orbit/sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { z } from 'zod'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { messagesResponse } from './fixtures/messages-response.ts'
 
-const SEARCH_BUNDLE = '@deepseek-ai/dsh-experimental-session-search'
+const SEARCH_BUNDLE = '@orbit/experimental-session-search'
 const standardPreset = fileURLToPath(new URL('../../../../../packages/bundle/sdk-preset/presets/standard.patch.yml', import.meta.url))
 const requestSchema = z.looseObject({ tools: z.array(z.looseObject({ name: z.string() })), messages: z.unknown() })
 
@@ -43,8 +43,8 @@ async function fixture(test: TestContext, reply: (request: number) => Parameters
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
   if (address === null || typeof address === 'string') throw new Error('model fixture has no TCP address')
-  const harness = new DeepSeekHarness({
-    cwd: root, processCwd: root, dshHome: join(root, 'home'), model: 'deepseek-v4-pro', profile: 'sdk-preset',
+  const harness = new Orbit({
+    cwd: root, processCwd: root, orbitHome: join(root, 'home'), model: 'hosted-v4-pro', profile: 'sdk-preset',
     env: profileEnvironment(root, `http://127.0.0.1:${address.port}`),
   })
   const abort = (): void => { void harness.close() }

@@ -1,0 +1,62 @@
+# Test-only SDK provider patch over the shipped headless profile. The child
+# is a complete sdk profile; the parent omits `cwd` to exercise inheritance.
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- id: session-persistence-jsonl
+  config:
+    root: './.sessions'
+    compression: none
+
+- id: tool-subagent
+  disabled: true
+
+- insert:
+    - id: mock-llm
+      name: './mock-delegating-llm.ts'
+
+    - id: subagent-model-selection-settings
+      name: '@orbit/tool-subagent/model-selection-settings'
+      config:
+        enabled: true
+        allowedModels:
+          - provider: mock
+            model: mock-routed
+
+    - id: test-tool-subagent
+      name: './scoped-tool-subagent.ts'
+      config:
+        provider: orbit-sdk
+        toolName: subagent
+        agentOptions:
+          maxTokens: 777
+        maxDepth: 'provider-managed'
+
+    # providerName is omitted to exercise the shipped `orbit-sdk` default.
+    - id: subagent-orbit-sdk
+      name: '@orbit/subagent-orbit-sdk'
+      config:
+        profile: sdk
+        patches: !!js JSON.parse(process.env.ORBIT_HARNESS_TEST_CHILD_PATCHES ?? '[]')
+        orbitHome: !!js process.env.ORBIT_HARNESS_TEST_CHILD_HOME
+        provider: mock
+        model: mock-routed
+        env:
+          ORBIT_HARNESS_TELEMETRY_DISABLED: '1'
+          ORBIT_HARNESS_TEST_CHILD_FAILURE: !!js String(process.env.ORBIT_HARNESS_TEST_CHILD_FAILURE ?? '')
+
+    - id: fixture-root-agent
+      name: '../../../../../test-support/loader-smoke/tests/fixtures/fixture-root-agent.ts'
+      config:
+        provider: mock
+        model: mock-delegate
+        cwd: !!js process.cwd()
+
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()

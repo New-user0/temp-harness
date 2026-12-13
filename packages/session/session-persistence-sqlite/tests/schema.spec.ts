@@ -5,14 +5,14 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { zstdCompressSync } from 'node:zlib'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@orbit/llm'
+import type { ToolCallId } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@orbit/session'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
 import { ZodError } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 import { DerivedTables } from '../src/derive.ts'
 import { cold } from '../src/migrations/cold.ts'
 import { frames } from '../src/migrations/frames.ts'
@@ -57,7 +57,7 @@ const framed = {
       data: { turn: 1, step: 0, message: createToolResultMessage({ callId, content: [{ type: 'text', text: 'done' }], isError: false }) } },
     { type: 'assistant/message', surfaceOp: 'append', seq: SessionSeq(2), time: 140, data: { turn: 1, step: 0, stream: [],
       usage: { inputTokens: 10, outputTokens: 5 },
-      message: createAssistantMessage({ content: [{ type: 'text', text: 'answer' }], source: { provider: 'deepseek', model: 'deepseek-chat' } }) } },
+      message: createAssistantMessage({ content: [{ type: 'text', text: 'answer' }], source: { provider: 'hosted', model: 'hosted-chat' } }) } },
   ],
 } as const satisfies Record<string, readonly SessionEvent[]>
 const framedHeaders = {
@@ -101,7 +101,7 @@ function writeFrameLayout(db: DatabaseSync, damage?: (db: DatabaseSync) => void)
 }
 
 async function fixture(overrides: Partial<SqliteStoreOptions> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-schema-')), path = join(root, 'sessions.sqlite')
+  const root = await mkdtemp(join(tmpdir(), 'orbit-sqlite-schema-')), path = join(root, 'sessions.sqlite')
   const logs = sqliteLogs(path, root, overrides)
   const inspect = new DatabaseSync(path)
   onTestFinished(async () => {
@@ -143,7 +143,7 @@ describe('schema creation', () => {
   it('creates a new database with the page size that limits padding around large values', async () => {
     // The fixture's inspection handle opens the file first, which would fix the page size before the store sees it, so
     // read the database the store itself created.
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-page-')), path = join(root, 'sessions.sqlite')
+    const root = await mkdtemp(join(tmpdir(), 'orbit-sqlite-page-')), path = join(root, 'sessions.sqlite')
     const logs = sqliteLogs(path, root)
     onTestFinished(async () => { try { await logs.close() } finally { await rm(root, { recursive: true, force: true }) } })
     await logs.start()
@@ -201,7 +201,7 @@ describe('schema refusal', () => {
     populate(inspect)
     const before = contents()
     const first = await rejection(logs.start())
-    expect(first).toBeInstanceOf(HarnessError)
+    expect(first).toBeInstanceOf(OrbitError)
     expect(first).toMatchObject({ code: 'SESSION_STORAGE_FORMAT', message: refusal(path, reason) })
     const second = await rejection(logs.stat(SessionId('absent')))
     expect(second).toMatchObject({ code: 'SESSION_STORAGE_FORMAT', message: refusal(path, reason) })
@@ -318,9 +318,9 @@ describe('session summary', () => {
 const ZSTD_FAILURE = /unknown frame descriptor/i
 
 /** Settle a failed open into its upgrade failure, checking the code and the whole message. */
-async function upgradeFailure(operation: Promise<unknown>, path: string): Promise<HarnessError> {
+async function upgradeFailure(operation: Promise<unknown>, path: string): Promise<OrbitError> {
   const failure = await rejection(operation)
-  if (!(failure instanceof HarnessError)) throw new Error('expected an upgrade failure', { cause: failure })
+  if (!(failure instanceof OrbitError)) throw new Error('expected an upgrade failure', { cause: failure })
   expect(failure.code).toBe('SESSION_STORAGE_UPGRADE')
   expect(failure.message).toBe(`Upgrading SQLite persistence database "${path}" from schema version 1 to 2 failed; `
     + 'it is left unchanged. Restore a backup, or open it with the release that wrote it')
@@ -402,7 +402,7 @@ describe('frame layout conversion', () => {
     expect(rows("SELECT seq, tool, result_seq, is_error, duration_ms FROM session_tools WHERE session_id = 'tools'"))
       .toEqual([{ seq: 0, tool: 'read_file', result_seq: 1, is_error: 0, duration_ms: 30 }])
     expect(rows('SELECT session_id, seq, provider, model, input_tokens, output_tokens FROM session_llm_calls'))
-      .toEqual([{ session_id: 'tools', seq: 2, provider: 'deepseek', model: 'deepseek-chat', input_tokens: 10, output_tokens: 5 }])
+      .toEqual([{ session_id: 'tools', seq: 2, provider: 'hosted', model: 'hosted-chat', input_tokens: 10, output_tokens: 5 }])
   })
 
   it('continues a converted Session and forks it', async () => {
@@ -434,7 +434,7 @@ describe('frame layout conversion', () => {
   })
 
   it('logs the upgrade through the provider before Sessions open', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-schema-provider-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-sqlite-schema-provider-'))
     const ctx = new Context()
     onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
     const info = vi.spyOn(ctx.logger, 'info').mockImplementation(() => {})
@@ -677,7 +677,7 @@ describe('frame layout conversion', () => {
   })
 
   it('logs each set-aside frame through the provider', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sqlite-schema-set-aside-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-sqlite-schema-set-aside-'))
     const ctx = new Context()
     onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
     const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -883,7 +883,7 @@ describe('upgrade steps', () => {
     try { prepareSchema(db, { ...options, onStep }, [step(0, seen), { from: 1, to: 2, apply() { throw refused } }, step(2, seen)]) }
     catch (error: unknown) { failure = error }
     db.exec('ROLLBACK')
-    expect(failure).toBeInstanceOf(HarnessError)
+    expect(failure).toBeInstanceOf(OrbitError)
     expect(failure).toMatchObject({ code: 'SESSION_STORAGE_UPGRADE', cause: refused,
       message: 'Upgrading SQLite persistence database "/stored/sessions.sqlite" from schema version 1 to 2 failed; '
         + 'it is left unchanged. Restore a backup, or open it with the release that wrote it' })

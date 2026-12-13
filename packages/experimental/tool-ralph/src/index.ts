@@ -2,17 +2,17 @@
  * Model-facing foreground Ralph loop over the workflow and subagent seams. A
  * fixed script starts one fresh structured-output child per round, carrying
  * only the immutable objective and the previous bounded handoff between them.
- * @module @deepseek-ai/dsh-tool-ralph
+ * @module @orbit/tool-ralph
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type { SubagentProvider } from '@deepseek-ai/dsh-subagent'
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
-import type { ToolCallView, ToolResultView } from '@deepseek-ai/dsh-tools'
-import type { WorkflowResult, WorkflowRun } from '@deepseek-ai/dsh-workflow'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type { ContentBlock } from '@orbit/llm'
+import type { JsonValue } from '@orbit/util-values'
+import type { SubagentProvider } from '@orbit/subagent'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@orbit/tools'
+import type { ToolCallView, ToolResultView } from '@orbit/tools'
+import type { WorkflowResult, WorkflowRun } from '@orbit/workflow'
 import { RalphError } from './error.ts'
 
 export const name = 'tool-ralph'

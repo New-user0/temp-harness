@@ -1,8 +1,8 @@
 /**
  * One-shot OAR execution, root-answer selection, and owned session disposal.
- * Native records remain in OAR; DSH receives assistant text and fixed failure facts.
+ * Native records remain in OAR; ORBIT_HARNESS receives assistant text and fixed failure facts.
  *
- * @module @deepseek-ai/dsh-experimental-subagent-oar/run
+ * @module @orbit/experimental-subagent-oar/run
  */
 
 import { randomUUID } from 'node:crypto'
@@ -15,10 +15,10 @@ import type {
   TurnOutcome,
 } from '@botiverse/oar'
 import { awaitTurnEnd } from '@botiverse/oar/observe'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import { OrbitError } from '@orbit/error'
+import type { ContentBlock } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
 import {
   assertUsableCwd,
   settleRunResult,
@@ -27,8 +27,8 @@ import {
   type SubagentResult,
   type SubagentRun,
   type SubagentStopReason,
-} from '@deepseek-ai/dsh-subagent'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@orbit/subagent'
+import { assertNever } from '@orbit/util-values'
 import { oarEnvironment } from './environment.ts'
 
 /** Resolved deployment settings and the runtime owned by one provider instance. */
@@ -91,7 +91,7 @@ const stageCodes: Readonly<Record<FailureStage, OarFailureCode>> = {
 }
 
 /** OAR delegation failure carrying a stable {@link OarFailureCode}; native causes stay in `cause` and can contain secrets. */
-export class OarFailure extends HarnessError {
+export class OarFailure extends OrbitError {
   override readonly code: OarFailureCode
 
   /**
@@ -282,7 +282,7 @@ function publishRun(
 }
 
 /**
- * Open one OAR session and return a one-shot DSH run. OAR cannot interrupt session
+ * Open one OAR session and return a one-shot ORBIT_HARNESS run. OAR cannot interrupt session
  * startup; cancellation during that await disposes the returned session before rejection.
  * @param request - text task, resolved child directory, parent, and cancellation signal.
  * @param spec - selected runtime, native settings, deadline, and safe diagnostic observer.

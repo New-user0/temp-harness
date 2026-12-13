@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@orbit/session-title'
 import {
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
@@ -58,7 +58,7 @@ async function mentionFixture(): Promise<string> {
         name: 'write',
         arguments: call.args,
       })),
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   for (const call of calls) {
@@ -98,7 +98,7 @@ async function mentionFixture(): Promise<string> {
           DONE,
         ].join('\n'),
       }],
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   session.append('step/end', { turn: 1, step: 2 })

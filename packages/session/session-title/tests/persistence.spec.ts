@@ -1,18 +1,18 @@
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@orbit/llm'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionTitleService, { foldSessionTitle } from '@deepseek-ai/dsh-session-title'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import AgentRegistry from '@orbit/agent'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SessionTitleService, { foldSessionTitle } from '@orbit/session-title'
+import { brandString } from '@orbit/brand'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
 
 const CONFIG = {
   fallbackMaxWords: 5,
@@ -62,7 +62,7 @@ async function expectPersistedTitle(ctx: Context, id: SessionId): Promise<void> 
 
 describe('session title persistence round trips', () => {
   it('round-trips through a remounted JSONL backend', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-title-jsonl-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-title-jsonl-'))
     roots.push(root)
     const id = brandString<SessionId>('title-jsonl')
     const writer = new Context()

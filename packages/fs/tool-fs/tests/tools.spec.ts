@@ -1,22 +1,22 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import AgentRegistry from '@orbit/agent'
 /**
  * Consumer API tests over a fake provider and the real policy collaborator: schemas,
  * validation, formatting, typed errors, intent dispatch, and observation-driven authorization.
  */
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@orbit/tools/pipeline'
+import { executeToolFixture } from '@orbit/tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import * as PtcToolRegistry from '@orbit/tool-registry-ptc'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
 import { afterAll, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolResult } from '@deepseek-ai/dsh-tools'
-import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@deepseek-ai/dsh-fs'
+import { Context } from '@orbit/cordis'
+import { PtcRuntime } from '@orbit/ptc-runtime'
+import { createScope, type Scope } from '@orbit/scope'
+import type { ToolCallId } from '@orbit/llm'
+import SystemPrompt, { renderPrompt } from '@orbit/system-prompt'
+import ToolRuntime, { type ToolResult } from '@orbit/tools'
+import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@orbit/fs'
 import type {
   FsDirEntry,
   FsEditOutcome,
@@ -26,21 +26,21 @@ import type {
   FsTarget,
   FsWriteIntent,
   FsWriteOutcome,
-} from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+} from '@orbit/fs'
+import * as FsPolicy from '@orbit/fs-observation-policy'
+import * as ToolFs from '@orbit/tool-fs'
 import { STREAM_MIN_SIZE } from '../src/read.ts'
 import { formatReadOutput } from '../src/read-render.ts'
 import type { FileReadOutcome } from '../src/read-render.ts'
 import { sessionResolveOptions } from '../src/session-cwd.ts'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import ApprovalService from '@orbit/user-approval'
+import type { SandboxExecutionPolicy, SandboxMode } from '@orbit/sandbox'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import type { SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { brandString } from '@orbit/brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -1277,12 +1277,12 @@ describe('filesystem guidance registered with its tools', () => {
 
 /** Preserve the default persona and exact section separators in the oracle. */
 function withPersona(...sections: string[]): string {
-  return ['You are an AI agent powered by DeepSeek Harness.', ...sections].join('\n\n')
+  return ['You are an AI agent powered by Orbit.', ...sections].join('\n\n')
 }
 
 /** Schema assembly only: these cases never execute user code. */
 class GuidancePtcRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@orbit/ptc-runtime').PtcRunRequest): import('@orbit/ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language = 'typescript'
   readonly isolation = 'fake'

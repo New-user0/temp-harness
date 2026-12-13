@@ -10,15 +10,15 @@ const entryBundle = fileURLToPath(new URL('../lib/index.js', import.meta.url))
 const execFileAsync = promisify(execFile)
 const probe = String.raw`
 import assert from 'node:assert/strict'
-import { Context } from '@deepseek-ai/cordis'
-import * as ptc from '@deepseek-ai/dsh-tool-registry-ptc'
-import Tools, { defineTool } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@orbit/cordis'
+import * as ptc from '@orbit/tool-registry-ptc'
+import Tools, { defineTool } from '@orbit/tools'
+import { NativeToolRegistry } from '@orbit/tools/pipeline'
+import SystemPrompt from '@orbit/system-prompt'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 
-await assert.rejects(import('@deepseek-ai/dsh-tool-registry-ptc/run-code'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
+await assert.rejects(import('@orbit/tool-registry-ptc/run-code'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
 assert.equal(Object.hasOwn(ptc, 'createRunCodeTool'), false)
 assert.equal(Object.hasOwn(ptc, 'jsonSchemaToPy'), false)
 assert.equal(Object.hasOwn(ptc, 'renderToolsSdkPy'), false)

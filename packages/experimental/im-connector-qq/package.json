@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-im-connector-qq",
+  "name": "@orbit/im-connector-qq",
   "description": "QQ official bots for the IM connector: the qq platform, QR-code bot binding and credential checks",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/im-connector-qq"
   },
   "type": "module",
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-im-connector": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/im-connector": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-adapter-qq": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-authorization": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-im-connector": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-adapter-qq": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/authorization": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/im": "workspace:*",
+    "@orbit/im-connector": "workspace:*",
+    "@orbit/storage-domain": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

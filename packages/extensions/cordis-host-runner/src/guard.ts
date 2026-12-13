@@ -10,17 +10,17 @@
  * VM-realm schemas and canonical values are rebuilt as host objects, while rendered content and
  * presentation metadata are shape-checked before entering the registry. Common JSON-Schema spellings are normalized when they
  * have one meaning; invalid vocabulary fails during registration with a teaching error.
- * @module @deepseek-ai/dsh-cordis-host-runner/guard
+ * @module @orbit/cordis-host-runner/guard
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import type { Plugin } from '@deepseek-ai/cordis'
-import { scopeOf } from '@deepseek-ai/dsh-scope'
-import { assertSupportedJsonSchema, defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolExecution } from '@deepseek-ai/dsh-tools'
-import { errorMessage, HarnessError } from '@deepseek-ai/dsh-error'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { Context } from '@orbit/cordis'
+import type { Plugin } from '@orbit/cordis'
+import { scopeOf } from '@orbit/scope'
+import { assertSupportedJsonSchema, defineTool, projectToolSchema } from '@orbit/tools'
+import type { ToolDefinition, ToolExecution } from '@orbit/tools'
+import { errorMessage, OrbitError } from '@orbit/error'
+import type { ContentBlock } from '@orbit/llm'
+import type { JsonValue } from '@orbit/util-values'
 
 const DYNAMIC_TOOL = Symbol('cordis-host-runner.dynamic-tool')
 const SCHEMA_TYPES = new Set<unknown>(['string', 'number', 'integer', 'boolean', 'null', 'object', 'array', 'json'])
@@ -543,7 +543,7 @@ function assertRenderedContent(value: JsonValue): ContentBlock[] {
 /**
  * Every {@link PluginToolError} code:
  * - `PLUGIN_TOOL_FAILED`: a dynamic tool's `execute` threw or rejected with a value other than a
- *   `HarnessError`; `message` keeps the thrown message and any string `code` it carried, and `cause`
+ *   `OrbitError`; `message` keeps the thrown message and any string `code` it carried, and `cause`
  *   is the thrown value.
  * - `PLUGIN_TOOL_INVALID_RESULT`: `execute` resolved with a value that is not lossless JSON data.
  */
@@ -553,7 +553,7 @@ export const PLUGIN_TOOL_ERROR_CODES = ['PLUGIN_TOOL_FAILED', 'PLUGIN_TOOL_INVAL
 export type PluginToolErrorCode = typeof PLUGIN_TOOL_ERROR_CODES[number]
 
 /** Failure of a tool a dynamic plugin defined; `code` is one of {@link PLUGIN_TOOL_ERROR_CODES}. */
-export class PluginToolError extends HarnessError {
+export class PluginToolError extends OrbitError {
   override readonly code: PluginToolErrorCode
 
   constructor(message: string, code: PluginToolErrorCode, options?: ErrorOptions) {
@@ -564,12 +564,12 @@ export class PluginToolError extends HarnessError {
 }
 
 /**
- * Whether a value thrown by sandbox `execute` code is a `HarnessError` or the
+ * Whether a value thrown by sandbox `execute` code is a `OrbitError` or the
  * caller's cancellation. A Proxy whose traps throw is neither.
  */
 function keepsIdentity(error: unknown, signal: AbortSignal): boolean {
   try {
-    return error instanceof HarnessError
+    return error instanceof OrbitError
       || (signal.aborted && (error === signal.reason || (error instanceof Error && error.name === 'AbortError')))
   } catch {
     // A trapped prototype or `name` read identifies neither a coded failure nor a cancellation.
@@ -598,7 +598,7 @@ function pluginToolFailure(error: unknown): PluginToolError {
  * required arrays mapped, and explicit DSL object openness enforced) and the tool's `execute` return normalized into the host realm
  * via a JSON round-trip. Non-JSON or wrong-shape output fails that call with
  * {@link PluginToolError} `PLUGIN_TOOL_INVALID_RESULT` instead of poisoning the session log, and a
- * value thrown by `execute` fails it with `PLUGIN_TOOL_FAILED` unless it is a `HarnessError` or
+ * value thrown by `execute` fails it with `PLUGIN_TOOL_FAILED` unless it is a `OrbitError` or
  * the caller's cancellation.
  * @param options - the standard `defineTool` options without `guidance` or `host`; `parameters` may be the
  *   ParameterSchemaSpec DSL or a JSON-Schema-style wrapper.
@@ -822,7 +822,7 @@ function sandboxContext(ctx: Context, reportFailure: (error: Error) => void): Co
   }
   const get = (name: string): unknown => readService(name, false)
   // The browser half builds the same façade over its own Context
-  // (`@deepseek-ai/dsh-cordis-client-runner`, whose CTX_VERBS names this one its
+  // (`@orbit/cordis-client-runner`, whose CTX_VERBS names this one its
   // twin), and the sameness is the point: a package author meets ONE contract on
   // both halves. Folding them together is not available — the two halves compile
   // in separate programs where `Context` merges different service keys — so the

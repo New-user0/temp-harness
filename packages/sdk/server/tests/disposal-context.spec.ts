@@ -1,25 +1,25 @@
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 /** A liveness failure states whether the runtime or only the agent loop went away, and what the server observed. */
-import { Context, FiberState } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@orbit/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import AgentRegistry from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { brandString } from '@orbit/brand'
+import LlmRuntime from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@orbit/subagent'
+import SystemPrompt from '@orbit/system-prompt'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import ToolRuntime from '@orbit/tools'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer, type RuntimeProcessEvent } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer, type RuntimeProcessEvent } from '../src/server.ts'
 
 const TIME = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z`
 
@@ -28,7 +28,7 @@ const TIME = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z`
  * The server observes the test's own root context as its runtime.
  */
 async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = () => undefined) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-disposal-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-sdk-disposal-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
@@ -44,7 +44,7 @@ async function setup(lastProcessEvent: () => RuntimeProcessEvent | undefined = (
   await ctx.plugin(SubagentRuntime)
   await ctx.plugin(JsonlSessionPersistence, { root })
   ctx.llm.registerAdapter(['mock'], new MockAdapter(Array.from({ length: 5 }, () => textResponse('answer'))))
-  const server = new HarnessSdkJsonRpcServer(ctx, {
+  const server = new OrbitSdkJsonRpcServer(ctx, {
     request: () => Promise.reject(new Error('the server must not request the client')),
     notify: () => {},
   }, {

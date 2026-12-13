@@ -6,23 +6,23 @@ from pathlib import Path
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness
+from orbit_harness import Orbit
 
 ROOT = Path(__file__).resolve().parents[3]
 CLI = ROOT / 'apps' / 'cli' / 'lib' / 'bin.js'
 
 
-@pytest.mark.skipif(not CLI.exists(), reason='requires the built dsh profile runtime')
+@pytest.mark.skipif(not CLI.exists(), reason='requires the built orbit profile runtime')
 def test_account_provider_signout_snapshot(tmp_path: Path) -> None:
-    with DeepSeekHarness(
-        dsh_bin=str(CLI),
-        dsh_home=str(tmp_path / 'home'),
+    with Orbit(
+        orbit_bin=str(CLI),
+        orbit_home=str(tmp_path / 'home'),
         cwd=str(tmp_path),
         profile='sdk',
         patches=(str(ROOT / 'snapshots' / 'sdk' / 'account-provider-signout' / 'cordis.yml'),),
-        provider='deepseek-account',
-        model='deepseek-v4-flash',
-        env={'DSH_TELEMETRY_DISABLED': '1', 'DSH_SNAPSHOT': 'replay'},
+        provider='hosted-account',
+        model='hosted-v4-flash',
+        env={'ORBIT_HARNESS_TELEMETRY_DISABLED': '1', 'ORBIT_HARNESS_SNAPSHOT': 'replay'},
     ) as harness:
         result = harness.run('Reply with exactly: SDK snapshot', time_zone='UTC')
     ending = next(event for event in reversed(result.events) if event['type'] == 'turn/end')

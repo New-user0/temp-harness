@@ -1,20 +1,20 @@
 /**
  * Plugin-owned human-command registry shared by interactive UI adapters.
- * @module @deepseek-ai/dsh-commands
+ * @module @orbit/commands
  */
 
-import { Context } from '@deepseek-ai/cordis'
-import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { AttachmentError, admitEncodedImages } from '@deepseek-ai/dsh-attachment'
-import type { EncodedImageAttachment, FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment/types'
-import type { FileBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
-import { NamedEntries, ScopedLayers } from '@deepseek-ai/dsh-scope'
-import type { ScopeKey, ScopeLayer } from '@deepseek-ai/dsh-scope'
-import { SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionEventMap } from '@deepseek-ai/dsh-session'
-import { TypertRemoteService, Remote } from '@deepseek-ai/dsh-typert-protocol'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import { randomUUID } from '@orbit/util-crypto'
+import type { Agent } from '@orbit/agent'
+import { AttachmentError, admitEncodedImages } from '@orbit/attachment'
+import type { EncodedImageAttachment, FileAttachmentRef, ImageAttachmentRef } from '@orbit/attachment/types'
+import type { FileBlock, ImageBlock } from '@orbit/llm'
+import { NamedEntries, ScopedLayers } from '@orbit/scope'
+import type { ScopeKey, ScopeLayer } from '@orbit/scope'
+import { SessionSeq } from '@orbit/session'
+import type { Session, SessionEvent, SessionEventMap } from '@orbit/session'
+import { TypertRemoteService, Remote } from '@orbit/typert-protocol'
+import { brandString } from '@orbit/brand'
 import type { CommandDefinitionId, CommandId } from './brand.ts'
 import type {
   CommandDescriptor,
@@ -110,7 +110,7 @@ class CommandLayer implements ScopeLayer {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     commands: CommandRuntime
   }

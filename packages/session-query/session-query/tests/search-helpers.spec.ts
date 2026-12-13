@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage, type ToolCallId, createMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@orbit/cordis'
+import { createUserMessage, type ToolCallId, createMessage, createToolResultMessage } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
+import type { ContextFormed } from '@orbit/llm'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
+} from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
 import {
   buildSessionEventRecords,
   buildSessionEventSearchDocuments,
@@ -23,10 +23,10 @@ import {
   materializeSessionEventResultFilters,
   materializeSessionResultFilters,
   type SessionQueryErrorCode,
-} from '@deepseek-ai/dsh-session-query'
+} from '@orbit/session-query'
 import { TestSessionQueryEngine } from './test-service.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

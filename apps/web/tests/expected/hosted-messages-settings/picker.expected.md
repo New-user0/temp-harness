@@ -1,0 +1,6 @@
+- group "模型与推理等级":
+  - menu "模型":
+    - group "Hosted API":
+      - text: Hosted API
+      - menuitemradio "Messages Flash" [checked]
+      - menuitemradio "Hosted-V4-Pro"

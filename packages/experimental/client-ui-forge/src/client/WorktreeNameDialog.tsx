@@ -2,8 +2,8 @@
 
 import { useCallback, useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { Button, Checkbox, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Button, Checkbox, Input, Modal } from '@orbit/client-ui-primitives/client'
+import type { PropsLocale } from '@orbit/client-ui-slots/client'
 import { branchLabel, branchNameProblem } from '../branch-name.ts'
 import type { NS } from './locales.ts'
 import css from './WorktreeNameDialog.module.css'

@@ -1,21 +1,21 @@
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { renderContextSnapshot, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type { ToolExecHostService } from '@deepseek-ai/dsh-tool-exec-host'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as WorkingDirectoryContext from '@deepseek-ai/dsh-working-directory-context'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import LocalFileSystem from '@orbit/fs-local'
+import type { SessionId } from '@orbit/session'
+import { renderContextSnapshot, renderPrompt } from '@orbit/system-prompt'
+import type { ToolExecHostService } from '@orbit/tool-exec-host'
+import WorkingDirectory from '@orbit/working-directory'
+import * as WorkingDirectoryContext from '@orbit/working-directory-context'
 
 const line = (directory: string): string => `Current working directory: ${JSON.stringify(directory)}.`
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-context-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-working-directory-context-')))
   const ctx = new Context()
   try {
     await mountAgentLoopTestDependencies(ctx, { systemPrompt: { includeRuntimeContext: false } })

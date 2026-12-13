@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import z from '@deepseek-ai/schemastery'
+import z from '@orbit/schemastery'
 import { createClientModuleSystem } from '../src/client/index.ts'
-import type { SyncedConfigRef } from '@deepseek-ai/dsh-client-config/types'
+import type { SyncedConfigRef } from '@orbit/client-config/types'
 import type { ClientBundleRegistration, ClientModuleLoaderTarget, WebBootRelease, WebBootEntry, WebBootGraph } from '../src/client/index.ts'
 
 type Factory = ClientBundleRegistration['factory']

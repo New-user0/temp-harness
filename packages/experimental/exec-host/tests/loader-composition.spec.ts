@@ -5,23 +5,23 @@ import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { HarnessError, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import { OrbitError, ToolCallId } from '@orbit/llm'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import SystemPrompt from '@orbit/system-prompt'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import ToolRuntime, { defineTool } from '@orbit/tools'
 import { daemonHome } from '../src/daemon.ts'
 import { ExecHostHandle } from '../src/handle.ts'
-import { daemonLaunchArgv } from '@deepseek-ai/dsh-exec-host-local/src/launch.ts'
+import { daemonLaunchArgv } from '@orbit/exec-host-local/src/launch.ts'
 import ExecHostRegistry, {
   type Config, type ExecHostConfirmation, type ExecHostDefineOptions, type ExecHostErrorCode, type ExecHostFunction,
   type ExecHostHandlers, type ExecHostOpenContext, type ExecHostRunner, type ExecHostValue,
@@ -107,25 +107,25 @@ const readTracked = {
 const serve = [...daemonLaunchArgv(node, daemonEntry), 'serve', '--stdio']
 
 async function boot(command: readonly string[], config: Partial<Config> & { execHost?: string } = {}, cwd?: string): Promise<Context> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-exec-host-')))
   const { execHost = 'local', ...limits } = config
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session-data-persisted', PersistedSessionDataService],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
-    ['@deepseek-ai/dsh-tools', ToolRuntime],
-    ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-    ['@deepseek-ai/dsh-subprocess-local', LocalSubprocessRuntime],
-    ['@deepseek-ai/dsh-sandbox-local', LocalSandbox],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-exec-host', ExecHostRegistry],
+    ['@orbit/session-data-persisted', PersistedSessionDataService],
+    ['@orbit/session-projection', SessionProjectionRegistry],
+    ['@orbit/system-prompt', SystemPrompt],
+    ['@orbit/tools', ToolRuntime],
+    ['@orbit/tool-registry-native', NativeToolRegistry],
+    ['@orbit/subprocess-local', LocalSubprocessRuntime],
+    ['@orbit/sandbox-local', LocalSandbox],
+    ['@orbit/sandbox-policy', SandboxPolicyService],
+    ['@orbit/exec-host', ExecHostRegistry],
     ['test-read-tracked', readTracked],
     ['test-stdio-transport', StdioTransport],
   ])
   const lines = [...modules.keys()].flatMap(name => [
     `- name: 'cordis:${name}'`,
-    ...name === '@deepseek-ai/dsh-sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
-    ...name === '@deepseek-ai/dsh-exec-host' ? ['  config:', `    ${JSON.stringify(limits)}`] : [],
+    ...name === '@orbit/sandbox-policy' ? ['  config:', '    mode: danger-full-access'] : [],
+    ...name === '@orbit/exec-host' ? ['  config:', `    ${JSON.stringify(limits)}`] : [],
     ...name === 'test-stdio-transport' ? ['  config:', `    ${JSON.stringify({ execHost: 'local', command, cwd: cwd ?? root })}`] : [],
   ])
   const configPath = join(root, 'cordis.yml')
@@ -516,7 +516,7 @@ describe('execution host through real Loader composition', () => {
   })
 
   it('fails unresolvable launch commands and retries them on the next run', async () => {
-    const ctx = await boot(['/nonexistent/dsh-remote-daemon'])
+    const ctx = await boot(['/nonexistent/orbit-remote-daemon'])
     const run = () => runOnce(ctx.execHosts, target(ctx), () => null, null, { signal: new AbortController().signal, result: z.null() })
     await expect(run()).rejects.toThrow('is not an executable file')
     await expect(run()).rejects.toThrow('is not an executable file')
@@ -608,7 +608,7 @@ describe('execution host through real Loader composition', () => {
   })
 
   it('reports a launch the subprocess provider cannot start', async () => {
-    const ctx = await boot(serve, {}, '/nonexistent/dsh-exec-host')
+    const ctx = await boot(serve, {}, '/nonexistent/orbit-exec-host')
     await expect(runOnce(ctx.execHosts, target(ctx), () => null, null, { signal: new AbortController().signal, result: z.null() }))
       .rejects.toThrow('daemon failed')
   })
@@ -1190,12 +1190,12 @@ describe('execution host through real Loader composition', () => {
   it('preserves the name, message and code of errors from the function and from host handlers', async () => {
     const ctx = await boot(serve)
     const signal = new AbortController().signal
-    const missing = runOnce(ctx.execHosts, target(ctx), async (path: string, env) => await env.fs.readFile(path), '/nonexistent/dsh-exec-host', {
+    const missing = runOnce(ctx.execHosts, target(ctx), async (path: string, env) => await env.fs.readFile(path), '/nonexistent/orbit-exec-host', {
       signal, result: z.unknown(),
     })
     await expect(missing).rejects.toMatchObject({
       name: 'ExecHostError', code: 'EXEC_HOST_RUN_FAILED', message: expect.stringContaining('ENOENT') as string,
-      remote: { name: 'Error', code: 'ENOENT', message: expect.stringContaining('/nonexistent/dsh-exec-host') as string },
+      remote: { name: 'Error', code: 'ENOENT', message: expect.stringContaining('/nonexistent/orbit-exec-host') as string },
     })
     await expect(runOnce(ctx.execHosts, target(ctx), async (_args: null, env) => {
       try {
@@ -1205,8 +1205,8 @@ describe('execution host through real Loader composition', () => {
         return { name, message, code }
       }
     }, null, {
-      signal, result: z.unknown(), handlers: { deny: () => { throw new HarnessError('denied by the host', 'HOST_DENIED') } },
-    })).resolves.toEqual({ name: 'HarnessError', message: 'denied by the host', code: 'HOST_DENIED' })
+      signal, result: z.unknown(), handlers: { deny: () => { throw new OrbitError('denied by the host', 'HOST_DENIED') } },
+    })).resolves.toEqual({ name: 'OrbitError', message: 'denied by the host', code: 'HOST_DENIED' })
   })
 
   it('rejects functions in arguments and results at run time', async () => {
@@ -1471,7 +1471,7 @@ describe('execution host capability negotiation and run policy', () => {
     fakeDaemon(ctx, 'refusing', { sandbox: { runners: ['bwrap'], enforcement: 'full' } })
     const refuses: RpcHandler = async (method) => {
       if (method === 'auth') return authReply({ sandbox: { runners: ['bwrap'], enforcement: 'full' } })
-      return Promise.reject(new RemoteRequestError({ name: 'HarnessError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE }))
+      return Promise.reject(new RemoteRequestError({ name: 'OrbitError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE }))
     }
     ctx.execHosts.register({ handle: ExecHostHandle('vanishing'), displayName: 'Vanishing' }, {
       async open() {
@@ -1491,7 +1491,7 @@ describe('execution host capability negotiation and run policy', () => {
     }).then(() => undefined, (error: unknown) => error as Error & { code?: string; remote?: { code?: string } })
     expect(failure).toMatchObject({ name: 'ExecHostError', code: SANDBOX_UNAVAILABLE })
     expect(failure?.remote).toEqual({
-      name: 'HarnessError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE,
+      name: 'OrbitError', message: 'the sandbox runner vanished before the run', code: SANDBOX_UNAVAILABLE,
     })
   })
 })

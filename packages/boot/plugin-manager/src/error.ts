@@ -1,6 +1,6 @@
 /** Typed failures thrown by plugin management calls rather than reported in a change result. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link PluginManagerError} code:
@@ -18,7 +18,7 @@ export const PLUGIN_MANAGER_ERROR_CODES = [
 export type PluginManagerErrorCode = typeof PLUGIN_MANAGER_ERROR_CODES[number]
 
 /** Typed plugin management failure; `code` is one of {@link PLUGIN_MANAGER_ERROR_CODES}. */
-export class PluginManagerError extends HarnessError {
+export class PluginManagerError extends OrbitError {
   override readonly code: PluginManagerErrorCode
 
   constructor(message: string, code: PluginManagerErrorCode, options?: ErrorOptions) {

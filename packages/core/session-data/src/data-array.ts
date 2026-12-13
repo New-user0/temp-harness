@@ -1,12 +1,12 @@
 /**
  * Array-backed Session data and its read-only forwarding view.
- * @module @deepseek-ai/dsh-session-data/data-array
+ * @module @orbit/session-data/data-array
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import { needsInheritedSeedMarker, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { OrbitError } from '@orbit/error'
+import { deepFreeze } from '@orbit/util-values'
+import { needsInheritedSeedMarker, SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { CheckSessionLogResult, SessionEvent, SessionHeader, SessionId } from '@orbit/session'
 import { SESSION_DATA_READONLY, SESSION_DATA_SERVICE_UNAVAILABLE } from './data.ts'
 import type {
   ReadonlySessionData, SessionData, SessionDataService, SessionForkOptions, SessionStateEntry, SessionStateKeySelection,
@@ -114,7 +114,7 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
   }
 
   fork(_childId: SessionId, _options: SessionForkOptions): Promise<SessionData> {
-    return Promise.reject(new HarnessError(
+    return Promise.reject(new OrbitError(
       `session "${this.header.id}" array data does not implement fork`,
       SESSION_DATA_SERVICE_UNAVAILABLE,
     ))
@@ -128,11 +128,11 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
   /**
    * Add committed events to the in-memory log; see {@link SessionData.append}.
    * @param events - validated, deeply frozen events at the next sequence numbers.
-   * @throws `HarnessError` with code {@link SESSION_DATA_READONLY} on a read-only instance.
+   * @throws `OrbitError` with code {@link SESSION_DATA_READONLY} on a read-only instance.
    */
   append(events: readonly SessionEvent[]): void {
     if (!this.writable) {
-      throw new HarnessError(`session "${this.header.id}" data is read-only`, SESSION_DATA_READONLY)
+      throw new OrbitError(`session "${this.header.id}" data is read-only`, SESSION_DATA_READONLY)
     }
     for (const event of events) this.events.push(event)
     this.eventsSnapshot = undefined

@@ -30,7 +30,7 @@ GitLab 提供方只服务 `hosts` 设置里的主机。用户的 GitLab CLI 已�
 
 ## Consequences
 
-- 没有任何 DSH 设置列出的主机也会被服务：提供方用 glab 的凭据读取 glab 已登录的每个主机上的合并请求。提供方的 README 说明了这一点。
+- 没有任何 ORBIT_HARNESS 设置列出的主机也会被服务：提供方用 glab 的凭据读取 glab 已登录的每个主机上的合并请求。提供方的 README 说明了这一点。
 - 提供方在启动时以及每次就绪探测之后多启动一个 `glab` 进程，glab 在其中检查它知道的每个主机。
 - 以默认配置挂载提供方的测试会启动本机的 glab。提供方的插件测试配置了一个不存在的命令，Web 端到端测试在启动时给 glab 一个空的配置目录。
 - GitHub 提供方仍只服务配置的主机。`gh auth status --json hosts` 从 gh 2.81.0 起提供同类报告。

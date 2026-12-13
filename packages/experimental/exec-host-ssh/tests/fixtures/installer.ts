@@ -11,7 +11,7 @@ export function installerArguments(command: string): string[] {
     const list = /^\$a = @\((.*)\)$/m.exec(script)?.[1] ?? ''
     return [...list.matchAll(/'((?:[^']|'')*)'/g)].map(([, word]) => word!.replaceAll("''", "'"))
   }
-  const marker = "'dsh-node-installer'"
+  const marker = "'orbit-node-installer'"
   const tail = command.slice(command.indexOf(marker) + marker.length)
   return [...tail.matchAll(/ ((?:'[^']*'|\\')+)/g)].map(([, word]) => word!.replaceAll("'\\''", "'").slice(1, -1))
 }

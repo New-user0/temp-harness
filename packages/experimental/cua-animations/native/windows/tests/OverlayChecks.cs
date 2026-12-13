@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
-using DeepSeek.Cua.Animations;
+using Hosted.Cua.Animations;
 using Forms = System.Windows.Forms;
 
 internal static class OverlayChecks
@@ -58,7 +58,7 @@ internal static class OverlayChecks
         Win32.SetThreadDpiAwarenessContext(-4);
         using var target = new Forms.Form
         {
-            Text = "DSH overlay check target",
+            Text = "ORBIT_HARNESS overlay check target",
             FormBorderStyle = Forms.FormBorderStyle.None,
             StartPosition = Forms.FormStartPosition.Manual,
             Location = new System.Drawing.Point(200, 200),
@@ -91,7 +91,7 @@ internal static class OverlayChecks
             for (var end = clock.Elapsed.TotalSeconds + seconds; clock.Elapsed.TotalSeconds < end; Thread.Sleep(15))
             {
                 Forms.Application.DoEvents();
-                samples.Add(new(clock.Elapsed.TotalSeconds, Overlay(process.Id, "DSH window border"), Overlay(process.Id, "DSH window pointer") != null));
+                samples.Add(new(clock.Elapsed.TotalSeconds, Overlay(process.Id, "ORBIT_HARNESS window border"), Overlay(process.Id, "ORBIT_HARNESS window pointer") != null));
             }
             return samples;
         }

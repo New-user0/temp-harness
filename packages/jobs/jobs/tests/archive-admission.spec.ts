@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { type JobId, JobRegistry } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { JobEvents, JobOutputRead, JobRead, JobSpec, JobStatus, JobView } from '@deepseek-ai/dsh-jobs'
-import type { SessionActivity } from '@deepseek-ai/dsh-workspace'
+import { Context } from '@orbit/cordis'
+import type { SessionId } from '@orbit/session'
+import { type JobId, JobRegistry } from '@orbit/jobs'
+import { brandString } from '@orbit/brand'
+import type { JobEvents, JobOutputRead, JobRead, JobSpec, JobStatus, JobView } from '@orbit/jobs'
+import type { SessionActivity } from '@orbit/workspace'
 
 interface Row {
   readonly id: string

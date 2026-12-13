@@ -1,10 +1,10 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedModel } from '@orbit/agent-loop-testkit'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -13,20 +13,20 @@ async function memoryFixtureContext(): Promise<Context> {
   await fixtureCtx.plugin(MemorySessionDataService)
   return fixtureCtx
 }
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createToolResultMessage, type ToolCallId, type ToolSchema } from '@deepseek-ai/dsh-llm'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { type SessionId, SessionSeq, SESSION_FORMAT_VERSION, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { projectToolSchema } from '@deepseek-ai/dsh-tools'
+import { brandString } from '@orbit/brand'
+import { createToolResultMessage, type ToolCallId, type ToolSchema } from '@orbit/llm'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import { type SessionId, SessionSeq, SESSION_FORMAT_VERSION, type SessionEvent } from '@orbit/session'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { projectToolSchema } from '@orbit/tools'
 import UserQuestionService, {
   isTimedAskUserQuestionSchema,
   type AskUserQuestionAnswer,
   type AskUserQuestionRequest,
-} from '@deepseek-ai/dsh-user-questions'
+} from '@orbit/user-questions'
 // The fold is the projection's own reader of a recorded result, not a service method.
-import { foldUserQuestions } from '@deepseek-ai/dsh-user-questions/src/projection.ts'
-import * as toolAskUser from '@deepseek-ai/dsh-tool-ask-user'
+import { foldUserQuestions } from '@orbit/user-questions/src/projection.ts'
+import * as toolAskUser from '@orbit/tool-ask-user'
 
 const testToolSignal = new AbortController().signal
 
@@ -34,7 +34,7 @@ const testToolSignal = new AbortController().signal
 function headerEvent(seq: number, tools: ToolSchema[]): SessionEvent {
   return {
     type: 'request/header', seq: SessionSeq(seq), time: seq,
-    data: { header: { config: { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, tools }, reason: 'initial' },
+    data: { header: { config: { provider: 'hosted-official', model: 'hosted-v4-flash' }, tools }, reason: 'initial' },
   }
 }
 

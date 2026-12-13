@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted API extensión",
+    "description": "Permita que otros complementos agreguen campos de extensión a Hosted solicitudes de modelo."
+  }
+}

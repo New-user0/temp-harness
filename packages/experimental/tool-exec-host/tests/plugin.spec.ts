@@ -7,33 +7,33 @@ import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, projectToolSchema, RUN_CODE_NAME, type ToolExecution, type ToolHostId, type ToolHostTarget } from '@deepseek-ai/dsh-tools'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcRoot from '@deepseek-ai/dsh-tool-registry-ptc'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import ExecHostRegistry from '@orbit/exec-host'
+import { ToolCallId } from '@orbit/llm'
+import { PtcInspectableValue, PtcRuntime, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@orbit/ptc-runtime'
+import type { SessionEvent, SessionId } from '@orbit/session'
+import { appendPluginRecord } from '@orbit/session-store'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { defineTool, projectToolSchema, RUN_CODE_NAME, type ToolExecution, type ToolHostId, type ToolHostTarget } from '@orbit/tools'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import { ToolStep } from '@orbit/tools/pipeline'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import * as PtcRoot from '@orbit/tool-registry-ptc'
 import * as ToolExecHost from '../src/index.ts'
 import { resolveDirectory } from '../src/change-host.ts'
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import { registerInProcessExecHost } from './fixtures/in-process-exec-host.ts'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import WorktreeService from '@deepseek-ai/dsh-experimental-worktree'
+import LocalFileSystem from '@orbit/fs-local'
+import WorkingDirectory from '@orbit/working-directory'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import LocalSubprocess from '@orbit/subprocess-local'
+import WorktreeService from '@orbit/experimental-worktree'
 
 let context: Context | undefined
 let directory: string | undefined
@@ -66,7 +66,7 @@ class FakeRuntime extends PtcRuntime {
 
 /** Boot the plugin over a native or PTC root plugin, or without a root. */
 async function boot(config: Partial<ToolExecHost.Config> = {}, root: 'native' | 'ptc' | 'none' = 'native'): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-exec-host-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-tool-exec-host-')))
   const ctx = new Context()
   context = ctx
   await ctx.plugin(MemorySessionDataService)
@@ -543,7 +543,7 @@ describe('roots', () => {
 describe('after the worktree plugin was used', () => {
   const refusal = { name: 'WorktreeSessionError', code: 'HOST_SWITCH_AFTER_WORKTREE' }
   const message = 'This Session has used the worktree plugin and cannot switch hosts. Start a new Session to use `change_host`.'
-  const created = { path: '/checkouts/dsh-a', branch: 'dsh-a', baseCommit: 'abc', repositoryRoot: LOCAL }
+  const created = { path: '/checkouts/orbit-a', branch: 'orbit-a', baseCommit: 'abc', repositoryRoot: LOCAL }
 
   /** Boot with the worktree plugin installed beside this one. */
   async function bootWithWorktree(): Promise<Context> {
@@ -590,7 +590,7 @@ describe('after the worktree plugin was used', () => {
   it('refuses a switch after a checkout was entered and then left', async () => {
     const ctx = await boot()
     const owner = await agent(ctx)
-    appendPluginRecord(owner.session, 'plugin:worktree/entered', { path: '/checkouts/dsh-b', repositoryRoot: LOCAL })
+    appendPluginRecord(owner.session, 'plugin:worktree/entered', { path: '/checkouts/orbit-b', repositoryRoot: LOCAL })
     owner.session.append('workspace-root/change', { cwd: LOCAL })
     await expectRefused(ctx, owner)
   })

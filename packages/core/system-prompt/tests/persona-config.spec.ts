@@ -1,11 +1,11 @@
 /** Persona prefix and suffix read from volatile configuration at each assembly. */
 
 import { expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import SystemPrompt, { renderPrompt } from '@orbit/system-prompt'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { SessionId } from '@orbit/session'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 
 async function boot(config: { personaPrefix?: string; personaSuffix?: string }) {

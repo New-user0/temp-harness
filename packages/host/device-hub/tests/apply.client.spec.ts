@@ -1,11 +1,11 @@
 /** Browser presence and resource subscriptions follow their plugin and access lifetimes. */
-import { Context } from '@deepseek-ai/cordis'
-import * as gateway from '@deepseek-ai/dsh-api-gateway/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import { ResourceRegistry } from '@deepseek-ai/dsh-client-resources/src/client/resources.ts'
-import { StaticRemoteAccess } from '@deepseek-ai/dsh-client-test-runtime'
-import type { BrowserDeviceInfo } from '@deepseek-ai/dsh-client-ui-device-info/types'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@orbit/cordis'
+import * as gateway from '@orbit/api-gateway/client'
+import type { ConnectionHandle } from '@orbit/client-connection/client'
+import { ResourceRegistry } from '@orbit/client-resources/src/client/resources.ts'
+import { StaticRemoteAccess } from '@orbit/client-test-runtime'
+import type { BrowserDeviceInfo } from '@orbit/client-ui-device-info/types'
+import TypertRegistry from '@orbit/typert-registry'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { apply, inject } from '../src/client/index.ts'
 import * as profile from '../src/client/browser-profile.ts'
@@ -71,7 +71,7 @@ it('holds presence without directory subscribers and refreshes a pinned director
   expect(open.mock.calls[0]?.[2]).toEqual({ args: {} })
   expect(call).not.toHaveBeenCalled()
   const holder = new AbortController()
-  ctx.resources.pin('dsh-resource://device-hub/devices', holder.signal)
+  ctx.resources.pin('orbit-resource://device-hub/devices', holder.signal)
   await vi.waitFor(() => { expect(call).toHaveBeenCalledOnce() })
   ctx.emit('connection/reset')
   await vi.waitFor(() => { expect(call).toHaveBeenCalledTimes(2) })
@@ -332,9 +332,9 @@ it.each([['answer', false], ['none', true]] as const)('skips presence for %s int
   const { ctx, fiber, open, call } = await setup(interactions, allowed)
   const holder = new AbortController()
   try {
-    ctx.resources.pin('dsh-resource://device-hub/devices', holder.signal)
+    ctx.resources.pin('orbit-resource://device-hub/devices', holder.signal)
     if (allowed) await vi.waitFor(() => { expect(call).toHaveBeenCalledOnce() })
-    else expect(ctx.resources.source('dsh-resource://device-hub/devices').getSnapshot().status).toBe('none')
+    else expect(ctx.resources.source('orbit-resource://device-hub/devices').getSnapshot().status).toBe('none')
     expect(open).not.toHaveBeenCalled()
   } finally {
     holder.abort()

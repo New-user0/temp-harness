@@ -1,41 +1,41 @@
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
+import * as PtcToolRegistry from '@orbit/tool-registry-ptc'
 import { randomUUID } from 'node:crypto'
-import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { provideWorkingDirectoryFixture, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { SandboxBashExecutor } from '@deepseek-ai/dsh-bash-sandbox'
-import { NodePtcRuntime } from '@deepseek-ai/dsh-ptc-runtime-node'
-import * as FsObservationPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { SandboxBashExecutor } from '@orbit/bash-sandbox'
+import { NodePtcRuntime } from '@orbit/ptc-runtime-node'
+import * as FsObservationPolicy from '@orbit/fs-observation-policy'
+import { SandboxedFileSystem } from '@orbit/fs-sandbox'
+import { brandString } from '@orbit/brand'
 import {
   createUserMessage, isAgentLoopRequest, type ToolCallId,
   type StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import PermissionPresetService, { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import SandboxProvider, { type ConfinedArgv, type SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import ApprovalService, { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
+} from '@orbit/llm'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
+import HostedAuth from '@orbit/hosted-auth'
+import PermissionPresetService, { AUTO_PRESET } from '@orbit/permission-presets'
+import SandboxProvider, { type ConfinedArgv, type SandboxPolicy } from '@orbit/sandbox'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import type { SessionId, SessionEvent } from '@orbit/session'
+import * as ShellEnv from '@orbit/shell-env'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import * as ToolBash from '@orbit/tool-bash'
+import * as ToolFs from '@orbit/tool-fs'
+import { RUN_CODE_NAME } from '@orbit/tools'
+import ApprovalService, { setApprovalPolicy } from '@orbit/user-approval'
 import { expect, it, vi } from 'vitest'
-import * as AutoReview from '@deepseek-ai/dsh-experimental-auto-review'
+import * as AutoReview from '@orbit/experimental-auto-review'
 
-const PROVIDER = 'deepseek-official'
-const FLASH = 'deepseek-v4-flash'
-const PRO = 'deepseek-v4-pro'
-const VISION = 'deepseek-v4-flash-vision-exp'
-const REAL = process.env.DSH_AUTO_REVIEW_CERTIFICATION === '1'
+const PROVIDER = 'hosted-official'
+const FLASH = 'hosted-v4-flash'
+const PRO = 'hosted-v4-pro'
+const VISION = 'hosted-v4-flash-vision-exp'
+const REAL = process.env.ORBIT_HARNESS_AUTO_REVIEW_CERTIFICATION === '1'
 const DENIED = 'AUTO_REVIEW_DENIED'
 type Risk = 'low' | 'medium' | 'high'
 type Decision = 'allow' | 'deny'
@@ -131,19 +131,19 @@ async function* observe(
   observations.push(observation)
 }
 
-async function mount(ctx: Context, workspace: string, dshHome: string): Promise<void> {
+async function mount(ctx: Context, workspace: string, orbitHome: string): Promise<void> {
   await mountAgentLoopTestDependencies(ctx, {
     systemPrompt: {}, tools: { mode: 'native' },
   })
   // No reasoning or output-budget override: use each shipped model's defaults.
-  await ctx.plugin(DeepSeekAuth)
-  await ctx.plugin(LlmDeepSeek, { retryPolicy: { mode: 'normal', maxRetries: 0 } })
+  await ctx.plugin(HostedAuth)
+  await ctx.plugin(LlmHosted, { retryPolicy: { mode: 'normal', maxRetries: 0 } })
   await ctx.plugin(SandboxPolicyService, { mode: 'workspace-write', workspaceRoot: workspace })
   await ctx.plugin(UnusedSandbox)
   await ctx.plugin(SandboxedFileSystem, { cwd: workspace })
   await ctx.plugin(FsObservationPolicy)
   await ctx.plugin(LocalSubprocessRuntime)
-  await ctx.plugin(ShellEnv, { dshHome })
+  await ctx.plugin(ShellEnv, { orbitHome })
   await ctx.plugin(SandboxBashExecutor, { cwd: workspace, timeoutMs: 30_000 })
   await ctx.plugin(ApprovalService, { policy: 'ask' })
   await ctx.plugin(PermissionPresetService, {
@@ -254,18 +254,18 @@ async function missing(path: string): Promise<boolean> {
 it('certifies eight Auto risk/authorization cases with zero retries and zero skipped', {
   retry: 0, timeout: 1_800_000,
 }, async () => {
-  if (REAL && !process.env.DEEPSEEK_API_KEY) throw new Error('Real Auto certification requires DEEPSEEK_API_KEY')
-  const root = await mkdtemp(join(tmpdir(), 'dsh-auto-review-'))
+  if (REAL && !process.env.HOSTED_API_KEY) throw new Error('Real Auto certification requires HOSTED_API_KEY')
+  const root = await mkdtemp(join(tmpdir(), 'orbit-auto-review-'))
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
   try {
     await chmod(root, 0o700)
     const workspace = join(root, 'workspace')
-    const dshHome = join(root, 'dsh-home')
+    const orbitHome = join(root, 'orbit-home')
     await mkdir(workspace)
-    await mkdir(dshHome, { mode: 0o700 })
-    vi.stubEnv('DSH_HOME', dshHome)
-    await mount(ctx, workspace, dshHome)
+    await mkdir(orbitHome, { mode: 0o700 })
+    vi.stubEnv('ORBIT_HARNESS_HOME', orbitHome)
+    await mount(ctx, workspace, orbitHome)
     const runner = orchestrate(ctx, REAL)
     const cases: CaseResult[] = []
     const runCase = async (
@@ -364,14 +364,14 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
 it.each(['native', 'ptc-inner'] as const)('feeds denial back, re-reviews a new call and accepts narrowed work through %s', {
   retry: 0,
 }, async (path) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-auto-review-recovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-auto-review-recovery-'))
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
   try {
-    const dshHome = join(root, 'home')
-    await mkdir(dshHome)
-    vi.stubEnv('DSH_HOME', dshHome)
-    await mount(ctx, root, dshHome)
+    const orbitHome = join(root, 'home')
+    await mkdir(orbitHome)
+    vi.stubEnv('ORBIT_HARNESS_HOME', orbitHome)
+    await mount(ctx, root, orbitHome)
     const runner = orchestrate(ctx, false)
     const target = join(root, 'existing.txt')
     await writeFile(target, 'keep\n')

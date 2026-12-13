@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 import type { WorkflowRunId } from '../src/types.ts'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import WorkflowEngineDefault, {
   isFatalWorkflowError,
   WorkflowError,
@@ -23,12 +23,12 @@ class StubEngine extends WorkflowEngine {
 
 const INFO: WorkflowRunInfo = { id: brandString<WorkflowRunId>('run-1'), meta: { name: 'w', description: 'd' } }
 
-describe('dsh-workflow (interface)', () => {
+describe('orbit-workflow (interface)', () => {
   it('preserves workflow identity as a string', () => {
     expect(brandString<WorkflowRunId>('abc')).toBe('abc')
   })
 
-  it('WorkflowError carries code + fatal (default true) and reads as a HarnessError', () => {
+  it('WorkflowError carries code + fatal (default true) and reads as a OrbitError', () => {
     const error = new WorkflowError('cap hit', 'AGENT_CAP')
     expect(error.code).toBe('AGENT_CAP')
     expect(error.fatal).toBe(true)

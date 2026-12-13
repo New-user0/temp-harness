@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-util-file-operations",
+  "name": "@orbit/util-file-operations",
   "description": "The FileSystem file-operation rules as one self-contained function over a machine's node:fs, plus the FileSystem methods built on it",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/util/file-operations"
   },
   "type": "module",
@@ -30,14 +30,14 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-fs-patch": "workspace:*"
+    "@orbit/fs-patch": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-fs": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/fs": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-fs": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/fs": "workspace:*"
   }
 }

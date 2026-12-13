@@ -1,9 +1,9 @@
 /** Opt-in new file preview: a General settings switch replaces the Code renderer's body with a read-only CodeMirror editor. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SyncedConfigRef } from '@deepseek-ai/dsh-client-config/types'
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { Context } from '@orbit/cordis'
+import type { SyncedConfigRef } from '@orbit/client-config/types'
+import type { ShortcutCommandId } from '@orbit/client-shortcuts/client'
+import { createSnapshotStore } from '@orbit/client-store'
+import type {} from '@orbit/client-ui-settings/client'
 import type {} from '../index.ts'
 import { SourceBody } from './SourceBody.tsx'
 import type { FindShortcut, SourceInjected } from './SourceBody.tsx'
@@ -12,7 +12,7 @@ import type { NewFilePreviewSettings, SettingsRowInjected } from './SettingsRow.
 import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
 
 /** The builtin Code renderer whose keyed body this module shadows; registered by `../code/index.ts`. */
-const CODE_BODY_ID = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/code'
+const CODE_BODY_ID = '@orbit/client-ui-sidebar-documentpreview/code'
 const NS = 'sidebarSourcePreview'
 /** Host entry whose `newFilePreview` field the settings switch edits. */
 const SETTINGS_ENTRY = 'ui-sidebar-documentpreview'

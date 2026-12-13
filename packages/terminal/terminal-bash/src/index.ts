@@ -1,20 +1,20 @@
 /**
  * Persistent shell PTY backend over the subprocess terminal primitive, shared
  * sandbox policy, bounded output, and provider-owned session cleanup.
- * @module @deepseek-ai/dsh-terminal-bash
+ * @module @orbit/terminal-bash
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import { TerminalBackendCleanupError, TerminalError } from '@deepseek-ai/dsh-terminal'
-import type { TerminalBackend, TerminalBackendSpawnSpec, TerminalSendOperation } from '@deepseek-ai/dsh-terminal'
-import { SubprocessError } from '@deepseek-ai/dsh-subprocess'
-import type { SubprocessTerminalHandle, SubprocessTerminalSpawnSpec } from '@deepseek-ai/dsh-subprocess'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import { ENCODING_PREAMBLE } from '@deepseek-ai/dsh-pwsh-local'
+import type {} from '@orbit/working-directory'
+import { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import type { Session, SessionEvent } from '@orbit/session'
+import { TerminalBackendCleanupError, TerminalError } from '@orbit/terminal'
+import type { TerminalBackend, TerminalBackendSpawnSpec, TerminalSendOperation } from '@orbit/terminal'
+import { SubprocessError } from '@orbit/subprocess'
+import type { SubprocessTerminalHandle, SubprocessTerminalSpawnSpec } from '@orbit/subprocess'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
+import type {} from '@orbit/sandbox-policy'
+import { ENCODING_PREAMBLE } from '@orbit/pwsh-local'
 import { type Config, type ResolvedConfig, resolveConfig, type ShellDialect, validateConfig } from './config.ts'
 import { LocalPtySession } from './session.ts'
 import { CONTROLLED_PROMPT } from './sanitize.ts'
@@ -66,9 +66,9 @@ function childEnvironment(spec: TerminalBackendSpawnSpec, dialect: ShellDialect)
     TERM: 'dumb',
     PAGER: 'cat',
     GIT_PAGER: 'cat',
-    DSH_SHELL: '1',
-    DSH_SESSION_ID: spec.owner.id,
-    DSH_PTY_SESSION_ID: spec.sessionId,
+    ORBIT_HARNESS_SHELL: '1',
+    ORBIT_HARNESS_SESSION_ID: spec.owner.id,
+    ORBIT_HARNESS_PTY_SESSION_ID: spec.sessionId,
   }
   if (dialect === 'pwsh') {
     // pwsh ignores PS1/PROMPT_COMMAND; its prompt is installed by the startup

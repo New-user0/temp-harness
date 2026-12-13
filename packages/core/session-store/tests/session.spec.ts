@@ -1,14 +1,14 @@
 /* oxlint-disable typescript/no-unsafe-assignment -- Vitest asymmetric matchers are typed as any. */
 
 import { memoryContext } from './context.ts'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService } from '@orbit/agent-loop-testkit'
 import { fixtureLive, fixturePrepared, fixtureRestored, fixtureSession } from './fixtures.ts'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createDeveloperMessage, createSystemMessage, createUserMessage, type ToolCallId, createMessage, createToolResultMessage, type MessageId, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { createDeveloperMessage, createSystemMessage, createUserMessage, type ToolCallId, createMessage, createToolResultMessage, type MessageId, type ReasoningEffortId } from '@orbit/llm'
+import type { ContentBlock } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
 import {
   adoptSessionEvent,
   checkSessionLog,
@@ -18,12 +18,12 @@ import {
   SessionLogOffset,
   SessionSeq,
   snapshotSessionEvent,
-} from '@deepseek-ai/dsh-session'
-import type { SessionEventType, SessionHeader, SessionHeaderMeta, SessionSurface } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
+} from '@orbit/session'
+import type { SessionEventType, SessionHeader, SessionHeaderMeta, SessionSurface } from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SessionStore, { Session } from '@orbit/session-store'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
     'watcher': { kind: 'watcher' } & ContextFormed

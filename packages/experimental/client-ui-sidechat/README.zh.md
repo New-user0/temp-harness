@@ -3,7 +3,7 @@ description: "/side 命令在对话最新事件处分支出侧边对话并在右
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-client-ui-sidechat
+# @orbit/client-ui-sidechat
 
 [English](README.md) | 中文
 
@@ -28,10 +28,10 @@ kind: "package-bundle"
 将插件加入已初始化的 Web profile：
 
 ```sh
-dsh plugin --profile web add @deepseek-ai/dsh-client-ui-sidechat
+orbit-harness plugin --profile web add @orbit/client-ui-sidechat
 ```
 
-[补丁](cordis.patch.yml)在 Web 各层之后加入 `ui-sidechat` 行；没有配置项。用 `dsh plugin --profile web remove @deepseek-ai/dsh-client-ui-sidechat` 移除；已创建的 Session 仍可通过普通历史访问。
+[补丁](cordis.patch.yml)在 Web 各层之后加入 `ui-sidechat` 行；没有配置项。用 `orbit-harness plugin --profile web remove @orbit/client-ui-sidechat` 移除；已创建的 Session 仍可通过普通历史访问。
 
 **/side** 出现在输入框的命令菜单中，并且始终作为命令被消费，因此输入的 `/side` 不会作为消息发给模型。在主对话中选中消息文本时，选区悬浮胶囊会在**引用文本**右侧追加**侧边对话**按钮，点击后创建新的侧边对话并将所选文本作为引用块预填到其输入框草稿中。右侧栏开始页在「浏览器」之后提供**侧边对话**卡片，点击后用新子对话 tab 替换开始页 tab；`sidechat.new` 快捷键（macOS 为 `⌥ ⌘ S`，Windows 为 `Ctrl + Alt + S`）则可在页面、输入区或终端焦点下为屏幕上的对话创建分支（聚焦在开始页时替换该 tab，其余情况在仍打开的目标停靠窗格打开）。
 
@@ -51,7 +51,7 @@ dsh plugin --profile web add @deepseek-ai/dsh-client-ui-sidechat
 <details>
 <summary>实现内部细节 — 点击展开</summary>
 
-[`src/index.ts`](src/index.ts) 是 Host 一半，即 `sidechat` Remote 服务。它的 `archiveUnused`（[`src/archive.ts`](src/archive.ts)）在 Host 观察侧边对话分支后的事件区间，当不存在分支后轮次、用户消息、已记录命令、压缩或用户收件箱提交（`isSideUsageEvent`）时（忽略冷恢复写入的 `session/end-seed` 标记、切换模型、重命名与非用户注入），调用 `workspaceRegistry.archiveSession` 将其归档。它的 `fork`（[`src/fork.ts`](src/fork.ts)）复制了 Session Controller 的 fork 并改为 side 语义：按来源 Session 串行执行分支，通过 `sessionQuery` 观察来源，拒绝子智能体或侧边对话作为来源，在已有 `turn/start` 时切在最后一个已存储事件处（冷读在内存里补的收口事件不进入继承前缀），构建 fork seed，解析来源的 Workspace，按该来源已记录与未归档驻留的侧边对话数量分配统一的初始标题（首条为 `titlePrefix`，其后为 `${titlePrefix} (n)`），组合 Agent preset，并以实时的 `agentDefaultModel` getter（`provider`、`model`、`reasoningEffort`）、`origin: 'side'` 和来源作为 `parentSession` 创建子对话。子对话的 setup 在挂载 preset 之前清空自己的 inbox 并通过 `sessionTitle.rename` 写入初始标题以保留随后的 `agent/created` 注入，挂载后再检查 `todos`、`plan` 与 `goal` 投影（以及更早轮次留下的未完成 `todo/write`），仅在继承历史使其中之一仍生效时追加空的 `todo/write`、非活动的 `plan/mode` 或 `clear` `goal/change`；setup 失败则整个创建回滚。[`src/policy.ts`](src/policy.ts) 紧跟 `PLAN_POLICY` 之后注册 `sidechat:policy` 系统提示词分段，仅当 `session.header.origin === 'side'` 时输出默认只读指引，使 `dsh-system-prompt` 在侧边对话首轮接纳一次增量消息、在普通主对话从侧边历史分支出来时撤回指引，并在插件卸载时发送停用说明。
+[`src/index.ts`](src/index.ts) 是 Host 一半，即 `sidechat` Remote 服务。它的 `archiveUnused`（[`src/archive.ts`](src/archive.ts)）在 Host 观察侧边对话分支后的事件区间，当不存在分支后轮次、用户消息、已记录命令、压缩或用户收件箱提交（`isSideUsageEvent`）时（忽略冷恢复写入的 `session/end-seed` 标记、切换模型、重命名与非用户注入），调用 `workspaceRegistry.archiveSession` 将其归档。它的 `fork`（[`src/fork.ts`](src/fork.ts)）复制了 Session Controller 的 fork 并改为 side 语义：按来源 Session 串行执行分支，通过 `sessionQuery` 观察来源，拒绝子智能体或侧边对话作为来源，在已有 `turn/start` 时切在最后一个已存储事件处（冷读在内存里补的收口事件不进入继承前缀），构建 fork seed，解析来源的 Workspace，按该来源已记录与未归档驻留的侧边对话数量分配统一的初始标题（首条为 `titlePrefix`，其后为 `${titlePrefix} (n)`），组合 Agent preset，并以实时的 `agentDefaultModel` getter（`provider`、`model`、`reasoningEffort`）、`origin: 'side'` 和来源作为 `parentSession` 创建子对话。子对话的 setup 在挂载 preset 之前清空自己的 inbox 并通过 `sessionTitle.rename` 写入初始标题以保留随后的 `agent/created` 注入，挂载后再检查 `todos`、`plan` 与 `goal` 投影（以及更早轮次留下的未完成 `todo/write`），仅在继承历史使其中之一仍生效时追加空的 `todo/write`、非活动的 `plan/mode` 或 `clear` `goal/change`；setup 失败则整个创建回滚。[`src/policy.ts`](src/policy.ts) 紧跟 `PLAN_POLICY` 之后注册 `sidechat:policy` 系统提示词分段，仅当 `session.header.origin === 'side'` 时输出默认只读指引，使 `orbit-system-prompt` 在侧边对话首轮接纳一次增量消息、在普通主对话从侧边历史分支出来时撤回指引，并在插件卸载时发送停用说明。
 
 Host 一半还注册 `sideConversations` [投影](src/projection.ts)，并在侧边对话首次记录分支后使用事件（`turn/start`、`user/message`、`command/run`、`compaction/*` 或用户 `agent/inbox/spliced`）时向来源 Session 追加一条 `plugin:client-ui-sidechat/forked` 记录——来源驻留时立即追加，来源为冷会话时先通过 Session Controller 恢复它——使未使用的空白 tab 不出现在会话面板中，且来源日志成为已使用侧边对话唯一的持久记录。写入按来源串行，已列出该子对话的来源不再重复写入，无法恢复的来源记入日志且其子对话不被列出。卸载时先取消订阅 `session/event` 并停止接纳新的 `fork` 与 `archiveUnused`，排空在途分支与待写入的来源记录，最后释放投影。每条记录写明自己的来源，投影只折叠来源是本 Session 的记录，因此普通 fork 虽继承日志但不会列出来源的侧边对话；投影出的 id 列表通过 Session 列表 summary 与控制流帧送达客户端。
 
@@ -80,7 +80,7 @@ Host 一半还注册 `sideConversations` [投影](src/projection.ts)，并在侧
 
 #### 模型看到什么
 
-[`src/policy.ts`](src/policy.ts) 注册 `sidechat:policy`，仅在 `session.header.origin === 'side'` 时返回提示文本。侧边对话运行首轮时，`dsh-system-prompt` 将该分段作为 `system/message` 增量消息接纳一次（在不支持对话中途系统消息的路线上渲染为 `<system-reminder>`）；当普通主对话从已接纳 `sidechat:policy` 的历史分支出来时，`dsh-system-prompt` 输出下方的自然语言撤回说明（若后续又从该主对话再次开启侧边对话，则抑制通用替换前缀），卸载插件则输出解除默认只读约束的停用说明（`todo/write`、`goal/change` 与 `plugin:client-ui-sidechat/forked` 始终位于模型请求之外，非活动的 `plan/mode` 仅在来源处于 plan mode 时由 `plan-mode` 的状态段读取）。
+[`src/policy.ts`](src/policy.ts) 注册 `sidechat:policy`，仅在 `session.header.origin === 'side'` 时返回提示文本。侧边对话运行首轮时，`orbit-system-prompt` 将该分段作为 `system/message` 增量消息接纳一次（在不支持对话中途系统消息的路线上渲染为 `<system-reminder>`）；当普通主对话从已接纳 `sidechat:policy` 的历史分支出来时，`orbit-system-prompt` 输出下方的自然语言撤回说明（若后续又从该主对话再次开启侧边对话，则抑制通用替换前缀），卸载插件则输出解除默认只读约束的停用说明（`todo/write`、`goal/change` 与 `plugin:client-ui-sidechat/forked` 始终位于模型请求之外，非活动的 `plan/mode` 仅在来源处于 plan mode 时由 `plan-mode` 的状态段读取）。
 
 ##### 生效中的 `sidechat:policy` 分段
 

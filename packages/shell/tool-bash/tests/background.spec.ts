@@ -1,33 +1,33 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED } from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import * as ToolTasks from '@deepseek-ai/dsh-tool-jobs'
-import type { ShellExecution, ShellProcess } from '@deepseek-ai/dsh-shell'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
+import { Context } from '@orbit/cordis'
+import type { ToolCallId } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
+import { SESSION_FORMAT_VERSION } from '@orbit/session/types'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { TOOL_ABORTED } from '@orbit/tools'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@orbit/agent-loop-testkit'
+import LocalJobRegistry from '@orbit/jobs-local'
+import type { JobId } from '@orbit/jobs'
+import * as ToolTasks from '@orbit/tool-jobs'
+import type { ShellExecution, ShellProcess } from '@orbit/shell'
+import { LocalBashExecutor } from '@orbit/bash-local'
+import { SandboxUnavailableError } from '@orbit/sandbox'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import * as ToolBash from '@orbit/tool-bash'
 import { processSources, ringDelta } from '../src/background.ts'
 import { renderPromoted } from '../src/render.ts'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import * as BashEnvPlugin from '@orbit/shell-env'
+import { brandString } from '@orbit/brand'
 
 // Readiness polling stays on wall time while a test controls the execution deadline.
 const pollingTimeout = setTimeout
@@ -36,7 +36,7 @@ const pollingTimeout = setTimeout
 const silentReader = { readFrom: (fromByte: number) => ({ text: '', nextOffset: fromByte, lossy: false }) }
 
 const testToolSignal = new AbortController().signal
-const spillDir = mkdtempSync(join(tmpdir(), 'dsh-tool-bash-background-spec-'))
+const spillDir = mkdtempSync(join(tmpdir(), 'orbit-tool-bash-background-spec-'))
 
 /** Job harness with a fast registry pump for tests. */
 async function setup() {
@@ -129,7 +129,7 @@ describe('background bash output', () => {
     const started = await call(ctx, {
       command: 'true',
       description: 'test command',
-      workdir: '/nonexistent-dsh',
+      workdir: '/nonexistent-orbit',
       run_in_background: true,
     })
     expect(text(started)).toMatch(/^started background job bash-[0-9a-f]{16}$/)

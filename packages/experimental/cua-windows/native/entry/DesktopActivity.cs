@@ -1,9 +1,9 @@
 // Raw Input for the interactive desktop. Only the latest unmarked input time survives a message.
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 using Forms = System.Windows.Forms;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed class DesktopActivity : Forms.NativeWindow, IDisposable
 {

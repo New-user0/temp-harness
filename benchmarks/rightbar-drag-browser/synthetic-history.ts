@@ -1,10 +1,10 @@
 /** Synthetic current-generation history whose rows wrap, for measuring transcript restyles during a resize. */
-import type { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createSystemMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type { Context } from '@orbit/cordis'
+import { createUnpublishedSession } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { createAssistantMessage, createSystemMessage, createToolResultMessage, createUserMessage, type ToolCallId } from '@orbit/llm'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@orbit/session'
+import type {} from '@orbit/session-title'
 
 /** Closed turns in the workload; every one is loaded before the drag. */
 export const HISTORY_TURNS = 120
@@ -47,7 +47,7 @@ export async function syntheticHistory(ctx: Context): Promise<string> {
     session.append('assistant/message', {
       turn, step: 1, stream: [],
       message: createAssistantMessage({
-        source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+        source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
         content: [
           { type: 'reasoning', text: 'Compare the synthetic module and test. '.repeat(20) },
           { type: 'text', text: prose(turn) },

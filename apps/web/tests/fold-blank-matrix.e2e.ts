@@ -13,16 +13,16 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ReplayEntry } from '@deepseek-ai/dsh-llm-replay'
+import type { StreamChunk } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createAssistantMessage, createUserMessage } from '@orbit/llm'
+import type { ReplayEntry } from '@orbit/llm-replay'
 import {
   SESSION_FORMAT_VERSION, type SessionId, SessionSeq, type SessionEvent, type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { sessionFixtureName } from '@deepseek-ai/dsh-session-snapshot'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
+} from '@orbit/session'
+import type {} from '@orbit/system-prompt'
+import { sessionFixtureName } from '@orbit/session-snapshot'
+import { snapshotSubagentDescriptor } from '@orbit/subagent'
 import { createChatScrollFixture, type ChatScrollFixture } from './chat-scroll-fixture.ts'
 import { foldStoredSession, launchWebScaffold, parseSeedFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import { newEnglishPage, openSettings, showSessionPanel } from './support.ts'
@@ -568,7 +568,7 @@ async function createChild(scaffold: WebScaffold, parentId: SessionId, scenario:
     { type: 'subagent/descriptor', data: snapshotSubagentDescriptor({
       mode: 'continuable', provider: 'spawn', label: CHILD_LABEL,
     }) },
-    { type: 'model/selection', data: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } },
+    { type: 'model/selection', data: { provider: 'hosted-official', model: 'hosted-v4-flash' } },
     ...parsed.events.slice(firstUser + 1),
   ]
   const events = ordered.map((event, seq) => ({ ...event, seq: SessionSeq(seq), time: createdAt + seq })) as SessionEvent[]
@@ -909,7 +909,7 @@ describe.skipIf(MODE === 'record')('web e2e: blank area after next-message foldi
 
   for (const scenario of CASES) {
     it(scenario.id, async () => {
-      const replayDir = await mkdtemp(join(tmpdir(), 'dsh-fold-matrix-'))
+      const replayDir = await mkdtemp(join(tmpdir(), 'orbit-fold-matrix-'))
       let world: World | undefined
       try {
         world = await openWorld(browser, scenario, replayDir)

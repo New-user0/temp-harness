@@ -1,14 +1,14 @@
 /** Per-prompt user time zones recorded on SDK prompt sources. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PlanMode from '@deepseek-ai/dsh-plan-mode'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import CommandRuntime from '@orbit/commands'
+import PlanMode from '@orbit/plan-mode'
+import { brandString } from '@orbit/brand'
+import type { SessionId } from '@orbit/session'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -39,7 +39,7 @@ async function zoneServer(turns: number, options: { planMode?: boolean } = {}) {
   }
   const responses = Array.from({ length: turns }, () => textResponse('READY'))
   ctx.effect(() => ctx.llm.registerAdapter(['zone'], new MockAdapter(responses)))
-  const server = new HarnessSdkJsonRpcServer(ctx, { request: () => Promise.reject(new Error('unused')), notify: () => {} })
+  const server = new OrbitSdkJsonRpcServer(ctx, { request: () => Promise.reject(new Error('unused')), notify: () => {} })
   onTestFinished(async () => { await server.shutdown() })
   await server.initialize({ cwd: process.cwd(), provider: 'zone', model: 'model' })
   /** Wait for the Session to settle, then read the committed sources of its human-input messages. */

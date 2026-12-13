@@ -1,6 +1,6 @@
 ---
 name: inspector-trace
-description: 'Discover, save, and analyze local DSH Inspector CPU captures. Use for recent Host stalls, Inspector traces, .cpuprofile files, flame charts, or trace-backed performance investigations; not for Session-log replay.'
+description: 'Discover, save, and analyze local ORBIT_HARNESS Inspector CPU captures. Use for recent Host stalls, Inspector traces, .cpuprofile files, flame charts, or trace-backed performance investigations; not for Session-log replay.'
 ---
 
 # Inspector CPU traces
@@ -15,7 +15,7 @@ Find retained Host CPU captures, save the useful recordings, and relate hot stac
 
 ## Discover the endpoint and captures
 
-`ENDPOINT` must be the Inspector Worker's loopback HTTP origin, not the Web app origin. The default is `http://127.0.0.1:9230`, but occupied ports can move the listener. Confirm it from the Host's `dsh inspector:` startup line, whose `ws=` parameter names the Worker address. If unavailable, ask for the endpoint instead of scanning ports. Do not print Client bootstrap credentials or the Web login token.
+`ENDPOINT` must be the Inspector Worker's loopback HTTP origin, not the Web app origin. The default is `http://127.0.0.1:9230`, but occupied ports can move the listener. Confirm it from the Host's `orbit inspector:` startup line, whose `ws=` parameter names the Worker address. If unavailable, ask for the endpoint instead of scanning ports. Do not print Client bootstrap credentials or the Web login token.
 
 Set `SKILL_DIR` to the resource directory supplied with this skill, then use an ordinary terminal tool:
 
@@ -46,7 +46,7 @@ Inside an already-running plugin, `ctx.inspector.stalls.list()` provides structu
 2. Inspect a bounded summary: total sampling window, top self-time and inclusive-time stacks, and the corresponding production call sites. Aggregate `samples` with `timeDeltas`; do not print every node or rely on raw sample counts when intervals differ. Label idle, GC, and profiler work separately.
 3. CPU sampling time is not end-to-end latency. The profile window is not the measured heartbeat stall duration, and a hotspot percentage is not an optimization speedup. Captures also omit waits and work outside the sampled Host thread.
 4. Prefer hotspots repeated across relevant captures. Check the current code and revision before concluding an old trace identifies a current defect.
-5. For implementation, follow `dsh-speed-up-perf` when available: generate non-sensitive representative inputs, measure the same production path before and after, preserve behavior, and include a regression or negative control. Do not add production exports solely to benchmark them.
+5. For implementation, follow `orbit-speed-up-perf` when available: generate non-sensitive representative inputs, measure the same production path before and after, preserve behavior, and include a regression or negative control. Do not add production exports solely to benchmark them.
 
 The user can also open a capture from the floating capture button at the lower right of the Web app, which loads it into the bottom NodeJS Inspector panel's Performance view.
 

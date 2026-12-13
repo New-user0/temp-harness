@@ -4,15 +4,15 @@
  * version this controller last observed, and a `version-conflict` reply carries
  * the authoritative item, so a lost race reconciles from the reply itself
  * instead of refetching the whole Session.
- * @module @deepseek-ai/dsh-client-ui-message-feedback/client/controller
+ * @module @orbit/client-ui-message-feedback/client/controller
  */
 
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ClientRemote, MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { ISessions } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { FeedbackRecord } from '@deepseek-ai/dsh-command-feedback/types'
-import type { MessageFeedbackItem, MessageFeedbackRating } from '@deepseek-ai/dsh-message-feedback/types'
+import type { HostObservable } from '@orbit/client-ui-slots/client'
+import type { ClientRemote, MessageId } from '@orbit/api-remotes/client'
+import type { ISessions } from '@orbit/api-session-controller/client'
+import type { SessionId } from '@orbit/session/types'
+import type { FeedbackRecord } from '@orbit/command-feedback/types'
+import type { MessageFeedbackItem, MessageFeedbackRating } from '@orbit/message-feedback/types'
 
 /** Load state of the one list read that seeds every per-message control. */
 export type MessageFeedbackStatus = 'cold' | 'loading' | 'ready' | 'error'

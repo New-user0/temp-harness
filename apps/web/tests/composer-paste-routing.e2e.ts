@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { prepareSessionSnapshotFixtureForComparison } from '@deepseek-ai/dsh-llm-replay'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { SESSION_FORMAT_VERSION, SessionSeq, type SessionEvent, type SessionHeader, type SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent'
-import { snapshotSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
+import { prepareSessionSnapshotFixtureForComparison } from '@orbit/llm-replay'
+import { brandString } from '@orbit/brand'
+import { SESSION_FORMAT_VERSION, SessionSeq, type SessionEvent, type SessionHeader, type SessionId } from '@orbit/session'
+import type {} from '@orbit/agent'
+import { snapshotSubagentDescriptor } from '@orbit/subagent'
 import { foldStoredSession, launchWebScaffold, selectedSessionFixture, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 import {
   connectFreshWorkspace, newEnglishPage, openSettings, saveFailureShot, showSessionPanel,
@@ -79,7 +79,7 @@ describe('web e2e: composer paste routing', () => {
     if (webSnapshotMode() === 'record') throw new Error('composer paste routing is a keyless assembled scenario')
     const selectedBaseFixture = await selectedSessionFixture(BASE_FIXTURE)
     const baseFixture = prepareSessionSnapshotFixtureForComparison(await readFile(selectedBaseFixture, 'utf8'))
-    sidecarRoot = await mkdtemp(join(tmpdir(), 'dsh-web-paste-'))
+    sidecarRoot = await mkdtemp(join(tmpdir(), 'orbit-web-paste-'))
     const childFixturePath = join(sidecarRoot, 'child.jsonl')
     await writeFile(childFixturePath, childFixture(baseFixture, 'recorded-subagent'))
     scaffold = await launchWebScaffold({

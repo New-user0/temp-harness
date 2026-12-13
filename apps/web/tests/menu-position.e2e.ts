@@ -17,7 +17,7 @@ type Placement = (typeof cases)[number]
 
 async function showMenu(page: Page, css: string, placement: Placement): Promise<void> {
   const cursor = 'contextual' in placement
-  await page.setContent(`<style>${css}</style><style>:root{--dsh-frame-overlay-top:${placement.clearance}px}</style>
+  await page.setContent(`<style>${css}</style><style>:root{--orbit-frame-overlay-top:${placement.clearance}px}</style>
     <div style="position:fixed;left:${placement.x}px;top:${placement.y}px;width:${cursor ? 0 : 24}px;height:${cursor ? 0 : 28}px;anchor-name:--test-menu"></div>
     <div role="menu" class="list portal scrollable" data-menu-popup ${cursor ? 'data-context-menu' : ''}
       data-anchor-side="${placement.side}" data-anchor-align="${placement.align}"

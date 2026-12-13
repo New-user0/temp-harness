@@ -1,18 +1,18 @@
-# The dsh-sdk-preset bundle patch: the agent preset roster over the SDK
-# application. Applied after dsh-base and dsh-sdk-app; rows here override
+# The orbit-sdk-preset bundle patch: the agent preset roster over the SDK
+# application. Applied after orbit-base and orbit-sdk-app; rows here override
 # theirs by id. The shipped preset declarations follow as separate patch files
-# under `presets/`, listed after this file in `package.json` `dsh.bundle.patch`.
-# They are generated copies of the dsh-web-app declarations, so an Agent of
+# under `presets/`, listed after this file in `package.json` `orbit.bundle.patch`.
+# They are generated copies of the orbit-web-app declarations, so an Agent of
 # this profile and a Web Agent of the same preset compose the same child rows.
 
 - id: sdk-app-startup
   config:
     profile: sdk-preset
 
-# ── Host rows the Web app runs and dsh-sdk-app leaves out ──────────────────
+# ── Host rows the Web app runs and orbit-sdk-app leaves out ──────────────────
 
-# Live configuration reload: dsh-sdk-app switches it off, and this restores the
-# dsh-base condition, so a `plugin_manager` change or an edit of the profile
+# Live configuration reload: orbit-sdk-app switches it off, and this restores the
+# orbit-base condition, so a `plugin_manager` change or an edit of the profile
 # patch applies to the running process as it does in the Web app.
 - id: hmr
   disabled: !!js "!ctx.get('profileContext')"
@@ -22,7 +22,7 @@
 # launch patch configures it by the id the Web composition uses.
 - insert:
     - id: subagent-model-selection-settings
-      name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+      name: '@orbit/tool-subagent/model-selection-settings'
 
 # ── the agent plane moves behind agent presets ─────────────────────────────
 #
@@ -98,7 +98,7 @@
 - id: tool-web
   disabled: true
 
-# Rows dsh-sdk-app inserts on the Host plane that the presets declare.
+# Rows orbit-sdk-app inserts on the Host plane that the presets declare.
 
 - id: time-context
   disabled: true

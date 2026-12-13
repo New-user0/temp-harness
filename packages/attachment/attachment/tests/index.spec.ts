@@ -1,7 +1,7 @@
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it } from 'vitest'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { OrbitError } from '@orbit/error'
+import { brandString } from '@orbit/brand'
 import AttachmentStore, {
   AttachmentError, type AttachmentId, type ImageVariantId,
   isAttachmentError,
@@ -221,10 +221,10 @@ describe('isImageAdmissionError', () => {
 })
 
 describe('AttachmentError', () => {
-  it('is a HarnessError that keeps its literal name and attachment code', () => {
+  it('is a OrbitError that keeps its literal name and attachment code', () => {
     const cause = new Error('disk full')
     const error = new AttachmentError('disk failed', 'ATTACHMENT_WRITE_FAILED', { cause })
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(OrbitError)
     expect(error).toMatchObject({ name: 'AttachmentError', code: 'ATTACHMENT_WRITE_FAILED', message: 'disk failed', cause })
   })
 })

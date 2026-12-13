@@ -4,18 +4,18 @@
  * selection itself is read from `ctx.workingDirectory.host()`.
  * @module
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import { pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ToolHostId, ToolHostTarget } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@orbit/cordis'
+import type { Session } from '@orbit/session'
+import { pluginRecordOf } from '@orbit/session-store'
+import type { ProjectionHandle } from '@orbit/session-projection'
+import { brandString } from '@orbit/brand'
+import { OrbitError } from '@orbit/llm'
+import type { ToolHostId, ToolHostTarget } from '@orbit/tools'
 import { z } from 'zod'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import type { WorkingDirectoryService } from '@orbit/working-directory'
 
 /** A Session whose log records worktree use may not select a host. */
-export class WorktreeSessionError extends HarnessError {
+export class WorktreeSessionError extends OrbitError {
   constructor() {
     super('This Session has used the worktree plugin and cannot switch hosts. Start a new Session to use `change_host`.', 'HOST_SWITCH_AFTER_WORKTREE')
     this.name = 'WorktreeSessionError'

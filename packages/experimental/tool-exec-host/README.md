@@ -3,7 +3,7 @@ description: "Let the model switch the host that its tool calls run on among reg
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-exec-host
+# @orbit/tool-exec-host
 
 English | [中文](README.zh.md)
 
@@ -30,15 +30,15 @@ Insert the execution-host registry, at least one execution-host provider, and th
 ```yaml
 - insert:
     - id: exec-host
-      name: '@deepseek-ai/dsh-exec-host'
+      name: '@orbit/exec-host'
     - id: exec-host-ssh
-      name: '@deepseek-ai/dsh-exec-host-ssh'
+      name: '@orbit/exec-host-ssh'
       config:
         handle: build
         displayName: Build machine
         host: build-box
     - id: tool-exec-host
-      name: '@deepseek-ai/dsh-tool-exec-host'
+      name: '@orbit/tool-exec-host'
 ```
 
 Over a PTC root, the plugin offers `run_code` on the selected host, and the calls of each program inherit the host and directory of their `run_code` call. With `allowHostSwitch`, a program can call `list_host` and `change_host`. A selection applies from the next `run_code` call. The `prefix` style over a PTC root fails at load, since a prefixed `run_code` would lose its program-entry role. Unloading the plugin removes the execution-host registry, and the root's entries run locally again.
@@ -48,14 +48,14 @@ Over a PTC root, the plugin offers `run_code` on the selected host, and the call
 | `style` | `switch` | How the model chooses a host: `switch` (`change_host`), `parameter` (an optional parameter on supported tools), or `prefix` (prefixed copies of supported tools) |
 | `parameter` | `host` | Parameter name of the `parameter` style |
 | `separator` | `_` | Separator between host and tool name in the `prefix` style |
-| `localAlias` | `local` | Host name of the machine dsh runs on |
+| `localAlias` | `local` | Host name of the machine orbit runs on |
 | `allowHostSwitch` | `false` | In the `switch` style, offer `list_host` and `change_host`, show the selected host to the model, and name the host of instruction and skill paths |
 
-Other plugins read `allowHostSwitch` and the local alias from `ctx.toolExecHosts`. Without `allowHostSwitch`, a host that a Host plugin selects is the model's only machine: the working-directory line and the `workspace-write` root in the model's context give that host's directory; workspace instructions keep this machine's user-global instructions and add the host's `~/.dsh/AGENTS.md` and `~/.agents/AGENTS.md`, named by absolute path, before that host's checkout; the skill catalog holds the host's project and home skills, and other skills whose resources are at a URL or that have no resource base, and none installed on this machine; connector CLI paths and the DeepSeek Harness checkout and Web GUI URL of this machine are left out. With `allowHostSwitch`, this machine's user-global instructions and skills stay available while another host is selected, and instruction and skill paths name their host.
+Other plugins read `allowHostSwitch` and the local alias from `ctx.toolExecHosts`. Without `allowHostSwitch`, a host that a Host plugin selects is the model's only machine: the working-directory line and the `workspace-write` root in the model's context give that host's directory; workspace instructions keep this machine's user-global instructions and add the host's `~/.orbit-harness/AGENTS.md` and `~/.agents/AGENTS.md`, named by absolute path, before that host's checkout; the skill catalog holds the host's project and home skills, and other skills whose resources are at a URL or that have no resource base, and none installed on this machine; connector CLI paths and the Orbit checkout and Web GUI URL of this machine are left out. With `allowHostSwitch`, this machine's user-global instructions and skills stay available while another host is selected, and instruction and skill paths name their host.
 
 If you restrict which tools the model can call, include `list_host` so it can discover host names before it switches.
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-exec-host) is the exhaustive field reference. `list_host` lists the local alias and registered host names without connecting to them or switching hosts. `change_host`, offered only with `allowHostSwitch`, accepts a registered execution host handle or `localAlias`. Its optional `cwd` selects the host's directory for relative paths; a relative `cwd` resolves against the host's last directory. Without `cwd`, the host's last directory in this Session is selected again, else the daemon's working directory. Each call targets a host and a directory: in the `switch` style, the selected ones; in the `parameter` and `prefix` styles, the named host and the directory last selected there, else the host's default directory. The local host always uses the Session's working directory. An execution host handle equal to `localAlias` fails every `change_host` call with `EXEC_HOST_ALIAS_CONFLICT`; `list_host` and the `prefix` style leave that host out. Once the Session's log records the worktree plugin creating or entering a checkout, every `change_host` call fails with `HOST_SWITCH_AFTER_WORKTREE` before it contacts a host or changes the selection, also after the Session leaves the checkout or resumes, and from a `run_code` program; installing the worktree plugin alone does not block switching.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbittool-exec-host) is the exhaustive field reference. `list_host` lists the local alias and registered host names without connecting to them or switching hosts. `change_host`, offered only with `allowHostSwitch`, accepts a registered execution host handle or `localAlias`. Its optional `cwd` selects the host's directory for relative paths; a relative `cwd` resolves against the host's last directory. Without `cwd`, the host's last directory in this Session is selected again, else the daemon's working directory. Each call targets a host and a directory: in the `switch` style, the selected ones; in the `parameter` and `prefix` styles, the named host and the directory last selected there, else the host's default directory. The local host always uses the Session's working directory. An execution host handle equal to `localAlias` fails every `change_host` call with `EXEC_HOST_ALIAS_CONFLICT`; `list_host` and the `prefix` style leave that host out. Once the Session's log records the worktree plugin creating or entering a checkout, every `change_host` call fails with `HOST_SWITCH_AFTER_WORKTREE` before it contacts a host or changes the selection, also after the Session leaves the checkout or resumes, and from a `run_code` program; installing the worktree plugin alone does not block switching.
 
 -----
 
@@ -102,7 +102,7 @@ Tools that support execution hosts read the target from `exec.host` and run thro
 
 #### What the model sees
 
-In the switch style with `allowHostSwitch`, the plugin registers the [`list_host` and `change_host` tool schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-exec-host). `list_host` takes no arguments and returns the host names and their display names, local first. `change_host` takes a `host` and an optional `cwd`, then reports the selected host and directory. Without the setting, the plugin registers neither tool.
+In the switch style with `allowHostSwitch`, the plugin registers the [`list_host` and `change_host` tool schemas](../../../docs/tool-catalog.md#orbittool-exec-host). `list_host` takes no arguments and returns the host names and their display names, local first. `change_host` takes a `host` and an optional `cwd`, then reports the selected host and directory. Without the setting, the plugin registers neither tool.
 
 ##### Verbatim text for the `change_host` description
 
@@ -194,7 +194,7 @@ Append-only: results join the transcript like any tool result.
 - **The model switches hosts only where a deployment allows it** — no profile or bundle sets `allowHostSwitch`; the Execution Host bundle's New Session option selects the host through `ctx.toolExecHosts.set()`, and a composition that wants model-driven switching sets the flag.
 - **A Session that used the worktree plugin stays on this machine** — checkout records describe local directories, so `change_host` refuses to switch hosts in such a Session; start a new Session to use another host. The `parameter` and `prefix` styles do not check this, since their calls record no selection.
 - **A local directory move returns tool calls to this machine** — the working-directory service records Host moves, such as entering a worktree, as `workspace-root/change` without `host`, which selects the local host; call `change_host` again afterwards.
-- **Unloading the plugin or resuming without it returns tool calls to this machine** — without the plugin, no style binds calls, so they run locally even when the Session's last `workspace-root/change` names another host; an older dsh or a composition without the plugin reads only its `cwd`. The selected-host context disappears with the plugin.
+- **Unloading the plugin or resuming without it returns tool calls to this machine** — without the plugin, no style binds calls, so they run locally even when the Session's last `workspace-root/change` names another host; an older orbit or a composition without the plugin reads only its `cwd`. The selected-host context disappears with the plugin.
 - **Child Agents start on this machine** — subagent and workflow children have Sessions of their own, whose selection starts at the local host.
 - **Selecting a host notifies directory observers** — readers of `workspace-root/change`, such as the change-request panel, receive each selection as an event with an unchanged `cwd` and may re-inspect the local checkout.
 - **Result paths carry no host** — `path` values in results are paths on the selected host, with no marker naming it.

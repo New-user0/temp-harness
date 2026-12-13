@@ -89,11 +89,11 @@ process.send({ type: 'starting', runId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }
 `
 
 function projectWithHost(source = HTTP_HOST): string {
-  const project = mkdtempSync(join(tmpdir(), 'dsh-desktop-host-test-'))
+  const project = mkdtempSync(join(tmpdir(), 'orbit-desktop-host-test-'))
   roots.push(project)
-  const packageRoot = join(project, 'node_modules', '@deepseek-ai', 'dsh-desktop-host')
+  const packageRoot = join(project, 'node_modules', '@orbit', 'desktop-host')
   mkdirSync(join(packageRoot, 'lib'), { recursive: true })
-  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@deepseek-ai/dsh-desktop-host","type":"module"}\n')
+  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@orbit/desktop-host","type":"module"}\n')
   writeFileSync(join(packageRoot, 'lib', 'index.js'), source)
   return project
 }
@@ -137,7 +137,7 @@ process.send({ type: 'starting', runId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }
 process.send({ type: 'starting', runId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' })
 process.once('message', message => {
   if (message.type !== 'desktop-auth') throw new Error('expected authentication')
-  process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' }, () => { ${trigger} })
+  process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' }, () => { ${trigger} })
 })
 `)
     const host = hostProcess(runtime, runtime, failed.resolve)
@@ -231,7 +231,7 @@ ${HTTP_HOST}`)
         if (message.type === 'desktop-auth') process.send({ type: 'echo', value: 1 })
         if (message.type === 'echo') {
           if (message.value !== 2) throw new Error('unexpected echo reply')
-          process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' })
+          process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' })
         }
         if (message.type === 'shutdown') process.send({ type: 'echo', value: 'late' }, () => process.send({ type: 'shutdown-complete' }, () => process.disconnect()))
       })
@@ -251,13 +251,13 @@ ${HTTP_HOST}`)
     }
     const host = new DesktopHostProcess(process.execPath, runtime, runtime, { channels: [channel] })
     hosts.push(host)
-    expect((await host.start()).url).toBe('http://127.0.0.1:3080/')
+    expect((await host.start()).url).toBe('http://127.0.0.1:3180/')
     await host.stop(true)
     expect(received).toEqual([{ type: 'echo', value: 1 }, { type: 'echo', value: 'late' }])
     expect(stopping).toEqual([false, true])
 
     const failing: DesktopHostChannel = { attach: (_child, link) => () => { link.fail(new Error('channel refused the Host')); return true } }
-    const refused = new DesktopHostProcess(process.execPath, projectWithHost("process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' })"),
+    const refused = new DesktopHostProcess(process.execPath, projectWithHost("process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' })"),
       runtime, { channels: [failing] })
     hosts.push(refused)
     await expect(refused.start()).rejects.toThrow('channel refused the Host')
@@ -293,7 +293,7 @@ ${HTTP_HOST}`)
     const host = hostProcess(projectWithHost(`
       process.send({ type: 'starting', runId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' })
       process.on('message', message => {
-        if (message.type === 'desktop-auth') process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' })
+        if (message.type === 'desktop-auth') process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' })
         if (message.type === 'shutdown') process.stderr.write('token=fixture-secret', () => { ${exit} })
       })
     `))
@@ -307,15 +307,15 @@ ${HTTP_HOST}`)
   })
 
   it('rejects readiness before the private authentication handoff', async () => {
-    const host = hostProcess(projectWithHost("process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' })"))
+    const host = hostProcess(projectWithHost("process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' })"))
     await expect(host.start()).rejects.toThrow('authentication handoff')
   })
 
   it.each([
     'https://example.test/',
-    'http://127.0.0.1:3080/?token=untrusted',
-    'http://user:password@127.0.0.1:3080/',
-    'http://127.0.0.1:3080/other',
+    'http://127.0.0.1:3180/?token=untrusted',
+    'http://user:password@127.0.0.1:3180/',
+    'http://127.0.0.1:3180/other',
   ])('rejects an unexpected ready address before using a credential: %s', async (url) => {
     const host = hostProcess(projectWithHost(`
 process.on('message', message => {
@@ -332,7 +332,7 @@ import { randomUUID } from 'node:crypto'
 process.on('message', message => {
   if (message.type === 'desktop-auth') {
     if (!/^[A-Za-z0-9_-]{43}$/.test(message.secret)) throw new Error('invalid credential')
-    process.send({ type: 'ready', url: 'http://127.0.0.1:3080/', injections: [] })
+    process.send({ type: 'ready', url: 'http://127.0.0.1:3180/', injections: [] })
   }
   if (message.type === 'shutdown') process.send({ type: 'shutdown-complete' }, () => process.disconnect())
 })
@@ -341,8 +341,8 @@ process.send({ type: 'starting', runId: randomUUID() })
     const runtime = projectWithHost(source)
     const first = await hostProcess(runtime).start()
     const second = await hostProcess(runtime).start()
-    expect(first.url).toBe('http://127.0.0.1:3080/')
-    expect(first.authenticationCookie).toMatch(/^dsh-desktop-session=[A-Za-z0-9_-]{43}$/)
+    expect(first.url).toBe('http://127.0.0.1:3180/')
+    expect(first.authenticationCookie).toMatch(/^orbit-desktop-session=[A-Za-z0-9_-]{43}$/)
     expect(first.authenticationCookie).not.toBe(second.authenticationCookie)
     expect(first.injections).toEqual([])
   })
@@ -389,7 +389,7 @@ process.send({ type: 'starting', runId: randomUUID() })
     const host = hostProcess(runtime, runtime, failure)
     const ready = await host.start()
     expect(new URL(ready.url).search).toBe('')
-    expect(ready.authenticationCookie).toMatch(/^dsh-desktop-session=[A-Za-z0-9_-]{43}$/)
+    expect(ready.authenticationCookie).toMatch(/^orbit-desktop-session=[A-Za-z0-9_-]{43}$/)
     expect(await host.start()).toEqual(ready)
     expect((await fetch(ready.url)).status).toBe(200)
     await host.stop()
@@ -432,7 +432,7 @@ process.send({ type: 'starting', runId: randomUUID() })
     const { url } = await host.start()
     await fetch(new URL('/crash', url))
     await expect.poll(() => failure.mock.calls.length).toBe(1)
-    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ message: 'dsh desktop host exited with 7: plugin crashed', hostRunId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }))
+    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ message: 'orbit-harness desktop host exited with 7: plugin crashed', hostRunId: 'c254ab28-97c9-4382-95e6-2db9c66f98c8' }))
   })
 
   it('retains only recent diagnostics from a noisy child', async () => {
@@ -491,18 +491,18 @@ process.send({ type: 'starting', runId: randomUUID() })
 })
 
 it.each([null, 'stable-account'])('carries Platform identity %s over private IPC and clears credentials on shutdown', async (userId) => {
-  const runtime = projectWithHost(HTTP_HOST.replace("process.send({ type: 'ready'", "process.send({ type: 'platform-session', session: { origin: 'https://platform.deepseek.com', userId: " + JSON.stringify(userId) + ", token: 'fixture-secret', embeddedPageDist: 'feat/test' } }); process.send({ type: 'ready'"))
+  const runtime = projectWithHost(HTTP_HOST.replace("process.send({ type: 'ready'", "process.send({ type: 'platform-session', session: { origin: 'https://unconfigured.invalid', userId: " + JSON.stringify(userId) + ", token: 'fixture-secret', embeddedPageDist: 'feat/test' } }); process.send({ type: 'ready'"))
   const changed = vi.fn()
   const host = new DesktopHostProcess(process.execPath, runtime, runtime, { onPlatformSession: changed })
   hosts.push(host)
   await host.start()
-  expect(changed).toHaveBeenCalledWith({ origin: 'https://platform.deepseek.com', userId, token: 'fixture-secret', embeddedPageDist: 'feat/test' })
+  expect(changed).toHaveBeenCalledWith({ origin: 'https://unconfigured.invalid', userId, token: 'fixture-secret', embeddedPageDist: 'feat/test' })
   await host.stop()
   expect(changed).toHaveBeenLastCalledWith(null)
 })
 
 it.each([undefined, '', 7])('rejects malformed Platform account identity %s on private IPC', async (userId) => {
-  const session = { origin: 'https://platform.deepseek.com', token: 'fixture-secret', userId }
+  const session = { origin: 'https://unconfigured.invalid', token: 'fixture-secret', userId }
   const runtime = projectWithHost(HTTP_HOST.replace("process.send({ type: 'ready'",
     `process.send({ type: 'platform-session', session: ${JSON.stringify(session)} }); process.send({ type: 'ready'`))
   const changed = vi.fn()

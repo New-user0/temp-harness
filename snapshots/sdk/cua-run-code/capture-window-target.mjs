@@ -1,7 +1,7 @@
 /** Record the window operations that the application cast observes for each Agent. */
 import { writeFile } from 'node:fs/promises'
 
-/** @param ctx Scenario context. @param config Output under the isolated DSH home. */
+/** @param ctx Scenario context. @param config Output under the isolated ORBIT_HARNESS home. */
 export function apply(ctx, config) {
   ctx.on('agent/created', ({ agent }) => {
     const selections = []

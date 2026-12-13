@@ -1,7 +1,7 @@
 /** Business-owned mappings into the keyed Workspace Toast slot. */
-import type { Context } from '@deepseek-ai/cordis'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context } from '@orbit/cordis'
+import { assertNever } from '@orbit/util-values'
+import type { PropsRuntime } from '@orbit/client-ui-slots/client'
 import type { RowToastActions, WorkspaceViewStoreHandle } from '../contract/slots.ts'
 import type { ArchiveToastInjected, ToastDisplayInjected } from '../contract/toast.ts'
 import { ArchiveToastEntry, ToastEntry, WorkspaceToast } from './Toast.tsx'

@@ -8,16 +8,18 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough, Writable } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime, { NO_START_CAPABILITIES } from '@deepseek-ai/dsh-subagent'
+import { Context, FiberState } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import HostedAuth from '@orbit/hosted-auth'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
+import { LlmAdapter } from '@orbit/llm'
+import type { GenerateOptions, StreamChunk } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SubagentRuntime, { NO_START_CAPABILITIES } from '@orbit/subagent'
 import * as jsonrpc from '../src/index.ts'
 
 /**
@@ -89,6 +91,8 @@ async function mountPlugin(
   await mountAgentLoopTestDependencies(ctx)
   if (options.workingDirectory !== false) await mountWorkingDirectoryFixture(ctx)
   await ctx.plugin(AgentLoop, {})
+  await ctx.plugin(HostedAuth)
+  await ctx.plugin(LlmHosted, { models: [{ id: 'apply-model' }, { id: 'dsagent-model' }] })
   await ctx.plugin(JsonlSessionPersistence, { root: storageDir })
   await new Promise(resolve => setTimeout(resolve, 50))
   await options.beforeServer?.(ctx)
@@ -183,19 +187,19 @@ async function mockCompletionServer(): Promise<{ url: string; requests: unknown[
   return { url: `http://127.0.0.1:${address.port}`, requests }
 }
 
-describe('dsh-sdk-jsonrpc-server plugin apply', () => {
+describe('orbit-sdk-jsonrpc-server plugin apply', () => {
   it('serves initialize over the injected stdio pair', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-init-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-init-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     const harness = await mountPlugin(storageDir)
     try {
-      harness.send({ jsonrpc: '2.0', id: 'init-1', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } })
+      harness.send({ jsonrpc: '2.0', id: 'init-1', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'apply-model' } })
 
       const response = await harness.waitForFrame(frame => frame.id === 'init-1', 'initialize response')
       expect(response).toEqual({
         jsonrpc: '2.0',
         id: 'init-1',
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } },
+        result: { serverInfo: { name: 'orbit-harness-sdk-runtime', version: '0.0.1' } },
       })
       expect(harness.exits()).toEqual([])
     } finally {
@@ -205,8 +209,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('waits for Loader-owned adapter registration before initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-readiness-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-readiness-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     let markStarted!: () => void
     let release!: () => void
     const started = new Promise<void>((resolve) => { markStarted = resolve })
@@ -248,7 +252,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       const response = await harness.waitForFrame(frame => frame.id === 'init-delayed', 'initialize response after Loader settlement')
       expect(response).toMatchObject({
         id: 'init-delayed',
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } },
+        result: { serverInfo: { name: 'orbit-harness-sdk-runtime' } },
       })
       expect(harness.ctx.llm.listProviders()).toContainEqual({ id: 'delayed-private', name: 'delayed-private' })
     } finally {
@@ -260,8 +264,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('holds initialize within startupWaitMs until MCP manager servers leave their first connection attempt', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-mcp-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-mcp-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     const settled = Promise.withResolvers<string[]>()
     const signals: AbortSignal[] = []
     const harness = await mountPlugin(storageDir, {
@@ -271,7 +275,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       },
     })
     try {
-      const initialize = { jsonrpc: '2.0', id: 'init-mcp', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } }
+      const initialize = { jsonrpc: '2.0', id: 'init-mcp', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'apply-model' } }
       const probe = { jsonrpc: '2.0', id: 'probe-during-mcp', method: 'nope/unknown' }
       harness.sendRaw(`${JSON.stringify(initialize)}\n${JSON.stringify(probe)}\n`)
       await harness.waitForFrame(frame => frame.id === 'probe-during-mcp', 'probe while initialize waits for MCP servers')
@@ -280,7 +284,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       expect(signals[0]!.aborted).toBe(false)
       settled.resolve([])
       await expect(harness.waitForFrame(frame => frame.id === 'init-mcp', 'initialize response after MCP startup'))
-        .resolves.toMatchObject({ result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } } })
+        .resolves.toMatchObject({ result: { serverInfo: { name: 'orbit-harness-sdk-runtime' } } })
       expect(harness.ctx.logger.buffer.filter(message => message.type === 'warn')).toEqual([])
     } finally {
       settled.resolve([])
@@ -290,8 +294,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('answers initialize after startupWaitMs and names the MCP servers still connecting', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-mcp-timeout-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-mcp-timeout-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     const harness = await mountPlugin(storageDir, {
       startupWaitMs: 20,
       beforeServer: (ctx) => {
@@ -303,9 +307,9 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       },
     })
     try {
-      harness.send({ jsonrpc: '2.0', id: 'init-budget', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } })
+      harness.send({ jsonrpc: '2.0', id: 'init-budget', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'apply-model' } })
       await expect(harness.waitForFrame(frame => frame.id === 'init-budget', 'initialize response after the MCP budget'))
-        .resolves.toMatchObject({ result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } } })
+        .resolves.toMatchObject({ result: { serverInfo: { name: 'orbit-harness-sdk-runtime' } } })
       expect(harness.ctx.logger.buffer.filter(message => message.type === 'warn').map(message => String(message.args[0])))
         .toEqual(['sdk-jsonrpc-server: initialize continues after 20 ms while MCP servers are still connecting: slow'])
     } finally {
@@ -315,14 +319,14 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('skips the startup wait with the default zero startupWaitMs', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-mcp-off-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-mcp-off-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     const whenSettled = vi.fn((): Promise<string[]> => new Promise(() => {}))
     const harness = await mountPlugin(storageDir, {
       beforeServer: (ctx) => { ctx.provide('mcpManager', { whenSettled }) },
     })
     try {
-      harness.send({ jsonrpc: '2.0', id: 'init-default', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } })
+      harness.send({ jsonrpc: '2.0', id: 'init-default', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'apply-model' } })
       await harness.waitForFrame(frame => frame.id === 'init-default', 'initialize response without the startup wait')
       expect(whenSettled).not.toHaveBeenCalled()
     } finally {
@@ -332,13 +336,13 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('drives a session/prompt turn end-to-end and forwards session notifications as output frames', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-prompt-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-prompt-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const harness = await mountPlugin(storageDir)
     try {
-      harness.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'dsagent-model' } })
+      harness.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'dsagent-model' } })
       await harness.waitForFrame(frame => frame.id === 1, 'initialize response')
 
       harness.send({
@@ -374,17 +378,17 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('reports the signal that preceded runtime shutdown to a pending session/wait', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-signal-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-signal-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const harness = await mountPlugin(storageDir, {
       beforeServer: async (ctx) => { await ctx.plugin(SubagentRuntime) },
     })
     const release = Promise.withResolvers<undefined>()
     try {
       const { ctx } = harness
-      harness.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'dsagent-model' } })
+      harness.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'dsagent-model' } })
       await harness.waitForFrame(frame => frame.id === 1, 'initialize response')
       harness.send({ jsonrpc: '2.0', id: 2, method: 'session/prompt', params: { sessionId: 'main', contentBlocks: [{ type: 'text', text: 'first' }] } })
       await harness.waitForFrame(
@@ -436,7 +440,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('answers shutdown before exiting 0 exactly once, even against a racing second shutdown', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-shutdown-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-shutdown-'))
     const harness = await mountPlugin(storageDir, { writeDelayMs: 10 })
     try {
       // One chunk makes the two deferred exit callbacks race.
@@ -469,7 +473,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       expect(harness.events.filter(event => event.kind === 'root-disposed')).toHaveLength(1)
 
       const before = harness.frames().length
-      harness.send({ jsonrpc: '2.0', id: 'after-exit', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'x' } })
+      harness.send({ jsonrpc: '2.0', id: 'after-exit', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'x' } })
       await settle()
       expect(harness.frames().length).toBe(before)
     } finally {
@@ -479,7 +483,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('still disposes and exits once when the flush callback fails', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-flush-failure-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-flush-failure-'))
     const harness = await mountPlugin(storageDir, { failFlush: true })
     try {
       harness.send({ jsonrpc: '2.0', id: 'sd-fail', method: 'shutdown' })
@@ -491,7 +495,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       expect(harness.outputErrors.map(error => error.message)).toEqual(['flush callback failed'])
 
       const before = harness.frames().length
-      harness.send({ jsonrpc: '2.0', id: 'after-flush-failure', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'x' } })
+      harness.send({ jsonrpc: '2.0', id: 'after-flush-failure', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'x' } })
       await settle()
       expect(harness.frames().length).toBe(before)
     } finally {
@@ -501,7 +505,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('stops serving on a bare fiber dispose (HMR-style unload) without calling exit', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-dispose-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-dispose-'))
     const harness = await mountPlugin(storageDir)
     try {
       // Prove the handler-rejection path is live before disposal.
@@ -509,14 +513,14 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       const error = await harness.waitForFrame(frame => frame.id === 'probe-1', 'error response for unknown method')
       expect(error.error).toMatchObject({
         code: -32603,
-        message: 'unknown DeepSeek Harness SDK runtime method: nope/unknown',
+        message: 'unknown Orbit SDK runtime method: nope/unknown',
       })
 
       await harness.fiber.dispose()
       expect(harness.events.some(event => event.kind === 'root-disposed')).toBe(false)
 
       const before = harness.frames().length
-      harness.send({ jsonrpc: '2.0', id: 'probe-2', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'x' } })
+      harness.send({ jsonrpc: '2.0', id: 'probe-2', method: 'initialize', params: { cwd: storageDir, provider: 'hosted-official', model: 'x' } })
       await settle()
       expect(harness.frames().length).toBe(before)
       expect(harness.exits()).toEqual([])
@@ -527,8 +531,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
   })
 
   it('keeps serving with its handshake while the working-directory service is absent, mounted, and unloaded', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-apply-directory-'))
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-apply-directory-'))
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
     const harness = await mountPlugin(storageDir, { workingDirectory: false })
     try {
       const request = async (id: string, method: string, params: Record<string, unknown>) => {
@@ -540,8 +544,8 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
         message: 'working-directory: the service is not mounted; '
           + 'retry after it reloads, or add the working-directory plugin to the profile',
       }
-      const initialized = await request('init', 'initialize', { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' })
-      expect(initialized.result).toEqual({ serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } })
+      const initialized = await request('init', 'initialize', { cwd: storageDir, provider: 'hosted-official', model: 'apply-model' })
+      expect(initialized.result).toEqual({ serverInfo: { name: 'orbit-harness-sdk-runtime', version: '0.0.1' } })
       expect((await request('absent', 'session/working-directory/get', { sessionId: 'directory' })).error).toEqual(unavailable)
 
       const provider = await harness.ctx.plugin(FixtureWorkingDirectory)

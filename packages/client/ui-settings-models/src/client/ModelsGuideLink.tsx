@@ -5,7 +5,7 @@
  * The locale dictionary owns both the label and the address, so each language
  * opens the guide page written in it.
  *
- * @module dsh-client-ui-settings-models/client/ModelsGuideLink
+ * @module orbit-client-ui-settings-models/client/ModelsGuideLink
  */
 
 import type { ReactNode } from 'react'

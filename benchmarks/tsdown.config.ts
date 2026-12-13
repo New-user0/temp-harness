@@ -4,23 +4,23 @@ import { defineConfig } from 'tsdown'
 
 const repositoryRoot = join(import.meta.dirname, '..')
 
-/** Names of the workspace packages under `packages/` whose manifest declares `dsh.client`. */
+/** Names of the workspace packages under `packages/` whose manifest declares `orbit.client`. */
 const DYNAMIC_CLIENT_PACKAGES: ReadonlySet<string> = new Set(
   globSync('packages/*/*/package.json', { cwd: repositoryRoot }).flatMap((path) => {
     const manifest = JSON.parse(readFileSync(join(repositoryRoot, path), 'utf8')) as {
       readonly name?: string
-      readonly dsh?: { readonly client?: unknown }
+      readonly orbit?: { readonly client?: unknown }
     }
-    return manifest.name !== undefined && manifest.dsh?.client !== undefined ? [manifest.name] : []
+    return manifest.name !== undefined && manifest.orbit?.client !== undefined ? [manifest.name] : []
   }),
 )
 
 /**
- * Whether a specifier names the `/client` subpath of a workspace package that declares `dsh.client`. Workers bundle those
+ * Whether a specifier names the `/client` subpath of a workspace package that declares `orbit.client`. Workers bundle those
  * from source through the tsconfig paths: such a package builds `lib/client.js` as a registration script for the browser
  * module loader, which a Node worker does not have.
  * @param id - Module specifier.
- * @returns True for `<package>/client` of a package that declares `dsh.client`.
+ * @returns True for `<package>/client` of a package that declares `orbit.client`.
  */
 const isDynamicClientSubpath = (id: string): boolean =>
   id.endsWith('/client') && DYNAMIC_CLIENT_PACKAGES.has(id.slice(0, -'/client'.length))
@@ -32,27 +32,27 @@ const shared = {
   fixedExtension: false,
   dts: false,
   deps: {
-    neverBundle: (id: string): boolean => id.startsWith('@deepseek-ai/') && !isDynamicClientSubpath(id),
+    neverBundle: (id: string): boolean => id.startsWith('@orbit/') && !isDynamicClientSubpath(id),
     onlyBundle: false as const,
   },
 }
 
 /**
  * Compile measured benchmark workers while keeping workspace packages on their built `lib` entries, except the `/client`
- * subpaths of packages that declare `dsh.client`, which are bundled from source.
+ * subpaths of packages that declare `orbit.client`, which are bundled from source.
  */
 export default defineConfig([
   {
     ...shared,
     entry: { 'terminal-io.worker': 'terminal-io/terminal-io.worker.ts' },
-    outDir: '.dsh-build/terminal-io',
+    outDir: '.orbit-harness-build/terminal-io',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
   {
     ...shared,
     entry: { 'reconnect.worker': 'active-stream-reconnect/reconnect.worker.client.ts' },
-    outDir: '.dsh-build/active-stream-reconnect',
+    outDir: '.orbit-harness-build/active-stream-reconnect',
     clean: true,
     tsconfig: 'tsconfig.client.json',
   },
@@ -64,14 +64,14 @@ export default defineConfig([
       'profile-continuation.worker': 'agent-continuation/profile-continuation.worker.ts',
       'profile-adapter': 'agent-continuation/profile-adapter.ts',
     },
-    outDir: '.dsh-build/agent-continuation',
+    outDir: '.orbit-harness-build/agent-continuation',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
   {
     ...shared,
     entry: { 'session-open.worker': 'session-open/session-open.worker.ts' },
-    outDir: '.dsh-build/session-open',
+    outDir: '.orbit-harness-build/session-open',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
@@ -81,7 +81,7 @@ export default defineConfig([
       'first-request.worker': 'first-request/first-request.worker.ts',
       'request-clock': 'first-request/request-clock.ts',
     },
-    outDir: '.dsh-build/first-request',
+    outDir: '.orbit-harness-build/first-request',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
@@ -92,14 +92,14 @@ export default defineConfig([
       'projection-list.worker': 'session-corpus/projection-list.worker.ts',
       'workspace-startup.worker': 'session-corpus/workspace-startup.worker.ts',
     },
-    outDir: '.dsh-build/session-corpus',
+    outDir: '.orbit-harness-build/session-corpus',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
   {
     ...shared,
     entry: { 'web-startup.worker': 'web-startup/web-startup.worker.ts' },
-    outDir: '.dsh-build/web-startup',
+    outDir: '.orbit-harness-build/web-startup',
     clean: true,
     tsconfig: 'tsconfig.host.json',
   },
@@ -108,21 +108,21 @@ export default defineConfig([
     entry: {
       'conversation-fold.worker': 'conversation-fold/conversation-fold.worker.client.ts',
     },
-    outDir: '.dsh-build/conversation-fold',
+    outDir: '.orbit-harness-build/conversation-fold',
     clean: true,
     tsconfig: 'tsconfig.client.json',
   },
   {
     ...shared,
     entry: { 'user-text.worker': 'user-text/user-text.worker.client.ts' },
-    outDir: '.dsh-build/user-text',
+    outDir: '.orbit-harness-build/user-text',
     clean: true,
     tsconfig: 'tsconfig.client.json',
   },
   {
     ...shared,
     entry: { 'historical-image.worker': 'historical-image/historical-image.worker.client.ts' },
-    outDir: '.dsh-build/historical-image',
+    outDir: '.orbit-harness-build/historical-image',
     clean: true,
     tsconfig: 'tsconfig.client.json',
   },

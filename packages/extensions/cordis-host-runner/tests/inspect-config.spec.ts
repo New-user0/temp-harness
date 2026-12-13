@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Group from '@deepseek-ai/cordis-plugin-group'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { PluginPackages } from '@deepseek-ai/dsh-app-boot'
-import z from '@deepseek-ai/schemastery'
+import { Context } from '@orbit/cordis'
+import Group from '@orbit/cordis-plugin-group'
+import Loader from '@orbit/cordis-plugin-loader'
+import { PluginPackages } from '@orbit/app-boot'
+import z from '@orbit/schemastery'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { queryLiveConfig } from '../src/inspect-config.ts'
 
@@ -29,7 +29,7 @@ interface Ids {
 
 /** A Loader tree whose base directory holds `node_modules/with-schema/package.json`, so the package lookup resolves that plugin. */
 async function loaded(): Promise<{ ctx: Context; ids: Ids; packageDir: string }> {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-cordis-inspect-config-'))
+  const dir = mkdtempSync(join(tmpdir(), 'orbit-cordis-inspect-config-'))
   onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
   const packageDir = join(dir, 'node_modules', 'with-schema')
   mkdirSync(packageDir, { recursive: true })

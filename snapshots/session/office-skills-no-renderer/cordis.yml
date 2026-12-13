@@ -1,22 +1,22 @@
 - insert:
     - id: workspace-dependencies
-      name: '@deepseek-ai/dsh-tool-workspace-dependencies'
+      name: '@orbit/tool-workspace-dependencies'
       config:
         source: !!js process.cwd() + '/runtime-source'
         root: !!js process.cwd() + '/runtime-installed'
 
     - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
+      name: '@orbit/skill-office'
       config:
         assetRoot: !!js process.cwd() + '/office-skills'
 
-- id: llm-deepseek
+- id: llm-hosted
   config:
     thinking: enabled
     reasoningEffort: high
     maxTokens: 8192
     models:
-      - id: deepseek-v4-flash
+      - id: hosted-v4-flash
 
 - id: tool-bash
   disabled: true

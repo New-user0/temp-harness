@@ -1,13 +1,13 @@
 - menu "模型":
-  - group "DeepSeek 账号":
-    - text: DeepSeek 账号
-    - menuitemradio "DeepSeek-V4.1-Flash 1017"
-  - group "DeepSeek":
-    - text: DeepSeek
-    - menuitemradio "DeepSeek-V4.1-Flash 新" [checked]
-    - menuitemradio "DeepSeek-V4-Pro"
-    - menuitemradio "DeepSeek model with a very long release and capability description that exceeds the selector width Preview"
+  - group "Hosted 账号":
+    - text: Hosted 账号
+    - menuitemradio "Hosted-V4.1-Flash 1017"
+  - group "Hosted":
+    - text: Hosted
+    - menuitemradio "Hosted-V4.1-Flash 新" [checked]
+    - menuitemradio "Hosted-V4-Pro"
+    - menuitemradio "Hosted model with a very long release and capability description that exceeds the selector width Preview"
     - menuitemradio "Invalid badge model"
   - group "External":
     - text: External
-    - menuitemradio "DeepSeek-V4.1-Flash"
+    - menuitemradio "Hosted-V4.1-Flash"

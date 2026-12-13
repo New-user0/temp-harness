@@ -1,11 +1,11 @@
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { bindScopeParent, createScope, scopeOf } from '@deepseek-ai/dsh-scope'
-import type { Scope, ScopeKey } from '@deepseek-ai/dsh-scope'
-import SystemPrompt, { TOOL_ORDER_REST, renderContextSnapshot, renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type { PromptPresentation } from '@deepseek-ai/dsh-system-prompt'
+import { Context } from '@orbit/cordis'
+import { bindScopeParent, createScope, scopeOf } from '@orbit/scope'
+import type { Scope, ScopeKey } from '@orbit/scope'
+import SystemPrompt, { TOOL_ORDER_REST, renderContextSnapshot, renderPrompt } from '@orbit/system-prompt'
+import type { PromptPresentation } from '@orbit/system-prompt'
 
 const contexts: Context[] = []
 afterEach(async () => {

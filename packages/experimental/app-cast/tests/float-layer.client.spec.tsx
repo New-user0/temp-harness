@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createSnapshotStore, type ObservableSnapshot, type SnapshotSelectorHook } from '@deepseek-ai/dsh-client-store'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
+import { brandString } from '@orbit/brand'
+import { createSnapshotStore, type ObservableSnapshot, type SnapshotSelectorHook } from '@orbit/client-store'
+import type { FrameRxId } from '@orbit/frame-forwarding/types'
 import type { AppCastId, AppCastMedia, AppCastState } from '../src/types.ts'
 import { CastFloats } from '../src/client/floats.ts'
 import { FloatLayer, type FloatLayerProps } from '../src/client/FloatLayer.tsx'
@@ -105,7 +105,7 @@ it('shows a starting capture as loading and a failed capture with its reason and
   expect(screen.getByRole('button', { name: 'Close Application cast' })).toBeTruthy()
   for (const title of ['c', 'd', 'e']) expect(placement(panel(`App · ${title}`)).slice(2)).toEqual(['360px', '202.5px'])
   const alert = (title: string) => within(panel(`App · ${title}`)).getByRole('alert')
-  expect(alert('c').textContent).toContain('Allow Screen Recording for DSH Computer Use')
+  expect(alert('c').textContent).toContain('Allow Screen Recording for ORBIT_HARNESS Computer Use')
   const surface = alert('c').parentElement!
   const capture = vi.fn()
   surface.setPointerCapture = capture

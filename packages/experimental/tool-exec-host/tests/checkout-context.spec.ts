@@ -1,7 +1,7 @@
 /**
  * Real Loader composition for checkout-scoped project context: after `change_host`, the next model request carries
  * the selected checkout's instruction chain and project skill catalog, the `skill` tool loads that checkout's body
- * and relative resources, user-global instructions and installed skills stay on the DSH host, and every path names
+ * and relative resources, user-global instructions and installed skills stay on the ORBIT_HARNESS host, and every path names
  * its host. Without `change_host`, a selected host is the agent's only machine, and the request carries that host's
  * own context under paths that name no host. Both checkouts share relative paths, the project skill name, and the
  * resource name, and differ in every content.
@@ -11,39 +11,39 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as LocalExecHost from '@deepseek-ai/dsh-exec-host-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import * as AgentInstructions from '@orbit/agent-instructions'
+import { brandString } from '@orbit/brand'
+import ExecHostRegistry from '@orbit/exec-host'
+import * as LocalExecHost from '@orbit/exec-host-local'
+import LocalFileSystem from '@orbit/fs-local'
 import LlmRuntime, {
   LlmAdapter, ToolCallId, createUserMessage,
   type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk,
-} from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as WorkingDirectoryContext from '@deepseek-ai/dsh-working-directory-context'
+} from '@orbit/llm'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import type { SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionData from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SkillRegistry from '@orbit/skill'
+import * as SkillFileSystem from '@orbit/skill-filesystem'
+import LocalSubprocess from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolFs from '@orbit/tool-fs'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import * as ToolSkill from '@orbit/tool-skill'
+import ToolRuntime from '@orbit/tools'
+import WorkingDirectory from '@orbit/working-directory'
+import * as WorkingDirectoryContext from '@orbit/working-directory-context'
 import * as ToolExecHost from '../src/index.ts'
 
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@orbit/exec-host/src/daemon-entry.ts'))
 
 /** One text block, then a stop. */
 function textResponse(text: string): StreamChunk[] {
@@ -137,7 +137,7 @@ interface Booted {
  * resource file. The home directory of the build host holds its own instruction file and one installed skill.
  */
 async function boot(allowHostSwitch = false): Promise<Booted> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-exec-host-checkout-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-tool-exec-host-checkout-')))
   const home = join(root, 'home')
   const local = join(root, 'local')
   const remote = join(root, 'remote')
@@ -150,15 +150,15 @@ async function boot(allowHostSwitch = false): Promise<Booted> {
     ].join('\n'))
     await write(join(checkout, '.agents/skills/shared-skill/references/notes.md'), `${label} resource notes.\n`)
   }
-  await write(join(home, 'AGENTS.md'), 'User-global instructions from the DSH host.\n')
+  await write(join(home, 'AGENTS.md'), 'User-global instructions from the ORBIT_HARNESS host.\n')
   await write(join(home, '.agents/skills/installed-skill/SKILL.md'), [
-    '---', 'name: installed-skill', 'description: Installed on the DSH host', '---', '', 'Installed skill body.',
+    '---', 'name: installed-skill', 'description: Installed on the ORBIT_HARNESS host', '---', '', 'Installed skill body.',
   ].join('\n'))
-  vi.stubEnv('DSH_HOME', home)
-  vi.stubEnv('DSH_AGENTS_HOME', join(home, '.agents'))
+  vi.stubEnv('ORBIT_HARNESS_HOME', home)
+  vi.stubEnv('ORBIT_HARNESS_AGENTS_HOME', join(home, '.agents'))
   // The local daemon reads its home from the environment it inherits, so it never sees the real home of this user.
   const remoteHome = join(root, 'remote-home')
-  await write(join(remoteHome, '.dsh/AGENTS.md'), 'Home instructions on the build host.\n')
+  await write(join(remoteHome, '.orbit-harness/AGENTS.md'), 'Home instructions on the build host.\n')
   await write(join(remoteHome, '.agents/skills/home-skill/SKILL.md'), [
     '---', 'name: home-skill', 'description: Installed in the build host home', '---', '', 'Home skill body.',
   ].join('\n'))
@@ -199,7 +199,7 @@ async function boot(allowHostSwitch = false): Promise<Booted> {
     ...(allowHostSwitch ? ['  config:', '    allowHostSwitch: true'] : []),
     '- name: cordis:agent-instructions', '  config:', '    maxBytes: 65536',
     '- name: cordis:skill',
-    '- name: cordis:skill-filesystem', '  config:', `    ${JSON.stringify({ dshHome: home, agentsHome: join(home, '.agents'), watch: false })}`,
+    '- name: cordis:skill-filesystem', '  config:', `    ${JSON.stringify({ orbitHome: home, agentsHome: join(home, '.agents'), watch: false })}`,
     '- name: cordis:tool-skill',
   ].join('\n') + '\n')
   const ctx = new Context()
@@ -266,8 +266,8 @@ describe('checkout instructions and skills through real Loader composition', () 
     expect(names).not.toContain('change_host')
     expect(contextText(first!, 'agent-instructions')).toContain(`Instructions from: AGENTS.md\n\n${label} checkout instructions.`)
     // This machine's user-global instructions stay, and the home instructions of a selected host join them.
-    expect(contextText(first!, 'agent-instructions')).toContain('User-global instructions from the DSH host.')
-    const homeInstructions = `Instructions from: ${join(remoteHome, '.dsh/AGENTS.md')}\n\nHome instructions on the build host.`
+    expect(contextText(first!, 'agent-instructions')).toContain('User-global instructions from the ORBIT_HARNESS host.')
+    const homeInstructions = `Instructions from: ${join(remoteHome, '.orbit-harness/AGENTS.md')}\n\nHome instructions on the build host.`
     if (checkout === 'remote') expect(contextText(first!, 'agent-instructions')).toContain(homeInstructions)
     else expect(contextText(first!, 'agent-instructions')).not.toContain(homeInstructions)
     // The catalog lists the skills of the agent's only machine: the project and home skills of a selected host, and
@@ -275,7 +275,7 @@ describe('checkout instructions and skills through real Loader composition', () 
     const catalog = contextText(first!, 'skill-catalog')
     expect(catalog).toContain(`- \`shared-skill\`: ${label} project skill`)
     expect(catalog.includes('- `home-skill`: Installed in the build host home')).toBe(checkout === 'remote')
-    expect(catalog.includes('- `installed-skill`: Installed on the DSH host')).toBe(checkout === 'local')
+    expect(catalog.includes('- `installed-skill`: Installed on the ORBIT_HARNESS host')).toBe(checkout === 'local')
     const readResult = afterRead!.messages.find(message => message.role === 'tool')
     const readText = readResult?.content.filter(block => block.type === 'text').map(block => block.text).join('\n')
     expect(readText).toContain(`${label} checkout instructions.`)
@@ -300,11 +300,11 @@ describe('checkout instructions and skills through real Loader composition', () 
     // machine's; this machine's user-global instructions stay as the first request gave them.
     const instructions = contextTexts(switched!, 'agent-instructions')
     expect(instructions).toHaveLength(2)
-    expect(instructions[1]).toContain(`Additional instructions from: ${join(remoteHome, '.dsh/AGENTS.md')}\n`)
+    expect(instructions[1]).toContain(`Additional instructions from: ${join(remoteHome, '.orbit-harness/AGENTS.md')}\n`)
     expect(instructions[1]).toContain('Home instructions on the build host.')
     expect(instructions[1]).toContain('Updated instructions from: AGENTS.md\n')
     expect(instructions[1]).toContain('Remote checkout instructions.')
-    expect(instructions[1]).not.toContain('User-global instructions from the DSH host.')
+    expect(instructions[1]).not.toContain('User-global instructions from the ORBIT_HARNESS host.')
     // The replacement catalog lists the host's skills and none installed on this machine.
     const catalog = contextTexts(switched!, 'skill-catalog').at(-1)
     expect(catalog).toContain('This complete catalog replaces every earlier available-skills list in this session')
@@ -340,9 +340,9 @@ describe('checkout instructions and skills through real Loader composition', () 
     expect(contextTexts(switched!, 'runtime-context').at(-1)).toContain(`Current working directory: ${JSON.stringify(local)}.`)
     // Instruction paths name their host.
     expect(contextText(first!, 'agent-instructions')).toContain('Instructions from: AGENTS.md on host "local"\n\nLocal checkout instructions.')
-    expect(contextText(first!, 'agent-instructions')).toContain('Instructions from: $DSH_HOME/AGENTS.md on host "local"\n\nUser-global instructions from the DSH host.')
+    expect(contextText(first!, 'agent-instructions')).toContain('Instructions from: $ORBIT_HARNESS_HOME/AGENTS.md on host "local"\n\nUser-global instructions from the ORBIT_HARNESS host.')
     expect(contextText(first!, 'skill-catalog')).toContain('- `shared-skill`: Local project skill')
-    expect(contextText(first!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the DSH host')
+    expect(contextText(first!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the ORBIT_HARNESS host')
     // The request that follows the switch carries the selected checkout's catalog and the one instruction file that
     // differs there, under a heading that names the build host; the user-global instructions stay as the first
     // request gave them.
@@ -350,9 +350,9 @@ describe('checkout instructions and skills through real Loader composition', () 
     expect(switchedInstructions).toHaveLength(2)
     expect(switchedInstructions[1]).toContain('Updated instructions from: AGENTS.md on host "build"\n')
     expect(switchedInstructions[1]).toContain('Remote checkout instructions.')
-    expect(switchedInstructions[1]).not.toContain('User-global instructions from the DSH host.')
+    expect(switchedInstructions[1]).not.toContain('User-global instructions from the ORBIT_HARNESS host.')
     expect(contextText(switched!, 'skill-catalog')).toContain('- `shared-skill`: Remote project skill')
-    expect(contextText(switched!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the DSH host')
+    expect(contextText(switched!, 'skill-catalog')).toContain('- `installed-skill`: Installed on the ORBIT_HARNESS host')
 
     await turn(ctx, agent, 'Load the project skill.')
     const [, , beforeLoad, loaded, resource] = adapter.requests
@@ -370,7 +370,7 @@ describe('checkout instructions and skills through real Loader composition', () 
     expect(backInstructions).toHaveLength(3)
     expect(backInstructions[2]).toContain('Updated instructions from: AGENTS.md on host "local"\n')
     expect(backInstructions[2]).toContain('Local checkout instructions.')
-    expect(backInstructions[2]).not.toContain('User-global instructions from the DSH host.')
+    expect(backInstructions[2]).not.toContain('User-global instructions from the ORBIT_HARNESS host.')
     expect(contextText(back!, 'skill-catalog')).toContain('- `shared-skill`: Local project skill')
     expect(messageText(backLoaded!)).toContain(`Base directory for this skill: ${join(local, '.agents/skills/shared-skill')} on host "local"\n`)
     expect(messageText(backLoaded!)).toContain('Local skill body loads references/notes.md.')

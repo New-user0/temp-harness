@@ -3,7 +3,7 @@ description: "通过共享 Cordis OTel 服务创建独立的 OTLP 上报通道�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-otel
+# @orbit/otel
 
 [English](README.md) | 中文
 
@@ -23,7 +23,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-base bundle 挂载 `@deepseek-ai/dsh-otel`。独立组合必须在注入 `otel` 的调用方之前挂载它。普通埋点调用 `ctx.otel.createEventReporter(options)`，完整 Session 事件调用 `ctx.otel.createSessionLogReporter(options)`。选项显式提供 endpoint、scope、resource attributes、队列设置和诊断回调；创建通道本身没有部署默认值或自动采集策略。
+base bundle 挂载 `@orbit/otel`。独立组合必须在注入 `otel` 的调用方之前挂载它。普通埋点调用 `ctx.otel.createEventReporter(options)`，完整 Session 事件调用 `ctx.otel.createSessionLogReporter(options)`。选项显式提供 endpoint、scope、resource attributes、队列设置和诊断回调；创建通道本身没有部署默认值或自动采集策略。
 
 `snapshotExecutionEnvironment(session?)` 不等待地返回当前已就绪的 shell 实现、版本及 Session 沙箱事实。缓存未命中时会在后台启动有界可执行文件探测，并向沙箱提供方读取已选后端；服务缺失或尚未就绪的事实会被省略。`settleExecutionEnvironment(session?, signal?)` 启动同样的工作，并最多等待当前在途探测（包括沙箱描述）`probeTimeoutMs`；中止 `signal` 会释放等待并返回当时已就绪的事实。探测启动使用 shell 执行器声明的程序和已挂载的 subprocess 提供方；可执行文件查找或启动失败会在 `probeRetryIntervalMs` 后重试。
 
@@ -33,7 +33,7 @@ base bundle 挂载 `@deepseek-ai/dsh-otel`。独立组合必须在注入 `otel` 
 
 ```yaml
 - id: otel
-  name: '@deepseek-ai/dsh-otel'
+  name: '@orbit/otel'
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -42,11 +42,11 @@ base bundle 挂载 `@deepseek-ai/dsh-otel`。独立组合必须在注入 `otel` 
 | `probeMaxOutputBytes` | `4096` | 每次探测每个输出流的采集字节上限 |
 | `probeRetryIntervalMs` | `30000` | shell 探测失败后的重试延迟 |
 
-完整配置字段见生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-otel)。
+完整配置字段见生成的[配置目录](../../../docs/config-catalog.zh.md#orbitotel)。
 
 返回的通道由调用方持有。普通事件 `shutdown(signal)` 在传入信号中止时取消请求和重试等待，并在传输清理完成后返回。将关闭注册到调用方的 Cordis fiber，并用配置的期限约束完整清空过程。注入机制使服务替换时卸载依赖方。调用方卸载后不得继续保留通道。产品和 Session 适配器为 UI 和反馈调用方实现这些职责。
 
-普通通道使用 SDK 按条数聚合。Session 通道保证未压缩请求不超过 4,000,000 字节，并接受调用方的两种记录格式。`reportSessionLog` 每条完整事件一个记录，包含 `eventName: "session-log"`、`sessionId` 和 JSON 字符串 `content`。`reportSessionLogBatch` 每次连续的单 Session 投递批次一个记录：attributes 携带 `session.id`、`session.format_version`、会话 header 存在时的 `session.cwd` / `session.parent_id` / `session.seed_length`，以及 `delivery.*` 游标区间（`batch_id`、`after_seq`、`through_seq`、`event_count`、`purpose`），body 为 JSON 字符串 `{"events":[...]}`，其中每个事件与 DeepSeek 会话日志线上事件一致：`seq`、`time`、`type`、`data`，以及可选的 `surfaceOp` / `sourceEventSeqs`。`serializeSessionLogEvent` 产出一个事件的规范线上文本，调用方也用它计量批次字节。字节限制、单条拒绝、串行传输结束和关闭行为见 [Session 适配器](../../session/session-telemetry-otel/README.zh.md)。Session 通道不会与普通事件共享请求或队列。
+普通通道使用 SDK 按条数聚合。Session 通道保证未压缩请求不超过 4,000,000 字节，并接受调用方的两种记录格式。`reportSessionLog` 每条完整事件一个记录，包含 `eventName: "session-log"`、`sessionId` 和 JSON 字符串 `content`。`reportSessionLogBatch` 每次连续的单 Session 投递批次一个记录：attributes 携带 `session.id`、`session.format_version`、会话 header 存在时的 `session.cwd` / `session.parent_id` / `session.seed_length`，以及 `delivery.*` 游标区间（`batch_id`、`after_seq`、`through_seq`、`event_count`、`purpose`），body 为 JSON 字符串 `{"events":[...]}`，其中每个事件与 Hosted 会话日志线上事件一致：`seq`、`time`、`type`、`data`，以及可选的 `surfaceOp` / `sourceEventSeqs`。`serializeSessionLogEvent` 产出一个事件的规范线上文本，调用方也用它计量批次字节。字节限制、单条拒绝、串行传输结束和关闭行为见 [Session 适配器](../../session/session-telemetry-otel/README.zh.md)。Session 通道不会与普通事件共享请求或队列。
 
 Header 显式提供。服务不会附加 channel header，也不继承环境中的授权 header 或 TLS 身份。Agent factory 配置返回的 agent，包括 keepAlive。普通事件通道在关闭时销毁自己的 agent；factory 必须为每个通道提供独立 agent。每个调用方提供 scope 名称和版本，因此共享传输不会改变事件归属。
 

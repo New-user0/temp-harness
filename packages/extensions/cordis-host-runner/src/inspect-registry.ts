@@ -1,14 +1,14 @@
 /** Host registry for model-visible, read-only Cordis capability queries. */
 
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type {} from '@deepseek-ai/dsh-api-gateway'
-import { snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
-import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@deepseek-ai/dsh-tools'
-import type { JsonSchemaNode } from '@deepseek-ai/dsh-tools'
+import { Service } from '@orbit/cordis'
+import type { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import type { SessionId } from '@orbit/session'
+import { OrbitError } from '@orbit/error'
+import type {} from '@orbit/api-gateway'
+import { snapshotJsonValue, type JsonValue } from '@orbit/util-values'
+import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@orbit/tools'
+import type { JsonSchemaNode } from '@orbit/tools'
 import type {
   CordisInspectMethodManifest, CordisInspectPlatform, CordisInspectProviderManifest,
   CordisInspectProviderView, CordisInspectQueryRequest, CordisInspectQueryResolution,
@@ -41,7 +41,7 @@ export const INSPECT_ERROR_CODES = [
 export type InspectErrorCode = typeof INSPECT_ERROR_CODES[number]
 
 /** Typed Cordis inspect query failure; `code` is one of {@link INSPECT_ERROR_CODES}. */
-export class InspectError extends HarnessError {
+export class InspectError extends OrbitError {
   override readonly code: InspectErrorCode
 
   constructor(message: string, code: InspectErrorCode, options?: ErrorOptions) {
@@ -74,7 +74,7 @@ interface PendingClientQuery {
   settle(resolution: CordisInspectQueryResolution): void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Host registry for Cordis inspect providers and Client manifest/query routing. */
     cordisInspect: CordisInspectRegistryService
@@ -154,7 +154,7 @@ export class CordisInspectRegistryService extends Service {
    * @returns provider JSON data; Client queries fail fast when Gateway has no live Client
    * and retain only the first observed failure diagnostic for timeout reporting.
    * @throws {InspectError} for an unknown provider or method, invalid input or output, a missing
-   *   Client, a Client timeout, or a Host provider failure without its own `HarnessError`; cancellation
+   *   Client, a Client timeout, or a Host provider failure without its own `OrbitError`; cancellation
    *   rethrows the signal's reason.
    */
   async query(
@@ -178,7 +178,7 @@ export class CordisInspectRegistryService extends Service {
         data = await registration.query(methodName, input, { agent, signal })
       } catch (error) {
         // The cancellation itself passes through for the tool registry to classify as ABORTED.
-        if (error instanceof HarnessError || isCancellation(error, signal)) throw error
+        if (error instanceof OrbitError || isCancellation(error, signal)) throw error
         throw new InspectError(
           `Host Cordis inspect ${providerId}.${methodName} failed: ${error instanceof Error ? error.message : String(error)}`,
           'INSPECT_FAILED', { cause: error },

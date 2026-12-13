@@ -1,19 +1,19 @@
 /** The execution-host styles over a native root's entries, and definition copying. */
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { defineTool, type ToolDefinition, type ToolExecutionInput, type ToolHostId } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import { Context } from '@orbit/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { ToolCallId } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import type { Agent } from '@orbit/agent'
+import { defineTool, type ToolDefinition, type ToolExecutionInput, type ToolHostId } from '@orbit/tools'
+import { NativeToolRegistry } from '@orbit/tools/pipeline'
 import { copyDefinition, ExecHostToolRegistry } from '../src/style.ts'
 import { SwitchStyle } from '../src/switch-style.ts'
 import { ParameterStyle } from '../src/parameter-style.ts'
 import { PrefixStyle } from '../src/prefix-style.ts'
 import { ExecHostAliases } from '../src/aliases.ts'
-import type { ExecHostHandle } from '@deepseek-ai/dsh-exec-host'
+import type { ExecHostHandle } from '@orbit/exec-host'
 
 const tool = (name: string, host?: 'bound' | 'explicit' | 'independent'): ToolDefinition => defineTool({
   name, description: name, parameters: {}, ...host === undefined ? {} : { host },

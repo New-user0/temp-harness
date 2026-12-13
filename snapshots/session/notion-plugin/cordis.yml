@@ -4,9 +4,9 @@
 
 - insert:
     - id: mcp-manager
-      name: '@deepseek-ai/dsh-mcp-manager'
+      name: '@orbit/mcp-manager'
       inject: [credentials, mcpResources]
     - id: notion
-      name: '@deepseek-ai/dsh-notion'
+      name: '@orbit/notion'
       config:
-        url: !!js process.env.DSH_MCP_DEMO_URL
+        url: !!js process.env.ORBIT_HARNESS_MCP_DEMO_URL

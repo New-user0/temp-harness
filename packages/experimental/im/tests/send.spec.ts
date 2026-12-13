@@ -3,15 +3,15 @@
  * resend), own-message attribution, quote/thread targets, streams and the receipt bounds.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import {
   Bot, createRenderReport, h, normalize, PartialSendError, PlatformError, StreamAbortError, StreamLimitError,
   type Fragment, type MessageHandle, type MessageStream, type SendOptions, type SendResult, type Target,
-} from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import Storage from '@deepseek-ai/dsh-storage'
-import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+} from '@orbit/cordis-plugin-im-core'
+import { createTextMode, mountFakeAdapter, type FakeAdapter } from '@orbit/cordis-plugin-im-core/src/testing.ts'
+import { SessionId } from '@orbit/session'
+import Storage from '@orbit/storage'
+import { DomainFacility } from '@orbit/storage-domain'
 import { MemoryMediaPool, MemoryStorageBackend } from '../../../storage/storage-domain/tests/helpers/memory-backend.ts'
 import {
   ImChatKey, ImMessageKey, ImSourceId, splitKey, type ImBinding, type ImConfig, type ImMessage, type ImSessionRecord,

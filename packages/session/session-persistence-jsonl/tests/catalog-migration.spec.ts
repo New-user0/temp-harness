@@ -1,7 +1,7 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { Context } from '@orbit/cordis'
+import type { SessionId, SessionHeader } from '@orbit/session'
+import { SessionFormatUnsupportedError, SessionPersistenceCorruptionError } from '@orbit/session-persistence'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { generationLogPath } from '../src/format.ts'
 import { prepareCatalogFacts } from '../src/catalog-migration.ts'
 import { compressZstdFrame } from '../src/zstd.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const roots: string[] = []
 const contexts: Context[] = []
@@ -22,7 +22,7 @@ afterEach(async () => {
 
 describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', (compression) => {
   async function fixture() {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-catalog-migration-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-catalog-migration-'))
     roots.push(root)
     const ctx = new Context()
     contexts.push(ctx)
@@ -53,7 +53,7 @@ describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', 
     const f = await fixture()
     await f.write(f.parent, [
       { type: 'feedback/record', seq: 0, time: 1, data: {} },
-      { type: 'session-log-deepseek/delivery-accepted', seq: 1, time: 2,
+      { type: 'session-log-hosted/delivery-accepted', seq: 1, time: 2,
         data: { sessionId: 'other', sessionFormatVersion: 4, throughSeq: 0 } },
     ], false, 4)
     await expect(f.ctx.sessionPersistence.open(f.parent, access)).rejects.toThrow('wrong Session')
@@ -253,7 +253,7 @@ describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', 
     try { expect((await child.read()).events).toEqual(events) } finally { await child.close() }
     expect(await Promise.all([readFile(parentPath), readFile(childPath)])).toEqual(original)
     expect((await readdir(dirname(parentPath))).filter(name => name !== 'session.lock').sort())
-      .toEqual(compression === 'none' ? ['session.v3.jsonl', 'session.v4.jsonl'] : ['session.v3.jsonl.zstd', 'session.v4.jsonl.zstd'])
+      .toEqual(compression === 'none' ? ['orbit-session.v3.jsonl', 'orbit-session.v4.jsonl'] : ['orbit-session.v3.jsonl.zstd', 'orbit-session.v4.jsonl.zstd'])
   })
 
   it.each([false, true])('omits an unsupported child generation (prepared=%s)', async (prepared) => {
@@ -325,7 +325,7 @@ describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', 
     await expect(f.ctx.sessionPersistence.open(f.parent, 'write')).rejects.toThrow(childPath)
     const parentPath = generationLogPath(f.root, undefined, f.parent, 3, compression)
     expect((await readdir(dirname(parentPath))).filter(name => name !== 'session.lock'))
-      .toEqual([compression === 'none' ? 'session.v3.jsonl' : 'session.v3.jsonl.zstd'])
+      .toEqual([compression === 'none' ? 'orbit-session.v3.jsonl' : 'orbit-session.v3.jsonl.zstd'])
     expect(await f.read()).toMatchObject([{ type: 'subagent/catalog', data: { childId: 'child', label: 'old child' } }])
     const writer = await f.ctx.sessionPersistence.open(f.parent, 'write')
     await writer.close()
@@ -378,7 +378,7 @@ describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', 
   })
 
   it('lists historical headers, prepares read-only membership, and publishes an unchanged-prefix successor', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-catalog-migration-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-catalog-migration-'))
     roots.push(root)
     const parent = brandString<SessionId>('parent')
     const child = brandString<SessionId>('child')
@@ -408,7 +408,7 @@ describe.each(['none', 'zstd'] as const)('historical catalog publication (%s)', 
       expect(expected).toEqual([{ type: 'subagent/catalog', seq: 0, time: 1, data: {
         version: 0, childId: child, childCreatedAt: 2, mode: 'one-shot', label: 'old child',
       } }])
-      expect(await readdir(dirname(sourcePaths[0]!))).toEqual([compression === 'none' ? 'session.v3.jsonl' : 'session.v3.jsonl.zstd'])
+      expect(await readdir(dirname(sourcePaths[0]!))).toEqual([compression === 'none' ? 'orbit-session.v3.jsonl' : 'orbit-session.v3.jsonl.zstd'])
     } finally { await reader.close() }
     const writer = await ctx.sessionPersistence.open(parent, 'write')
     try { expect((await writer.read()).events).toEqual(expected) } finally { await writer.close() }

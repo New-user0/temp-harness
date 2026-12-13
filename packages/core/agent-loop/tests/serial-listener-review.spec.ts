@@ -5,18 +5,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalFileReference from '@deepseek-ai/dsh-file-reference-local'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import type { SessionId } from '@orbit/session'
+import LocalFileReference from '@orbit/file-reference-local'
+import type { Agent } from '@orbit/agent'
+import { createUserMessage } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'due-work': { kind: 'due-work'; plugin: string } & ContextFormed
   }
@@ -105,7 +105,7 @@ describe('serial creation listener integrations', () => {
   })
 
   it('starts due plugin work only after every creation listener finishes', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-serial-due-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-serial-due-'))
     roots.push(root)
     const ctx = await core(root)
     const sessionId = brandString<SessionId>('review-due-work')

@@ -3,19 +3,19 @@
  * (`isSideUsageEvent`); preserves cold-restore `session/end-seed` markers, model changes, renames, and non-user
  * injections; and refuses non-side or missing Sessions.
  */
-import { Context, Service, type Fiber } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionQueryEngine, { SessionQueryError } from '@deepseek-ai/dsh-session-query'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import { WorkspaceActiveSessionError, WorkspaceUnknownSessionError } from '@deepseek-ai/dsh-workspace'
+import { Context, Service, type Fiber } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { createUserMessage } from '@orbit/llm'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionEvent, type SessionId } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SessionQueryEngine, { SessionQueryError } from '@orbit/session-query'
+import SessionStore from '@orbit/session-store'
+import SystemPrompt from '@orbit/system-prompt'
+import { remoteErrorOf } from '@orbit/typert-protocol'
+import { WorkspaceActiveSessionError, WorkspaceUnknownSessionError } from '@orbit/workspace'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import SidechatController from '../src/index.ts'
 
@@ -94,7 +94,7 @@ describe('SidechatController.archiveUnused', () => {
   it('archives an unused side conversation even after cold-restore end-seed markers, model changes, renames, and system injections', async () => {
     const h = await createArchiveHarness()
     const child = await seedSideSession(h.ctx, 'unused-restored')
-    child.append('model/selection', { provider: 'deepseek', model: 'deepseek-reasoner' })
+    child.append('model/selection', { provider: 'hosted', model: 'hosted-reasoner' })
     child.append('session/title', { title: 'Renamed note', messageSeqs: [], source: { kind: 'user' } })
     child.append('agent/inbox/spliced', {
       target: 'next-step',

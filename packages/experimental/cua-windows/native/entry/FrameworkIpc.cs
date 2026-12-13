@@ -2,9 +2,9 @@
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class FrameworkIpc
 {

@@ -1,12 +1,12 @@
 /** Default token authentication, HTTP exchanges, and entry URL contribution. */
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-device-hub'
-import type { LogoutFailure, LogoutMode } from '@deepseek-ai/dsh-device-hub/types'
-import { CONNECT_PATH } from '@deepseek-ai/dsh-client-connection'
-import type { ConnectionTrustRequest, PeerScope } from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-host-webserver'
+import { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type {} from '@orbit/credentials'
+import type {} from '@orbit/device-hub'
+import type { LogoutFailure, LogoutMode } from '@orbit/device-hub/types'
+import { CONNECT_PATH } from '@orbit/client-connection'
+import type { ConnectionTrustRequest, PeerScope } from '@orbit/client-connection'
+import type {} from '@orbit/host-webserver'
 import { BrowserAuth, browserDeviceIdentity } from './browser-auth.ts'
 import { TokenLogins } from './login-management.ts'
 import { TokenLoginPeers } from './login-peers.ts'
@@ -96,7 +96,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     webCtx.on('webserver/request', async (request, response, next) => {
       const facts: ConnectionTrustRequest = request
       if (facts.socket?.destroyed || response.destroyed || facts.signal?.aborted) return
-      const url = new URL(request.url ?? '/', 'http://dsh.invalid')
+      const url = new URL(request.url ?? '/', 'http://orbit.invalid')
       if (url.pathname !== '/' || !url.searchParams.has('token')) {
         await next()
         return
@@ -126,7 +126,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       peers.upgrade(socket, peer, () => auth.authenticateBrowser(request, webCtx.webServer.protocol === 'https:'), next))
     webCtx.on('webserver/upgrade', async (request, socket, _head, admittedPeer, next) => {
       if (admittedPeer === undefined) { await next(); return }
-      if (new URL(request.url ?? '/', 'http://dsh.invalid').pathname !== '/api/remote.mux') {
+      if (new URL(request.url ?? '/', 'http://orbit.invalid').pathname !== '/api/remote.mux') {
         await next()
         return
       }
@@ -198,6 +198,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     })
   })
   ctx.on('webserver/entry-url', (baseUrl, entries) => {
-    entries.push({ label: 'dsh web', url: auth.authenticatedUrl(baseUrl), open: true })
+    entries.push({ label: 'orbit-harness web', url: auth.authenticatedUrl(baseUrl), open: true })
   })
 }

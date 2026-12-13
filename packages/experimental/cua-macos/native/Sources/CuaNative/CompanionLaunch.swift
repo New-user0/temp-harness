@@ -56,7 +56,7 @@ import Security
 
     static func start(kind: String, socket: String, application: URL = Bundle.main.bundleURL) throws -> CompanionLaunch {
         guard kind == "app-cast" else { throw RequestParameters.invalid("Unsupported companion kind") }
-        let bundled = application.resolvingSymlinksInPath().appendingPathComponent("Contents/Helpers/dsh-app-cast-helper")
+        let bundled = application.resolvingSymlinksInPath().appendingPathComponent("Contents/Helpers/orbit-app-cast-helper")
         let executable = bundled.path
         guard bundled.resolvingSymlinksInPath().path == executable else {
             throw NativeFailure(code: "COMPANION_REJECTED", message: "The bundled app-cast executable must not be a symbolic link")

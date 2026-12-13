@@ -1,11 +1,11 @@
 /**
  * Types shared by PTY backends, the owner-scoped registry, and tool consumers.
  * Runtime service code lives in `./index.ts`.
- * @module @deepseek-ai/dsh-terminal/types
+ * @module @orbit/terminal/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Branded } from '@orbit/brand'
+import type { Agent } from '@orbit/agent'
 
 /** Internal exported basis for the public `TerminalSessionId` type. */
 export type TerminalSessionIdValue = Branded<'TerminalSessionId'>
@@ -16,7 +16,7 @@ export type TerminalWaitReason = 'stdin_read' | 'inferred_idle' | 'timeout' | 's
 /**
  * Signals the model-facing PTY surface permits for foreground process groups.
  * Kept member-identical to `SubprocessTerminalSignal` in
- * `@deepseek-ai/dsh-subprocess` without a cross-seam dependency; change both together.
+ * `@orbit/subprocess` without a cross-seam dependency; change both together.
  */
 export type TerminalSignal = 'SIGINT' | 'SIGTERM' | 'SIGKILL' | 'SIGTSTP' | 'SIGHUP'
 

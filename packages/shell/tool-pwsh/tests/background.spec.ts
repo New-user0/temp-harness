@@ -1,28 +1,28 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session/types'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED } from '@deepseek-ai/dsh-tools'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolTasks from '@deepseek-ai/dsh-tool-jobs'
-import { SandboxPreparationError } from '@deepseek-ai/dsh-sandbox'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@deepseek-ai/dsh-shell'
+import { Context } from '@orbit/cordis'
+import type { ToolCallId } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
+import { SESSION_FORMAT_VERSION } from '@orbit/session/types'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { TOOL_ABORTED } from '@orbit/tools'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import { unsupportedModel, provideWorkingDirectoryFixture, unsupportedInbox } from '@orbit/agent-loop-testkit'
+import LocalJobRegistry from '@orbit/jobs-local'
+import * as ToolTasks from '@orbit/tool-jobs'
+import { SandboxPreparationError } from '@orbit/sandbox'
+import { ShellExecutor } from '@orbit/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@orbit/shell'
 import { renderPwshPromoted } from '../src/render.ts'
-import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
+import * as ToolPwsh from '@orbit/tool-pwsh'
+import * as BashEnvPlugin from '@orbit/shell-env'
 import { processSources, ringDelta } from '../src/background.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -72,7 +72,7 @@ class FakePwsh extends ShellExecutor {
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes: request.stdoutMaxBytes ?? 64_000,
       ...request.signal ? { signal: request.signal } : {},
-      ...request.dshEnv !== undefined ? { dshEnv: request.dshEnv } : {},
+      ...request.orbitEnv !== undefined ? { orbitEnv: request.orbitEnv } : {},
       sandboxPolicy: request.sandboxPolicy,
     }
   }
@@ -509,7 +509,7 @@ describe('foreground commands as jobs (pwsh)', () => {
   })
 
   it('runs under the deadline kill when no job controller serves the owner', async () => {
-    // The same composition minus dsh-tool-jobs: the registry exists, so the
+    // The same composition minus orbit-tool-jobs: the registry exists, so the
     // job-backed variant is registered, but admission refuses at the start
     // and the call runs under the executor's deadline instead.
     const ctx = new Context()

@@ -1,8 +1,8 @@
 // Controlled clocks and queue ownership cover admission and observation without touching the desktop.
 using System.Text.Json;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class ActivityChecks
 {

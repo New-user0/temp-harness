@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
+import type { GenerateOptions, StreamChunk } from '@orbit/llm'
+import { LlmAdapter } from '@orbit/llm'
+import type {} from '@orbit/agent-default-model'
 import {
   assertFixtureInventory,
   captureStableAria,

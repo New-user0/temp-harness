@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import {
   SUBPROCESS_ERROR_CODES,
   SubprocessError,
@@ -11,7 +11,7 @@ describe('SubprocessError', () => {
   it('carries a literal name and a code from the closed list', () => {
     const cause = new Error('low level')
     const error = new SubprocessError('runner failed', 'SUBPROCESS_RUNNER_FAILED', { cause })
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(OrbitError)
     expect(error).toMatchObject({ name: 'SubprocessError', code: 'SUBPROCESS_RUNNER_FAILED', cause })
     expect(SUBPROCESS_ERROR_CODES).toContain(error.code)
   })
@@ -45,7 +45,7 @@ describe('subprocessSpawnFailure', () => {
   })
 
   it('returns coded errors and cancellations unchanged', () => {
-    const coded = new HarnessError('sandbox unavailable', 'SANDBOX_UNAVAILABLE')
+    const coded = new OrbitError('sandbox unavailable', 'SANDBOX_UNAVAILABLE')
     expect(subprocessSpawnFailure(coded, 'bash')).toBe(coded)
     const abort = new DOMException('aborted', 'AbortError')
     expect(subprocessSpawnFailure(abort, 'bash')).toBe(abort)

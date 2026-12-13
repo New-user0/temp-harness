@@ -2,13 +2,13 @@
 
 English | [中文](session.zh.md)
 
-The in-memory, event-sourced model of [dsh-session](../../packages/core/session). A `Session` is an **append-only log** of typed `SessionEvent`s — the single source of truth for an agent's whole interaction history. The LLM message history is *derived* from the log, never stored separately; replay is re-derivation from the same events. How the log is made **durable** (the persistence seam, backends, crash recovery) is the sibling concern on [persistence.md](persistence.md).
+The in-memory, event-sourced model of [orbit-session](../../packages/core/session). A `Session` is an **append-only log** of typed `SessionEvent`s — the single source of truth for an agent's whole interaction history. The LLM message history is *derived* from the log, never stored separately; replay is re-derivation from the same events. How the log is made **durable** (the persistence seam, backends, crash recovery) is the sibling concern on [persistence.md](persistence.md).
 
 Source: [`packages/core/session/src/types.ts`](../../packages/core/session/src/types.ts)
 
 ## `SessionEventMap` — the event vocabulary
 
-The append-only event types. Merge-extensible: a plugin declares extra event types via declaration merging — e.g. the [compaction seam](compaction.md) adds `compaction/start` / `compaction/summary` / `compaction/end`, and `@deepseek-ai/dsh-hook-protocol` adds log-only `hook/invoked` / `hook/result` records for a hook bridge. Like `compaction/*`, these are NOT `SurfaceEventType`s (no `surfaceOp`). The generated [persistence log event catalog](../persistence-catalog.md) enumerates every member — core and merged — with its payload, surface badge, and declaration site.
+The append-only event types. Merge-extensible: a plugin declares extra event types via declaration merging — e.g. the [compaction seam](compaction.md) adds `compaction/start` / `compaction/summary` / `compaction/end`, and `@orbit/hook-protocol` adds log-only `hook/invoked` / `hook/result` records for a hook bridge. Like `compaction/*`, these are NOT `SurfaceEventType`s (no `surfaceOp`). The generated [persistence log event catalog](../persistence-catalog.md) enumerates every member — core and merged — with its payload, surface badge, and declaration site.
 
 ```ts type-equiv
 /** A user-role specialization of the shared message representation. */
@@ -35,7 +35,7 @@ interface SessionEventMap {
   /**
    * Closes turn `turn` with the {@link TurnEndReason} that ended it. A turn
    * with no entered step has no `step/start` or `step/end`. The loop does not await a
-   * flush at turn boundaries: `dsh-session-checkpoint-policy` owns the
+   * flush at turn boundaries: `orbit-session-checkpoint-policy` owns the
    * per-request durability checkpoint, and consumers that read storage after
    * `whenIdle()` flush themselves. Success commits the turn; rejection is
    * reported live and does not prevent later work.
@@ -114,7 +114,7 @@ interface SessionEventMap {
    * runtime-validates all event data with `isJsonValue`, so a non-serializable
    * `meta` is rejected at the source, and the durable log reproduces the
    * identical card on replay. Absent
-   * unless the tool attaches one (e.g. `dsh-tool-fs` carries its result-time
+   * unless the tool attaches one (e.g. `orbit-tool-fs` carries its result-time
    * contextual diff here).
    */
   'tool/result': {
@@ -356,7 +356,7 @@ type SurfaceIntent<T extends SurfaceEventType = SurfaceEventType> = {
 })
 ```
 
-Required for `SurfaceEventType` events — every message-producing event must declare how it joins the surface, the sole source of derived model history. A human-facing transcript is the other projection and reads the log's append-origin events instead, because the surface deliberately shadows the ranges a replacement summarizes (`isAppendSurfaceEvent` in [dsh-session](../../packages/core/session/README.md)). Non-surface types reject it at compile time.
+Required for `SurfaceEventType` events — every message-producing event must declare how it joins the surface, the sole source of derived model history. A human-facing transcript is the other projection and reads the log's append-origin events instead, because the surface deliberately shadows the ranges a replacement summarizes (`isAppendSurfaceEvent` in [orbit-session](../../packages/core/session/README.md)). Non-surface types reject it at compile time.
 
 `assistant/message` cannot carry `sourceEventSeqs`; its `stream` owns exact provider evidence. Other surface events omit the field when they cite no earlier event and use a complete non-empty list when they do.
 
@@ -468,7 +468,7 @@ type SessionEventInput = {
 
 Each array member keeps its event type paired with its payload and requires surface intent only for message-producing events.
 
-`Session` is the interface that every Session-typed parameter, event payload, and `ctx.sessions` result names. `@deepseek-ai/dsh-session` declares it with its state accessors, append method, and history projections.
+`Session` is the interface that every Session-typed parameter, event payload, and `ctx.sessions` result names. `@orbit/session` declares it with its state accessors, append method, and history projections.
 
 ```ts type-equiv
 /**
@@ -682,7 +682,7 @@ interface Session {
 }
 ```
 
-`@deepseek-ai/dsh-session-store` declares the implementing class. The body-stripped declaration keeps the retained `Session.fromData` constructor and the data members synchronized with source, including the `readonlyView` member that `dsh-session-data` contributes through module augmentation. Store operations remain in the generated [`ctx.sessions` section](#ctxsessions--sessionstore).
+`@orbit/session-store` declares the implementing class. The body-stripped declaration keeps the retained `Session.fromData` constructor and the data members synchronized with source, including the `readonlyView` member that `orbit-session-data` contributes through module augmentation. Store operations remain in the generated [`ctx.sessions` section](#ctxsessions--sessionstore).
 
 ```ts public-api
 /**
@@ -789,7 +789,7 @@ declare class Session implements SessionInterface {
      * with the historical additions recorded by developer messages, or the
      * complete active declarations alone while the latest header lacks its
      * update record.
-     * @throws `HarnessError` with code `SESSION_STATE_UNREGISTERED` when the state is not registered.
+     * @throws `OrbitError` with code `SESSION_STATE_UNREGISTERED` when the state is not registered.
      */
   toolHistory(): ToolHistory;
   deriveMessages(): Message[];
@@ -820,11 +820,11 @@ Publish the child through `ctx.agents.createFromData`, or run the low-level life
 
 ## Session data
 
-A `Session` is constructed over Session data: the header, the inherited cut, the event log, and, for writable data, the write handle. [`dsh-session-data`](../../packages/core/session-data/README.md) is the library that defines the data layer. `ReadonlySessionData` reads events and state and forks child data at an inclusive event; it also carries `persistedEventCount` for read opens. `SessionData` adds writes, `flush`, `close`, and `readonlyView`, and owns the write handle until `close()`. A writable instance returns one cached forwarding view; a read-only instance returns itself from `readonlyView()`. Views stay readable after the data closes. Business code depends on these interfaces. `ReadonlyArraySessionData` is the array-backed implementation in that package and holds all of its behavior, including `append`, `flush`, and `close`; a `writable` flag separates the two kinds of instance. A read-only instance rejects `append` with `SESSION_DATA_READONLY`, and `ArraySessionData` is the same class with the flag set. Array data holds no service context: it serves every read from its own events and rejects `fork`. A provider whose data uses services extends `ReadonlyArraySessionData` and computes a fork child's header and creation options with `buildForkCreation(source, childId, options)`.
+A `Session` is constructed over Session data: the header, the inherited cut, the event log, and, for writable data, the write handle. [`orbit-session-data`](../../packages/core/session-data/README.md) is the library that defines the data layer. `ReadonlySessionData` reads events and state and forks child data at an inclusive event; it also carries `persistedEventCount` for read opens. `SessionData` adds writes, `flush`, `close`, and `readonlyView`, and owns the write handle until `close()`. A writable instance returns one cached forwarding view; a read-only instance returns itself from `readonlyView()`. Views stay readable after the data closes. Business code depends on these interfaces. `ReadonlyArraySessionData` is the array-backed implementation in that package and holds all of its behavior, including `append`, `flush`, and `close`; a `writable` flag separates the two kinds of instance. A read-only instance rejects `append` with `SESSION_DATA_READONLY`, and `ArraySessionData` is the same class with the flag set. Array data holds no service context: it serves every read from its own events and rejects `fork`. A provider whose data uses services extends `ReadonlyArraySessionData` and computes a fork child's header and creation options with `buildForkCreation(source, childId, options)`.
 
-The `ctx.sessionData` service creates new data from an identity and metadata (`create(id, meta?, options?)`, which builds the header internally) or from a complete header (`create(header, options?)`), and opens stored data for writing or for reading. Its abstract definition, `SessionDataService`, lives in `dsh-session-data`; the persisted provider is [`@deepseek-ai/dsh-session-data-persisted`](../../packages/session/session-data-persisted/README.md). Module augmentation contributes `Session.readonlyView` and `SessionStore.prepare(data, options)` to the definition interfaces, so a program that calls them loads that package. `SessionConstructionOptions` carries the shared `create`/`restore` mode; `prepare` and `Session.fromData(data, options)` leave data ownership with the caller and require publication through `enter` and `announce` (with `await data.flush()` before entering). Missing Sessions or an absent backend reject with `SessionPersistenceNotFoundError` from `dsh-session-persistence`; backend errors pass through unchanged. Other data failures use `HarnessError` codes exported by `dsh-session-data`: `SESSION_DATA_CORRUPT` when a read-open log fails validation, `SESSION_DATA_READONLY` when a read-only instance receives `append`, and `SESSION_DATA_SERVICE_UNAVAILABLE` when array data rejects `fork`.
+The `ctx.sessionData` service creates new data from an identity and metadata (`create(id, meta?, options?)`, which builds the header internally) or from a complete header (`create(header, options?)`), and opens stored data for writing or for reading. Its abstract definition, `SessionDataService`, lives in `orbit-session-data`; the persisted provider is [`@orbit/session-data-persisted`](../../packages/session/session-data-persisted/README.md). Module augmentation contributes `Session.readonlyView` and `SessionStore.prepare(data, options)` to the definition interfaces, so a program that calls them loads that package. `SessionConstructionOptions` carries the shared `create`/`restore` mode; `prepare` and `Session.fromData(data, options)` leave data ownership with the caller and require publication through `enter` and `announce` (with `await data.flush()` before entering). Missing Sessions or an absent backend reject with `SessionPersistenceNotFoundError` from `orbit-session-persistence`; backend errors pass through unchanged. Other data failures use `OrbitError` codes exported by `orbit-session-data`: `SESSION_DATA_CORRUPT` when a read-open log fails validation, `SESSION_DATA_READONLY` when a read-only instance receives `append`, and `SESSION_DATA_SERVICE_UNAVAILABLE` when array data rejects `fork`.
 
-`checkSessionLog` in `dsh-session` validates headers, event envelopes, sequence numbers, and inherited cuts, returning the `CheckSessionLogResult` an array-data constructor takes ownership of. Surface replay runs separately when the Session is constructed; `validateSessionLog` in `dsh-session-store` combines both checks without constructing a Session.
+`checkSessionLog` in `orbit-session` validates headers, event envelopes, sequence numbers, and inherited cuts, returning the `CheckSessionLogResult` an array-data constructor takes ownership of. Surface replay runs separately when the Session is constructed; `validateSessionLog` in `orbit-session-store` combines both checks without constructing a Session.
 
 ```ts type-equiv
 /** A validated session log: header, inherited cut, and events. */
@@ -906,7 +906,7 @@ interface ReadonlySessionData {
    * @param options - fork point and child header fields.
    * @returns writable child data owned by the caller until handed to `agents.createFromData`.
    * @throws {@link SessionForkError} with code `INVALID_BOUNDARY` when `at` is not an event of this data.
-   * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} from array data, which does not implement
+   * @throws `OrbitError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} from array data, which does not implement
    *   fork, and when the bound service has expired; nothing is stored then.
    */
   fork(childId: SessionId, options: SessionForkOptions): Promise<SessionData>
@@ -1061,7 +1061,7 @@ A plugin may declaration-merge extra `SessionEventMap` types. These are **log-on
 
 When several events in one plugin-owned family assemble into one Web Client Conversation Node, every start, update, result, resource, or interruption event in that family carries or independently derives the same stable business id. This requirement applies to correlated Node families, not to every Session event; it lets the client group each event without guessing from adjacency or scanning history. See the [Conversation subsystem](conversation.md).
 
-The hook bridges' `hook/invoked` / `hook/result` pairs (from `@deepseek-ai/dsh-hook-protocol`) correlate by `handlerId`. `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, and `Stop` fire inside the loop's open turn, so their `hook/*` records are turn-enclosed by construction. `SessionStart` gets no `hook/*` record because it runs before turn 1; its context remains pending in the inbox until a waking delivery opens a turn.
+The hook bridges' `hook/invoked` / `hook/result` pairs (from `@orbit/hook-protocol`) correlate by `handlerId`. `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, and `Stop` fire inside the loop's open turn, so their `hook/*` records are turn-enclosed by construction. `SessionStart` gets no `hook/*` record because it runs before turn 1; its context remains pending in the inbox until a waking delivery opens a turn.
 
 ### Plugin records
 
@@ -1114,7 +1114,7 @@ The backends that consume this contract are on [persistence.md](persistence.md).
 
 ## Session-log upload exclusions
 
-`ctx.sessionLogDeepSeek.registerExclusion()` registers a caller-owned predicate over `SessionLogUploadRequest`. Any match omits the log contribution and its acceptance callback before reading Session events. No match preserves normal upload eligibility. The [package README](../../packages/session/session-log-deepseek/README.md#upload-exclusions) defines failure and disposal behavior.
+`ctx.sessionLogHosted.registerExclusion()` registers a caller-owned predicate over `SessionLogUploadRequest`. Any match omits the log contribution and its acceptance callback before reading Session events. No match preserves normal upload eligibility. The [package README](../../packages/session/session-log-hosted/README.md#upload-exclusions) defines failure and disposal behavior.
 
 ```ts type-equiv
 /** Request identity inspected before preparing a Session-log contribution. */
@@ -1353,7 +1353,7 @@ Service (`ctx.sessionData`) that creates and opens SessionData. Data binds the s
  * the key registers again, which starts a new generation from `init`.
  * @param registration - key, initial state, transition, and persisted form.
  * @returns the registration's effect disposer, awaitable to the handle after the registration handoff.
- * @throws `HarnessError` with code {@link SESSION_STATE_INVALID_PERSISTED_FORM}, synchronously, when the persisted
+ * @throws `OrbitError` with code {@link SESSION_STATE_INVALID_PERSISTED_FORM}, synchronously, when the persisted
  *   form is invalid (`stateVersion` is not a non-negative integer, or `stateVersion` and `stateSchema` are not given
  *   together), and with code `SESSION_STATE_VERSION_CONFLICT` when the key is live at another `stateVersion`.
  */
@@ -1395,7 +1395,7 @@ getStatesFromCache( _header: SessionHeader, _keys?: SessionStateKeySelection, _o
  * @param header - complete new header supplied by the caller.
  * @param options - seed, inherited cut, fork parent, and cancellation.
  * @returns writable data owned by the caller, not yet used to construct a Session.
- * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
+ * @throws `OrbitError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
  *   before any storage access; when validation or storage creation fails, nothing is left open.
  */
 create(header: SessionHeader, options?: SessionDataCreateOptions): Promise<SessionData>
@@ -1416,9 +1416,9 @@ create(id: SessionId, meta?: SessionHeaderMeta, options?: SessionDataCreateOptio
  * @param id - stored Session identity.
  * @param options - access mode and cancellation.
  * @returns writable data owned by the caller.
- * @throws `HarnessError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
+ * @throws `OrbitError` with code {@link SESSION_DATA_SERVICE_UNAVAILABLE} once this service instance expired,
  *   before any storage access; `SessionPersistenceNotFoundError` from
- *   `@deepseek-ai/dsh-session-persistence` when no stored Session has `id` or no persistence backend is mounted;
+ *   `@orbit/session-persistence` when no stored Session has `id` or no persistence backend is mounted;
  *   other storage and validation errors unchanged.
  */
 abstract open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionData>
@@ -1429,7 +1429,7 @@ abstract open(id: SessionId, options: SessionDataWriteOptions): Promise<SessionD
  * @param id - stored Session identity.
  * @param options - access mode and cancellation.
  * @returns a snapshot taken at open.
- * @throws `SESSION_DATA_SERVICE_UNAVAILABLE` and `SessionPersistenceNotFoundError` as for write opens; `HarnessError` with code
+ * @throws `SESSION_DATA_SERVICE_UNAVAILABLE` and `SessionPersistenceNotFoundError` as for write opens; `OrbitError` with code
  *   {@link SESSION_DATA_CORRUPT} when the stored log fails Session validation; other storage errors unchanged.
  */
 abstract open(id: SessionId, options: SessionDataReadOptions): Promise<ReadonlySessionData>
@@ -1439,9 +1439,9 @@ Types: [SessionHeader](persistence.md) · [SessionHeaderMeta](persistence.md) ·
 
 Source: [`packages/core/session-data/src/data.ts`](../../packages/core/session-data/src/data.ts)
 
-<a id="ctxsessionlogdeepseek--sessionlogdeepseekservice"></a>
+<a id="ctxsessionloghosted--sessionloghostedservice"></a>
 
-### `ctx.sessionLogDeepSeek` — `SessionLogDeepSeekService`
+### `ctx.sessionLogHosted` — `SessionLogHostedService`
 
 Incremental Session-log contributor with caller-owned upload exclusions.
 
@@ -1457,7 +1457,7 @@ Incremental Session-log contributor with caller-owned upload exclusions.
 registerExclusion(exclude: SessionLogUploadExclusion): () => Promise<void>
 ```
 
-Source: [`packages/session/session-log-deepseek/src/index.ts`](../../packages/session/session-log-deepseek/src/index.ts)
+Source: [`packages/session/session-log-hosted/src/index.ts`](../../packages/session/session-log-hosted/src/index.ts)
 
 <a id="ctxsessions--sessionstore"></a>
 
@@ -1690,7 +1690,7 @@ Source: [`packages/api/session-controller/src/types.ts`](../../packages/api/sess
 
 #### `session/created` — emit
 
-Read-only creation announcement after store entry. New events reject until every synchronous listener has returned successfully. A synchronous throw vetoes creation and rolls back with a paired disposal; detach requested during dispatch is deferred. A returned-promise rejection is logged but cannot retroactively veto this synchronous boundary. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only sessions entered through that agent's context.
+Read-only creation announcement after store entry. New events reject until every synchronous listener has returned successfully. A synchronous throw vetoes creation and rolls back with a paired disposal; detach requested during dispatch is deferred. A returned-promise rejection is logged but cannot retroactively veto this synchronous boundary. Scope-filtered dispatch (`@orbit/scope`): agent-scoped listeners receive only sessions entered through that agent's context.
 
 ```ts cordis-catalog
 /**
@@ -1700,7 +1700,7 @@ Read-only creation announcement after store entry. New events reject until every
  * detach requested during dispatch is deferred.
  * A returned-promise rejection is logged but cannot retroactively veto this
  * synchronous boundary.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners
+ * Scope-filtered dispatch (`@orbit/scope`): agent-scoped listeners
  * receive only sessions entered through that agent's context.
  * @param session - the session just entered and announced.
  * @mode emit
@@ -1716,14 +1716,14 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/disposed` — emit
 
-Emitted once when an announced session leaves the store, including publication rollback, but never for an entry whose creation announcement did not begin. Listener failures are logged and contained. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the owner scope.
+Emitted once when an announced session leaves the store, including publication rollback, but never for an entry whose creation announcement did not begin. Listener failures are logged and contained. Scope-filtered dispatch (`@orbit/scope`) reuses the owner scope.
 
 ```ts cordis-catalog
 /**
  * Emitted once when an announced session leaves the store, including
  * publication rollback, but never for an entry whose creation announcement
  * did not begin. Listener failures are logged and contained.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the owner scope.
+ * Scope-filtered dispatch (`@orbit/scope`) reuses the owner scope.
  * @param session - the session that is no longer live in the store.
  * @mode emit
  */
@@ -1738,7 +1738,7 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/event` — emit
 
-Post-commit, fire-and-forget append feed. The listener snapshot resolves before the log push, but callbacks run after it; observer failures are logged and contained without making the committed append fail. Array append commits every member before publishing them in order; `session.seq` and `session.surface` already include the complete batch. `session.currentBatchPublication` identifies the member being delivered. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only events from sessions entered through that agent's context.
+Post-commit, fire-and-forget append feed. The listener snapshot resolves before the log push, but callbacks run after it; observer failures are logged and contained without making the committed append fail. Array append commits every member before publishing them in order; `session.seq` and `session.surface` already include the complete batch. `session.currentBatchPublication` identifies the member being delivered. Scope-filtered dispatch (`@orbit/scope`): agent-scoped listeners receive only events from sessions entered through that agent's context.
 
 ```ts cordis-catalog
 /**
@@ -1748,7 +1748,7 @@ Post-commit, fire-and-forget append feed. The listener snapshot resolves before 
  * Array append commits every member before publishing them in order;
  * `session.seq` and `session.surface` already include the complete batch.
  * `session.currentBatchPublication` identifies the member being delivered.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners
+ * Scope-filtered dispatch (`@orbit/scope`): agent-scoped listeners
  * receive only events from sessions entered through that agent's context.
  * @param session - the session whose log grew.
  * @param event - the appended event, exactly as recorded.
@@ -1765,13 +1765,13 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `session/flush` — parallel
 
-Awaited parallel durability checkpoint: every listener runs and the caller awaits all of them, with no waterfall veto. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`) reuses the session's owner scope.
+Awaited parallel durability checkpoint: every listener runs and the caller awaits all of them, with no waterfall veto. Scope-filtered dispatch (`@orbit/scope`) reuses the session's owner scope.
 
 ```ts cordis-catalog
 /**
  * Awaited parallel durability checkpoint: every listener runs and the
  * caller awaits all of them, with no waterfall veto. Scope-filtered dispatch
- * (`@deepseek-ai/dsh-scope`) reuses the session's owner scope.
+ * (`@orbit/scope`) reuses the session's owner scope.
  * @param session - the session whose buffered events must reach durable storage.
  * @mode parallel
  */
@@ -1790,14 +1790,14 @@ Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/i
 
 #### `timeline/installation` — emit
 
-Collect the Timeline installations that can manage one Agent; the nearest one in the Agent's scope chain owns its planning tools. Each installation answers with its own record. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
+Collect the Timeline installations that can manage one Agent; the nearest one in the Agent's scope chain owns its planning tools. Each installation answers with its own record. Scope-filtered dispatch (`@orbit/scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
 
 ```ts cordis-catalog
 /**
  * Collect the Timeline installations that can manage one Agent; the
  * nearest one in the Agent's scope chain owns its planning tools. Each
  * installation answers with its own record.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
+ * Scope-filtered dispatch (`@orbit/scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
  * @param installations - receives each answering installation's record.
  * @mode emit
  */

@@ -1,16 +1,16 @@
 /** Shared live/prepared observations for Session page and lifecycle consumers. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionId , SessionLogOffset as SessionLogOffsetType , SessionSeqCursor } from '@deepseek-ai/dsh-session'
-import { SESSION_DATA_CORRUPT } from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData } from '@deepseek-ai/dsh-session-data'
-import type SessionPersistence from '@deepseek-ai/dsh-session-persistence'
+import type { Context } from '@orbit/cordis'
+import { SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { Session, SessionEvent, SessionHeader, SessionId , SessionLogOffset as SessionLogOffsetType , SessionSeqCursor } from '@orbit/session'
+import { SESSION_DATA_CORRUPT } from '@orbit/session-data'
+import type { ReadonlySessionData } from '@orbit/session-data'
+import type SessionPersistence from '@orbit/session-persistence'
 import type {
   SessionPersistenceRevision,
   SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
-import type { ProjectionSnapshot } from '@deepseek-ai/dsh-session-projection'
+} from '@orbit/session-persistence'
+import type { ProjectionSnapshot } from '@orbit/session-projection'
 import { SESSION_QUERY_DEFAULT_PREPARED_SESSION_CACHE_SIZE, SessionQueryError } from './config.ts'
 
 /** One exact immutable Session cut retained for the caller's read lifetime. */

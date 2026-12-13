@@ -6,22 +6,22 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { defineTool, type ToolHostTarget } from '@deepseek-ai/dsh-tools'
-import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import { createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import ExecHostRegistry from '@orbit/exec-host'
+import type { SessionId } from '@orbit/session'
+import { appendPluginRecord } from '@orbit/session-store'
+import type {} from '@orbit/experimental-worktree'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { defineTool, type ToolHostTarget } from '@orbit/tools'
+import { ToolCallId } from '@orbit/llm'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import LocalFileSystem from '@orbit/fs-local'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import WorkingDirectory from '@orbit/working-directory'
 import * as ToolExecHost from '../src/index.ts'
 import { registerInProcessExecHost } from './fixtures/in-process-exec-host.ts'
 
@@ -39,7 +39,7 @@ afterEach(async () => {
 })
 
 async function boot(config: Partial<ToolExecHost.Config> = {}): Promise<Context> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-exec-hosts-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-tool-exec-hosts-')))
   const ctx = new Context()
   context = ctx
   await ctx.plugin(MemorySessionDataService)

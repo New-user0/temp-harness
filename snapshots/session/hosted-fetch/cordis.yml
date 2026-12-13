@@ -1,0 +1,20 @@
+- insert:
+    - id: hosted-fetch-fixture
+      name: './hosted-fetch-fixture.mjs'
+
+- id: web
+  name: '@orbit/web'
+  config:
+    searchProvider: hosted-search-api
+    fetchProvider: hosted-fetch-api
+
+- id: web-hosted-api
+  name: '@orbit/web-hosted-api'
+  config:
+    fetchApiKeyEnv: ORBIT_HARNESS_SNAPSHOT_FETCH_KEY
+    fetchBaseURL: http://127.0.0.1:43118/api/v1/tools
+
+- id: tool-web
+  name: '@orbit/tool-web'
+  config:
+    search: false

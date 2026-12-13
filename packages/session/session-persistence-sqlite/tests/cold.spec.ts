@@ -8,11 +8,11 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import { Worker } from 'node:worker_threads'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import { SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
+import { Context } from '@orbit/cordis'
+import { createUserMessage } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION, SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
+import { SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionPersistenceCorruptionError, SessionPersistenceNotFoundError } from '@orbit/session-persistence'
 import { Config } from '../src/index.ts'
 import { archiveRow, archiveSession, EVENT_CODEC_COLD, readArchive } from '../src/cold.ts'
 import { SessionWriteLease } from '../src/lease.ts'
@@ -88,7 +88,7 @@ const event: SessionEvent = { type: 'user/message', surfaceOp: 'append', seq: Se
   data: createUserMessage({ content: [{ type: 'text', text: 'x'.repeat(16_384) }], source: { kind: 'user' } }) }
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-tier-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-cold-tier-'))
   const path = join(root, 'sessions.sqlite'), directory = `${path}.cold`
   const seed = sqliteLogs(path, root), report = vi.fn<(error: unknown) => void>()
   const dbs = [seed]
@@ -326,7 +326,7 @@ it('refuses compaction while a second connection holds the database write lock',
   const f = await fixture()
   f.inspect.exec('BEGIN IMMEDIATE')
   try {
-    await expect(f.seed.compactStorage()).rejects.toMatchObject({ name: 'HarnessError', code: 'SESSION_STORAGE_LOCKED' })
+    await expect(f.seed.compactStorage()).rejects.toMatchObject({ name: 'OrbitError', code: 'SESSION_STORAGE_LOCKED' })
   } finally { f.inspect.exec('ROLLBACK') }
   await expect(f.seed.compactStorage()).resolves.toMatchObject({ checkpointPending: false })
   expect((await f.seed.stat(id))?.eventCount).toBe(1)
@@ -351,7 +351,7 @@ it('disposal joins an accepted compaction and refuses later requests', async () 
   const f = await fixture()
   const running = f.seed.compactStorage()
   const closing = f.seed.close()
-  await expect(f.seed.compactStorage()).rejects.toMatchObject({ name: 'HarnessError', code: 'SESSION_STORAGE_CLOSED' })
+  await expect(f.seed.compactStorage()).rejects.toMatchObject({ name: 'OrbitError', code: 'SESSION_STORAGE_CLOSED' })
   const [result] = await Promise.all([running, closing])
   expect(result.checkpointPending).toBe(false)
 })
@@ -361,7 +361,7 @@ it('does not create an unopened database when compaction is requested', async ()
   const path = `${f.seed.path}.unopened`
   const unused = sqliteLogs(path, dirname(path))
   try {
-    await expect(unused.compactStorage()).rejects.toMatchObject({ name: 'HarnessError', code: 'SESSION_STORAGE_NOT_READY' })
+    await expect(unused.compactStorage()).rejects.toMatchObject({ name: 'OrbitError', code: 'SESSION_STORAGE_NOT_READY' })
     expect(await unused.hasDatabase()).toBe(false)
   } finally { await unused.close() }
 })
@@ -435,7 +435,7 @@ it('pages candidate batches larger than 32 Sessions and reports candidate scan f
   await expect.poll(() => f.count()).toBe(34)
 
   // Stage an unexpected outer scheduleArchive failure on a fresh store by dropping cold_segments.
-  const brokenRoot = await mkdtemp(join(tmpdir(), 'dsh-cold-broken-'))
+  const brokenRoot = await mkdtemp(join(tmpdir(), 'orbit-cold-broken-'))
   onTestFinished(() => rm(brokenRoot, { recursive: true, force: true }))
   const brokenPath = join(brokenRoot, 'sessions.sqlite')
   const setup = sqliteLogs(brokenPath, brokenRoot)
@@ -446,7 +446,7 @@ it('pages candidate batches larger than 32 Sessions and reports candidate scan f
   db.close()
   const reportArchive = vi.fn<(error: unknown) => void>()
   // Bypass schema table check by dropping cold_segments after start, before the archive pass runs.
-  const freshRoot = await mkdtemp(join(tmpdir(), 'dsh-cold-drop-'))
+  const freshRoot = await mkdtemp(join(tmpdir(), 'orbit-cold-drop-'))
   onTestFinished(() => rm(freshRoot, { recursive: true, force: true }))
   const freshPath = join(freshRoot, 'sessions.sqlite')
   const runner = sqliteLogs(freshPath, freshRoot, { coldAfterDays: 7, reportArchive })
@@ -533,7 +533,7 @@ it('skips in-store active handles and aborts duplicate or modified evictions cle
     ? { type: 'turn/start', seq: SessionSeq(idx), time: 1, data: { turn: idx / 2 + 1 } }
     : { type: 'turn/end', seq: SessionSeq(idx), time: 1, data: { turn: (idx + 1) / 2, reason: { kind: 'completed' } } })
   await f.write({ ...header, id: multiId }, many)
-  const f2Root = await mkdtemp(join(tmpdir(), 'dsh-cold-dup-'))
+  const f2Root = await mkdtemp(join(tmpdir(), 'orbit-cold-dup-'))
   onTestFinished(() => rm(f2Root, { recursive: true, force: true }))
   const f2Path = join(f2Root, 'sessions.sqlite')
   const s0 = sqliteLogs(f2Path, f2Root)
@@ -560,7 +560,7 @@ it('skips in-store active handles and aborts duplicate or modified evictions cle
 })
 
 it('handles cold.ts size caps, short streams, platform branches, and strict format validation', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-cold-unit-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-cold-unit-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   const signal = new AbortController().signal
 
@@ -792,7 +792,7 @@ it('covers warm lease timeout, non-contention lease error, SQLITE_BUSY, concurre
   let tick = realNow()
   const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => { tick += 6_000; return tick })
   try {
-    await expect(warmStoreB.open(id, 'read')).rejects.toMatchObject({ name: 'HarnessError', code: 'SESSION_STORAGE_LOCKED' })
+    await expect(warmStoreB.open(id, 'read')).rejects.toMatchObject({ name: 'OrbitError', code: 'SESSION_STORAGE_LOCKED' })
   } finally {
     nowSpy.mockRestore()
     await heldLease.release()
@@ -808,7 +808,7 @@ it('covers warm lease timeout, non-contention lease error, SQLITE_BUSY, concurre
     throw Object.assign(new Error('database is locked'), { errcode: 5 })
   })
   try {
-    await expect(warmStoreB.open(id, 'read')).rejects.toMatchObject({ name: 'HarnessError', code: 'SESSION_STORAGE_LOCKED' })
+    await expect(warmStoreB.open(id, 'read')).rejects.toMatchObject({ name: 'OrbitError', code: 'SESSION_STORAGE_LOCKED' })
   } finally { busyExec.mockRestore() }
 
   // Race 1: Store A already restored while Store B waited for acquireWriteLease (lease === undefined branch in warm).
@@ -1037,7 +1037,7 @@ it('covers warm lease timeout, non-contention lease error, SQLITE_BUSY, concurre
 })
 
 it('covers SqliteSessionPersistence default 30-day archiving, warning logs, and compactStorage()', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-provider-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-cold-provider-'))
   const ctx = new Context()
   onTestFinished(async () => { await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) })
   const warn = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
@@ -1072,7 +1072,7 @@ it('covers SqliteSessionPersistence default 30-day archiving, warning logs, and 
 })
 
 it('covers compaction busy rollbacks and vacuum worker validation branches', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-cold-vacuum-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-cold-vacuum-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
 
   // Failed compaction with concurrent queued write and store.close() covers waitForCompaction & close .catch handlers!
@@ -1138,7 +1138,7 @@ it('covers compaction busy rollbacks and vacuum worker validation branches', asy
 
   // vacuumStorage worker { status: 'failed' } and worker crash / non-zero exit branches
   await expect(vacuumStorage(join(root, 'missing-file.sqlite'), sql)).rejects.toMatchObject({
-    name: 'HarnessError', code: 'SESSION_STORAGE_COMPACTION_FAILED',
+    name: 'OrbitError', code: 'SESSION_STORAGE_COMPACTION_FAILED',
   })
 
   // Simulate a worker emitting an error and exiting non-zero, and exiting non-zero without an error event.
@@ -1153,11 +1153,11 @@ it('covers compaction busy rollbacks and vacuum worker validation branches', asy
   })
   try {
     await expect(vacuumStorage(standalonePath, sql)).rejects.toMatchObject({
-      name: 'HarnessError', code: 'SESSION_STORAGE_COMPACTION_FAILED', cause: crashError,
+      name: 'OrbitError', code: 'SESSION_STORAGE_COMPACTION_FAILED', cause: crashError,
     })
     mode = 'exit-only'
     await expect(vacuumStorage(standalonePath, sql)).rejects.toMatchObject({
-      name: 'HarnessError', code: 'SESSION_STORAGE_COMPACTION_FAILED',
+      name: 'OrbitError', code: 'SESSION_STORAGE_COMPACTION_FAILED',
     })
   } finally {
     workerOnceSpy.mockRestore()

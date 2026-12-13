@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@orbit/cordis-plugin-include'
 import { expect, it } from 'vitest'
 import { contextDifferences, contextFixture, names, runtimeLayers } from './fixtures/context-parity.ts'
 import { presetParityExceptions } from './parity-exceptions.ts'
@@ -22,8 +22,8 @@ interface PresetPatch { insert?: { config?: { id?: string } }[] }
 /** The preset ids the Web bundle declares, in its patch order. */
 function declaredPresets(): string[] {
   // The manifest is this repository's own tracked package.json.
-  const manifest = JSON.parse(readFileSync(join(webBundle, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }
-  return manifest.dsh.bundle.patch.filter(file => file.startsWith('./presets/')).flatMap((file) => {
+  const manifest = JSON.parse(readFileSync(join(webBundle, 'package.json'), 'utf8')) as { orbit: { bundle: { patch: string[] } } }
+  return manifest.orbit.bundle.patch.filter(file => file.startsWith('./presets/')).flatMap((file) => {
     const patches = parseEntryYaml(readFileSync(join(webBundle, file), 'utf8')) as PresetPatch[]
     return patches.flatMap(patch => patch.insert ?? []).flatMap(row => row.config?.id ?? [])
   })

@@ -4,8 +4,8 @@
  * custom MCP servers, and the action that imports the MCP servers of Codex and Claude Code, through the Host's
  * `connectors` Remote.
  */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import remote from '@deepseek-ai/dsh-client-ui-connectors/remote'
+import type { Context as ClientContext } from '@orbit/cordis'
+import remote from '@orbit/client-ui-connectors/remote'
 import type { ConnectorsActionOwnerProps } from './ConnectorsTab.tsx'
 import type { CustomServersOwnerProps } from './CustomServersSection.tsx'
 import type { ConnectorsLocaleKey } from './locales.ts'
@@ -13,7 +13,7 @@ import { mountConnectors } from './mount.ts'
 
 export { inject } from './mount.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Connectors tab copy. */
     connectors: ConnectorsLocaleKey

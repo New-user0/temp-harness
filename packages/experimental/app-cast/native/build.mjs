@@ -18,7 +18,7 @@ const { values } = parseArgs({ options: { arch: { type: 'string' }, 'output-dire
 const arch = values.arch ?? process.arch
 if (arch !== 'arm64' && arch !== 'x64') throw new Error('app-cast: --arch must be arm64 or x64')
 const root = dirname(fileURLToPath(import.meta.url))
-const sdkRoot = dirname(fileURLToPath(import.meta.resolve('@deepseek-ai/libreoffice-kit/frame-forwarding/sdk')))
+const sdkRoot = dirname(fileURLToPath(import.meta.resolve('@orbit/libreoffice-kit/frame-forwarding/sdk')))
 const sdk = JSON.parse(readFileSync(resolve(sdkRoot, 'sdk.json'), 'utf8'))
 const library = resolve(sdkRoot, sdk.staticLibraries[process.platform + '-' + arch])
 
@@ -37,15 +37,15 @@ mkdirSync(bin, { recursive: true })
 /** Write the record Desktop packaging compares with the helper and with the LibreOffice Kit it ships before signing the helper. */
 function record(output) {
   const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex')
-  copyFileSync(resolve(sdkRoot, 'LICENSE'), resolve(bin, 'dsh-app-cast-helper.LICENSE'))
-  writeFileSync(resolve(bin, 'dsh-app-cast-helper.json'), JSON.stringify({ platform: target, sha256, sdk: sdk.version }) + '\n')
+  copyFileSync(resolve(sdkRoot, 'LICENSE'), resolve(bin, 'orbit-app-cast-helper.LICENSE'))
+  writeFileSync(resolve(bin, 'orbit-app-cast-helper.json'), JSON.stringify({ platform: target, sha256, sdk: sdk.version }) + '\n')
 }
 /** Compile the Windows helper with MSVC and return its path. */
 function buildWindows() {
   if (process.env.VSCMD_ARG_TGT_ARCH !== arch) throw new Error('app-cast: run in the MSVC developer environment for ' + arch)
   // The object file stays out of the output directory, which packaging copies whole.
-  const scratch = mkdtempSync(resolve(tmpdir(), 'dsh-app-cast-'))
-  const output = resolve(bin, 'dsh-app-cast-helper.exe')
+  const scratch = mkdtempSync(resolve(tmpdir(), 'orbit-app-cast-'))
+  const output = resolve(bin, 'orbit-app-cast-helper.exe')
   run('cl', [
     '/nologo', '/std:c++17', '/EHsc', '/MD', '/O2', '/utf-8', '/D_WIN32_WINNT=0x0A00',
     '/I' + dirname(resolve(sdkRoot, sdk.header)), resolve(root, 'windows/Main.cpp'),
@@ -58,7 +58,7 @@ function buildWindows() {
 
 /** Compile the macOS helper with swiftc, sign it ad hoc and return its path. */
 function buildMacOS() {
-  const output = resolve(bin, 'dsh-app-cast-helper')
+  const output = resolve(bin, 'orbit-app-cast-helper')
   const sources = readdirSync(resolve(root, 'macos')).filter(name => name.endsWith('.swift')).sort()
   const frameworks = ['ScreenCaptureKit', 'Metal', 'IOSurface', 'CoreFoundation', 'CoreMedia', 'CoreVideo', 'AppKit', 'CoreGraphics', 'ApplicationServices']
   run('xcrun', [

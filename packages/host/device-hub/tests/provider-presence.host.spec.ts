@@ -1,6 +1,6 @@
 /** Independent provider streams on real device bindings and Cordis scopes. */
 import { once } from 'node:events'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { fixture, gateway, reportProfile } from './host-fixture.ts'
@@ -42,7 +42,7 @@ it('reports independent SSH sessions beside Gateway presence and retains a strea
   expect(typeof firstId).toBe('string')
   expect(typeof otherId).toBe('string')
   expect(firstId).not.toEqual(otherId)
-  expect(before).toContainEqual({ source: 'dsh/gateway', status: 'live' })
+  expect(before).toContainEqual({ source: 'orbit/gateway', status: 'live' })
   first.advance()
   await next.observed
   expect(hub.lookup(peer)!.states).toContainEqual({ source: 'example/ssh', status: 'reconnecting', streamId: firstId })
@@ -50,9 +50,9 @@ it('reports independent SSH sessions beside Gateway presence and retains a strea
   await browser.return?.()
   await closeOther()
   expect(hub.lookup(peer)!.states).toHaveLength(2)
-  expect(hub.lookup(peer)!.states).toContainEqual({ source: 'dsh/gateway', status: 'disconnected' })
+  expect(hub.lookup(peer)!.states).toContainEqual({ source: 'orbit/gateway', status: 'disconnected' })
   await close()
-  expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/gateway', status: 'disconnected' }])
+  expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/gateway', status: 'disconnected' }])
 })
 
 it('rejects unbound and built-in sources before invoking a provider', async () => {
@@ -60,7 +60,7 @@ it('rejects unbound and built-in sources before invoking a provider', async () =
   const open = vi.fn(frame('ready').open)
   expect(() => hub.registerPresence(peer, 'example/ssh', open)).toThrow(expect.objectContaining({ code: 'DEVICE_HUB_UNBOUND' }))
   hub.bind(peer, device)
-  for (const source of ['dsh/gateway', 'dsh/admission']) {
+  for (const source of ['orbit/gateway', 'orbit/admission']) {
     expect(() => hub.registerPresence(peer, source, open)).toThrow(expect.objectContaining({ code: 'DEVICE_HUB_RESERVED_SOURCE' }))
   }
   expect(open).not.toHaveBeenCalled()
@@ -82,7 +82,7 @@ it('observes an SSH connection closing immediately after registration returns', 
   })
   expect(open).toHaveBeenCalledOnce()
   await stop()
-  expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }])
+  expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }])
 })
 
 it.each(['end', 'throw'] as const)('withdraws a provider state on stream %s', async (ending) => {
@@ -99,7 +99,7 @@ it.each(['end', 'throw'] as const)('withdraws a provider state on stream %s', as
   await ready.observed
   expect(hub.lookup(peer)!.states).toMatchObject([{ source: 'example/ssh', status: 'ready' }])
   ready.advance()
-  await vi.waitFor(() => { expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }]) })
+  await vi.waitFor(() => { expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }]) })
   if (ending === 'throw') expect(warning.mock.calls.flat()).toContain(failure)
   else expect(warning).not.toHaveBeenCalled()
 })
@@ -116,7 +116,7 @@ it('keeps an unpublished source off the row and ignores late frames after rebind
   })
   try {
     const signal = await source.promise
-    expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }])
+    expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }])
     unbind()
     expect(signal.aborted).toBe(true)
     hub.bind(peer, { ...device, id: newDeviceId() })
@@ -149,7 +149,7 @@ it('withdraws immediately and lets repeated disposal wait for asynchronous provi
   const disposing = Promise.resolve(stop()).then(settled)
   try {
     await closing.promise
-    expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }])
+    expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }])
     expect(settled).not.toHaveBeenCalled()
   } finally { finish.resolve(undefined) }
   await Promise.all([disposed, disposing])
@@ -157,7 +157,7 @@ it('withdraws immediately and lets repeated disposal wait for asynchronous provi
 
   const immediate = hub.registerPresence(peer, 'example/ssh', frame('ready').open)
   await immediate()
-  expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }])
+  expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }])
 })
 
 it.each(['provider', 'peer', 'hub'] as const)('aborts a provider stream on %s disposal', async (owner) => {
@@ -179,7 +179,7 @@ it.each(['provider', 'peer', 'hub'] as const)('aborts a provider stream on %s di
   if (owner === 'peer') await peer.dispose()
   if (owner === 'hub') await fiber.dispose()
   expect(await closed.promise).toBe(true)
-  if (owner === 'provider') expect(hub.lookup(peer)!.states).toEqual([{ source: 'dsh/admission', status: 'preparing' }])
+  if (owner === 'provider') expect(hub.lookup(peer)!.states).toEqual([{ source: 'orbit/admission', status: 'preparing' }])
 })
 
 it('moves the provider stream with its Peer when the browser reports its profile', async () => {
@@ -198,6 +198,6 @@ it('moves the provider stream with its Peer when the browser reports its profile
   const after = hub.lookup(peer)!
   expect(after.id).toBe(browserProfileId(key))
   expect(after.states).toContainEqual(before.states[0])
-  expect(after.states).toContainEqual({ source: 'dsh/gateway', status: 'live' })
+  expect(after.states).toContainEqual({ source: 'orbit/gateway', status: 'live' })
   await browser.return?.()
 })

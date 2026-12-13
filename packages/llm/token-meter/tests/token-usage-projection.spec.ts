@@ -1,21 +1,21 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { TokenUsage } from '@deepseek-ai/dsh-llm'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { ContextPressureProjection, TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RetryId } from '@deepseek-ai/dsh-llm-retry/types'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import { createMessage, createUserMessage } from '@orbit/llm'
+import type { TokenUsage } from '@orbit/llm'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionStore from '@orbit/session-store'
+import type { Session, SessionId, SessionSeq } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import TokenMeter from '@orbit/token-meter'
+import type { ContextPressureProjection, TokenUsageProjection } from '@orbit/token-meter/client'
+import { brandString } from '@orbit/brand'
+import type { RetryId } from '@orbit/llm-retry/types'
+import type { ContextFormed } from '@orbit/llm'
+import type { CompactionId } from '@orbit/compaction/types'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@orbit/agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@orbit/agent-loop-testkit'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

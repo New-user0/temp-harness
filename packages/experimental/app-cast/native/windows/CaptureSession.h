@@ -31,13 +31,13 @@ struct Viewport {
     bool visible;
 };
 
-static void control(dsh_frame_forwarding_client* client, Viewport const& viewport, bool applied) {
+static void control(orbit_frame_forwarding_client* client, Viewport const& viewport, bool applied) {
     auto msg = object();
     str(msg, L"type", applied ? "viewport-applied" : "viewport-rejected");
     str(msg, L"requestId", viewport.request);
     num(msg, L"version", double(viewport.version));
     if (!applied) str(msg, L"error", "Superseded viewport.");
-    if (!dsh_frame_forwarding_send(client, to_string(msg.Stringify()).c_str()))
+    if (!orbit_frame_forwarding_send(client, to_string(msg.Stringify()).c_str()))
         throw Failure(FailureCode::channelClosed, "Frame-forwarding channel closed.");
 }
 
@@ -57,17 +57,17 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
     if (!req.target.matches()) throw Failure(FailureCode::windowNotFound, "The selected window is unavailable.");
     auto source = item.Size();
     if (source.Width <= 0 || source.Height <= 0) throw Failure(FailureCode::windowNotFound, "The selected window has no capture area.");
-    dsh_frame_forwarding_connect_options options{};
+    orbit_frame_forwarding_connect_options options{};
     options.timeout_ms = req.timeout;
     options.cancellation_context = &job;
     options.cancelled = [](void* ptr) { return static_cast<Job*>(ptr)->cancel.load() ? 1 : 0; };
-    char detail[DSH_FRAME_FORWARDING_TEXT_CAPACITY]{};
-    std::unique_ptr<dsh_frame_forwarding_client, decltype(&dsh_frame_forwarding_close)> connection(
-        dsh_frame_forwarding_connect_with_options(req.tx.c_str(), &options, detail, sizeof(detail)), dsh_frame_forwarding_close);
+    char detail[ORBIT_HARNESS_FRAME_FORWARDING_TEXT_CAPACITY]{};
+    std::unique_ptr<orbit_frame_forwarding_client, decltype(&orbit_frame_forwarding_close)> connection(
+        orbit_frame_forwarding_connect_with_options(req.tx.c_str(), &options, detail, sizeof(detail)), orbit_frame_forwarding_close);
     auto client = connection.get();
     if (!client) throw Failure(job.cancel ? FailureCode::cancelled : (string(detail).rfind("channel-busy", 0) == 0 ? FailureCode::busy : FailureCode::nativeError),
         "Could not connect the frame-forwarding producer.");
-    Graphics graphics(static_cast<ID3D11Device*>(dsh_frame_forwarding_device(client)));
+    Graphics graphics(static_cast<ID3D11Device*>(orbit_frame_forwarding_device(client)));
     source = item.Size();
     if (source.Width <= 0 || source.Height <= 0 || *closed || !req.target.matches()) throw Failure(FailureCode::windowNotFound, "The selected window closed.");
     auto window = object();
@@ -85,7 +85,7 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
     bool dirty = false;
     auto interval = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(1 / req.fps));
     while (!job.cancel && !*closed) {
-        dsh_frame_forwarding_event event{};
+        orbit_frame_forwarding_event event{};
         auto now = Clock::now();
         // WGC can stop delivering frames without raising Closed when an HWND is destroyed.
         if (now >= nextTargetCheck) {
@@ -95,7 +95,7 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
         auto wake = nextTargetCheck;
         if (current && current->visible) wake = std::min(wake, nextFrame);
         auto delay = std::max<int64_t>(0, std::chrono::ceil<Ms>(wake - now).count());
-        int kind = dsh_frame_forwarding_poll(client, uint32_t(delay), &event);
+        int kind = orbit_frame_forwarding_poll(client, uint32_t(delay), &event);
         if (kind < 0) throw Failure(FailureCode::channelClosed, "Frame-forwarding channel closed.");
         now = Clock::now();
         if (kind == 1) {
@@ -114,7 +114,7 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
             if (!pending->visible) {
                 last = nullptr;
                 graphics.stop();
-                if (!dsh_frame_forwarding_trim(client)) throw Failure(FailureCode::channelClosed, "Frame-forwarding channel closed.");
+                if (!orbit_frame_forwarding_trim(client)) throw Failure(FailureCode::channelClosed, "Frame-forwarding channel closed.");
             } else if (!current || !current->visible) {
                 source = item.Size();
                 if (source.Width <= 0 || source.Height <= 0) throw Failure(FailureCode::windowClosed, "The selected window closed.");
@@ -162,7 +162,7 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
         if (dirty && last) {
             double scale = std::min({1., double(outputWidth) / source.Width, double(outputHeight) / source.Height});
             SizeInt32 out{std::max(1, int(source.Width * scale)), std::max(1, int(source.Height * scale))};
-            if (auto surface = dsh_frame_forwarding_acquire(client, out.Width, out.Height)) {
+            if (auto surface = orbit_frame_forwarding_acquire(client, out.Width, out.Height)) {
                 graphics.render(last, source, out, surface, req.timeout);
                 dirty = false;
                 if (++revision > 9007199254740991ULL) throw std::runtime_error("Frame identifier limit exceeded.");
@@ -170,7 +170,7 @@ static void captureLoop(Request const& req, Job& job, bool& started) {
                 str(metadata, L"requestId", "stream");
                 num(metadata, L"generation", double(current->version));
                 num(metadata, L"revision", double(revision));
-                if (!dsh_frame_forwarding_submit_latest(client, surface, revision, to_string(metadata.Stringify()).c_str()))
+                if (!orbit_frame_forwarding_submit_latest(client, surface, revision, to_string(metadata.Stringify()).c_str()))
                     throw Failure(FailureCode::channelClosed, "Frame-forwarding channel closed.");
             }
         }

@@ -1,6 +1,6 @@
-import { publishDesktopRelease, type DesktopPublishOperations, type DesktopRemoteObject } from '@deepseek-ai/dsh-desktop-publisher/desktop-publish.ts'
+import { publishDesktopRelease, type DesktopPublishOperations, type DesktopRemoteObject } from '@orbit/desktop-publisher/desktop-publish.ts'
 import { rollbackDesktopChannel } from '../scripts/desktop-rollback.ts'
-import { prepareDesktopRollout } from '@deepseek-ai/dsh-desktop-publisher/desktop-rollout.ts'
+import { prepareDesktopRollout } from '@orbit/desktop-publisher/desktop-rollout.ts'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { afterEach, expect, it } from 'vitest'
 import { desktopReleasesRoot, retainDesktopCi, resolveDesktopRetentionRunner } from '../scripts/retain-desktop-ci.ts'
-import { verifyRetainedDesktopRelease } from '@deepseek-ai/dsh-desktop-publisher/desktop-release-store.ts'
+import { verifyRetainedDesktopRelease } from '@orbit/desktop-publisher/desktop-release-store.ts'
 import { verifyDesktopArchive } from '../scripts/archive-desktop-ci.ts'
 import { prepareDesktopPublication } from '../scripts/publish-desktop-ci.ts'
 
@@ -26,18 +26,18 @@ async function retainedFixture(target: 'win-x64' | 'mac-x64' | 'mac-arm64', qual
   await mkdir(artifacts, { recursive: true })
   await mkdir(join(config, 'presets'), { recursive: true })
   await writeFile(join(appRoot, 'package.json'), '{"version":"1.0.0"}')
-  await writeFile(join(config, 'presets/test.env'), `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${'a'.repeat(32)}\n`)
-  const names = debug ? (target === 'win-x64' ? [`deepseek-harness-1.0.0-win-x64-${qualification}.exe`]
-    : [`deepseek-harness-1.0.0-${target}-${qualification}.dmg`, `deepseek-harness-1.0.0-${target}-${qualification}.zip`]) : target === 'win-x64'
-    ? ['deepseek-harness-1.0.0-win-x64.exe', 'deepseek-harness-1.0.0-win-x64.exe.blockmap', 'win-x64-release.json', 'stable.yml']
-    : [`deepseek-harness-1.0.0-${target}.dmg`, `deepseek-harness-1.0.0-${target}.zip`, `deepseek-harness-1.0.0-${target}.zip.blockmap`, `${target}-release.json`, 'stable-mac.yml']
+  await writeFile(join(config, 'presets/test.env'), `ORBIT_HARNESS_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_RELEASE_ID=${'a'.repeat(32)}\n`)
+  const names = debug ? (target === 'win-x64' ? [`orbit-harness-1.0.0-win-x64-${qualification}.exe`]
+    : [`orbit-harness-1.0.0-${target}-${qualification}.dmg`, `orbit-harness-1.0.0-${target}-${qualification}.zip`]) : target === 'win-x64'
+    ? ['orbit-harness-1.0.0-win-x64.exe', 'orbit-harness-1.0.0-win-x64.exe.blockmap', 'win-x64-release.json', 'stable.yml']
+    : [`orbit-harness-1.0.0-${target}.dmg`, `orbit-harness-1.0.0-${target}.zip`, `orbit-harness-1.0.0-${target}.zip.blockmap`, `${target}-release.json`, 'stable-mac.yml']
   await Promise.all(names.map(name => writeFile(join(artifacts, name), `fixture ${name}`)))
   const env = {
-    DSH_DESKTOP_RELEASES_DIR: '', DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin',
-    DSH_DESKTOP_TARGET_ARCH: target === 'mac-arm64' ? 'arm64' : 'x64', PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0',
+    ORBIT_HARNESS_DESKTOP_RELEASES_DIR: '', ORBIT_HARNESS_PACKAGING_CONFIG_DIR: config, ORBIT_HARNESS_PACKAGING_PRESET: 'test', ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: target === 'win-x64' ? 'win32' : 'darwin',
+    ORBIT_HARNESS_DESKTOP_TARGET_ARCH: target === 'mac-arm64' ? 'arm64' : 'x64', PACKAGE_SOURCE_REF: 'master', PACKAGE_SOURCE_SHA: 'b'.repeat(40), PACKAGE_VERSION: '1.0.0',
     PACKAGE_SIGNING: qualification === 'unsigned' ? 'unsigned' : 'signed', PACKAGE_SKIP_NOTARIZATION: qualification === 'unnotarized' ? 'true' : 'false', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '2',
     GITHUB_STEP_SUMMARY: join(root, 'summary.md'),
-    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'dsh-dedicated', target: [target] } }),
+    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ dedicated: { label: 'orbit-dedicated', target: [target] } }),
     GITHUB_REPOSITORY: 'owner/repository', GITHUB_SHA: 'b'.repeat(40), RUNNER_NAME: 'dedicated',
   }
   const directory = await retainDesktopCi(env, appRoot)
@@ -122,10 +122,10 @@ it.each([
 })
 
 it('rejects missing or ambiguous archival routing before packaging starts', () => {
-  const env = { RUNNER_NAME: 'dedicated', DSH_DESKTOP_TARGET_PLATFORM: 'darwin', DSH_DESKTOP_TARGET_ARCH: 'arm64' }
+  const env = { RUNNER_NAME: 'dedicated', ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: 'darwin', ORBIT_HARNESS_DESKTOP_TARGET_ARCH: 'arm64' }
   expect(() => resolveDesktopRetentionRunner(env)).toThrow('DESKTOP_PUBLISH_RUNNERS is required')
   expect(() => resolveDesktopRetentionRunner({ ...env, DESKTOP_PUBLISH_RUNNERS: JSON.stringify({
-    dedicated: { label: 'dsh-shared', target: 'mac-arm64' }, other: { label: 'dsh-shared', target: 'mac-arm64' },
+    dedicated: { label: 'orbit-shared', target: 'mac-arm64' }, other: { label: 'orbit-shared', target: 'mac-arm64' },
   }) })).toThrow('unique artifact routing label')
 })
 
@@ -195,27 +195,27 @@ it('retains and plans only the verified nightly AppImage for the selected clean 
   const origin = 'https://updates.example.com'
   const id = 'a'.repeat(32)
   const commit = 'b'.repeat(40)
-  const filename = 'deepseek-harness-1.0.0-linux-x86_64.AppImage'
+  const filename = 'orbit-harness-1.0.0-linux-x86_64.AppImage'
   const env = {
-    DSH_PACKAGING_CONFIG_DIR: config, DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_UPDATE_CHANNEL: 'nightly',
-    DSH_DESKTOP_TARGET_PLATFORM: 'linux', DSH_DESKTOP_TARGET_ARCH: 'x64', PACKAGE_SOURCE_REF: 'master',
+    ORBIT_HARNESS_PACKAGING_CONFIG_DIR: config, ORBIT_HARNESS_PACKAGING_PRESET: 'test', ORBIT_HARNESS_DESKTOP_UPDATE_CHANNEL: 'nightly',
+    ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: 'linux', ORBIT_HARNESS_DESKTOP_TARGET_ARCH: 'x64', PACKAGE_SOURCE_REF: 'master',
     PACKAGE_SOURCE_SHA: commit, PACKAGE_VERSION: '1.0.0', GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: '1',
     GITHUB_REPOSITORY: 'owner/repo', GITHUB_SHA: 'c'.repeat(40), RUNNER_NAME: 'linux',
-    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ linux: { label: 'dsh-linux', target } }),
+    DESKTOP_PUBLISH_RUNNERS: JSON.stringify({ linux: { label: 'orbit-linux', target } }),
   }
   await mkdir(artifacts, { recursive: true })
   await mkdir(join(config, 'presets'), { recursive: true })
   await mkdir(join(config, 'publishing'))
   await writeFile(join(config, 'publishing/test.json'), JSON.stringify({ origin, bucket: 'test-123', credentialsFile: join(root, 'absent') }))
-  await writeFile(join(config, 'presets/test.env'), `DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
+  await writeFile(join(config, 'presets/test.env'), `ORBIT_HARNESS_DESKTOP_AUTO_UPDATE_ENV=test\nDOWNLOAD_TEST_ORIGIN=${origin}\nDOWNLOAD_TEST_RELEASE_ID=${id}\n`)
   await writeFile(join(root, 'package.json'), '{"version":"1.0.0"}')
   const record = { schemaVersion: 1, target, environment: 'test', channel: 'nightly', version: '1.0.0',
-    publicUrl: `${origin}/dsh-desk/${id}/feeds/linux-x64/`, commit, dirty: false }
+    publicUrl: `${origin}/orbit-desk/${id}/feeds/linux-x64/`, commit, dirty: false }
   const payload = Buffer.from('AppImage fixture')
   const entry = { url: filename, size: payload.length, sha512: createHash('sha512').update(payload).digest('base64') }
   const yaml = (file = entry) => JSON.stringify({ version: record.version, files: [file], packages: { x64: { path: 'stale.7z' } } })
   await writeFile(join(artifacts, filename), payload)
-  await writeFile(join(artifacts, 'deepseek-harness-0.9.0-linux-x86_64.AppImage'), payload)
+  await writeFile(join(artifacts, 'orbit-harness-0.9.0-linux-x86_64.AppImage'), payload)
   await writeFile(join(artifacts, 'stable-linux.yml'), yaml())
   const completionPath = join(artifacts, 'linux-x64-release.json')
   await writeFile(completionPath, JSON.stringify(record))
@@ -256,7 +256,7 @@ it('retains and plans only the verified nightly AppImage for the selected clean 
   }
   for (const options of [{}, { rollbackChannel: 'nightly' as const }]) {
     const { plan } = await prepareDesktopPublication(inputs, async () => {}, options)
-    expect(plan?.artifacts.map(file => file.key)).toEqual([`dsh-desk/${id}/bin/linux-x64/${filename}`, `dsh-desk/${id}/feeds/linux-x64/nightly-linux.yml`])
+    expect(plan?.artifacts.map(file => file.key)).toEqual([`orbit-desk/${id}/bin/linux-x64/${filename}`, `orbit-desk/${id}/feeds/linux-x64/nightly-linux.yml`])
     if (!plan) throw new Error('missing Linux nightly plan')
     const keys = plan.artifacts.map(file => file.key)
     if (options.rollbackChannel) {
@@ -269,6 +269,6 @@ it('retains and plans only the verified nightly AppImage for the selected clean 
       expect(writes).toEqual(keys)
     }
     expect(plan.artifacts[1]?.contents).toBe(rollout.expected)
-    expect(plan?.artifacts[1]?.contents).toContain(`${origin}/dsh-desk/${id}/bin/linux-x64/${filename}`)
+    expect(plan?.artifacts[1]?.contents).toContain(`${origin}/orbit-desk/${id}/bin/linux-x64/${filename}`)
   }
 })

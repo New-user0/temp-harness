@@ -1,4 +1,4 @@
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHash } from 'node:crypto'
 import {
@@ -31,18 +31,18 @@ import {
 import { createJsonlGenerationTestRuntime } from '../src/testing/generation.ts'
 import { compressZstdFrame, decompressZstdFrame, scanZstdFrames } from '../src/zstd.ts'
 import type { JsonlCompression } from '../src/format.ts'
-import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@deepseek-ai/dsh-session-format-catalog'
+import { createSessionFormatCatalogWithChildren, sessionFormatCatalog } from '@orbit/session-format-catalog'
 import type {
   SessionFormatArtifact,
   SessionFormatEvent,
   SessionFormatJsonValue,
   SessionFormatRestore,
-} from '@deepseek-ai/dsh-session-format'
+} from '@orbit/session-format'
 
 const roots: string[] = []
 
 async function tempRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-jsonl-generation-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-jsonl-generation-'))
   roots.push(root)
   return root
 }
@@ -88,7 +88,7 @@ const event0 = { type: 'turn/start', seq: 0, time: 2, data: { turn: 1 } }
 const event1 = { type: 'turn/end', seq: 1, time: 3, data: { turn: 1, reason: { kind: 'completed' } } }
 
 it('preserves cancellation raised while creating a child source decoder', async () => {
-  const path = join(await tempRoot(), 'session.v3.jsonl')
+  const path = join(await tempRoot(), 'orbit-session.v3.jsonl')
   await writeFile(path, line(header(3)))
   const controller = new AbortController()
   const reason = new Error('child decoding cancelled')
@@ -225,7 +225,7 @@ const byteVerifier: PrepareJsonlMigrationOptions['verifyCurrentFile'] = async (p
 
 function generationPath(root: string, version: number, compression: JsonlCompression): string {
   const suffix = compression === 'zstd' ? '.jsonl.zstd' : '.jsonl'
-  return join(root, version === 0 ? `session${suffix}` : `session.v${version}${suffix}`)
+  return join(root, version === 0 ? `orbit-session${suffix}` : `orbit-session.v${version}${suffix}`)
 }
 
 function options(
@@ -315,7 +315,7 @@ describe('JSONL immutable generation publication', () => {
       .rejects.toThrow('assistant/message requires surfaceOp')
     expect(await readFile(request.sourcePath)).toEqual(source)
     await expect(readFile(request.currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect(await readdir(root)).toEqual(['session.v2.jsonl'])
+    expect(await readdir(root)).toEqual(['orbit-session.v2.jsonl'])
   })
 
   it('refuses contradictory V2 tool error metadata without publishing or modifying the source', async () => {
@@ -345,7 +345,7 @@ describe('JSONL immutable generation publication', () => {
       .rejects.toThrow('tool/result at seq 5 carries error metadata for a non-error tool result')
     expect(await readFile(request.sourcePath)).toEqual(source)
     await expect(readFile(request.currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect(await readdir(root)).toEqual(['session.v2.jsonl'])
+    expect(await readdir(root)).toEqual(['orbit-session.v2.jsonl'])
   })
 
   it('publishes canonical replacements and current headers while retaining exact V2 bytes', async () => {
@@ -390,7 +390,7 @@ describe('JSONL immutable generation publication', () => {
     const written = (await readFile(request.currentPath, 'utf8')).trimEnd().split('\n')
       .map(row => JSON.parse(row) as unknown)
     expect(written).toEqual([header(SESSION_FORMAT_VERSION), ...canonical])
-    expect((await readdir(root)).sort()).toEqual(['session.v2.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+    expect((await readdir(root)).sort()).toEqual(['orbit-session.v2.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
   })
 
   it('returns migrated events while publication is still waiting for verification', async () => {
@@ -742,7 +742,7 @@ describe('JSONL immutable generation publication', () => {
       verifyCurrentFile: vi.fn(),
     })
     await expect(prepared.publish()).rejects.toBe(failure)
-    expect(await readdir(root)).toEqual(['session.jsonl.zstd'])
+    expect(await readdir(root)).toEqual(['orbit-session.jsonl.zstd'])
   })
 
   it('publishes a prepared stage through the Windows no-overwrite path', async () => {
@@ -777,7 +777,7 @@ describe('JSONL immutable generation publication', () => {
     })
     expect(await readFile(request.sourcePath)).toEqual(source)
     expect(await readFile(request.currentPath, 'utf8')).toBe(line(header(SESSION_FORMAT_VERSION)) + line(event0))
-    expect((await readdir(root)).sort()).toEqual(['session.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+    expect((await readdir(root)).sort()).toEqual(['orbit-session.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
   })
 
   it.each(['none', 'zstd'] as const)(
@@ -839,7 +839,7 @@ describe('JSONL immutable generation publication', () => {
     await expect(ensureJsonlGenerationCurrent(request)).rejects.toThrow(
       'source filename identifies v0, but its header identifies v1',
     )
-    expect(await readdir(root)).toEqual(['session.jsonl'])
+    expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
   })
 
   it('rejects a malformed version discriminator before migration', async () => {
@@ -915,9 +915,9 @@ describe('JSONL immutable generation publication', () => {
         }
       },
     })))).rejects.toThrow(`format migration returned v${SESSION_FORMAT_VERSION + 1}, expected v${SESSION_FORMAT_VERSION}`)
-    expect(await readdir(blockedRoot)).toEqual(['session.jsonl'])
-    expect(await readdir(ordinaryRoot)).toEqual(['session.jsonl'])
-    expect(await readdir(wrongRoot)).toEqual(['session.jsonl'])
+    expect(await readdir(blockedRoot)).toEqual(['orbit-session.jsonl'])
+    expect(await readdir(ordinaryRoot)).toEqual(['orbit-session.jsonl'])
+    expect(await readdir(wrongRoot)).toEqual(['orbit-session.jsonl'])
   })
 
   it('refuses migration output that JSON cannot encode losslessly', async () => {
@@ -938,7 +938,7 @@ describe('JSONL immutable generation publication', () => {
           encodeEvent: () => value as never,
         }),
       })).rejects.toThrow('migrated Session event 0 is not lossless JSON')
-      expect(await readdir(root), name).toEqual(['session.jsonl'])
+      expect(await readdir(root), name).toEqual(['orbit-session.jsonl'])
     }
   })
 
@@ -956,7 +956,7 @@ describe('JSONL immutable generation publication', () => {
     const sourceAfter = await stat(request.sourcePath, { bigint: true })
     expect([sourceAfter.dev, sourceAfter.ino]).toEqual([sourceBefore.dev, sourceBefore.ino])
     expect(await readFile(request.currentPath, 'utf8')).toBe(line({ ...header(SESSION_FORMAT_VERSION), isSeeded: false }) + line(event0))
-    expect((await readdir(root)).sort()).toEqual(['session.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+    expect((await readdir(root)).sort()).toEqual(['orbit-session.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
   })
 
   it.each(['none', 'zstd'] as const)(
@@ -1046,7 +1046,7 @@ describe('JSONL immutable generation publication', () => {
     await expect(ensureJsonlGenerationCurrent(request)).rejects.toThrow(
       'complete frame contains a torn JSONL record',
     )
-    expect(await readdir(root)).toEqual(['session.jsonl.zstd'])
+    expect(await readdir(root)).toEqual(['orbit-session.jsonl.zstd'])
   })
 
   it('drops an uncommitted corrupt raw suffix but refuses corruption before a committed turn end', async () => {
@@ -1068,7 +1068,7 @@ describe('JSONL immutable generation publication', () => {
     expect(await readFile(dropped.sourcePath, 'utf8')).toBe(incomplete)
     expect(await readFile(dropped.currentPath, 'utf8')).toBe(line(header(SESSION_FORMAT_VERSION)) + line(event0))
     expect(await readFile(refused.sourcePath, 'utf8')).toBe(committed)
-    expect(await readdir(refusedRoot)).toEqual(['session.jsonl'])
+    expect(await readdir(refusedRoot)).toEqual(['orbit-session.jsonl'])
   })
 
   it('drops a byte-torn raw suffix without altering the source', async () => {
@@ -1090,12 +1090,12 @@ describe('JSONL immutable generation publication', () => {
     const source = line(header(0))
     const cases = [
       {
-        request: { ...options(root), sourcePath: join(root, 'session.v0.jsonl') },
-        message: 'source path must end with "session.jsonl"',
+        request: { ...options(root), sourcePath: join(root, 'orbit-session.v0.jsonl') },
+        message: 'source path must end with "orbit-session.jsonl"',
       },
       {
-        request: { ...options(root), currentPath: join(root, `session.V${SESSION_FORMAT_VERSION}.jsonl`) },
-        message: `current JSONL generation path must end with "session.v${SESSION_FORMAT_VERSION}.jsonl"`,
+        request: { ...options(root), currentPath: join(root, `orbit-session.V${SESSION_FORMAT_VERSION}.jsonl`) },
+        message: `current JSONL generation path must end with "orbit-session.v${SESSION_FORMAT_VERSION}.jsonl"`,
       },
       {
         request: { ...options(root), currentPath: generationPath(other, SESSION_FORMAT_VERSION, 'none') },
@@ -1180,9 +1180,9 @@ describe('JSONL immutable generation publication', () => {
     expect(randomToken).toHaveBeenCalledTimes(2)
     expect(await readFile(collision, 'utf8')).toBe('owned-by-another-attempt\n')
     expect((await readdir(root)).sort()).toEqual([
-      'session.jsonl',
+      'orbit-session.jsonl',
+      `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`,
       'session.migration.collision.jsonl.tmp',
-      `session.v${SESSION_FORMAT_VERSION}.jsonl`,
     ])
   })
 
@@ -1199,7 +1199,7 @@ describe('JSONL immutable generation publication', () => {
     expect(result).toMatchObject({ status: 'migrated', path: request.currentPath })
     expect(await readFile(request.sourcePath)).toEqual(source)
     expect(await readFile(request.currentPath)).toEqual(current)
-    expect((await readdir(root)).sort()).toEqual(['session.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+    expect((await readdir(root)).sort()).toEqual(['orbit-session.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
   })
 
   it.each(['none', 'zstd'] as const)(
@@ -1303,7 +1303,7 @@ describe('JSONL immutable generation publication', () => {
       request,
       { platform: 'darwin', fs: { open: openFile } },
     )).rejects.toBe(directorySyncFailure)
-    expect((await readdir(root)).sort()).toEqual(['session.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+    expect((await readdir(root)).sort()).toEqual(['orbit-session.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`])
 
     await expect(ensureJsonlGenerationCurrent(request)).resolves.toMatchObject({ path: request.currentPath })
     expect(await readFile(request.currentPath, 'utf8')).toBe(line(header(SESSION_FORMAT_VERSION)) + line(event0))
@@ -1352,12 +1352,12 @@ describe('JSONL immutable generation publication', () => {
       platform: 'darwin',
       fs: posixSimulationFs({
         link: async () => { throw fsError('EEXIST') },
-        readdir: async () => [`session.V${SESSION_FORMAT_VERSION}.jsonl`],
+        readdir: async () => [`orbit-session.V${SESSION_FORMAT_VERSION}.jsonl`],
       }),
     }).then(() => undefined, (error: unknown) => error)
 
     if (!(failure instanceof JsonlGenerationTargetConflictError)) throw new Error('expected target conflict')
-    expect(failure.reason.message).toContain(`noncanonical directory entry "session.V${SESSION_FORMAT_VERSION}.jsonl"`)
+    expect(failure.reason.message).toContain(`noncanonical directory entry "orbit-session.V${SESSION_FORMAT_VERSION}.jsonl"`)
     expect((await readdir(root)).every(name => !name.includes('.tmp'))).toBe(true)
   })
 
@@ -1420,7 +1420,7 @@ describe('JSONL immutable generation publication', () => {
     await expect(ensureWithOverrides(request, { fs: { open: openFile } })).rejects.toThrow(
       'simulated stage fsync failure',
     )
-    expect(await readdir(root)).toEqual(['session.jsonl'])
+    expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
   })
 
   it.each(['open', 'close', 'write-close'] as const)(
@@ -1452,7 +1452,7 @@ describe('JSONL immutable generation publication', () => {
             ? 'stage close failed'
             : 'failed to write and close migration stage',
       )
-      expect(await readdir(root)).toEqual(['session.jsonl'])
+      expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
     },
   )
 
@@ -1569,7 +1569,7 @@ describe('JSONL immutable generation publication', () => {
             ? `uses log format v0, older than the supported v${SESSION_FORMAT_VERSION}`
             : 'unparsable committed event at line 1',
       )
-      expect(await readdir(root)).toEqual(['session.jsonl'])
+      expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
     },
   )
 
@@ -1615,7 +1615,7 @@ describe('JSONL immutable generation publication', () => {
         ? { platform, publishNewWin32: async () => { throw failure } }
         : { platform, fs: posixSimulationFs({ link: async () => { throw failure } }) }))
         .rejects.toBe(failure)
-      expect(await readdir(root)).toEqual(['session.jsonl'])
+      expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
     }
   })
 
@@ -1647,6 +1647,6 @@ describe('JSONL immutable generation publication', () => {
     controller.abort(new Error('cancelled migration'))
 
     await expect(ensureJsonlGenerationCurrent(request)).rejects.toThrow('cancelled migration')
-    expect(await readdir(root)).toEqual(['session.jsonl'])
+    expect(await readdir(root)).toEqual(['orbit-session.jsonl'])
   })
 })

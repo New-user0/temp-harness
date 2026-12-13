@@ -1,37 +1,37 @@
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type { ToolExecutionInput } from '@deepseek-ai/dsh-tools'
-import * as PtcRegistryPlugin from '@deepseek-ai/dsh-tool-registry-ptc'
+import type { ScopeKey } from '@orbit/scope'
+import type { ToolExecutionInput } from '@orbit/tools'
+import * as PtcRegistryPlugin from '@orbit/tool-registry-ptc'
 import { PtcToolRegistry, CodeRunFailedError, CodeResetFailedError } from '../src/index.ts'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
+import { NativeToolRegistry } from '@orbit/tool-registry-native'
+import { setSandboxMode } from '@orbit/sandbox-policy'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId  } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { Scope } from '@deepseek-ai/dsh-scope'
-import SystemPrompt, { renderPrompt, type PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import { PtcImage, PtcRuntime, PtcRuntimeError, PtcInspectableValue } from '@deepseek-ai/dsh-ptc-runtime'
-import type { PtcRunFailure, PtcRunRequest, PtcRunResult } from '@deepseek-ai/dsh-ptc-runtime'
-import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, defineTool, projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { AgentToolRegistry, ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { JsonSchemaNode, PostToolDecision, ToolDefinition, ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Agent, AgentCancelCause } from '@deepseek-ai/dsh-agent'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
-import type { SessionEventMap } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { createUserMessage, type ToolCallId  } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import type { AttachmentId } from '@orbit/attachment'
+import type { ToolSchema } from '@orbit/llm'
+import { createScope } from '@orbit/scope'
+import type { Scope } from '@orbit/scope'
+import SystemPrompt, { renderPrompt, type PromptAssembly } from '@orbit/system-prompt'
+import { PtcImage, PtcRuntime, PtcRuntimeError, PtcInspectableValue } from '@orbit/ptc-runtime'
+import type { PtcRunFailure, PtcRunRequest, PtcRunResult } from '@orbit/ptc-runtime'
+import ToolRuntime, { RUN_CODE_NAME, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, defineTool, projectToolSchema } from '@orbit/tools'
+import { AgentToolRegistry, ToolStep } from '@orbit/tools/pipeline'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
+import type { JsonSchemaNode, PostToolDecision, ToolDefinition, ToolExecutionResult } from '@orbit/tools'
+import type { Agent, AgentCancelCause } from '@orbit/agent'
+import { type SessionId, SessionSeq } from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import ApprovalService, { type ApprovalOutcome, type ApprovalRequest } from '@orbit/user-approval'
+import type { SessionEventMap } from '@orbit/session'
+import type { JsonValue } from '@orbit/util-values'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import SessionProjections from '@orbit/session-projection'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'order-probe': { kind: 'order-probe' } & ContextFormed
     'test': { kind: 'test' } & ContextFormed
@@ -50,7 +50,7 @@ const testToolSignal = new AbortController().signal
 
 /** A scriptable in-repo PtcRuntime: each test sets `behavior` to drive the bindings however it needs. */
 class FakeRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@orbit/ptc-runtime').PtcRunRequest): import('@orbit/ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language: string
   readonly isolation = 'fake'
@@ -2303,7 +2303,7 @@ describe('the run_code dispatch bridge', () => {
     expect(first.text).toBe(`Error: code run failed (${kind}): fixture failure\nCaptured output:\nbefore failure\nOutput was truncated.`)
   })
 
-  it('CodeRunFailedError is a HarnessError with the CODE_RUN_FAILED code', () => {
+  it('CodeRunFailedError is a OrbitError with the CODE_RUN_FAILED code', () => {
     const error = new CodeRunFailedError('boom')
     expect(error.code).toBe('CODE_RUN_FAILED')
     expect(error.name).toBe('CodeRunFailedError')
@@ -2428,7 +2428,7 @@ describe('the run_code dispatch bridge', () => {
 
       expect(result.isError).toBe(true)
       expect(result.content).toEqual([{
-        type: 'text', text: 'Error: dsh-tools: run_code with an Agent requires workingDirectory',
+        type: 'text', text: 'Error: orbit-tools: run_code with an Agent requires workingDirectory',
       }])
       expect(result.error?.info).toEqual({ name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' })
       expect(runtime.lastRequest).toBeUndefined()
@@ -2957,7 +2957,7 @@ describe('per-agent presentation', () => {
   })
 
   it('inherits a STANDING preset scope\'s mode down the chain, agents beside it unaffected', async () => {
-    const { bindScopeParent } = await import('@deepseek-ai/dsh-scope')
+    const { bindScopeParent } = await import('@orbit/scope')
     const { ctx, systemPrompt } = await setup({ mode: 'native' })
     const calls = registerEcho(ctx)
     // The preset's standing scope declares once; the agent only PARENTS to it
@@ -2975,7 +2975,7 @@ describe('per-agent presentation', () => {
     // `native` here, so a collapse predicate reading it instead of this
     // scope's effective mode would announce [run_code] and still execute the
     // native call — the bypass, reopened for exactly the preset composition
-    // `dsh-agent-tool-presentation` produces.
+    // `orbit-agent-tool-presentation` produces.
     expect(new PtcToolRegistry(ctx, { name: RUN_CODE_NAME })['pipeline'].executionMode({
       signal: testToolSignal,
       callId: brandString<ToolCallId>('preset-coded-schedule'),
@@ -3268,7 +3268,7 @@ describe('PTC standing file policy and sandbox outcomes', () => {
       await ctx.plugin(ConfinedFakeRuntime)
       const result = await runCode(ctx, 'return 1')
       expect(result.isError).toBe(true)
-      expect(result.content).toEqual([{ type: 'text', text: 'Error: dsh-tools: confined PTC runtime requires sandboxPolicy' }])
+      expect(result.content).toEqual([{ type: 'text', text: 'Error: orbit-tools: confined PTC runtime requires sandboxPolicy' }])
       expect(result.error?.info).toEqual({ name: 'ToolContextUnavailableError', code: 'TOOL_CONTEXT_UNAVAILABLE' })
       expect((ctx.ptcRuntime as ConfinedFakeRuntime).lastRequest).toBeUndefined()
     } finally { await ctx.fiber.dispose() }
@@ -3790,6 +3790,6 @@ it('keeps the latest idle release tracked when a prior workspace-root release fa
   expect(release).toHaveBeenCalledTimes(1)
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@orbit/system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }

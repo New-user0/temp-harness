@@ -1,8 +1,8 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { agentEvents } from '@orbit/agent'
+import type { Agent, PreStepDecision } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
 import {
   checkpointRowsOf,
   createUnpublishedSession,
@@ -11,20 +11,20 @@ import {
   restoreCheckpoint,
   unsupportedInbox,
   unsupportedModel,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { buildSessionHeader, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import { Session } from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+} from '@orbit/agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@orbit/agent-loop-testkit'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { createAssistantMessage, createUserMessage } from '@orbit/llm'
+import type { GenerateOptions } from '@orbit/llm'
+import { buildSessionHeader, SessionId, SessionLogOffset } from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import { Session } from '@orbit/session-store'
+import type { SessionEvent } from '@orbit/session'
+import SystemPrompt from '@orbit/system-prompt'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import * as ToolTodo from '@orbit/tool-todo'
+import ToolRuntime from '@orbit/tools'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
 import {
   MockAdapter,
   textResponse,

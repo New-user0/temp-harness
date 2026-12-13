@@ -2,11 +2,11 @@
  * Vocabulary for the filesystem Service Definition (`ctx.fs`): the opaque target/version
  * identities, the metadata `stat` returns, the write-intent and outcome shapes, the
  * literal-edit request/outcome, and the typed error taxonomy.
- * @module @deepseek-ai/dsh-fs/types
+ * @module @orbit/fs/types
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import { OrbitError } from '@orbit/error'
+import type { Branded } from '@orbit/brand'
 
 /**
  * Opaque key for stale guards and target lookup. The local backend uses a
@@ -222,12 +222,12 @@ export const FS_ERROR_CODES = [
 export type FsErrorCode = typeof FS_ERROR_CODES[number]
 
 /**
- * Typed filesystem error. Extends {@link HarnessError} so it carries a stable
- * {@link FsErrorCode} and chains `cause`. `dsh-fs` owns this vocabulary so
+ * Typed filesystem error. Extends {@link OrbitError} so it carries a stable
+ * {@link FsErrorCode} and chains `cause`. `orbit-fs` owns this vocabulary so
  * backends and the policy layer raise the same codes instead of each inventing
  * message strings.
  */
-export class FsError extends HarnessError {
+export class FsError extends OrbitError {
   override readonly code: FsErrorCode
 
   constructor(message: string, code: FsErrorCode, options?: ErrorOptions) {

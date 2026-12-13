@@ -3,7 +3,7 @@
  * MemoryVfs owes its consumers, asserted directly rather than through the
  * `node:fs` bridge.
  *
- * `dsh-fs-local` builds a version token from `dev:ino:size:mtimeNs:ctimeNs` and
+ * `orbit-fs-local` builds a version token from `dev:ino:size:mtimeNs:ctimeNs` and
  * refuses a write whose token moved since it read. Two properties carry that:
  * `ino` identifies the entry at a path, and `mtimeMs` moves on every write. The
  * timestamp cases freeze the clock, because these writes are in memory and two
@@ -27,30 +27,30 @@ afterEach(() => { vi.restoreAllMocks() })
 describe('entry identity', () => {
   it('distinguishes paths and holds each identity across repeated stats', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/one.txt', 'one')
-    vfs.seed('/dsh/two.txt', 'two')
-    const first = identity(vfs, '/dsh/one.txt')
-    expect(identity(vfs, '/dsh/two.txt')).not.toBe(first)
-    expect(identity(vfs, '/dsh/one.txt')).toBe(first)
+    vfs.seed('/orbit/one.txt', 'one')
+    vfs.seed('/orbit/two.txt', 'two')
+    const first = identity(vfs, '/orbit/one.txt')
+    expect(identity(vfs, '/orbit/two.txt')).not.toBe(first)
+    expect(identity(vfs, '/orbit/one.txt')).toBe(first)
   })
 
   it('forgets the identities under a directory removed as a subtree', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/skills/git/SKILL.md', '# git\n')
-    const before = identity(vfs, '/dsh/skills/git/SKILL.md')
-    vfs.rmSync('/dsh/skills', { recursive: true })
-    vfs.seed('/dsh/skills/git/SKILL.md', '# git rebuilt\n')
-    expect(identity(vfs, '/dsh/skills/git/SKILL.md')).not.toBe(before)
+    vfs.seed('/orbit/skills/git/SKILL.md', '# git\n')
+    const before = identity(vfs, '/orbit/skills/git/SKILL.md')
+    vfs.rmSync('/orbit/skills', { recursive: true })
+    vfs.seed('/orbit/skills/git/SKILL.md', '# git rebuilt\n')
+    expect(identity(vfs, '/orbit/skills/git/SKILL.md')).not.toBe(before)
   })
 
   it('moves the source identity when a file replaces another path', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/from.txt', 'moved')
-    vfs.seed('/dsh/to.txt', 'replaced')
-    const [source, destination] = [identity(vfs, '/dsh/from.txt'), identity(vfs, '/dsh/to.txt')]
-    vfs.renameSync('/dsh/from.txt', '/dsh/to.txt')
-    const renamed = identity(vfs, '/dsh/to.txt')
-    expect(vfs.readFileSync('/dsh/to.txt', 'utf8')).toBe('moved')
+    vfs.seed('/orbit/from.txt', 'moved')
+    vfs.seed('/orbit/to.txt', 'replaced')
+    const [source, destination] = [identity(vfs, '/orbit/from.txt'), identity(vfs, '/orbit/to.txt')]
+    vfs.renameSync('/orbit/from.txt', '/orbit/to.txt')
+    const renamed = identity(vfs, '/orbit/to.txt')
+    expect(vfs.readFileSync('/orbit/to.txt', 'utf8')).toBe('moved')
     expect([renamed === source, renamed === destination]).toEqual([true, false])
   })
 })
@@ -58,10 +58,10 @@ describe('entry identity', () => {
 describe('modification time', () => {
   it('hydrates explicit metadata without confusing timestamps with permission bits', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/restored', 'value', { mode: 0o600, mtimeMs: 1_600_000_000_000 })
-    vfs.seedDirectory('/dsh/restored-directory', { mode: 0o700, mtimeMs: 1_600_000_000_001 })
-    const stats = vfs.statSync('/dsh/restored') as VfsStats
-    const directory = vfs.statSync('/dsh/restored-directory') as VfsStats
+    vfs.seed('/orbit/restored', 'value', { mode: 0o600, mtimeMs: 1_600_000_000_000 })
+    vfs.seedDirectory('/orbit/restored-directory', { mode: 0o700, mtimeMs: 1_600_000_000_001 })
+    const stats = vfs.statSync('/orbit/restored') as VfsStats
+    const directory = vfs.statSync('/orbit/restored-directory') as VfsStats
     expect([stats.mode & 0o777, stats.mtimeMs]).toEqual([0o600, 1_600_000_000_000])
     expect([directory.mode & 0o777, directory.mtimeMs]).toEqual([0o700, 1_600_000_000_001])
   })
@@ -69,14 +69,14 @@ describe('modification time', () => {
   it('advances on every write even while the clock stands still', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000)
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/log.jsonl', 'first\n')
-    const seeded = modified(vfs, '/dsh/log.jsonl')
-    vfs.writeFileSync('/dsh/log.jsonl', 'second\n')
-    const written = modified(vfs, '/dsh/log.jsonl')
-    vfs.appendFileSync('/dsh/log.jsonl', 'third\n')
-    const appended = modified(vfs, '/dsh/log.jsonl')
-    vfs.truncateSync('/dsh/log.jsonl', 6)
-    const truncated = modified(vfs, '/dsh/log.jsonl')
+    vfs.seed('/orbit/log.jsonl', 'first\n')
+    const seeded = modified(vfs, '/orbit/log.jsonl')
+    vfs.writeFileSync('/orbit/log.jsonl', 'second\n')
+    const written = modified(vfs, '/orbit/log.jsonl')
+    vfs.appendFileSync('/orbit/log.jsonl', 'third\n')
+    const appended = modified(vfs, '/orbit/log.jsonl')
+    vfs.truncateSync('/orbit/log.jsonl', 6)
+    const truncated = modified(vfs, '/orbit/log.jsonl')
     expect([written > seeded, appended > written, truncated > appended]).toEqual([true, true, true])
     // One millisecond per revision: the increment is the minimum that separates
     // two tokens, not a coarser bump that would skew a real timestamp.
@@ -86,33 +86,33 @@ describe('modification time', () => {
   it('takes the clock once the clock has passed the entry', () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000)
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/log.jsonl', 'first\n')
+    vfs.seed('/orbit/log.jsonl', 'first\n')
     clock.mockReturnValue(1_700_000_005_000)
-    vfs.writeFileSync('/dsh/log.jsonl', 'second\n')
-    expect(modified(vfs, '/dsh/log.jsonl')).toBe(1_700_000_005_000)
+    vfs.writeFileSync('/orbit/log.jsonl', 'second\n')
+    expect(modified(vfs, '/orbit/log.jsonl')).toBe(1_700_000_005_000)
   })
 
   it('extends truncation with zero bytes', async () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/file', new Uint8Array([1, 2]))
-    vfs.truncateSync('/dsh/file', 5)
-    expect([...vfs.readFileSync('/dsh/file') as Uint8Array]).toEqual([1, 2, 0, 0, 0])
-    const handle = vfs.open('/dsh/file', 'r+')
+    vfs.seed('/orbit/file', new Uint8Array([1, 2]))
+    vfs.truncateSync('/orbit/file', 5)
+    expect([...vfs.readFileSync('/orbit/file') as Uint8Array]).toEqual([1, 2, 0, 0, 0])
+    const handle = vfs.open('/orbit/file', 'r+')
     await handle.truncate(7)
-    expect([...vfs.readFileSync('/dsh/file') as Uint8Array]).toEqual([1, 2, 0, 0, 0, 0, 0])
+    expect([...vfs.readFileSync('/orbit/file') as Uint8Array]).toEqual([1, 2, 0, 0, 0, 0, 0])
   })
 
   it('advances a directory only when its immediate entry set changes', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000)
     const vfs = new MemoryVfs()
-    vfs.seedDirectory('/dsh/workspace')
-    const empty = modified(vfs, '/dsh/workspace')
-    vfs.writeFileSync('/dsh/workspace/file.txt', 'one')
-    const created = modified(vfs, '/dsh/workspace')
-    vfs.writeFileSync('/dsh/workspace/file.txt', 'two')
-    const rewritten = modified(vfs, '/dsh/workspace')
-    vfs.rmSync('/dsh/workspace/file.txt')
-    const removed = modified(vfs, '/dsh/workspace')
+    vfs.seedDirectory('/orbit/workspace')
+    const empty = modified(vfs, '/orbit/workspace')
+    vfs.writeFileSync('/orbit/workspace/file.txt', 'one')
+    const created = modified(vfs, '/orbit/workspace')
+    vfs.writeFileSync('/orbit/workspace/file.txt', 'two')
+    const rewritten = modified(vfs, '/orbit/workspace')
+    vfs.rmSync('/orbit/workspace/file.txt')
+    const removed = modified(vfs, '/orbit/workspace')
     expect([created > empty, rewritten === created, removed > rewritten]).toEqual([true, true, true])
   })
 })
@@ -122,25 +122,25 @@ describe('mutation publication', () => {
     const vfs = new MemoryVfs()
     const mutations: VfsMutation[] = []
     vfs.subscribe((mutation) => { mutations.push(mutation) })
-    vfs.seed('/dsh/seeded.txt', 'seeded')
+    vfs.seed('/orbit/seeded.txt', 'seeded')
     expect(mutations).toEqual([])
-    vfs.writeFileSync('/dsh/seeded.txt', 'changed')
-    vfs.mkdirSync('/dsh/created')
-    vfs.chmodSync('/dsh/created', 0o700)
-    vfs.renameSync('/dsh/seeded.txt', '/dsh/renamed.txt')
-    vfs.rmSync('/dsh/created', { recursive: true })
+    vfs.writeFileSync('/orbit/seeded.txt', 'changed')
+    vfs.mkdirSync('/orbit/created')
+    vfs.chmodSync('/orbit/created', 0o700)
+    vfs.renameSync('/orbit/seeded.txt', '/orbit/renamed.txt')
+    vfs.rmSync('/orbit/created', { recursive: true })
     expect(mutations.map(mutation => ({
       kind: mutation.kind,
       path: mutation.path,
       ...mutation.kind === 'write' ? { entryChanged: mutation.entryChanged } : {},
       ...mutation.kind === 'chmod' ? { mode: mutation.mode } : {},
     }))).toEqual([
-      { kind: 'write', path: '/dsh/seeded.txt', entryChanged: false },
-      { kind: 'mkdir', path: '/dsh/created' },
-      { kind: 'chmod', path: '/dsh/created', mode: 0o700 },
-      { kind: 'remove', path: '/dsh/seeded.txt' },
-      { kind: 'write', path: '/dsh/renamed.txt', entryChanged: true },
-      { kind: 'remove', path: '/dsh/created' },
+      { kind: 'write', path: '/orbit/seeded.txt', entryChanged: false },
+      { kind: 'mkdir', path: '/orbit/created' },
+      { kind: 'chmod', path: '/orbit/created', mode: 0o700 },
+      { kind: 'remove', path: '/orbit/seeded.txt' },
+      { kind: 'write', path: '/orbit/renamed.txt', entryChanged: true },
+      { kind: 'remove', path: '/orbit/created' },
     ])
     const renamed = mutations[4]
     expect(renamed?.kind === 'write' && new TextDecoder().decode(renamed.bytes)).toBe('changed')
@@ -150,16 +150,16 @@ describe('mutation publication', () => {
 
   it('contains a faulty observer and lets disposal stop later notifications', () => {
     const vfs = new MemoryVfs()
-    vfs.seedDirectory('/dsh')
+    vfs.seedDirectory('/orbit')
     const reported = vi.spyOn(console, 'error').mockImplementation(() => {})
     const first = vfs.subscribe(() => { throw new Error('observer failed') })
     const seen: string[] = []
     const second = vfs.subscribe((mutation) => { seen.push(mutation.path) })
-    vfs.writeFileSync('/dsh/one', '1')
+    vfs.writeFileSync('/orbit/one', '1')
     first()
     second()
-    vfs.writeFileSync('/dsh/two', '2')
-    expect(seen).toEqual(['/dsh/one'])
+    vfs.writeFileSync('/orbit/two', '2')
+    expect(seen).toEqual(['/orbit/one'])
     expect(reported).toHaveBeenCalledOnce()
   })
 
@@ -171,16 +171,16 @@ describe('mutation publication', () => {
       flush: async () => { flushes += 1 },
     }
     const vfs = new MemoryVfs({ sink })
-    vfs.seedDirectory('/dsh')
+    vfs.seedDirectory('/orbit')
     const observed: VfsMutation[] = []
     vfs.subscribe((mutation) => { observed.push(mutation) })
-    vfs.writeFileSync('/dsh/log', 'a')
-    vfs.appendFileSync('/dsh/log', 'bc')
+    vfs.writeFileSync('/orbit/log', 'a')
+    vfs.appendFileSync('/orbit/log', 'bc')
     await vfs.flush()
     expect(observed).toEqual(recorded)
     expect(observed[0]).toBe(recorded[0])
-    expect(recorded[0]).toMatchObject({ kind: 'write', path: '/dsh/log', mode: 0o644, entryChanged: true })
-    expect(recorded[1]).toMatchObject({ kind: 'write', path: '/dsh/log', mode: 0o644, entryChanged: false, appendedFrom: 1 })
+    expect(recorded[0]).toMatchObject({ kind: 'write', path: '/orbit/log', mode: 0o644, entryChanged: true })
+    expect(recorded[1]).toMatchObject({ kind: 'write', path: '/orbit/log', mode: 0o644, entryChanged: false, appendedFrom: 1 })
     expect(recorded[1]?.kind === 'write' && new TextDecoder().decode(recorded[1].bytes)).toBe('abc')
     expect(flushes).toBe(1)
   })
@@ -188,15 +188,15 @@ describe('mutation publication', () => {
   it('publishes descriptor writes at the file identity current path', () => {
     const mutations: VfsMutation[] = []
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/source', 'old')
-    const descriptor = vfs.openFileSync('/dsh/source', 'r+')
+    vfs.seed('/orbit/source', 'old')
+    const descriptor = vfs.openFileSync('/orbit/source', 'r+')
     vfs.subscribe((mutation) => { mutations.push(mutation) })
-    vfs.renameSync('/dsh/source', '/dsh/destination')
+    vfs.renameSync('/orbit/source', '/orbit/destination')
     mutations.length = 0
     descriptor.write(0, new TextEncoder().encode('new'))
-    expect(mutations.map(mutation => mutation.path)).toEqual(['/dsh/destination'])
-    expect(vfs.readFileSync('/dsh/destination', 'utf8')).toBe('new')
-    vfs.unlinkSync('/dsh/destination')
+    expect(mutations.map(mutation => mutation.path)).toEqual(['/orbit/destination'])
+    expect(vfs.readFileSync('/orbit/destination', 'utf8')).toBe('new')
+    vfs.unlinkSync('/orbit/destination')
     mutations.length = 0
     descriptor.write(0, new TextEncoder().encode('detached'))
     expect(mutations).toEqual([])
@@ -205,14 +205,14 @@ describe('mutation publication', () => {
 
   it('reports the path identity through a BigInt file handle stat', async () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/session.lock', '')
-    const handle = vfs.open('/dsh/session.lock', 'w')
+    vfs.seed('/orbit/session.lock', '')
+    const handle = vfs.open('/orbit/session.lock', 'w')
     const held = await handle.stat({ bigint: true }) as VfsBigIntStats
-    const current = vfs.statSync('/dsh/session.lock', { bigint: true }) as VfsBigIntStats
+    const current = vfs.statSync('/orbit/session.lock', { bigint: true }) as VfsBigIntStats
 
     expect([held.dev, held.ino]).toEqual([current.dev, current.ino])
     await handle.chmod(0o600)
-    expect((vfs.statSync('/dsh/session.lock') as VfsStats).mode & 0o777).toBe(0o600)
+    expect((vfs.statSync('/orbit/session.lock') as VfsStats).mode & 0o777).toBe(0o600)
     await handle.close()
   })
 
@@ -221,15 +221,15 @@ describe('mutation publication', () => {
     const vfs = new MemoryVfs({
       sink: { record: (mutation) => { recorded.push(mutation) }, flush: () => Promise.resolve() },
     })
-    vfs.seedDirectory('/dsh/staging/nested', { mode: 0o700 })
-    vfs.seed('/dsh/staging/nested/file', 'value', { mode: 0o600 })
-    vfs.renameSync('/dsh/staging', '/dsh/published')
+    vfs.seedDirectory('/orbit/staging/nested', { mode: 0o700 })
+    vfs.seed('/orbit/staging/nested/file', 'value', { mode: 0o600 })
+    vfs.renameSync('/orbit/staging', '/orbit/published')
 
     expect(recorded.map(mutation => [mutation.kind, mutation.path])).toEqual([
-      ['remove', '/dsh/staging'],
-      ['mkdir', '/dsh/published'],
-      ['mkdir', '/dsh/published/nested'],
-      ['write', '/dsh/published/nested/file'],
+      ['remove', '/orbit/staging'],
+      ['mkdir', '/orbit/published'],
+      ['mkdir', '/orbit/published/nested'],
+      ['write', '/orbit/published/nested/file'],
     ])
     expect(recorded[3]).toMatchObject({ kind: 'write', mode: 0o600, entryChanged: true })
     expect(recorded[3]?.kind === 'write' && new TextDecoder().decode(recorded[3].bytes)).toBe('value')
@@ -239,122 +239,122 @@ describe('mutation publication', () => {
 describe('directory rename', () => {
   it('rejects file, non-empty directory, and missing-parent destinations before mutation', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/source/nested/file', 'source')
-    vfs.seed('/dsh/file', 'destination')
-    vfs.seed('/dsh/non-empty/child', 'destination')
+    vfs.seed('/orbit/source/nested/file', 'source')
+    vfs.seed('/orbit/file', 'destination')
+    vfs.seed('/orbit/non-empty/child', 'destination')
     const mutations: VfsMutation[] = []
     vfs.subscribe((mutation) => { mutations.push(mutation) })
 
-    expect(() => { vfs.renameSync('/dsh/source', '/dsh/file') })
+    expect(() => { vfs.renameSync('/orbit/source', '/orbit/file') })
       .toThrow(expect.objectContaining({ code: 'ENOTDIR' }))
-    expect(() => { vfs.renameSync('/dsh/source', '/dsh/non-empty') })
+    expect(() => { vfs.renameSync('/orbit/source', '/orbit/non-empty') })
       .toThrow(expect.objectContaining({ code: 'ENOTEMPTY' }))
-    expect(() => { vfs.renameSync('/dsh/source', '/missing/destination') })
+    expect(() => { vfs.renameSync('/orbit/source', '/missing/destination') })
       .toThrow(expect.objectContaining({ code: 'ENOENT' }))
 
-    expect(vfs.readFileSync('/dsh/source/nested/file', 'utf8')).toBe('source')
-    expect(vfs.readFileSync('/dsh/file', 'utf8')).toBe('destination')
-    expect(vfs.readFileSync('/dsh/non-empty/child', 'utf8')).toBe('destination')
+    expect(vfs.readFileSync('/orbit/source/nested/file', 'utf8')).toBe('source')
+    expect(vfs.readFileSync('/orbit/file', 'utf8')).toBe('destination')
+    expect(vfs.readFileSync('/orbit/non-empty/child', 'utf8')).toBe('destination')
     expect(mutations).toEqual([])
   })
 
   it('replaces an empty directory with the source subtree', () => {
     const vfs = new MemoryVfs()
-    vfs.seedDirectory('/dsh/source/nested', { mode: 0o700 })
-    vfs.seed('/dsh/source/nested/file', 'source')
-    vfs.seedDirectory('/dsh/destination', { mode: 0o711 })
+    vfs.seedDirectory('/orbit/source/nested', { mode: 0o700 })
+    vfs.seed('/orbit/source/nested/file', 'source')
+    vfs.seedDirectory('/orbit/destination', { mode: 0o711 })
 
-    vfs.renameSync('/dsh/source', '/dsh/destination')
+    vfs.renameSync('/orbit/source', '/orbit/destination')
 
-    expect(vfs.existsSync('/dsh/source')).toBe(false)
-    expect(vfs.readFileSync('/dsh/destination/nested/file', 'utf8')).toBe('source')
-    expect((vfs.statSync('/dsh/destination') as VfsStats).mode & 0o777).toBe(0o755)
-    expect((vfs.statSync('/dsh/destination/nested') as VfsStats).mode & 0o777).toBe(0o700)
+    expect(vfs.existsSync('/orbit/source')).toBe(false)
+    expect(vfs.readFileSync('/orbit/destination/nested/file', 'utf8')).toBe('source')
+    expect((vfs.statSync('/orbit/destination') as VfsStats).mode & 0o777).toBe(0o755)
+    expect((vfs.statSync('/orbit/destination/nested') as VfsStats).mode & 0o777).toBe(0o700)
   })
 })
 
 describe('hard links', () => {
   it('shares identity, bytes, and mode until one name is removed', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/session.jsonl', 'committed\n')
-    vfs.linkSync('/dsh/session.jsonl', '/dsh/session-latest.jsonl')
-    vfs.linkSync('/dsh/session-latest.jsonl', '/dsh/session-archive.jsonl')
-    expect(identity(vfs, '/dsh/session-latest.jsonl')).toBe(identity(vfs, '/dsh/session.jsonl'))
-    expect(linkCount(vfs, '/dsh/session.jsonl')).toBe(3n)
-    expect(vfs.readFileSync('/dsh/session-latest.jsonl', 'utf8')).toBe('committed\n')
+    vfs.seed('/orbit/session.jsonl', 'committed\n')
+    vfs.linkSync('/orbit/session.jsonl', '/orbit/session-latest.jsonl')
+    vfs.linkSync('/orbit/session-latest.jsonl', '/orbit/session-archive.jsonl')
+    expect(identity(vfs, '/orbit/session-latest.jsonl')).toBe(identity(vfs, '/orbit/session.jsonl'))
+    expect(linkCount(vfs, '/orbit/session.jsonl')).toBe(3n)
+    expect(vfs.readFileSync('/orbit/session-latest.jsonl', 'utf8')).toBe('committed\n')
     const changedPaths: string[] = []
     vfs.subscribe((mutation) => { changedPaths.push(mutation.path) })
-    vfs.appendFileSync('/dsh/session.jsonl', 'appended\n')
+    vfs.appendFileSync('/orbit/session.jsonl', 'appended\n')
     expect(changedPaths).toEqual([
-      '/dsh/session.jsonl',
-      '/dsh/session-latest.jsonl',
-      '/dsh/session-archive.jsonl',
+      '/orbit/session.jsonl',
+      '/orbit/session-latest.jsonl',
+      '/orbit/session-archive.jsonl',
     ])
-    expect(vfs.readFileSync('/dsh/session.jsonl', 'utf8')).toBe('committed\nappended\n')
-    expect(vfs.readFileSync('/dsh/session-latest.jsonl', 'utf8')).toBe('committed\nappended\n')
-    vfs.chmodSync('/dsh/session-latest.jsonl', 0o600)
-    expect((vfs.statSync('/dsh/session.jsonl') as VfsStats).mode & 0o777).toBe(0o600)
-    vfs.unlinkSync('/dsh/session-latest.jsonl')
-    expect(linkCount(vfs, '/dsh/session.jsonl')).toBe(2n)
-    vfs.unlinkSync('/dsh/session-archive.jsonl')
-    expect(linkCount(vfs, '/dsh/session.jsonl')).toBe(1n)
-    expect(vfs.readFileSync('/dsh/session.jsonl', 'utf8')).toBe('committed\nappended\n')
+    expect(vfs.readFileSync('/orbit/session.jsonl', 'utf8')).toBe('committed\nappended\n')
+    expect(vfs.readFileSync('/orbit/session-latest.jsonl', 'utf8')).toBe('committed\nappended\n')
+    vfs.chmodSync('/orbit/session-latest.jsonl', 0o600)
+    expect((vfs.statSync('/orbit/session.jsonl') as VfsStats).mode & 0o777).toBe(0o600)
+    vfs.unlinkSync('/orbit/session-latest.jsonl')
+    expect(linkCount(vfs, '/orbit/session.jsonl')).toBe(2n)
+    vfs.unlinkSync('/orbit/session-archive.jsonl')
+    expect(linkCount(vfs, '/orbit/session.jsonl')).toBe(1n)
+    expect(vfs.readFileSync('/orbit/session.jsonl', 'utf8')).toBe('committed\nappended\n')
   })
 
   it('treats rename between names of the same node as a no-op', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/source', 'value')
-    vfs.linkSync('/dsh/source', '/dsh/alias')
+    vfs.seed('/orbit/source', 'value')
+    vfs.linkSync('/orbit/source', '/orbit/alias')
     const mutations: VfsMutation[] = []
     vfs.subscribe((mutation) => { mutations.push(mutation) })
 
-    vfs.renameSync('/dsh/source', '/dsh/alias')
+    vfs.renameSync('/orbit/source', '/orbit/alias')
 
-    expect(vfs.readFileSync('/dsh/source', 'utf8')).toBe('value')
-    expect(vfs.readFileSync('/dsh/alias', 'utf8')).toBe('value')
-    expect(linkCount(vfs, '/dsh/source')).toBe(2n)
+    expect(vfs.readFileSync('/orbit/source', 'utf8')).toBe('value')
+    expect(vfs.readFileSync('/orbit/alias', 'utf8')).toBe('value')
+    expect(linkCount(vfs, '/orbit/source')).toBe(2n)
     expect(mutations).toEqual([])
   })
 
   it('retargets linked names through file replacement and directory moves', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/replacement', 'replacement')
-    vfs.seed('/dsh/target', 'old')
-    vfs.linkSync('/dsh/target', '/dsh/target-alias')
-    const replaced = vfs.openFileSync('/dsh/target', 'r+')
-    vfs.renameSync('/dsh/replacement', '/dsh/target')
+    vfs.seed('/orbit/replacement', 'replacement')
+    vfs.seed('/orbit/target', 'old')
+    vfs.linkSync('/orbit/target', '/orbit/target-alias')
+    const replaced = vfs.openFileSync('/orbit/target', 'r+')
+    vfs.renameSync('/orbit/replacement', '/orbit/target')
     const mutations: VfsMutation[] = []
     vfs.subscribe((mutation) => { mutations.push(mutation) })
 
     replaced.write(0, new TextEncoder().encode('changed'))
-    expect(mutations.map(mutation => mutation.path)).toEqual(['/dsh/target-alias'])
-    expect(vfs.readFileSync('/dsh/target', 'utf8')).toBe('replacement')
-    expect(vfs.readFileSync('/dsh/target-alias', 'utf8')).toBe('changed')
-    expect(linkCount(vfs, '/dsh/target-alias')).toBe(1n)
+    expect(mutations.map(mutation => mutation.path)).toEqual(['/orbit/target-alias'])
+    expect(vfs.readFileSync('/orbit/target', 'utf8')).toBe('replacement')
+    expect(vfs.readFileSync('/orbit/target-alias', 'utf8')).toBe('changed')
+    expect(linkCount(vfs, '/orbit/target-alias')).toBe(1n)
 
-    vfs.seed('/dsh/tree/file', 'tree')
-    vfs.linkSync('/dsh/tree/file', '/dsh/outside')
-    const moved = vfs.openFileSync('/dsh/tree/file', 'r+')
-    vfs.renameSync('/dsh/tree', '/dsh/moved')
+    vfs.seed('/orbit/tree/file', 'tree')
+    vfs.linkSync('/orbit/tree/file', '/orbit/outside')
+    const moved = vfs.openFileSync('/orbit/tree/file', 'r+')
+    vfs.renameSync('/orbit/tree', '/orbit/moved')
     mutations.length = 0
     moved.write(0, new TextEncoder().encode('moved'))
-    expect(mutations.map(mutation => mutation.path)).toEqual(['/dsh/outside', '/dsh/moved/file'])
-    expect(linkCount(vfs, '/dsh/moved/file')).toBe(2n)
+    expect(mutations.map(mutation => mutation.path)).toEqual(['/orbit/outside', '/orbit/moved/file'])
+    expect(linkCount(vfs, '/orbit/moved/file')).toBe(2n)
 
-    vfs.rmSync('/dsh/moved', { recursive: true })
+    vfs.rmSync('/orbit/moved', { recursive: true })
     mutations.length = 0
     moved.write(0, new TextEncoder().encode('kept!'))
-    expect(mutations.map(mutation => mutation.path)).toEqual(['/dsh/outside'])
-    expect(vfs.readFileSync('/dsh/outside', 'utf8')).toBe('kept!')
-    expect(linkCount(vfs, '/dsh/outside')).toBe(1n)
+    expect(mutations.map(mutation => mutation.path)).toEqual(['/orbit/outside'])
+    expect(vfs.readFileSync('/orbit/outside', 'utf8')).toBe('kept!')
+    expect(linkCount(vfs, '/orbit/outside')).toBe(1n)
   })
 
   it('rejects renaming a file over an existing directory', () => {
     const vfs = new MemoryVfs()
-    vfs.seed('/dsh/file', 'value')
-    vfs.seedDirectory('/dsh/directory')
-    expect(() => { vfs.renameSync('/dsh/file', '/dsh/directory') }).toThrow(expect.objectContaining({ code: 'EISDIR' }))
-    expect(vfs.readFileSync('/dsh/file', 'utf8')).toBe('value')
-    expect(vfs.statSync('/dsh/directory').isDirectory()).toBe(true)
+    vfs.seed('/orbit/file', 'value')
+    vfs.seedDirectory('/orbit/directory')
+    expect(() => { vfs.renameSync('/orbit/file', '/orbit/directory') }).toThrow(expect.objectContaining({ code: 'EISDIR' }))
+    expect(vfs.readFileSync('/orbit/file', 'utf8')).toBe('value')
+    expect(vfs.statSync('/orbit/directory').isDirectory()).toBe(true)
   })
 })

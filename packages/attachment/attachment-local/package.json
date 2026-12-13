@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-attachment-local",
-  "description": "Private content-addressed DSH_HOME attachment storage",
+  "name": "@orbit/attachment-local",
+  "description": "Private content-addressed ORBIT_HARNESS_HOME attachment storage",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/attachment/attachment-local"
   },
   "type": "module",
@@ -32,19 +32,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/attachment": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-lazy-require": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/lazy-require": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "sharp": "0.35.5"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-attachment": "workspace:*",
-    "@deepseek-ai/dsh-home-paths": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/attachment": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/cordis": "workspace:~"
   }
 }

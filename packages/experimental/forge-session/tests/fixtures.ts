@@ -1,19 +1,19 @@
-import { Context } from '@deepseek-ai/cordis'
-import ForgeService, { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import { Context } from '@orbit/cordis'
+import ForgeService, { changeRequestKey } from '@orbit/experimental-forge'
 import type {
   ChangeRequestKey, ChangeRequestRef, ChangeRequestSnapshot, ForgeActionFailure, ForgeFailure, ForgeProvider, ForgeReadiness,
   ForgeRepository,
-} from '@deepseek-ai/dsh-experimental-forge'
-import { createAssistantMessage, createToolResultMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { GH_COMMANDS } from '@deepseek-ai/dsh-experimental-forge-github/src/commands.ts'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+} from '@orbit/experimental-forge'
+import { createAssistantMessage, createToolResultMessage, type ToolCallId } from '@orbit/llm'
+import SessionStore from '@orbit/session-store'
+import type { Session, SessionId } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { GH_COMMANDS } from '@orbit/experimental-forge-github/src/commands.ts'
+import type {} from '@orbit/tool-registry-ptc/types'
 import ForgeSessionService from '../src/index.ts'
 import type { Config, ForgeCommandRule } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { createLiveSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
 
 /**
  * A rule with reference commands only, no JSON URL members, and no options: `tea pulls checkout <url>` names the pull

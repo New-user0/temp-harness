@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-subprocess",
-  "description": "Subprocess seam (ctx.subprocess) for the DeepSeek Harness \u2014 managed process groups, bounded spill-backed output, and escalated kills behind one abstract service",
+  "name": "@orbit/subprocess",
+  "description": "Subprocess seam (ctx.subprocess) for the Orbit \u2014 managed process groups, bounded spill-backed output, and escalated kills behind one abstract service",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/subprocess/subprocess"
   },
   "type": "module",
@@ -35,14 +35,14 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/http-proxy": "workspace:*",
+    "@orbit/error": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*",
-    "@deepseek-ai/dsh-launch-environment": "workspace:*",
-    "@deepseek-ai/dsh-error": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/http-proxy": "workspace:*",
+    "@orbit/launch-environment": "workspace:*",
+    "@orbit/error": "workspace:*"
   }
 }

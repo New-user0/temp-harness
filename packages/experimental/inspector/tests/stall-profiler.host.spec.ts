@@ -264,15 +264,15 @@ describe('stall rotation recovery', () => {
     subject = fake.profiler
     await fake.observe(110_000_000n)
     fakeInspector.expressions.length = 0
-    fakeInspector.finish?.('dsh-inspector-stall-rotation 0')
+    fakeInspector.finish?.('orbit-inspector-stall-rotation 0')
     await fake.observe(301_125_000n, 301_125_000n)
-    expect(fakeInspector.expressions).toEqual(['profile("dsh-inspector-stall-rotation 1")'])
+    expect(fakeInspector.expressions).toEqual(['profile("orbit-inspector-stall-rotation 1")'])
     expect(fake.profiler.retained()).toEqual([])
 
     await fake.observe(411_125_000n)
     await fake.observe(725_750_000n, 725_750_000n)
     expect(fake.profiler.retained()).toMatchObject([{ id: '1', durationMs: 424.625 }])
-    expect(fakeInspector.expressions.at(-1)).toBe('profile("dsh-inspector-stall-rotation 2"); profileEnd("dsh-inspector-stall-rotation 1")')
+    expect(fakeInspector.expressions.at(-1)).toBe('profile("orbit-inspector-stall-rotation 2"); profileEnd("orbit-inspector-stall-rotation 1")')
   })
 
   it('captures a window rotation that waited past the threshold on a stalled main thread', async () => {
@@ -381,7 +381,7 @@ describe('stall profiler lifecycle', () => {
     fakeInspector.exception = { text: 'Uncaught' }
     await fake.observe(1_000_000_000n, 1_000_000_000n)
     expect(error).toHaveBeenCalledTimes(1)
-    expect(error.mock.calls[0]?.[0]).toBe('dsh inspector: stall profiling stopped')
+    expect(error.mock.calls[0]?.[0]).toBe('orbit inspector: stall profiling stopped')
     const sent = fakeInspector.expressions.length
     await fake.observe(2_100_000_000n, 2_100_000_000n)
     expect(fakeInspector.expressions).toHaveLength(sent)

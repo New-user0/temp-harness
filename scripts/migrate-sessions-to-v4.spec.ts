@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { execa } from 'execa'
-import type { SessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
+import type { SessionFormatJsonObject } from '@orbit/session-format'
 import { encodeSegment, generationLogFilename, type JsonlCompression } from '../packages/session/session-persistence-jsonl/src/format.ts'
 import { compressZstdFrame, decompressZstdFrame, scanZstdFrames } from '../packages/session/session-persistence-jsonl/src/zstd.ts'
 import { runMigrationJobs } from './migrate-sessions-to-v4.ts'
@@ -18,7 +18,7 @@ const directories = new Set<string>()
 const stopProcesses: Array<() => Promise<void>> = []
 
 function temporaryRoot(): string {
-  const directory = mkdtempSync(join(tmpdir(), 'dsh-migrate-v4-test-'))
+  const directory = mkdtempSync(join(tmpdir(), 'orbit-migrate-v4-test-'))
   directories.add(directory)
   return directory
 }
@@ -169,8 +169,8 @@ describe('one-time V4 migration command', () => {
     expect(first.status, first.stdout + first.stderr).toBe(0)
     expect(first.stdout).toContain(`Session jobs: ${Math.min(availableParallelism(), 16)}`)
     expect(first.stdout).toContain('converted=2, already-V4=1, failed=0, skipped=1')
-    expect(first.stdout).toContain('START session.v3.jsonl')
-    expect(first.stdout).toContain('V3 -> V4: session.v4.jsonl')
+    expect(first.stdout).toContain('START orbit-session.v3.jsonl')
+    expect(first.stdout).toContain('V3 -> V4: orbit-session.v4.jsonl')
     const checkoutCommit = /^Git HEAD: ([0-9a-f]{40})$/mu.exec(first.stdout)?.[1]
     expect(checkoutCommit).toBeDefined()
     expect(first.summary).toMatchObject({
@@ -269,8 +269,8 @@ describe('one-time V4 migration command', () => {
     expect(result.stdout).toContain(bad.path)
     expect(readFileSync(result.logPath!, 'utf8')).toContain('unrecognized/required')
     expect(await readFile(bad.path)).toEqual(bad.bytes)
-    expect(existsSync(join(bad.directory, 'session.v4.jsonl'))).toBe(false)
-    expect(existsSync(join(good.directory, 'session.v4.jsonl'))).toBe(true)
+    expect(existsSync(join(bad.directory, 'orbit-session.v4.jsonl'))).toBe(false)
+    expect(existsSync(join(good.directory, 'orbit-session.v4.jsonl'))).toBe(true)
   })
 
   it('groups matching failures by source version while retaining each input diagnostic', async () => {
@@ -368,7 +368,7 @@ describe('one-time V4 migration command', () => {
     expect(retry).toBeGreaterThan(childDone)
     expect(lines.filter(line => line.includes('RETRY'))).toHaveLength(1)
     expect(result.summary).toMatchObject({ totals: { converted: 2, alreadyV4: 0, failed: 0, skipped: 0 }, failureGroups: [] })
-    const target = await readFile(join(parent.directory, 'session.v4.jsonl'), 'utf8')
+    const target = await readFile(join(parent.directory, 'orbit-session.v4.jsonl'), 'utf8')
     expect(target).toContain('"type":"subagent/catalog"')
     for (const source of [parent, child]) expect(await readFile(source.path)).toEqual(source.bytes)
   })
@@ -394,12 +394,12 @@ describe('one-time V4 migration command', () => {
     expect(result.status).toBe(1)
     expect(result.stdout).toContain('unsupported flat-file layout')
     expect(result.stdout).toContain('project symbolic links are not traversed')
-    expect(existsSync(join(original.directory, 'session.v4.jsonl'))).toBe(false)
+    expect(existsSync(join(original.directory, 'orbit-session.v4.jsonl'))).toBe(false)
   })
 
   it('shows help, rejects unknown arguments, and logs a missing root failure', async () => {
     const help = await run('--help')
-    expect(help.stdout).toContain('Defaults to ~/.dsh/sessions')
+    expect(help.stdout).toContain('Defaults to ~/.orbit-harness/sessions')
     expect(help.stdout).toContain('CPU count capped at 16')
     expect((await run('--unknown')).status).toBe(1)
     const missing = join(temporaryRoot(), 'missing')

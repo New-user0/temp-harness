@@ -2,12 +2,12 @@
  * Manual, threshold-free source-preview measurements through built Web assets and the shipped profile scaffold.
  *
  * After `pnpm run build`, run from the repository root:
- * DSH_PREVIEW_PERF=1 DSH_PREVIEW_PERF_VARIANT=shiki \
+ * ORBIT_HARNESS_PREVIEW_PERF=1 ORBIT_HARNESS_PREVIEW_PERF_VARIANT=shiki \
  *   pnpm run test:web:perf:built apps/web/tests/source-preview.perf.ts
  * Use VARIANT=codemirror to turn on the new file preview. Run the two variants serially, with other builds and
  * measured jobs stopped.
  * Results and methodology go to ignored .artifacts/source-preview-perf/<variant>-<unique run>/.
- * Without DSH_PREVIEW_PERF=1 the diagnostic collects and skips, without launching a browser or scaffold.
+ * Without ORBIT_HARNESS_PREVIEW_PERF=1 the diagnostic collects and skips, without launching a browser or scaffold.
  *
  * Measurement card:
  * - Operation: real Files clicks, one explicit append, real wheel input, and candidate-only Find Enter after query setup.
@@ -39,8 +39,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser, type CDPSession, type Locator, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { createAssistantMessage, createUserMessage } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode } from './scaffold.ts'
 import { openSyntheticSession } from './synthetic-session.ts'
 import { newEnglishPage, REPO_ROOT } from './support.ts'
@@ -320,7 +320,7 @@ async function verifyPrefix(page: Page, lines: readonly string[], loaded: number
 async function runSample(variant: Variant, workload: typeof CASES[number], sample: number): Promise<Sample> {
   const stage = (name: string) => { console.log(`[${variant}/${workload.name}/${sample}] ${name}`) }
   stage('launch scaffold')
-  const root = await mkdtemp(join(tmpdir(), 'dsh-source-preview-perf-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-source-preview-perf-'))
   try {
     const overlay = join(root, 'paging.patch.yml')
     await writeFile(overlay, `- id: workspace-files\n  config:\n    maxLines: ${PAGE_LINES}\n    maxBytes: ${PAGE_BYTES}\n    maxFileBytes: ${FILE_BYTES}\n`
@@ -449,15 +449,15 @@ function summarize(samples: readonly Sample[]) {
   }))
 }
 
-describe.skipIf(process.env.DSH_PREVIEW_PERF !== '1')('source preview manual performance diagnostic', () => {
+describe.skipIf(process.env.ORBIT_HARNESS_PREVIEW_PERF !== '1')('source preview manual performance diagnostic', () => {
   let variant: Variant
   let output: string
   let metadata: object
   const samples: Sample[] = []
   beforeAll(async () => {
-    const requested = process.env.DSH_PREVIEW_PERF_VARIANT
-    if (requested !== 'shiki' && requested !== 'codemirror') throw new Error('Set DSH_PREVIEW_PERF_VARIANT=shiki or codemirror')
-    if (webSnapshotMode() !== 'replay') throw new Error('Performance diagnostic requires DSH_SNAPSHOT=replay')
+    const requested = process.env.ORBIT_HARNESS_PREVIEW_PERF_VARIANT
+    if (requested !== 'shiki' && requested !== 'codemirror') throw new Error('Set ORBIT_HARNESS_PREVIEW_PERF_VARIANT=shiki or codemirror')
+    if (webSnapshotMode() !== 'replay') throw new Error('Performance diagnostic requires ORBIT_HARNESS_SNAPSHOT=replay')
     variant = requested
     const parent = join(REPO_ROOT, '.artifacts/source-preview-perf')
     await mkdir(parent, { recursive: true })

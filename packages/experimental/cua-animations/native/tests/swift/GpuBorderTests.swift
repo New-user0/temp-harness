@@ -64,7 +64,7 @@ struct GpuBorderTests {
                 let dst = (Int(row[5]) * width + Int(row[4])) * 4
                 for c in 0..<4 { #expect(abs(Int(bytes[dst + c]) - Int(row[6 + c])) <= 1) }
             }
-            if let export = env["DSH_TEST_GPU_DUMP"] {
+            if let export = env["ORBIT_HARNESS_TEST_GPU_DUMP"] {
                 let name = settled ? "\(width)x\(height).rgba" : "\(width)x\(height)@\(seconds).rgba"
                 try Data(bytes).write(to: URL(fileURLWithPath: export).appendingPathComponent(name))
             }

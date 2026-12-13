@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-im-session-commands",
-  "description": "Slash-command handling at the head of the dsh-im message waterfall",
+  "name": "@orbit/im-session-commands",
+  "description": "Slash-command handling at the head of the orbit-im message waterfall",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/im-session-commands"
   },
   "type": "module",
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/im": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/storage-domain": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-im": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-storage": "workspace:*",
-    "@deepseek-ai/dsh-storage-domain": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/im": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

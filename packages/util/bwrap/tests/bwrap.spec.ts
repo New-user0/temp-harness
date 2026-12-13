@@ -8,14 +8,14 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { SandboxInvalidRootError } from '@deepseek-ai/dsh-sandbox'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import { SandboxInvalidRootError } from '@orbit/sandbox'
+import type { SandboxPolicy } from '@orbit/sandbox'
 import {
   BWRAP_DENIAL_SIGNATURES,
   BWRAP_RUNNER_FAILURE_RULES,
   bwrapProfileArgs,
   bwrapRunnerArgv,
-} from '@deepseek-ai/dsh-util-bwrap'
+} from '@orbit/util-bwrap'
 
 const RO: SandboxPolicy = { mode: 'read-only', workspaceRoot: '/ws' }
 const WW: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: '/ws' }
@@ -49,8 +49,8 @@ describe('bwrapProfileArgs', () => {
   })
 
   it('workspace-write binds the canonical workspace and each explicit extra root after the /tmp mount', () => {
-    const ws = tempDir('dsh-bwrap-ws-')
-    const extra = realpathSync.native(tempDir('dsh-bwrap-extra-'))
+    const ws = tempDir('orbit-bwrap-ws-')
+    const extra = realpathSync.native(tempDir('orbit-bwrap-extra-'))
     const realWs = realpathSync.native(ws)
     expect(bwrapProfileArgs({ mode: 'workspace-write', workspaceRoot: ws, additionalWritableRoots: [extra] })).toEqual([
       ...BASE, '--tmpfs', '/tmp', '--bind', realWs, realWs, '--bind', extra, extra,
@@ -58,14 +58,14 @@ describe('bwrapProfileArgs', () => {
   })
 
   it('workspace-write binds a workspace under the temp directory once, even when it is also an extra root', () => {
-    const ws = realpathSync.native(tempDir('dsh-bwrap-temp-ws-'))
+    const ws = realpathSync.native(tempDir('orbit-bwrap-temp-ws-'))
     expect(bwrapProfileArgs({ mode: 'workspace-write', workspaceRoot: ws, additionalWritableRoots: [ws] })).toEqual([
       ...BASE, '--tmpfs', '/tmp', '--bind', ws, ws,
     ])
   })
 
   it('workspace-write rejects an extra root that is not a directory', () => {
-    const file = join(tempDir('dsh-bwrap-file-'), 'file.txt')
+    const file = join(tempDir('orbit-bwrap-file-'), 'file.txt')
     writeFileSync(file, 'file')
     expect(() => bwrapProfileArgs({ ...WW, additionalWritableRoots: [file] })).toThrow(SandboxInvalidRootError)
   })

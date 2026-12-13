@@ -1,37 +1,37 @@
-import { createUserMessage, createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, createMessage } from '@orbit/llm'
+import type { ContextFormed, MessageSource } from '@orbit/llm'
 import { describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import { Context, type Fiber } from '@orbit/cordis'
+import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@orbit/session'
 import SessionPersistence, {
   SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError,
   type SessionPersistenceRevision,
   SessionReadOnlyError,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@orbit/session-persistence'
 import type {
   SessionAccess,
   SessionHandle,
   SessionHandleReadOptions,
   SessionHandleReadResult,
   SessionPersistenceSnapshot,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@orbit/session-persistence'
 import SessionQueryEngine, {
   SESSION_QUERY_DEFAULT_PERSISTED_INSPECT_CONCURRENCY,
   type SessionEventSurface,
   type SessionQueryErrorCode,
-} from '@deepseek-ai/dsh-session-query'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
-import { SessionTitleService } from '@deepseek-ai/dsh-session-title'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@orbit/session-query'
+import type { SessionTitleProviderId } from '@orbit/session-title/types'
+import { SessionTitleService } from '@orbit/session-title'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
 import { TestSessionQueryEngine } from './test-service.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

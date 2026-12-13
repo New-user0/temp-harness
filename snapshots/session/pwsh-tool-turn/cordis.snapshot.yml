@@ -1,89 +1,89 @@
 # Minimal keyless composition: real app, pwsh executor, and pwsh tool; replayed model.
-- id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
   disabled: true
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@orbit/llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: hosted-official
+            name: Hosted
             models:
-              - id: deepseek-v4-pro
+              - id: hosted-v4-pro
 
 - id: subprocess
-  name: '@deepseek-ai/dsh-subprocess-local'
+  name: '@orbit/subprocess-local'
 
 - id: bash-sandbox
-  name: '@deepseek-ai/dsh-bash-sandbox'
+  name: '@orbit/bash-sandbox'
   disabled: true
 
 - id: pwsh-sandbox
-  name: '@deepseek-ai/dsh-pwsh-sandbox'
+  name: '@orbit/pwsh-sandbox'
   disabled: false
 
 - id: shell-env
-  name: '@deepseek-ai/dsh-shell-env'
+  name: '@orbit/shell-env'
 
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@orbit/agent-default-model'
   config:
-    provider: deepseek-official
-    model: deepseek-v4-pro
+    provider: hosted-official
+    model: hosted-v4-pro
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@orbit/session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js orbitHomePath('sessions')
     compression: none
 
 - id: agent-instructions
-  name: '@deepseek-ai/dsh-agent-instructions'
+  name: '@orbit/agent-instructions'
   disabled: true
 
 - id: system-prompt
-  name: '@deepseek-ai/dsh-system-prompt'
+  name: '@orbit/system-prompt'
   config:
     personaPrefix: You are a concise snapshot agent.
 
 - id: goal
-  name: '@deepseek-ai/dsh-goal'
+  name: '@orbit/goal'
   disabled: true
 
 - id: goal-round-driver
-  name: '@deepseek-ai/dsh-goal-round-driver'
+  name: '@orbit/goal-round-driver'
   disabled: true
 
 - id: command-goal
-  name: '@deepseek-ai/dsh-command-goal'
+  name: '@orbit/command-goal'
   disabled: true
 
 - id: tool-goal
-  name: '@deepseek-ai/dsh-tool-goal'
+  name: '@orbit/tool-goal'
   disabled: true
 
 - id: skill
-  name: '@deepseek-ai/dsh-skill'
+  name: '@orbit/skill'
   disabled: true
 
 - id: skill-filesystem
-  name: '@deepseek-ai/dsh-skill-filesystem'
+  name: '@orbit/skill-filesystem'
   disabled: true
 
 - id: tool-skill
-  name: '@deepseek-ai/dsh-tool-skill'
+  name: '@orbit/tool-skill'
   disabled: true
 
 - id: upstream-skills
-  name: '@deepseek-ai/dsh-upstream-skills'
+  name: '@orbit/upstream-skills'
   disabled: true
 
 - id: tool-bash
-  name: '@deepseek-ai/dsh-tool-bash'
+  name: '@orbit/tool-bash'
   disabled: true
 
 - id: tool-pwsh
-  name: '@deepseek-ai/dsh-tool-pwsh'
+  name: '@orbit/tool-pwsh'
   disabled: false

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-forge-gitlab",
+  "name": "@orbit/forge-gitlab",
   "description": "GitLab provider for the experimental forge registry, read and written through the GitLab CLI on the host",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -28,43 +28,43 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/forge-gitlab"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "diff": "^9.0.0",
     "execa": "^10.0.1",
     "p-limit": "7.3.3",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-experimental-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/experimental-forge": "workspace:*",
+    "@orbit/experimental-forge-session": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/settings": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/experimental-forge": "workspace:*",
+    "@orbit/experimental-forge-session": "workspace:*",
+    "@orbit/subprocess": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/settings": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-experimental-forge-session": {
+    "@orbit/experimental-forge-session": {
       "optional": true
     },
-    "@deepseek-ai/cordis-plugin-loader": {
+    "@orbit/cordis-plugin-loader": {
       "optional": true
     },
-    "@deepseek-ai/dsh-settings": {
+    "@orbit/settings": {
       "optional": true
     }
   }

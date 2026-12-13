@@ -1,40 +1,40 @@
 /**
- * @deepseek-ai/dsh-headless — one-shot direct Agent driver. The bundle patch
- * rides over dsh-base without Host, HTTP, or browser plugins; this runner
+ * @orbit/headless — one-shot direct Agent driver. The bundle patch
+ * rides over orbit-base without Host, HTTP, or browser plugins; this runner
  * creates one Agent through the core registry (or adopts the exact Session a
  * `--session-id` names), drives the task to quiescence, streams provider
  * reasoning to stderr, flushes its Session, prints the final assistant text to
  * stdout, and exits. With `--json` it projects the run as newline-delimited
  * events instead of the final text.
  *
- * @module @deepseek-ai/dsh-headless
+ * @module @orbit/headless
  */
 
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Agent, AgentOptions } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-fs'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { APPROVAL_POLICIES, setApprovalPolicy, type ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { SessionEvent, SessionId, SessionLogOffset, SessionOrigin } from '@deepseek-ai/dsh-session'
-import { SessionQueryError } from '@deepseek-ai/dsh-session-query'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import { brandString } from '@orbit/brand'
+import type { Agent, AgentOptions } from '@orbit/agent'
+import type {} from '@orbit/agent-default-model'
+import { installModelSelection } from '@orbit/agent'
+import type {} from '@orbit/fs'
+import { extractTextContent } from '@orbit/llm/message'
+import { createUserMessage } from '@orbit/llm'
+import { APPROVAL_POLICIES, setApprovalPolicy, type ApprovalPolicy } from '@orbit/user-approval'
+import { assertNever } from '@orbit/util-values'
+import type { SessionEvent, SessionId, SessionLogOffset, SessionOrigin } from '@orbit/session'
+import { SessionQueryError } from '@orbit/session-query'
 // Empty type imports carry the loader Context merge for the settlement await,
 // the cmdline Context merge for the appExit host value, and the sessionQuery
 // and agentPresets Context merges for exact Session adoption.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-cmdline'
-import type {} from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-subagent'
+import type {} from '@orbit/cordis-plugin-loader'
+import type {} from '@orbit/agent-preset-registry'
+import type {} from '@orbit/cmdline'
+import type {} from '@orbit/session-query'
+import type {} from '@orbit/subagent'
 // Optional service peers stay type-only so profiles can omit their packages.
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type {} from '@orbit/permission-presets'
+import type {} from '@orbit/sandbox-policy'
 import type {} from './startup.ts'
 import { internals } from './runner-internals.ts'
 import { projectJsonRun, boundJsonLine } from './json-stream.ts'
@@ -138,7 +138,7 @@ function streamReasoning(
       case 'reasoning-delta':
         if (chunk.text === '') return
         if (!open) {
-          stderr.write('dsh: reasoning:\n')
+          stderr.write('orbit: reasoning:\n')
           open = true
         }
         stderr.write(chunk.text)
@@ -182,7 +182,7 @@ interface AdoptableHeader {
 function requirePresets(ctx: Context): Context['agentPresets'] {
   const presets = ctx.get('agentPresets')
   if (presets === undefined) {
-    throw new Error('headless --session-id requires the agentPresets service; the dsh-headless bundle mounts it')
+    throw new Error('headless --session-id requires the agentPresets service; the orbit-headless bundle mounts it')
   }
   return presets
 }
@@ -239,7 +239,7 @@ async function resolveAgent(
   // query service, so every --session-id run requires it.
   const query = ctx.get('sessionQuery')
   if (query === undefined) {
-    throw new Error('headless --session-id requires the sessionQuery service; dsh-base provides it')
+    throw new Error('headless --session-id requires the sessionQuery service; orbit-base provides it')
   }
   const presets = requirePresets(ctx)
   const live = agents.get(sessionId)
@@ -280,7 +280,7 @@ async function resolveAgent(
 function fail(io: HeadlessIo, error: unknown, json: boolean): void {
   const message = error instanceof Error ? error.message : String(error)
   if (json) io.stdout.write(`${boundJsonLine({ type: 'error', message })}\n`)
-  io.stderr.write(`dsh: ${message}\n`)
+  io.stderr.write(`orbit: ${message}\n`)
   io.exit(1)
 }
 
@@ -331,7 +331,7 @@ async function run(ctx: Context, config: Config, io: HeadlessIo): Promise<void> 
     ? await internals.readStdin()
     : config.task
   if (task.trim() === '') {
-    throw new Error('a task is required, for example: dsh --profile headless "run the tests"')
+    throw new Error('a task is required, for example: orbit-harness --profile headless "run the tests"')
   }
 
   const selection = defaultModel.currentSelection()
@@ -339,7 +339,7 @@ async function run(ctx: Context, config: Config, io: HeadlessIo): Promise<void> 
   // This bundle composes no preset roster, so the model-facing rows sit in the
   // host plane and the agent reads them from the global layer. A deployment
   // that DOES configure one has to join it here first
-  // (@deepseek-ai/dsh-agent-preset-registry README, "Composing a child agent").
+  // (@orbit/agent-preset-registry README, "Composing a child agent").
   const setup = (agentCtx: Context, agent: Agent): void => {
     // A resumed Session continues with this run's configured model.
     if (config.sessionId !== undefined) {
@@ -423,7 +423,7 @@ async function run(ctx: Context, config: Config, io: HeadlessIo): Promise<void> 
     if (projection === undefined) io.stdout.write(outcome.text + '\n')
     else projection.finish(outcome.text, outcome.reason)
     if (outcome.reason?.kind === 'error') {
-      io.stderr.write(`dsh: ${outcome.reason.error.code}: ${outcome.reason.error.message}\n`)
+      io.stderr.write(`orbit: ${outcome.reason.error.code}: ${outcome.reason.error.message}\n`)
     }
     io.exit(outcome.reason?.kind === 'completed' ? 0 : 1)
   } finally {

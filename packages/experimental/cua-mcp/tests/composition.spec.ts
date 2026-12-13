@@ -7,31 +7,31 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import AgentPreset from '@deepseek-ai/dsh-agent-preset'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import { CuaConfig, installCua } from '@deepseek-ai/dsh-cua'
-import type { NativeChannelFactory } from '@deepseek-ai/dsh-cua/native-client'
-import FileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import NodeRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import Subprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import UserQuestions from '@deepseek-ai/dsh-user-questions'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import AgentRegistry from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import AgentPreset from '@orbit/agent-preset'
+import AgentPresets from '@orbit/agent-preset-registry'
+import LocalAttachmentStore from '@orbit/attachment-local'
+import ComputerUseRegistry from '@orbit/computer-use'
+import { CuaConfig, installCua } from '@orbit/cua'
+import type { NativeChannelFactory } from '@orbit/cua/native-client'
+import FileSystem from '@orbit/fs-local'
+import LlmRuntime from '@orbit/llm'
+import NodeRuntime from '@orbit/ptc-runtime-node'
+import Sandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import SessionStore from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import Subprocess from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import ToolRuntime from '@orbit/tools'
+import UserQuestions from '@orbit/user-questions'
+import WorkingDirectory from '@orbit/working-directory'
 import { Client, InMemoryTransport, type CallToolResult } from '@modelcontextprotocol/client'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createNativeFixture } from '../../../../snapshots/session/cua-run-code/native-channel.mjs'
@@ -110,7 +110,7 @@ interface ProgramProcess {
  */
 function identifyProcess(directory: string): string {
   const name = randomBytes(6).toString('hex')
-  const endpoint = JSON.stringify(process.platform === 'win32' ? `\\\\.\\pipe\\dsh-cua-mcp-${name}` : join(directory, `${name}.sock`))
+  const endpoint = JSON.stringify(process.platform === 'win32' ? `\\\\.\\pipe\\orbit-cua-mcp-${name}` : join(directory, `${name}.sock`))
   // The listener never keeps the process alive; only the end of the process closes it.
   return 'var listener = (await import("node:net")).createServer(); '
     + `await new Promise((resolve, reject) => { listener.once("error", reject).listen(${endpoint}, resolve) }); `
@@ -145,7 +145,7 @@ async function expectEnded(program: ProgramProcess): Promise<void> {
 }
 
 async function setup(options: SetupOptions = {}) {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-cua-mcp-'))
+  const directory = await mkdtemp(join(tmpdir(), 'orbit-cua-mcp-'))
   const ctx = new Context()
   onTestFinished(async () => {
     try { await ctx.fiber.dispose() } finally { await rm(directory, { recursive: true, force: true }) }
@@ -173,14 +173,14 @@ async function setup(options: SetupOptions = {}) {
       },
     },
   }
-  // The Host plane owns the native executor, as dsh-base does; the empty preset adds no model-facing rows.
+  // The Host plane owns the native executor, as orbit-base does; the empty preset adds no model-facing rows.
   const entries = Object.keys(modules).filter(name => options.provider !== false || name !== 'cua').map(name => ({
     id: name, name: `cordis:${name}`,
     ...name === 'agentPresets' ? { config: { default: 'cua-mcp' } } : {},
     ...name === 'preset' ? { config: { id: 'cua-mcp', plugins: [] } } : {},
     ...name === 'sandboxPolicy' ? { config: { mode: 'danger-full-access', workspaceRoot: directory } } : {},
     ...name === 'sharedRuntime' ? { config: { executionMode: 'per-call' } } : {},
-    ...name === 'attachments' ? { config: { dshHome: directory } } : {},
+    ...name === 'attachments' ? { config: { orbitHome: directory } } : {},
     ...name === 'cua' ? { config: {
       screenshotTarget: { longEdge: 1, maxBytes: 100_000 },
       allowedApps: options.granted === false ? [] : [{ id: 'a'.repeat(64), name: 'Fixture', executablePath: '/fixture/app' }],
@@ -436,14 +436,14 @@ describe('Computer Use MCP composition', () => {
     expect(lastJson(b)).toEqual(['a', 'b'])
     const failed = await run('throw new Error("boom")')
     expect(failed.isError).toBe(true)
-    // The client marks the error; the text is DSH's failure message without its `Error: ` prefix.
+    // The client marks the error; the text is ORBIT_HARNESS's failure message without its `Error: ` prefix.
     expect(texts(failed)[0]).toMatch(/^code run failed \(exception\): .*boom/s)
     const controller = new AbortController()
     const hanging = run('await new Promise(resolve => setTimeout(resolve, 60_000))', {}, controller.signal)
     setTimeout(() => { controller.abort() }, 100)
     await expect(hanging).rejects.toThrow()
     expect(lastJson(await run('inspect(1 + 1)'))).toBe(2)
-    // Argument validation belongs to the DSH executor: a program without the required description is refused there.
+    // Argument validation belongs to the ORBIT_HARNESS executor: a program without the required description is refused there.
     const invalid = await client.callTool({ name: 'cua_run_code', arguments: { code: '1' } })
     expect(invalid.isError).toBe(true)
     expect(texts(invalid)).toEqual(['invalid arguments: missing required property "description"'])
@@ -643,7 +643,7 @@ describe('Computer Use MCP composition', () => {
     const unsupported = await setup({ consent: 'elicit', granted: false })
     const refused = await unsupported.run('var app = await cua.getApp("test.fixture"); app.appHandle')
     expect(refused.isError).toBe(true)
-    expect(texts(refused).join('\n')).toContain('DSH_CUA_CONSENT=allow')
+    expect(texts(refused).join('\n')).toContain('ORBIT_HARNESS_CUA_CONSENT=allow')
   })
 
   it('lists no program tool on a Host without a CUA provider and releases the connection Agent on disposal', async () => {

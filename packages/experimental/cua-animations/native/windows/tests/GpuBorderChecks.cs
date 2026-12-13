@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.IO;
-using DeepSeek.Cua.Animations;
+using Hosted.Cua.Animations;
 using Vortice.Direct3D12;
 using Forms = System.Windows.Forms;
 
@@ -12,7 +12,7 @@ internal static class GpuBorderChecks
         {
             CreateHandle(new Forms.CreateParams
             {
-                Caption = "DSH GPU border check",
+                Caption = "ORBIT_HARNESS GPU border check",
                 Style = unchecked((int)0x80000000),
                 ExStyle = 0x08000000 | 0x80 | 0x20 | 0x80000 | 0x00200000,
                 Width = 640,

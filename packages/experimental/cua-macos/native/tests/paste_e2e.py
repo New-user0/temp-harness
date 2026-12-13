@@ -30,13 +30,13 @@ def main():
     transcript = []
     processes = []
     helper = None
-    with tempfile.TemporaryDirectory(prefix="dsh-cua-paste-") as directory:
+    with tempfile.TemporaryDirectory(prefix="orbit-cua-paste-") as directory:
         root = Path(directory)
         binary = root / "paste-fixture"
         subprocess.run(["swiftc", str(ROOT / "tests/PasteFixture.swift"), "-o", str(binary)], check=True)
         try:
             for label in ["target", "foreground"]:
-                process = subprocess.Popen([str(binary), str(root / f"{label}.json"), f"DSH paste {label}"],
+                process = subprocess.Popen([str(binary), str(root / f"{label}.json"), f"ORBIT_HARNESS paste {label}"],
                                            stdout=subprocess.PIPE, text=True)
                 processes.append(process)
                 assert line(process).strip() == "READY"
@@ -60,7 +60,7 @@ def main():
             assert result == {"dispatched": True}, result
             foreground = wait_state(root / "target.json", lambda state: state["text"] == "test")
             assert foreground["pasteCalls"] == [False, True] and foreground["active"], foreground
-            window = next(row["windowId"] for row in helper.call("listWindows", owner) if row["title"] == "DSH paste target")
+            window = next(row["windowId"] for row in helper.call("listWindows", owner) if row["title"] == "ORBIT_HARNESS paste target")
             peer = NativeHelper(transcript, args.helper)
             try:
                 other = peer.call("getApp", {"selector": str(processes[0].pid)})

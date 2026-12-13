@@ -5,20 +5,20 @@
  */
 import { officeLease } from './helpers/office-lease.client.ts'
 import { useCallback, useSyncExternalStore } from 'react'
-import { OfficeBody, type OfficeBodyProps, type OfficeNativeOwner } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/src/client/office/OfficeBody.tsx'
-import { createOfficeStore, type OfficeState } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/src/client/office/store.ts'
-import { officeFace } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/src/client/office/face.ts'
-import type { DocumentBodyOwner } from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/src/client/document/contract.ts'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { OfficeBody, type OfficeBodyProps, type OfficeNativeOwner } from '@orbit/client-ui-sidebar-documentpreview/src/client/office/OfficeBody.tsx'
+import { createOfficeStore, type OfficeState } from '@orbit/client-ui-sidebar-documentpreview/src/client/office/store.ts'
+import { officeFace } from '@orbit/client-ui-sidebar-documentpreview/src/client/office/face.ts'
+import type { DocumentBodyOwner } from '@orbit/client-ui-sidebar-documentpreview/src/client/document/contract.ts'
+import type { SessionId } from '@orbit/session/types'
 import type { OfficeDocumentId } from '../src/types.ts'
 import { act, cleanup, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { FrameForwardingViewport, FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
+import { brandString } from '@orbit/brand'
+import { Context } from '@orbit/cordis'
+import type { PaneId, TabId } from '@orbit/client-ui-dockkit/client'
+import type { FrameForwardingViewport, FrameRxId } from '@orbit/frame-forwarding/types'
 import { Preview, type PreviewProps } from '../src/client/Preview.tsx'
-import { observableHook } from '@deepseek-ai/dsh-client-ui-renderer/src/client/bindings.tsx'
+import { observableHook } from '@orbit/client-ui-renderer/src/client/bindings.tsx'
 import { RetainedViews } from '../src/client/RetainedViews.tsx'
 import { OfficePreviewClient } from '../src/client/service.ts'
 import { createPresentationStore } from '../src/client/presentation-store.ts'
@@ -107,7 +107,7 @@ function fixture() {
   /** One tab occurrence; `visible` and `pane` change as the sidebar moves it. */
   function tab(name: string, extension: Extension, file = name) {
     const controller = new AbortController()
-    const address = `dsh-resource://file/session/fixture/${file}.${extension}`
+    const address = `orbit-resource://file/session/fixture/${file}.${extension}`
     let current: ReturnType<PreviewProps['useTabInfo']> = {
       sidebar: { expanded: true, fullscreen: false }, panel: { id: brandString<PaneId>('pane'), isFloating: false },
       tab: { id: brandString<TabId>(name), title: `${name}.${extension}`, kind: 'file', contentId: address, visible: true,

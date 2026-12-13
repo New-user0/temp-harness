@@ -4,11 +4,11 @@ import { appendFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { type Element, h } from '@deepseek-ai/satori-element'
-import type { MessageHandle, Session } from '@deepseek-ai/cordis-plugin-im-core'
+import { type Element, h } from '@orbit/satori-element'
+import type { MessageHandle, Session } from '@orbit/cordis-plugin-im-core'
 import { direct, mountLive, token } from './harness.ts'
 
-const LOG = join(tmpdir(), 'dsh-telegram-interactive.log')
+const LOG = join(tmpdir(), 'orbit-telegram-interactive.log')
 const log = (line: string) => {
   appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`)
   console.log(line)
@@ -25,9 +25,9 @@ function mediaOf(root: Element): Element[] {
   return out
 }
 
-describe.skipIf(!token || !process.env.DSH_TELEGRAM_INTERACTIVE)('telegram live: interactive', () => {
+describe.skipIf(!token || !process.env.ORBIT_HARNESS_TELEGRAM_INTERACTIVE)('telegram live: interactive', () => {
   it('handles clicks, albums and file downloads', async () => {
-    const minutes = Number(process.env.DSH_TELEGRAM_INTERACTIVE_MINUTES ?? 15)
+    const minutes = Number(process.env.ORBIT_HARNESS_TELEGRAM_INTERACTIVE_MINUTES ?? 15)
     const { ctx, bot } = await mountLive()
     const handles = new Map<string, MessageHandle>()
     const clicks: string[] = []

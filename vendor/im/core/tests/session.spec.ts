@@ -5,10 +5,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { Http } from '@deepseek-ai/cordis-plugin-http'
-import { Bot, type ButtonEvent, CallbackRegistry, type CheckEvent, h, type InboundMessage, Satori, type SelectEvent } from '@deepseek-ai/cordis-plugin-im-core'
-import type {} from '@deepseek-ai/cordis-plugin-http'
+import { Context } from '@orbit/cordis'
+import { Http } from '@orbit/cordis-plugin-http'
+import { Bot, type ButtonEvent, CallbackRegistry, type CheckEvent, h, type InboundMessage, Satori, type SelectEvent } from '@orbit/cordis-plugin-im-core'
+import type {} from '@orbit/cordis-plugin-http'
 
 class TestBot extends Bot<Record<string, never>> {}
 

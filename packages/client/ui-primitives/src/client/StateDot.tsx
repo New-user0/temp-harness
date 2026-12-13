@@ -32,8 +32,8 @@ function OngoingLoader({ edge, className }: { edge: number; className?: string |
   const spinnerStyle = {
     width: edge,
     height: edge,
-    '--dsh-state-dot-stroke': `${edge / 12}px`,
-    '--dsh-state-dot-inset': `${edge / 16}px`,
+    '--orbit-state-dot-stroke': `${edge / 12}px`,
+    '--orbit-state-dot-inset': `${edge / 16}px`,
   } as CSSProperties
   return (
     <span

@@ -12,7 +12,7 @@ Status: implemented
 
 ## 决定
 
-[`dsh-cua-animations`](../../../../packages/experimental/cua-animations/README.zh.md) 是持有这些动画的 Host 插件。它把自动电脑操作的事件翻译成给 animator 的指令；animator 是每个平台上只负责绘制的原生进程。
+[`orbit-cua-animations`](../../../../packages/experimental/cua-animations/README.zh.md) 是持有这些动画的 Host 插件。它把自动电脑操作的事件翻译成给 animator 的指令；animator 是每个平台上只负责绘制的原生进程。
 
 - **helper 发 `prepare` 帧，Host 决定指针输入何时继续。** helper 即将执行某个请求时发 `prepare` 帧，操作有指针位置时一并带上，并且只为指针输入等待。`cua/operation-prepare` 是 `parallel` 事件，因此它的监听器全部完成后 CUA 才告知 helper 执行。helper 最多等待两秒；请求截止时间前一秒再减去点击或拖拽自身所需的时间早于这个时刻时，到那时停止等待，所以监听器不能把输入拖过操作本身的期限。
 - **两个事件，因为它们标记两个时刻。** `cua/operation-submit` 在 helper 看到请求之前为每个操作发出，带着请求的结束时刻，并且从不推迟操作：只关心 Agent 用了哪些窗口的监听器不需要别的。`cua/operation-prepare` 在 helper 接受请求之后才有，因此监听器不会为被拒绝的操作绘制任何内容。
@@ -52,7 +52,7 @@ helper 中为这个事件写的代码，对所有操作只有一处发 `prepare`
 
 指针输入现在要等一次经过 Host 和 animator 的往返，第一次操作还要启动 animator。`cua/operation-prepare` 的每个监听器都会收到 `typeText` 和 `paste` 的文本，其中可能包含机密；这个事件是文本离开 CUA、到达其他插件的唯一途径。animator 失败时记录日志，操作继续；下一次操作会再启动一个。
 
-覆盖层是另一个进程的窗口，紧贴在被操作窗口之上。枚举屏幕上窗口的 helper 代码必须跳过它们；macOS helper 读取最前面的窗口时，按可执行文件名 `dsh-cua-animator` 识别 animator。两个 helper 对 animator 的了解仅限这个名字。
+覆盖层是另一个进程的窗口，紧贴在被操作窗口之上。枚举屏幕上窗口的 helper 代码必须跳过它们；macOS helper 读取最前面的窗口时，按可执行文件名 `orbit-cua-animator` 识别 animator。两个 helper 对 animator 的了解仅限这个名字。
 
 除自身配置外，该插件不增加任何公开接口，也不使用伴随进程启动器。animator 协议和可执行文件的位置仍为该包私有。该包发布的是 animator 的源码，因此源码检出或已安装的包在运行原生构建之前不绘制任何内容；在 WSL 中驱动 Windows helper 的 Host 没有 animator。
 

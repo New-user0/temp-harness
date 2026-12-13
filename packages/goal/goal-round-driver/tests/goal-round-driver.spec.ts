@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { agentEvents } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import GoalService from '@deepseek-ai/dsh-goal'
-import type { GoalView } from '@deepseek-ai/dsh-goal'
-import { createUserMessage, LlmAdapter, LlmError  } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { SubagentRuntime } from '@deepseek-ai/dsh-subagent'
+import { Context } from '@orbit/cordis'
+import type { Agent, PreStepDecision } from '@orbit/agent'
+import { agentEvents } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { GoalId } from '@orbit/goal/types'
+import GoalService from '@orbit/goal'
+import type { GoalView } from '@orbit/goal'
+import { createUserMessage, LlmAdapter, LlmError  } from '@orbit/llm'
+import type { GenerateOptions, StreamChunk } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import type { UserMessage } from '@orbit/session'
+import type { SubagentRuntime } from '@orbit/subagent'
 import * as goalSession from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

@@ -6,22 +6,22 @@ English | [中文](2026-11-25-chat-preset.zh.md)
 
 ## Problem
 
-The shipped Web presets all prepare the model for work in a workspace: even `minimal` gives it a shell. A person who wants a plain conversation, with the system prompt and context the DeepSeek chat application sends, had to author a preset. The chat application tells the model the date, weekday, location, platform, and language with every message through its latest reminder; no shipped plugin produced that text, so a preset without `time-context` left the model unable to state the date without a web request.
+The shipped Web presets all prepare the model for work in a workspace: even `minimal` gives it a shell. A person who wants a plain conversation, with the system prompt and context the Hosted chat application sends, had to author a preset. The chat application tells the model the date, weekday, location, platform, and language with every message through its latest reminder; no shipped plugin produced that text, so a preset without `time-context` left the model unable to state the date without a web request.
 
 ## Decision
 
-- The `@deepseek-ai/dsh-web-app` bundle ships a fifth preset, `chat`, in [`presets/chat.patch.yml`](../../../../packages/bundle/web-app/presets/chat.patch.yml): `persona` with the chat application's one-sentence system prompt as the complete prompt and optional runtime context off, `latest-reminder`, `tool-web`, and the `compaction-basic` and `command-compact` pair that `minimal` uses.
-- [`dsh-latest-reminder`](../../../../packages/context/latest-reminder/README.md) is a new preset row. It appends the chat application's line, `<date>,<weekday>,<location>,<platform>,<language>`, behind each message from a person, through the `agent/pre-step` listener and `<system-reminder>` frame that `time-context` uses. The location is empty and the platform is `Web`.
+- The `@orbit/web-app` bundle ships a fifth preset, `chat`, in [`presets/chat.patch.yml`](../../../../packages/bundle/web-app/presets/chat.patch.yml): `persona` with the chat application's one-sentence system prompt as the complete prompt and optional runtime context off, `latest-reminder`, `tool-web`, and the `compaction-basic` and `command-compact` pair that `minimal` uses.
+- [`orbit-latest-reminder`](../../../../packages/context/latest-reminder/README.md) is a new preset row. It appends the chat application's line, `<date>,<weekday>,<location>,<platform>,<language>`, behind each message from a person, through the `agent/pre-step` listener and `<system-reminder>` frame that `time-context` uses. The location is empty and the platform is `Web`.
 - The reminder language is a Host fact: the row configuration, otherwise the Node process language, otherwise English. Weekday and language names are the chat application's own for the eight interface languages.
 - The preset is second in the roster and stays listed when Coding Tools is off. The new-task default stays `standard`.
 
 ## Alternatives considered
 
-**Send the line as the API's `latest_reminder` message.** The DeepSeek Messages and Chat Completions APIs accept a `latest_reminder` role ahead of the user message, which is the form the chat application uses. Only the `dsh-llm-deepseek` serializer can emit a role, and other model routes have no such role, while a `<system-reminder>` message gives every route the same text. The row keeps the bare line in its source `sections`, so an adapter can adopt the native role later without a format change.
+**Send the line as the API's `latest_reminder` message.** The Hosted Messages and Chat Completions APIs accept a `latest_reminder` role ahead of the user message, which is the form the chat application uses. Only the `orbit-llm-hosted` serializer can emit a role, and other model routes have no such role, while a `<system-reminder>` message gives every route the same text. The row keeps the bare line in its source `sections`, so an adapter can adopt the native role later without a format change.
 
 **Reuse `time-context`.** It needs no new package and lets the model state the date, but its three lines carry a timestamp, a browser-zone policy, and an elapsed duration instead of the chat application's five segments.
 
-**Use the DeepSeek server tools.** `deepseek_web_search` and `deepseek_read_url` run search, page opening, and in-page lookup on the server exactly as the chat application does. The adapter rejects their response blocks today, and Session content and the conversation view have no representation for them, so the preset keeps the Host-run `web_search` and `web_fetch`.
+**Use the Hosted server tools.** `hosted_web_search` and `hosted_read_url` run search, page opening, and in-page lookup on the server exactly as the chat application does. The adapter rejects their response blocks today, and Session content and the conversation view have no representation for them, so the preset keeps the Host-run `web_search` and `web_fetch`.
 
 **Take the language from the browser.** The Host receives the browser time zone with each message and not the interface language; carrying it would change the Session Controller and the composer for this one consumer.
 

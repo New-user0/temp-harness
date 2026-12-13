@@ -11,10 +11,10 @@ import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { Command } from 'commander'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import Include from '@orbit/cordis-plugin-include'
+import type { PatchOptions } from '@orbit/cordis-plugin-include'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { exitOnStdinEnd, internals, parseCmdline, provideCmdline, type AppReady } from '../src/index.ts'
 
@@ -106,7 +106,7 @@ async function bootFixture(
   resolve: (program: Command) => unknown = resolveDemo,
   options: { objectInject?: boolean; withoutProvider?: boolean } = {},
 ): Promise<Fixture> {
-  const dir = mkdtempSync(join(tmpdir(), 'dsh-cmdline-'))
+  const dir = mkdtempSync(join(tmpdir(), 'orbit-cmdline-'))
   tempDirs.push(dir)
   const observed: Observed = { exits: [], out: '' }
   writeFileSync(join(dir, 'reader.mjs'), `
@@ -145,7 +145,7 @@ export function apply(ctx) { return globalThis.__provideDemoArgs(ctx) }
         id: 'reader',
         name: pathToFileURL(join(dir, 'reader.mjs')).href,
         inject: options.objectInject === true ? { demoStartup: { required: true } } : ['demoStartup'],
-        config: { port: expression('ctx.demoStartup.port ?? 3080') },
+        config: { port: expression('ctx.demoStartup.port ?? 3180') },
       },
     ],
   }]
@@ -171,7 +171,7 @@ describe('parseCmdline', () => {
 
   it('leaves a row on the value written beside the expression when no flag names one', async () => {
     const { observed } = await bootFixture([])
-    expect(observed.started).toEqual({ port: 3080 })
+    expect(observed.started).toEqual({ port: 3180 })
   })
 
   it('recognizes the Loader object form of a provider-service injection', async () => {

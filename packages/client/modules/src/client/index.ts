@@ -8,13 +8,13 @@
  * its bootstrap export, which constructs the system and retains the same
  * exports for this package's graph row. The plugin face enrolls the module
  * system attached to its own Loader as `ctx.modules`.
- * @module @deepseek-ai/dsh-client-modules/client
+ * @module @orbit/client-modules/client
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Loader } from '@deepseek-ai/cordis-plugin-loader'
+import type { Context } from '@orbit/cordis'
+import type { Loader } from '@orbit/cordis-plugin-loader'
 import { ClientModuleSystem } from './system.ts'
 import { parseBootManifest } from './manifest.ts'
-import type { SyncedConfig, SyncedConfigService } from '@deepseek-ai/dsh-client-config/types'
+import type { SyncedConfig, SyncedConfigService } from '@orbit/client-config/types'
 import type {
   ClientBootstrapModule, ClientModuleCreateOptions, ClientModuleLoader, ClientModuleLoaderTarget,
 } from './manifest.ts'
@@ -23,11 +23,11 @@ export { ClientModuleSystem }
 export { tearDownEntryFiber } from './entry-lifecycle.ts'
 export type { ClientReleaseChange } from './release-change.ts'
 export type { ClientEntries, ClientEntryState } from './entries.ts'
-export { exactPackageSpecifier, parseBootManifest, parseDshClient, stripClientSuffix } from './manifest.ts'
+export { exactPackageSpecifier, parseBootManifest, parseOrbitClient, stripClientSuffix } from './manifest.ts'
 export type {
   BootManifest, BootModuleRow, BootPluginRow, ClientBootstrapModule, ClientBundleRegistration, ClientIsolation,
   ClientModuleCreateOptions, ClientModuleLoader, ClientModuleLoaderTarget, ClientModuleRecord,
-  ClientModuleSystemOptions, DshWindow,
+  ClientModuleSystemOptions, OrbitWindow,
   WebBootEntry, WebBootGraph, WebBootRelease,
 } from './manifest.ts'
 

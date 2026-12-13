@@ -1,28 +1,28 @@
-import { Service } from '@deepseek-ai/cordis'
+import { Service } from '@orbit/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, type SessionId, SessionLogOffset, type UserMessage } from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface } from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { agentEvents } from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import { createUserMessage, OrbitError } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import { buildForkSeed, type SessionId, SessionLogOffset, type UserMessage } from '@orbit/session'
+import type { Session as SessionInterface } from '@orbit/session'
+import SessionStore, { type Session } from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { brandString } from '@orbit/brand'
+import type { GoalId } from '@orbit/goal/types'
 import GoalService, {
   GoalError,
   decodeGoalChange,
   foldGoal,
-} from '@deepseek-ai/dsh-goal'
-import type { GoalChangeMeta, GoalRef, GoalSnapshotChangeMeta } from '@deepseek-ai/dsh-goal'
+} from '@orbit/goal'
+import type { GoalChangeMeta, GoalRef, GoalSnapshotChangeMeta } from '@orbit/goal'
 import {
   checkpointRowsOf, createDetachedSession, createLiveSession, createUnpublishedSession, MemorySessionDataService,
   unsupportedModel, createInboxStub,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
+} from '@orbit/agent-loop-testkit'
+import { remoteMethods } from '@orbit/typert-protocol'
 
 /** A fresh Memory-backed provider owned by the calling test. */
 async function memoryFixtureContext(): Promise<Context> {
@@ -32,7 +32,7 @@ async function memoryFixtureContext(): Promise<Context> {
   return fixtureCtx
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
     'ordinary-user-message': { kind: 'ordinary-user-message' } & ContextFormed
@@ -95,7 +95,7 @@ function stubAgentForSession(session: SessionInterface, suppliedCtx?: Context): 
 /** Build a registry-compatible agent around a fresh session. */
 async function stubAgent(
   rawId: string,
-  seed?: readonly import('@deepseek-ai/dsh-session').SessionEvent[],
+  seed?: readonly import('@orbit/session').SessionEvent[],
   ctx?: Context,
 ): Promise<StubAgent> {
   const id = brandString<SessionId>(rawId)
@@ -180,7 +180,7 @@ describe('GoalService creation and replay', () => {
       code: 'GOAL_INVALID_MAX_ROUNDS',
     }))
     expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(GoalError)
-    expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(HarnessError)
+    expect(() => ctx.goals.create(agent, { objective: 'x', maxGoalRounds: 1.5 })).toThrow(OrbitError)
     expect(() => ctx.goals.create(agent, {
       objective: 'x', maxGoalRounds: Number.MAX_SAFE_INTEGER + 1,
     })).toThrow(GoalError)

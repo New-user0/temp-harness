@@ -122,7 +122,7 @@ const gate: InventoryGate<UntypedError> = {
   name: 'verify-typed-errors',
   baselinePath: 'scripts/typed-errors.baseline.json',
   scan: scanUntypedErrors,
-  rejection: 'use HarnessError for coded and expected tool failures. For an allowed built-in error, add a local /* plain-error: reason */ exception. See dsh-error-handling.',
+  rejection: 'use OrbitError for coded and expected tool failures. For an allowed built-in error, add a local /* plain-error: reason */ exception. See orbit-error-handling.',
   describe: error => `${error.file}:${String(error.line)}`,
   success: count => `verify-typed-errors: no new unexcepted built-in errors; ${String(count)} recorded uses remain.`,
 }

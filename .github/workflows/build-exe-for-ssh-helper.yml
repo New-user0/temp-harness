@@ -26,9 +26,9 @@ concurrency:
   cancel-in-progress: ${{ !inputs.release }}
 
 env:
-  DSH_TELEMETRY_DISABLED: '1'
+  ORBIT_HARNESS_TELEMETRY_DISABLED: '1'
   # Experimental TypeScript compiler switch (docs/development.md#typescript-project-layout).
-  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+  ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
 jobs:
   plan:

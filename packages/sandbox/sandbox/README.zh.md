@@ -3,13 +3,13 @@ description: "面向用户与维护者的进程沙箱服务约定，用于组合
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-sandbox
+# @orbit/sandbox
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `dsh-sandbox`，可以让子进程及其派生的所有进程在逐调用文件访问策略下运行。命令可以禁止写入（`read-only`）、只写入工作区（`workspace-write`），或不受限制地运行（`danger-full-access`）。无法强制执行所请求的模式时，调用以 `SANDBOX_UNAVAILABLE` 失败，绝不会不受限制地运行。调用被拒绝后，模型可以请求一个严格更宽的模式，交由人类批准一次。这种限制只适用于与宿主共享内核和文件系统的进程；需要隔离整个环境时，请使用容器、microVM 或远程执行器。
+使用 `orbit-sandbox`，可以让子进程及其派生的所有进程在逐调用文件访问策略下运行。命令可以禁止写入（`read-only`）、只写入工作区（`workspace-write`），或不受限制地运行（`danger-full-access`）。无法强制执行所请求的模式时，调用以 `SANDBOX_UNAVAILABLE` 失败，绝不会不受限制地运行。调用被拒绝后，模型可以请求一个严格更宽的模式，交由人类批准一次。这种限制只适用于与宿主共享内核和文件系统的进程；需要隔离整个环境时，请使用容器、microVM 或远程执行器。
 
 ## 目录
 
@@ -37,14 +37,14 @@ kind: "package-reference"
 
 ```yaml
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'     # the per-platform backend provider (ctx.sandbox)
+  name: '@orbit/sandbox-local'     # the per-platform backend provider (ctx.sandbox)
 - id: sandbox-policy
-  name: '@deepseek-ai/dsh-sandbox-policy'    # the deployment default mode and workspace-write root
+  name: '@orbit/sandbox-policy'    # the deployment default mode and workspace-write root
   config:
     mode: workspace-write                    # the deployment default every session starts from
     workspaceRoot: !!js process.cwd()        # the boundary workspace-write may write under
 - id: bash
-  name: '@deepseek-ai/dsh-bash-sandbox'      # the confined executor behind ctx.shell
+  name: '@orbit/bash-sandbox'      # the confined executor behind ctx.shell
 ```
 
 使用该组合时，bash 调用在 `workspace-write` 下受限运行：工作区内写入成功，工作区外写入被拒绝，模型可以通过下面的升权流程恢复。
@@ -109,7 +109,7 @@ kind: "package-reference"
 
 ### 可从单个拷贝文件加载
 
-执行主机的守护进程是拷贝到另一台机器上的单个 JavaScript 文件。它为 `writableRoots` 与运行器失败诊断打包本包的入口，而它构建 bwrap argv 所用的 [`dsh-util-bwrap`](../../util/bwrap/README.zh.md) 也从同一入口导入 `workspaceWritableRoots`。因此该入口所到达的模块从无依赖的 `@deepseek-ai/dsh-error` 抛出 `HarnessError`，而不是从 `@deepseek-ai/dsh-llm`——后者的入口在导入时会读取自己的 `package.json`。
+执行主机的守护进程是拷贝到另一台机器上的单个 JavaScript 文件。它为 `writableRoots` 与运行器失败诊断打包本包的入口，而它构建 bwrap argv 所用的 [`orbit-util-bwrap`](../../util/bwrap/README.zh.md) 也从同一入口导入 `workspaceWritableRoots`。因此该入口所到达的模块从无依赖的 `@orbit/error` 抛出 `OrbitError`，而不是从 `@orbit/llm`——后者的入口在导入时会读取自己的 `package.json`。
 
 ### 另一台机器的运行策略
 
@@ -125,7 +125,7 @@ kind: "package-reference"
 先从子系统参考文档了解穷尽式约定，再看实现它的后端、消费方与策略来源。
 
 - [进程沙箱子系统](../../../docs/subsystems/sandbox.zh.md)——完整词汇、逐调用策略与分类方言。
-- [历史子进程沙箱决策](../../../.agents/notes/archived/feature/2026-07-06-sandbox.md)——能力边界、升权设计与延期阶段。
+- 历史子进程沙箱决策——能力边界、升权设计与延期阶段。
 - [本地沙箱后端](../sandbox-local/README.zh.md)——`ctx.sandbox` 背后的各平台 runner。
 - [Bash 沙箱执行器](../../shell/bash-sandbox/README.zh.md)——受限的 bash 消费方。
 - [沙箱策略包](../sandbox-policy/README.zh.md)——逐调用模式与工作区根目录的来源。
@@ -139,7 +139,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-通过 [`dsh-bash-sandbox`](../../shell/bash-sandbox/README.zh.md) 和 [`dsh-tool-bash`](../../shell/tool-bash/README.zh.md)，请求的受限模式没有可用后端时会产生错误码 `SANDBOX_UNAVAILABLE` 及下方精确错误；执行期 runner 失败会追加 ` Runner failure: <detail>`。
+通过 [`orbit-bash-sandbox`](../../shell/bash-sandbox/README.zh.md) 和 [`orbit-tool-bash`](../../shell/tool-bash/README.zh.md)，请求的受限模式没有可用后端时会产生错误码 `SANDBOX_UNAVAILABLE` 及下方精确错误；执行期 runner 失败会追加 ` Runner failure: <detail>`。
 
 ##### 精确错误
 

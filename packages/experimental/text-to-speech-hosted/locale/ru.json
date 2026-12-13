@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Облачный синтез Hosted",
+    "description": "Синтезирует речь облачным сервисом Hosted после входа в аккаунт Hosted или с Hosted API Key."
+  }
+}

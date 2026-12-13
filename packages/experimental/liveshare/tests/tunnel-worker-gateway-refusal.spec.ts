@@ -21,7 +21,7 @@ import {
   type TunnelRegistrationToken,
   type TunnelWorkerCommand,
   type TunnelWorkerEvent,
-} from '@deepseek-ai/dsh-experimental-liveshare-protocol'
+} from '@orbit/experimental-liveshare-protocol'
 import {
   RELAY_TRANSIENT_ATTEMPT_LIMIT,
   RELAY_TRANSIENT_WINDOW_MS,

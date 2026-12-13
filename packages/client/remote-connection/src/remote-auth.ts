@@ -1,13 +1,13 @@
 /** Persistent Remote browser credentials, independent of Token authentication and runtime Peers. */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import { newDeviceId, readBrowserDeviceDetails } from '@deepseek-ai/dsh-device-hub/identity'
-import type { BrowserDeviceKind, DeviceId, DeviceIdentity } from '@deepseek-ai/dsh-device-hub/types'
+import { credentialKey } from '@orbit/credentials'
+import type { CredentialProvider, CredentialRecord } from '@orbit/credentials'
+import { newDeviceId, readBrowserDeviceDetails } from '@orbit/device-hub/identity'
+import type { BrowserDeviceKind, DeviceId, DeviceIdentity } from '@orbit/device-hub/types'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ConnectionTrustRequest } from '@deepseek-ai/dsh-client-connection'
+import { OrbitError } from '@orbit/error'
+import type { ConnectionTrustRequest } from '@orbit/client-connection'
 import { decodeBase64Url as decode, encodeBase64Url as encode } from './base64.ts'
 
 /** Registry key identifying credentials owned by Remote login. */
@@ -24,7 +24,7 @@ type AuthenticationErrorCode =
   | 'REMOTE_AUTH_CREDENTIAL_FAILED'
   | 'REMOTE_AUTH_INVALID_LIFETIME'
 
-class RemoteAuthenticationError extends HarnessError {
+class RemoteAuthenticationError extends OrbitError {
   constructor(message: string, code: AuthenticationErrorCode, options?: ErrorOptions) {
     super(message, code, options)
     this.name = 'RemoteAuthenticationError'
@@ -101,7 +101,7 @@ async function initializeSecret(credentials: CredentialProvider): Promise<Buffer
       return Promise.resolve({ kind: 'grant', payload })
     })
   } catch (error) {
-    if (error instanceof HarnessError) throw error
+    if (error instanceof OrbitError) throw error
     throw new RemoteAuthenticationError(
       'Remote browser-session credentials could not be loaded; check the credential provider before enabling Remote login.',
       'REMOTE_AUTH_CREDENTIAL_FAILED',
@@ -126,7 +126,7 @@ function header(headers: ConnectionTrustRequest['headers'], name: string): strin
 
 // A v1 Cookie has no device field. Preserve the public UUID derived from its verified signature.
 function v1DeviceId(signature: string): DeviceId {
-  const bytes = createHash('sha256').update('dsh-device-hub/legacy-device-id\0').update(signature).digest()
+  const bytes = createHash('sha256').update('orbit-device-hub/legacy-device-id\0').update(signature).digest()
   bytes.writeUInt8(0x80 | (bytes.readUInt8(6) & 0x0f), 6)
   bytes.writeUInt8(0x80 | (bytes.readUInt8(8) & 0x3f), 8)
   return [bytes.toString('hex', 0, 4), bytes.toString('hex', 4, 6), bytes.toString('hex', 6, 8),
@@ -154,7 +154,7 @@ function audience(request: ConnectionTrustRequest, secure: boolean): string | un
 }
 
 function cookieName(authority: string): string {
-  return `dsh-remote-${encode(createHash('sha256').update(authority).digest())}`
+  return `orbit-remote-${encode(createHash('sha256').update(authority).digest())}`
 }
 
 function cookieValue(value: string, name: string): string | undefined {
@@ -169,7 +169,7 @@ function cookieValue(value: string, name: string): string | undefined {
 }
 
 function fingerprint(value: string): string {
-  return encode(createHash('sha256').update('dsh-client-remote-connection/browser-login\0').update(value).digest())
+  return encode(createHash('sha256').update('orbit-client-remote-connection/browser-login\0').update(value).digest())
 }
 
 function parsePayload(body: Buffer): CookiePayload | undefined {
@@ -184,7 +184,7 @@ export class RemoteBrowserAuth {
 
   /** Non-secret identifier for the journal of logins signed with this Remote key. */
   get realm(): string {
-    return encode(createHmac('sha256', this.secret).update('dsh-client-remote-connection/login-realm').digest())
+    return encode(createHmac('sha256', this.secret).update('orbit-client-remote-connection/login-realm').digest())
   }
 
   /**

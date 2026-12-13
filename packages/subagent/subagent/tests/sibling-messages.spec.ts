@@ -4,22 +4,22 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, type SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import type { GenerateOptions, StreamChunk } from '@orbit/llm'
+import { buildForkSeed, type SessionId, SessionLogOffset } from '@orbit/session'
+import type { SessionEvent } from '@orbit/session'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import * as SubagentSpawn from '@orbit/subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SubagentRuntime, { SUBAGENT_DESCRIPTOR_VERSION } from '../src/index.ts'
 import { loadStoredSession } from './persistence-helpers.ts'
 import { TestSessionQuery } from './test-session-query.ts'
 import { bindSubagentActivation, managerState, subagentManager } from './manager-internals.ts'
 import { requireLocalActivation } from '../src/activation.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 /** A model reply, or a turn that stays open until its Agent is cancelled. */
 type Reply = StreamChunk[] | 'hang'
@@ -64,7 +64,7 @@ async function setup(replies: Record<string, Reply[]>, maxActiveSubagents = 16) 
   const ctx = new Context()
   disposers.push(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
-  const root = mkdtempSync(join(tmpdir(), 'dsh-subagent-siblings-'))
+  const root = mkdtempSync(join(tmpdir(), 'orbit-subagent-siblings-'))
   roots.push(root)
   await ctx.plugin(JsonlSessionPersistence, { root })
   await ctx.plugin(AgentLoop, {})

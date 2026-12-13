@@ -1,6 +1,6 @@
 /** Machine-routable shell environment failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link ShellEnvError} code:
@@ -13,7 +13,7 @@ export const SHELL_ENV_ERROR_CODES = ['SHELL_ENV_CONTRIBUTION_INVALID'] as const
 export type ShellEnvErrorCode = typeof SHELL_ENV_ERROR_CODES[number]
 
 /** Shell environment failure carrying a stable {@link ShellEnvErrorCode}. */
-export class ShellEnvError extends HarnessError {
+export class ShellEnvError extends OrbitError {
   override readonly code: ShellEnvErrorCode
 
   /**

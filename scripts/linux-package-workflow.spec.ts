@@ -15,9 +15,9 @@ it('packages only test/nightly and archives the verified attempt on its original
   expect(workflow.jobs.package!.if).toBe("inputs.test_release_id != ''")
   expect(workflow.jobs.package!.permissions).toEqual({ contents: 'read' })
   expect(workflow.jobs['upload-artifact']!.permissions).toEqual({ contents: 'read' })
-  expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'dsh-linux-package'])
+  expect(workflow.jobs.package!['runs-on']).toEqual(['self-hosted', 'Linux', 'X64', 'orbit-linux-package'])
   expect(workflow.jobs.package!.concurrency).toEqual({ group: 'ci4web-package', queue: 'max', 'cancel-in-progress': false })
-  expect(workflow.jobs.package!.env).toMatchObject({ DSH_PACKAGING_PRESET: 'test', DSH_DESKTOP_UPDATE_CHANNEL: 'nightly' })
+  expect(workflow.jobs.package!.env).toMatchObject({ ORBIT_HARNESS_PACKAGING_PRESET: 'test', ORBIT_HARNESS_DESKTOP_UPDATE_CHANNEL: 'nightly' })
   const archive = workflow.jobs['upload-artifact']!
   expect(archive['runs-on']).toEqual(['self-hosted', '${{ needs.package.outputs.runner }}'])
   expect(archive.env.DESKTOP_PACKAGE_ATTEMPT).toBe('${{ needs.package.outputs.attempt }}')
@@ -32,13 +32,13 @@ it('shares the workspace store across jobs and reserves packaging caches for the
     const steps = jobs[name]!.steps
     const setup = steps.findIndex(step => step.uses?.startsWith('pnpm/action-setup@'))
     const cache = steps.slice(0, setup).find(step => step.env?.CACHE_ROOT)
-    expect(cache?.env?.CACHE_ROOT).toBe('${{ runner.tool_cache }}/dsh-desktop-package-cache')
+    expect(cache?.env?.CACHE_ROOT).toBe('${{ runner.tool_cache }}/orbit-desktop-package-cache')
     expect(cache?.run).toContain('PNPM_CONFIG_STORE_DIR=$CACHE_ROOT/workspace-pnpm-store')
     if (name === 'package') {
-      expect(cache?.run).toContain('DSH_DESKTOP_PACKAGE_CACHE_DIR=$CACHE_ROOT')
+      expect(cache?.run).toContain('ORBIT_HARNESS_DESKTOP_PACKAGE_CACHE_DIR=$CACHE_ROOT')
       expect(cache?.run).toContain('ELECTRON_BUILDER_CACHE=$CACHE_ROOT/electron-builder')
     } else {
-      expect(cache?.run).not.toMatch(/DSH_DESKTOP_PACKAGE_CACHE_DIR|ELECTRON_BUILDER_CACHE/)
+      expect(cache?.run).not.toMatch(/ORBIT_HARNESS_DESKTOP_PACKAGE_CACHE_DIR|ELECTRON_BUILDER_CACHE/)
     }
   }
 })

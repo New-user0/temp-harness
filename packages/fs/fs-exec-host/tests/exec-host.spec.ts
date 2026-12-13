@@ -9,16 +9,16 @@ import * as path from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import ExecHostRegistry, {
   ExecHostError, type ExecHostContext, type ExecHostDefineOptions, type ExecHostFunction, type ExecHostHandlers,
   type ExecHostHandle, type ExecHostRunner, type ExecHostSandbox, type ExecHostValue,
-} from '@deepseek-ai/dsh-exec-host'
-import { serveConnection } from '@deepseek-ai/dsh-exec-host/src/daemon.ts'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@deepseek-ai/dsh-fs'
-import { parsePatch, type PatchHunk } from '@deepseek-ai/dsh-fs-patch'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+} from '@orbit/exec-host'
+import { serveConnection } from '@orbit/exec-host/src/daemon.ts'
+import { LocalFileSystem } from '@orbit/fs-local'
+import { FsError, FsTargetKey, FsVersion, type FsErrorCode, type FsTarget } from '@orbit/fs'
+import { parsePatch, type PatchHunk } from '@orbit/fs-patch'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
 import { ExecHostFiles, type ExecHostFileOperations } from '../src/index.ts'
 
 /**
@@ -147,7 +147,7 @@ describe.each([
     files = new ExecHostFiles(execHost.execHosts).files(handle)
   })
   afterAll(async () => { await dispose() })
-  beforeEach(async (context) => { dir = await testDir(context, 'dsh-fs-exec-host-') })
+  beforeEach(async (context) => { dir = await testDir(context, 'orbit-fs-exec-host-') })
 
   describe('resolve and lstat', () => {
     it('resolves relative paths against cwd, follows links and keys the target by exec host', async () => {
@@ -454,7 +454,7 @@ describe.each([
 
 describe('exec-host file operations take the sandbox policy per mutation', () => {
   it('carries a mutation\'s policy on each of its runs, and none on a read', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-sandbox-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-sandbox-')
     const runs: { op: string; sandbox: SandboxExecutionPolicy | undefined }[] = []
     const execHost = inProcess({ runs })
     const files = new ExecHostFiles(execHost.execHosts).files(execHost.handle)
@@ -484,7 +484,7 @@ describe('exec-host file operations take the sandbox policy per mutation', () =>
   })
 
   it('carries each mutation\'s own policy, even while another is in flight, and none when it passes none', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-policies-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-policies-')
     const runs: { op: string; sandbox: SandboxExecutionPolicy | undefined }[] = []
     const execHost = inProcess({ runs })
     const files = new ExecHostFiles(execHost.execHosts).files(execHost.handle)
@@ -507,7 +507,7 @@ describe('exec-host file operations take the sandbox policy per mutation', () =>
   })
 
   it('maps a file effect the exec host denied to FS_SANDBOX_DENIED', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-denied-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-denied-')
     const message = 'cannot write "/srv/a.txt": sandbox mode "read-only" allows reads only'
     const execHost = inProcess({
       refuse: ({ op }) => op === 'write' ? sandboxDenial(message) : undefined,
@@ -520,7 +520,7 @@ describe('exec-host file operations take the sandbox policy per mutation', () =>
   })
 
   it('honours the policy a mutation passes through a daemon, whose file guard refuses a denied write before it touches the file', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-honoured-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-honoured-')
     const execHost = await daemon()
     context.onTestFinished(execHost.dispose)
     const files = new ExecHostFiles(execHost.execHosts).files(execHost.handle)
@@ -552,9 +552,9 @@ describe('exec-host file operations take the sandbox policy per mutation', () =>
   })
 
   it('refuses a move whose source lies outside the writable roots before it publishes the destination', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-move-root-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-move-root-')
     // `workspace-write` also grants the temp areas, so the source lives under the home directory instead.
-    const outside = await realpath(await mkdtemp(path.join(homedir(), '.dsh-fs-exec-host-move-outside-')))
+    const outside = await realpath(await mkdtemp(path.join(homedir(), '.orbit-harness-fs-exec-host-move-outside-')))
     context.onTestFinished(() => rm(outside, { recursive: true, force: true }))
     const execHost = await daemon()
     context.onTestFinished(execHost.dispose)
@@ -576,7 +576,7 @@ describe('exec-host file operations take the sandbox policy per mutation', () =>
 
 describe('exec-host file operations refuse what they cannot honour', () => {
   it('fails a listing whose names exceed the connection limit, as a local listing of the same directory succeeds', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-wide-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-wide-')
     // Long names in one directory: each name and display path travels in the result.
     for (const suffix of ['a', 'b', 'c']) await writeFile(path.join(dir, `${'n'.repeat(120)}.${suffix}`), 'x')
     // Both sides see the same connection limit: the registry sizes the runs, the daemon bounds the result.
@@ -601,7 +601,7 @@ describe('exec-host file operations refuse what they cannot honour', () => {
 
 describe('exec-host file operations around concurrent changes and failures', () => {
   it('fails a patch whose file changed after it was loaded, leaving the change', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-race-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-race-')
     await writeFile(path.join(dir, 'a.txt'), 'one\n')
     const execHost = inProcess({ before: async (request) => { if (request.op === 'store') await writeFile(path.join(dir, 'a.txt'), 'other\n') } })
     const files = new ExecHostFiles(execHost.execHosts).files(execHost.handle)
@@ -610,7 +610,7 @@ describe('exec-host file operations around concurrent changes and failures', () 
   })
 
   it('reports a move whose outcome became unknown as an I/O failure of the source', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-lost-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-lost-')
     await writeFile(path.join(dir, 'a.txt'), 'a')
     const execHost = inProcess({ before: (request) => {
       if (request.op === 'move') throw new ExecHostError('connection lost', 'EXEC_HOST_OUTCOME_UNKNOWN')
@@ -623,7 +623,7 @@ describe('exec-host file operations around concurrent changes and failures', () 
   })
 
   it.skipIf(cannotDenyByMode)('reports a published destination whose source could not be removed', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-move-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-move-')
     await mkdir(path.join(dir, 'locked'))
     await writeFile(path.join(dir, 'locked', 'a.txt'), 'a')
     const execHost = inProcess({ before: async (request) => { if (request.op === 'move') await chmod(path.join(dir, 'locked'), 0o500) } })
@@ -638,7 +638,7 @@ describe('exec-host file operations around concurrent changes and failures', () 
   })
 
   it('never publishes a mutation whose run is cancelled', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-cancel-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-cancel-')
     const execHost = inProcess({ hostSignal: AbortSignal.abort(new Error('cancelled')) })
     const files = new ExecHostFiles(execHost.execHosts).files(execHost.handle)
     await writeFile(path.join(dir, 'kept.txt'), 'kept')
@@ -655,7 +655,7 @@ describe('exec-host file operations around concurrent changes and failures', () 
   })
 
   it('cancels a metadata run with the caller signal instead of waiting for it', async (context) => {
-    const dir = await testDir(context, 'dsh-fs-exec-host-metadata-')
+    const dir = await testDir(context, 'orbit-fs-exec-host-metadata-')
     await writeFile(path.join(dir, 'a.txt'), 'a')
     // A transport that never answers models a hanging daemon: only the caller's signal can settle the run.
     const signals: AbortSignal[] = []

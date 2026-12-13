@@ -1,18 +1,18 @@
-import OTel from '@deepseek-ai/dsh-otel'
+import OTel from '@orbit/otel'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { installProxyFromEnvironment } from '@orbit/http-proxy'
+import { recordFeedback } from '@orbit/command-feedback'
+import { Context } from '@orbit/cordis'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import { createLiveSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
 import OpenTelemetrySessionBackend, { SessionTelemetryMode } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const seen: string[] = []
 const captures: string[] = []
@@ -32,9 +32,9 @@ async function listen(server: Server): Promise<string> {
 }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), 'dsh-otel-egress-'))
-  previousHome = process.env.DSH_HOME
-  process.env.DSH_HOME = home
+  home = mkdtempSync(join(tmpdir(), 'orbit-otel-egress-'))
+  previousHome = process.env.ORBIT_HARNESS_HOME
+  process.env.ORBIT_HARNESS_HOME = home
   const proxy = createServer((request, response) => {
     seen.push(request.url ?? '')
     response.writeHead(502).end('fake-proxy')
@@ -65,8 +65,8 @@ afterAll(async () => {
       server.closeAllConnections()
     })))
   } finally {
-    if (previousHome === undefined) delete process.env.DSH_HOME
-    else process.env.DSH_HOME = previousHome
+    if (previousHome === undefined) delete process.env.ORBIT_HARNESS_HOME
+    else process.env.ORBIT_HARNESS_HOME = previousHome
     rmSync(home, { recursive: true, force: true })
   }
 })
@@ -77,7 +77,7 @@ function proxyEnv(): { get(name: string): { value: string } | undefined } {
 }
 
 describe('session-telemetry-otel egress', () => {
-  it.each(['mock', 'deepseek-official', 'unknown-provider', undefined])(
+  it.each(['mock', 'hosted-official', 'unknown-provider', undefined])(
     'exports only explicit feedback directly for provider %s, ignoring the configured proxy',
     async (provider) => {
       seen.length = 0

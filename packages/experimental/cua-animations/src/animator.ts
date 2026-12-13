@@ -1,9 +1,9 @@
 /** The animator process as this Host runs it: a child process that reads instructions on standard input. */
 import assert from 'node:assert/strict'
 import { dirname, resolve } from 'node:path'
-import type { CuaOperationInput } from '@deepseek-ai/dsh-cua'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SubprocessHandle, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import type { CuaOperationInput } from '@orbit/cua'
+import { OrbitError } from '@orbit/error'
+import type { SubprocessHandle, SubprocessRuntime } from '@orbit/subprocess'
 import { z } from 'zod'
 
 const Reply = z.object({ id: z.number().int(), error: z.string().optional() }).strict()
@@ -46,7 +46,7 @@ interface Running {
  * @returns The executable path. Inside a packaged Desktop it names the copy unpacked beside `app.asar`.
  */
 export function animatorExecutable(packageRoot: string, platform: NodeJS.Platform, arch: string): string {
-  return resolve(packageRoot, 'native/bin', `${platform}-${arch}`, platform === 'win32' ? 'dsh-cua-animator.exe' : 'dsh-cua-animator')
+  return resolve(packageRoot, 'native/bin', `${platform}-${arch}`, platform === 'win32' ? 'orbit-cua-animator.exe' : 'orbit-cua-animator')
     .replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked')
 }
 
@@ -71,7 +71,7 @@ function observeDiagnostics(stderr: NonNullable<SubprocessHandle['stderr']>, rep
     for (const line of text.slice(0, complete).split('\n')) {
       const separator = line.indexOf(': ')
       if (separator < 0 || line.length > maxLine || !unseen.delete(line.slice(0, separator))) continue
-      report(new HarnessError(line.trimEnd(), 'CUA_ANIMATOR_DIAGNOSTIC'))
+      report(new OrbitError(line.trimEnd(), 'CUA_ANIMATOR_DIAGNOSTIC'))
     }
   })
   return () => tail.toString('utf8')
@@ -126,12 +126,12 @@ export class Animator {
     const pending = new Map<number, PromiseWithResolvers<void>>()
     const gone = (): void => {
       if (this.current === running) this.current = undefined
-      for (const reply of pending.values()) reply.reject(new HarnessError('The animator exited.', 'CUA_ANIMATOR_EXITED'))
+      for (const reply of pending.values()) reply.reject(new OrbitError('The animator exited.', 'CUA_ANIMATOR_EXITED'))
       pending.clear()
     }
     const exited = handle.done.then((outcome) => {
       if (!running.stopping && (outcome.exitCode !== 0 || outcome.signal !== null)) {
-        this.report(new HarnessError(`The animator exited (${String(outcome.exitCode)}, ${String(outcome.signal)}): `
+        this.report(new OrbitError(`The animator exited (${String(outcome.exitCode)}, ${String(outcome.signal)}): `
           + stderrTail(), 'CUA_ANIMATOR_EXITED'))
       }
     }, this.report).finally(gone)
@@ -149,7 +149,7 @@ export class Animator {
       if (!waiting) return
       pending.delete(reply.id)
       if (reply.error === undefined) waiting.resolve()
-      else waiting.reject(new HarnessError(reply.error, 'CUA_ANIMATOR_FAILED'))
+      else waiting.reject(new OrbitError(reply.error, 'CUA_ANIMATOR_FAILED'))
     }
     // A chunk may end inside an answer; the rest of that line arrives with a later chunk.
     let partial = ''
@@ -167,7 +167,7 @@ export class Animator {
     if (running.stopping) return running.stopping
     const stopping = (async () => {
       this.current = undefined
-      for (const reply of running.pending.values()) reply.reject(new HarnessError('The animator exited.', 'CUA_ANIMATOR_EXITED'))
+      for (const reply of running.pending.values()) reply.reject(new OrbitError('The animator exited.', 'CUA_ANIMATOR_EXITED'))
       running.pending.clear()
       running.stdin.destroy()
       running.handle.terminate()

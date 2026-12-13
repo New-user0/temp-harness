@@ -9,9 +9,10 @@
  * Deferred resolution retains their diagnostics so stored catalog drift does
  * not prevent inspection, repair, or requests to independently valid models.
  *
- * @module dsh-llm-pi-ai/catalog
+ * @module orbit-llm-pi-ai/catalog
  */
 
+import { supportedProviders } from './providers.ts'
 import { builtinProviders, getAllBuiltinModels, getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import type {
@@ -98,9 +99,8 @@ export type PiAiThinkingFormat = NonNullable<OpenAICompletionsCompat['thinkingFo
  * `baseten` is nameable because {@link PiAiCompatProfile.chatTemplateArgs}
  * carries its arguments.
  */
-const THINKING_FORMAT_GATE: Record<PiAiThinkingFormat, true> = {
+const THINKING_FORMAT_GATE: Partial<Record<PiAiThinkingFormat, true>> = {
   'openai': true,
-  'deepseek': true,
   'openrouter': true,
   'together': true,
   'baseten': true,
@@ -199,6 +199,7 @@ let providerIndex: Map<string, Provider> | undefined
  * @returns whether the provider ships a chat model or lists no models.
  */
 function servesChat(provider: Provider): boolean {
+  if (!supportedProviders.has(provider.id)) return false
   const id = provider.id as BuiltinProvider
   return getBuiltinModels(id).length > 0 || getAllBuiltinModels(id).length === 0
 }
@@ -254,7 +255,7 @@ export function catalogModels(provider: string): Map<string, Model<Api>> {
  * `reasoning.effort: "none"` and Anthropic Messages sends `thinking: {type:
  * "disabled"}` with `off` declared, and no reasoning parameter without it.
  * Chat Completions sends nothing unless `compat.thinkingFormat` selects a
- * vendor form: `deepseek` and `openrouter` send their off instruction only
+ * vendor form: `hosted` and `openrouter` send their off instruction only
  * with `off` declared, while `zai`, `qwen`, and `qwen-chat-template` send
  * theirs either way. Gemini sends a zero thinking budget, or the lowest level
  * for a model that takes levels and declares no `off`. Every other declared
@@ -967,7 +968,7 @@ export interface RouteCatalog {
  * Materialize one route's catalog by merging the installed catalog defaults
  * under the configured entries. A route with no configured `models` serves the
  * installed catalog unchanged, which is what keeps an existing
- * `providers: { deepseek: { apiKeyEnv: … } }` profile working untouched.
+ * `providers: { hosted: { apiKeyEnv: … } }` profile working untouched.
  * @param request - the route-level catalog facts.
  * @param validation - strict writes reject every error; deferred reads retain model diagnostics.
  * @returns the materialized models and the explicitly configured request caps.

@@ -1,12 +1,12 @@
 /** GitHub GraphQL documents and their mapping into provider-neutral results. */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import { changeRequestKey } from '@deepseek-ai/dsh-experimental-forge'
+import type { Branded } from '@orbit/brand'
+import { changeRequestKey } from '@orbit/experimental-forge'
 import type {
   ChangeRequestAutoMerge, ChangeRequestBrief, ChangeRequestCheck, ChangeRequestKey, ChangeRequestRef, ChangeRequestReviewer,
   ChangeRequestSnapshot, ChangeRequestStateChange, CheckState, ChecksRollup,
   ForgeCheckId, ForgeFailure, ForgeRepository, Mergeability, MergeMethod, ReviewDecision, ReviewVerdict,
-} from '@deepseek-ai/dsh-experimental-forge'
+} from '@orbit/experimental-forge'
 import { z } from 'zod'
 import { checkedRepository, isCommit } from './urls.ts'
 

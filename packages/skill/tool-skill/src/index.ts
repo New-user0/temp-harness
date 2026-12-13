@@ -1,18 +1,18 @@
 /**
  * Durable session skill catalog and model-facing `skill` loader tool.
  *
- * @module @deepseek-ai/dsh-tool-skill
+ * @module @orbit/tool-skill
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-tool-exec-host'
+import type {} from '@orbit/working-directory'
+import type {} from '@orbit/tool-exec-host'
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionSeq, type UserMessage } from '@deepseek-ai/dsh-session'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type { Agent, PreStepDecision } from '@orbit/agent'
+import { defineTool, ToolArgsError } from '@orbit/tools'
+import { createUserMessage } from '@orbit/llm'
+import { SessionSeq, type UserMessage } from '@orbit/session'
 import {
   escapeText,
   isModelInvocable,
@@ -24,7 +24,7 @@ import {
   type SkillResourceBase,
   type SkillSummary,
   type SkillViewOptions,
-} from '@deepseek-ai/dsh-skill'
+} from '@orbit/skill'
 
 export const name = 'tool-skill'
 export const inject = ['agents', 'tools', 'skills', 'workingDirectory']
@@ -47,7 +47,7 @@ export interface SkillCatalogSource {
   readonly entries: readonly { readonly name: string; readonly description: string }[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'skill-catalog': SkillCatalogSource
   }

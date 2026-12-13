@@ -21,12 +21,12 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION } from '@orbit/session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type { JsonValue } from '@orbit/util-values'
+import type {} from '@orbit/session-title'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -241,7 +241,7 @@ async function galleryFixture(imageUrl: string): Promise<string> {
         name: call.name,
         arguments: call.argsJson,
       })),
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   for (const call of calls) {
@@ -296,7 +296,7 @@ async function galleryFixture(imageUrl: string): Promise<string> {
         '',
         '[^1]: Footnote references stay inert superscripts.',
       ].join('\n')),
-      source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      source: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     }),
   }, { surfaceOp: 'append' })
   session.append('step/end', { turn: 1, step: 2 })
@@ -502,7 +502,7 @@ describe('web e2e: clickable links gallery', () => {
     // The link language itself — ARIA records none of it, so pin the computed
     // styles: link-blue 500-weight text, no underline at rest, dotted underline
     // on hover, and a leading currentColor glyph. Light theme, so the link
-    // alias resolves to deepseek-500.
+    // alias resolves to hosted-500.
     const LINK_BLUE = 'rgb(65, 118, 230)'
     const styleOf = async (target: ReturnType<Page['locator']>, property: string): Promise<string> =>
       target.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property)

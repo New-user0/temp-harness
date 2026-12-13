@@ -13,19 +13,19 @@ import {
 
 /** A repository with one Web preset declaration and an SDK preset bundle that lists only its own patch. */
 function repository(): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-sdk-preset-patches-'))
+  const root = mkdtempSync(join(tmpdir(), 'orbit-sdk-preset-patches-'))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   const web = join(root, 'packages/bundle/web-app')
   const sdk = join(root, 'packages/bundle/sdk-preset')
   mkdirSync(join(web, 'presets'), { recursive: true })
   mkdirSync(sdk, { recursive: true })
   writeFileSync(join(web, 'package.json'), JSON.stringify({
-    dsh: { bundle: { patch: ['./cordis.patch.yml', './presets/standard.patch.yml'] } },
+    orbit: { bundle: { patch: ['./cordis.patch.yml', './presets/standard.patch.yml'] } },
   }))
   writeFileSync(join(web, 'presets/standard.patch.yml'), '- insert: []\n')
   writeFileSync(join(sdk, 'package.json'), `${JSON.stringify({
-    name: '@deepseek-ai/dsh-sdk-preset', files: ['lib/index.js', 'cordis.patch.yml', 'src'],
-    dsh: { bundle: { patch: ['./cordis.patch.yml'] } }, license: 'MIT',
+    name: '@orbit/sdk-preset', files: ['lib/index.js', 'cordis.patch.yml', 'src'],
+    orbit: { bundle: { patch: ['./cordis.patch.yml'] } }, license: 'MIT',
   }, null, 2)}\n`)
   return root
 }
@@ -38,9 +38,9 @@ describe('generated SDK preset patches', () => {
   })
 
   it('lists only the declarations under presets, in the manifest order', () => {
-    expect(presetPatchFiles({ dsh: { bundle: { patch: ['./cordis.patch.yml', './presets/b.patch.yml', './presets/a.patch.yml'] } } }))
+    expect(presetPatchFiles({ orbit: { bundle: { patch: ['./cordis.patch.yml', './presets/b.patch.yml', './presets/a.patch.yml'] } } }))
       .toEqual(['./presets/b.patch.yml', './presets/a.patch.yml'])
-    expect(presetPatchFiles({ dsh: { bundle: { patch: './cordis.patch.yml' } } })).toEqual([])
+    expect(presetPatchFiles({ orbit: { bundle: { patch: './cordis.patch.yml' } } })).toEqual([])
   })
 
   it('replaces the published presets entries where they stood and keeps the other entries', () => {
@@ -63,7 +63,7 @@ describe('generated SDK preset patches', () => {
     const expected = expectedSdkPresetPatches(root)
     expect(sdkPresetPatchDrift(expected, root)).toEqual([
       'packages/bundle/sdk-preset/presets/standard.patch.yml is missing',
-      'packages/bundle/sdk-preset/package.json lists a stale dsh.bundle.patch',
+      'packages/bundle/sdk-preset/package.json lists a stale orbit.bundle.patch',
       'packages/bundle/sdk-preset/package.json publishes stale presets files',
     ])
 
@@ -71,9 +71,9 @@ describe('generated SDK preset patches', () => {
     expect(sdkPresetPatchDrift(expected, root)).toEqual([])
     const manifest = readFileSync(join(root, 'packages/bundle/sdk-preset/package.json'), 'utf8')
     expect(JSON.parse(manifest)).toEqual({
-      name: '@deepseek-ai/dsh-sdk-preset',
+      name: '@orbit/sdk-preset',
       files: ['lib/index.js', 'cordis.patch.yml', 'presets/standard.patch.yml', 'src'],
-      dsh: { bundle: { patch: ['./cordis.patch.yml', './presets/standard.patch.yml'] } },
+      orbit: { bundle: { patch: ['./cordis.patch.yml', './presets/standard.patch.yml'] } },
       license: 'MIT',
     })
     expect(manifest.endsWith('}\n')).toBe(true)
@@ -91,7 +91,7 @@ describe('generated SDK preset patches', () => {
 
   it('refuses a Web bundle that lists no preset declaration', () => {
     const root = repository()
-    writeFileSync(join(root, 'packages/bundle/web-app/package.json'), JSON.stringify({ dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+    writeFileSync(join(root, 'packages/bundle/web-app/package.json'), JSON.stringify({ orbit: { bundle: { patch: './cordis.patch.yml' } } }))
     expect(() => expectedSdkPresetPatches(root)).toThrow('lists no file under ./presets/')
   })
 })

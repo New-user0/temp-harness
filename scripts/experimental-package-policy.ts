@@ -6,59 +6,59 @@
  * experimental name only through this map.
  */
 export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'packages/experimental/exec-host-local': '@deepseek-ai/dsh-exec-host-local',
-  'packages/experimental/exec-host-ssh-config': '@deepseek-ai/dsh-exec-host-ssh-config',
-  'packages/experimental/exec-host': '@deepseek-ai/dsh-exec-host',
-  'packages/experimental/exec-host-ssh': '@deepseek-ai/dsh-exec-host-ssh',
-  'packages/experimental/tool-exec-host': '@deepseek-ai/dsh-tool-exec-host',
-  'packages/experimental/app-cast': '@deepseek-ai/dsh-app-cast',
-  'packages/experimental/cua': '@deepseek-ai/dsh-cua',
-  'packages/experimental/cua-animations': '@deepseek-ai/dsh-cua-animations',
-  'packages/experimental/cua-bundle': '@deepseek-ai/dsh-cua-bundle',
-  'packages/experimental/cua-macos': '@deepseek-ai/dsh-cua-macos',
-  'packages/experimental/cua-mcp': '@deepseek-ai/dsh-cua-mcp',
-  'packages/experimental/cua-windows': '@deepseek-ai/dsh-cua-windows',
-  'packages/experimental/timeline': '@deepseek-ai/dsh-timeline',
-  'packages/experimental/frame-forwarding': '@deepseek-ai/dsh-frame-forwarding',
-  'packages/experimental/client-ui-office-frame-forwarding': '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
-  'packages/experimental/office-frame-forwarding-bundle': '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  'packages/experimental/tool-session-query': '@deepseek-ai/dsh-tool-session-query',
-  'packages/experimental/session-title-all-prompts-llm': '@deepseek-ai/dsh-session-title-all-prompts-llm',
-  'packages/experimental/tool-terminal': '@deepseek-ai/dsh-tool-terminal',
-  'packages/experimental/terminal-panel': '@deepseek-ai/dsh-terminal-panel',
-  'packages/experimental/tool-ralph': '@deepseek-ai/dsh-tool-ralph',
-  'packages/experimental/skill-badge': '@deepseek-ai/dsh-skill-badge',
-  'packages/experimental/hook-protocol': '@deepseek-ai/dsh-hook-protocol',
-  'packages/experimental/hooks-claude-code': '@deepseek-ai/dsh-hooks-claude-code',
-  'packages/experimental/hooks-codex': '@deepseek-ai/dsh-hooks-codex',
-  'packages/experimental/webhook': '@deepseek-ai/dsh-webhook',
-  'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
-  'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
-  'packages/experimental/session-auto-resume': '@deepseek-ai/dsh-session-auto-resume',
-  'packages/experimental/im': '@deepseek-ai/dsh-im',
-  'packages/experimental/im-connector': '@deepseek-ai/dsh-im-connector',
-  'packages/experimental/im-connector-lark': '@deepseek-ai/dsh-im-connector-lark',
-  'packages/experimental/im-connector-qq': '@deepseek-ai/dsh-im-connector-qq',
-  'packages/experimental/client-ui-im-connector': '@deepseek-ai/dsh-client-ui-im-connector',
-  'packages/experimental/im-bundle': '@deepseek-ai/dsh-im-bundle',
-  'packages/experimental/im-session-commands': '@deepseek-ai/dsh-im-session-commands',
-  'packages/experimental/im-telegram-store': '@deepseek-ai/dsh-im-telegram-store',
-  'packages/experimental/speech-to-text-deepseek': '@deepseek-ai/dsh-speech-to-text-deepseek',
-  'packages/experimental/sandbox-policy-git': '@deepseek-ai/dsh-sandbox-policy-git',
-  'packages/experimental/client-ui-connectors': '@deepseek-ai/dsh-client-ui-connectors',
-  'packages/experimental/client-ui-exec-host': '@deepseek-ai/dsh-client-ui-exec-host',
-  'packages/experimental/text-to-speech': '@deepseek-ai/dsh-text-to-speech',
-  'packages/experimental/text-to-speech-deepseek': '@deepseek-ai/dsh-text-to-speech-deepseek',
-  'packages/experimental/read-aloud': '@deepseek-ai/dsh-read-aloud',
-  'packages/experimental/client-ui-read-aloud': '@deepseek-ai/dsh-client-ui-read-aloud',
-  'packages/experimental/read-aloud-bundle': '@deepseek-ai/dsh-read-aloud-bundle',
-  'packages/experimental/client-ui-sidechat': '@deepseek-ai/dsh-client-ui-sidechat',
-  'packages/experimental/client-ui-slot-inspector': '@deepseek-ai/dsh-client-ui-slot-inspector',
-  'packages/experimental/llm-mock': '@deepseek-ai/dsh-llm-mock',
-} satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
+  'packages/experimental/exec-host-local': '@orbit/exec-host-local',
+  'packages/experimental/exec-host-ssh-config': '@orbit/exec-host-ssh-config',
+  'packages/experimental/exec-host': '@orbit/exec-host',
+  'packages/experimental/exec-host-ssh': '@orbit/exec-host-ssh',
+  'packages/experimental/tool-exec-host': '@orbit/tool-exec-host',
+  'packages/experimental/app-cast': '@orbit/app-cast',
+  'packages/experimental/cua': '@orbit/cua',
+  'packages/experimental/cua-animations': '@orbit/cua-animations',
+  'packages/experimental/cua-bundle': '@orbit/cua-bundle',
+  'packages/experimental/cua-macos': '@orbit/cua-macos',
+  'packages/experimental/cua-mcp': '@orbit/cua-mcp',
+  'packages/experimental/cua-windows': '@orbit/cua-windows',
+  'packages/experimental/timeline': '@orbit/timeline',
+  'packages/experimental/frame-forwarding': '@orbit/frame-forwarding',
+  'packages/experimental/client-ui-office-frame-forwarding': '@orbit/client-ui-office-frame-forwarding',
+  'packages/experimental/office-frame-forwarding-bundle': '@orbit/office-frame-forwarding-bundle',
+  'packages/experimental/tool-session-query': '@orbit/tool-session-query',
+  'packages/experimental/session-title-all-prompts-llm': '@orbit/session-title-all-prompts-llm',
+  'packages/experimental/tool-terminal': '@orbit/tool-terminal',
+  'packages/experimental/terminal-panel': '@orbit/terminal-panel',
+  'packages/experimental/tool-ralph': '@orbit/tool-ralph',
+  'packages/experimental/skill-badge': '@orbit/skill-badge',
+  'packages/experimental/hook-protocol': '@orbit/hook-protocol',
+  'packages/experimental/hooks-claude-code': '@orbit/hooks-claude-code',
+  'packages/experimental/hooks-codex': '@orbit/hooks-codex',
+  'packages/experimental/webhook': '@orbit/webhook',
+  'packages/experimental/webhook-github': '@orbit/webhook-github',
+  'packages/experimental/forge-gitlab': '@orbit/forge-gitlab',
+  'packages/experimental/session-auto-resume': '@orbit/session-auto-resume',
+  'packages/experimental/im': '@orbit/im',
+  'packages/experimental/im-connector': '@orbit/im-connector',
+  'packages/experimental/im-connector-lark': '@orbit/im-connector-lark',
+  'packages/experimental/im-connector-qq': '@orbit/im-connector-qq',
+  'packages/experimental/client-ui-im-connector': '@orbit/client-ui-im-connector',
+  'packages/experimental/im-bundle': '@orbit/im-bundle',
+  'packages/experimental/im-session-commands': '@orbit/im-session-commands',
+  'packages/experimental/im-telegram-store': '@orbit/im-telegram-store',
+  'packages/experimental/speech-to-text-hosted': '@orbit/speech-to-text-hosted',
+  'packages/experimental/sandbox-policy-git': '@orbit/sandbox-policy-git',
+  'packages/experimental/client-ui-connectors': '@orbit/client-ui-connectors',
+  'packages/experimental/client-ui-exec-host': '@orbit/client-ui-exec-host',
+  'packages/experimental/text-to-speech': '@orbit/text-to-speech',
+  'packages/experimental/text-to-speech-hosted': '@orbit/text-to-speech-hosted',
+  'packages/experimental/read-aloud': '@orbit/read-aloud',
+  'packages/experimental/client-ui-read-aloud': '@orbit/client-ui-read-aloud',
+  'packages/experimental/read-aloud-bundle': '@orbit/read-aloud-bundle',
+  'packages/experimental/client-ui-sidechat': '@orbit/client-ui-sidechat',
+  'packages/experimental/client-ui-slot-inspector': '@orbit/client-ui-slot-inspector',
+  'packages/experimental/llm-mock': '@orbit/llm-mock',
+} satisfies Record<`packages/experimental/${string}`, `@orbit/${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
-export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@deepseek-ai/dsh-experimental-'
+export const EXPERIMENTAL_PACKAGE_NAME_PREFIX = '@orbit/experimental-'
 
 /** Existing experimental packages that keep the legacy prefix until a rename; this list must not grow. */
 export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = [
@@ -121,7 +121,7 @@ export function isExperimentalPackageName(name: string): boolean {
  */
 export function hasExperimentalPackageReference(reference: string): boolean {
   const normalized = reference.replaceAll('\\', '/')
-  return [...normalized.matchAll(/(?:^|[/:\u0000])(@deepseek-ai\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
+  return [...normalized.matchAll(/(?:^|[/:\u0000])(@orbit\/[^/@?#:\s]+)(?=$|[/@?#:])/g)]
     .some(([, name]) => name !== undefined && isExperimentalPackageName(name))
 }
 
@@ -132,7 +132,7 @@ export function hasExperimentalPackageReference(reference: string): boolean {
  */
 export function experimentalPackageRecordNamespace(name: string): string | undefined {
   if (!isExperimentalPackageName(name)) return undefined
-  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@deepseek-ai/dsh-'.length)
+  return name.slice(name.startsWith(EXPERIMENTAL_PACKAGE_NAME_PREFIX) ? EXPERIMENTAL_PACKAGE_NAME_PREFIX.length : '@orbit/'.length)
 }
 
 /** Experimental packages excluded from public releases and npm baselines. */
@@ -142,7 +142,7 @@ export const PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = []
  * Whether an experimental package publishes under the default-public policy.
  * @param directory - repository-relative package directory.
  * @param privateDirectories - experimental directories excluded from publication.
- * @returns Whether the package publishes with the dsh family.
+ * @returns Whether the package publishes with the orbit family.
  */
 export function isPublicExperimentalPackageDirectory(
   directory: string,

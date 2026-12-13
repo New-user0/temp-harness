@@ -1,24 +1,24 @@
 /** Real file tools preserve Review baselines without depending on git or model observations. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { readFile, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createLiveSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@orbit/cordis'
+import { createLiveSession, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import { FsError } from '@orbit/fs'
+import { LocalFileSystem } from '@orbit/fs-local'
+import * as FsPolicy from '@orbit/fs-observation-policy'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolFs from '@orbit/tool-fs'
+import { executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import ToolRuntime from '@orbit/tools'
 import * as captures from '../src/capture.ts'
 import * as WorkspaceChanges from '../src/index.ts'
 import { changes, endTurn, scratchDir, settle, startTurn } from './support.ts'
@@ -38,7 +38,7 @@ const move = (path: string, destination: string, before = 'old') =>
   `*** Update File: ${path}\n*** Move to: ${destination}\n@@\n-${before}\n+moved`
 
 async function boot(environment: string) {
-  const cwd = await realpath(await scratchDir('dsh-patch-review-', cleanups))
+  const cwd = await realpath(await scratchDir('orbit-patch-review-', cleanups))
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
   await ctx.plugin(SessionStore)
@@ -71,7 +71,7 @@ async function boot(environment: string) {
     session.append('assistant/message', {
       stream: [], turn: 1, step: 1,
       message: createAssistantMessage({ content: [{ type: 'tool-call', id: callId, name, arguments: serialized }],
-        source: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } }),
+        source: { provider: 'hosted-official', model: 'hosted-v4-flash' } }),
     }, { surfaceOp: 'append' })
     const source = session.append('tool/call', { turn: 1, step: 1, callId, name, arguments: serialized })
     const result = await executeToolFixture(ctx, { signal, callId, name, arguments: args,

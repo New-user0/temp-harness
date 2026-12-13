@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { connect, createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { CuaCompanionLauncher } from '@deepseek-ai/dsh-cua'
+import type { CuaCompanionLauncher } from '@orbit/cua'
 import { afterEach, expect, test, vi } from 'vitest'
 import { companionSocketPath, startCompanion } from '../src/host/companion.ts'
 
@@ -48,7 +48,7 @@ test('the socket carries the companion\'s standard streams, and its close is the
   const process = startCompanion(l)
   expect(await once(process.stdout!, 'data')).toEqual([Buffer.from('ready\n')])
   expect(l.requests.map(({ kind }) => kind)).toEqual(['app-cast'])
-  expect(l.requests[0]?.socket).toMatch(/[/\\]dsh-app-cast-[0-9a-f]{12}(?:\.sock)?$/u)
+  expect(l.requests[0]?.socket).toMatch(/[/\\]orbit-app-cast-[0-9a-f]{12}(?:\.sock)?$/u)
   const received = once(peer!, 'data')
   process.stdin!.write('start\n')
   expect(await received).toEqual([Buffer.from('start\n')])
@@ -145,15 +145,15 @@ test('terminating a running companion closes its connection and releases its own
 })
 
 test('the listener is a named pipe on Windows and a socket file in the temporary directory elsewhere', () => {
-  expect(companionSocketPath('win32', 'dsh-app-cast-0a')).toBe('\\\\.\\pipe\\dsh-app-cast-0a')
-  expect(companionSocketPath('darwin', 'dsh-app-cast-0a')).toBe(join(tmpdir(), 'dsh-app-cast-0a.sock'))
+  expect(companionSocketPath('win32', 'orbit-app-cast-0a')).toBe('\\\\.\\pipe\\orbit-app-cast-0a')
+  expect(companionSocketPath('darwin', 'orbit-app-cast-0a')).toBe(join(tmpdir(), 'orbit-app-cast-0a.sock'))
 })
 
 test('a listener that cannot be created rejects the process', async () => {
   naming.bytes = Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(6)))
   const taken = createServer()
   servers.push(taken)
-  taken.listen(companionSocketPath(globalThis.process.platform, `dsh-app-cast-${naming.bytes.toString('hex')}`))
+  taken.listen(companionSocketPath(globalThis.process.platform, `orbit-app-cast-${naming.bytes.toString('hex')}`))
   await once(taken, 'listening')
   const l = launcher(async () => {})
   const process = startCompanion(l)

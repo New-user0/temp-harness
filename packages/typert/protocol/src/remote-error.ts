@@ -1,19 +1,19 @@
 /** The one Remote failure class shared by owners, the Gateway, and consumers. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import type { RemoteErrorCode, RemoteErrorDetailsMap, RemoteFailure } from './types.ts'
 
 /**
- * One Remote call failure: a `HarnessError` carrying its stable code and typed
+ * One Remote call failure: a `OrbitError` carrying its stable code and typed
  * details. Owners throw it at the failure point; the Host Gateway encodes it
  * onto the wire unchanged; the Client face rebuilds an instance for the
  * `RemoteResult` error branch, so `throw result.error` keeps throw semantics.
  * A tool body that throws it records `name: 'RemoteError'` and its Remote code
  * on `tool/result`. Discrimination is always by `code`, never by instanceof.
  */
-export class RemoteError<Code extends RemoteErrorCode = RemoteErrorCode> extends HarnessError {
+export class RemoteError<Code extends RemoteErrorCode = RemoteErrorCode> extends OrbitError {
   /** Structural marker: cross-realm/bundle identification never uses instanceof. */
-  readonly isDSHRemoteError: true = true
+  readonly isORBIT_HARNESSRemoteError: true = true
 
   /**
    * @param code - stable failure code declared in {@link RemoteErrorDetailsMap}.
@@ -43,7 +43,7 @@ export function remoteErrorOf(value: unknown): RemoteFailure | undefined {
   // Structural, not instanceof: an Error thrown in another realm (iframe, VM)
   // fails instanceof Error here, so the marker plus the code field is the test.
   if (typeof value === 'object' && value !== null
-    && (value as { isDSHRemoteError?: unknown }).isDSHRemoteError === true
+    && (value as { isORBIT_HARNESSRemoteError?: unknown }).isORBIT_HARNESSRemoteError === true
     && typeof (value as { code?: unknown }).code === 'string') {
     return value as RemoteFailure
   }

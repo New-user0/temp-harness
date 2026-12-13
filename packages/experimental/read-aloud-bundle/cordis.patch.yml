@@ -1,11 +1,9 @@
 - insert:
     - id: text-to-speech
-      name: '@deepseek-ai/dsh-text-to-speech'
+      name: '@orbit/text-to-speech'
       config:
-        defaultProvider: deepseek-tts
-    - id: text-to-speech-deepseek
-      name: '@deepseek-ai/dsh-text-to-speech-deepseek'
+        defaultProvider: !!js process.env.ORBIT_HARNESS_TTS_PROVIDER ?? 'unconfigured'
     - id: read-aloud
-      name: '@deepseek-ai/dsh-read-aloud'
+      name: '@orbit/read-aloud'
     - id: ui-read-aloud
-      name: '@deepseek-ai/dsh-client-ui-read-aloud'
+      name: '@orbit/client-ui-read-aloud'

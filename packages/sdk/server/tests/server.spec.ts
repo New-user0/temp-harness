@@ -1,32 +1,32 @@
 import { MESSAGES_RESPONSE } from './messages-response.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
-import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, type ReasoningEffortId } from '@orbit/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@orbit/llm'
 import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
+import { Context } from '@orbit/cordis'
+import { scopeTarget } from '@orbit/scope'
 import { randomUUID } from 'node:crypto'
-import AgentRegistry, { type Agent, type AgentHandle } from '@deepseek-ai/dsh-agent'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
+import AgentRegistry, { type Agent, type AgentHandle } from '@orbit/agent'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import AgentLoop from '@orbit/agent-loop'
+import { MemorySessionDataService, createLiveSession, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@deepseek-ai/dsh-subagent'
-import type { JsonRpcTransportPeer } from '@deepseek-ai/dsh-sdk-protocol'
-import { HarnessSdkJsonRpcServer } from '../src/index.ts'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
+import { buildForkSeed, SessionLogOffset, type SessionId, type SessionEvent } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
+import { brandString } from '@orbit/brand'
+import SubagentRuntime, { type SubagentRunId, type SubagentStartRequest, type SubagentRun, type SubagentResult, type SubagentRunEndInfo } from '@orbit/subagent'
+import type { JsonRpcTransportPeer } from '@orbit/sdk-protocol'
+import { OrbitSdkJsonRpcServer } from '../src/index.ts'
+import HostedAuth from '@orbit/hosted-auth'
 
 class FakeTransport implements JsonRpcTransportPeer {
   notifications: { method: string; params?: Record<string, unknown> }[] = []
@@ -75,9 +75,9 @@ async function promptAgentFixture(ctx: Context, fields: Pick<Agent, 'id' | 'foll
 }
 
 /** Complete the handshake on a route that is already registered, so no adapter is mounted. */
-async function initializedServer(ctx: Context): Promise<HarnessSdkJsonRpcServer> {
+async function initializedServer(ctx: Context): Promise<OrbitSdkJsonRpcServer> {
   ctx.provide('llm', { listProviders: () => [{ id: 'fake' }], resolveCallConfig: () => Promise.resolve({}) })
-  const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+  const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
   await server.initialize({ cwd: process.cwd(), provider: 'fake', model: 'fake' })
   return server
 }
@@ -176,12 +176,12 @@ async function settleSubagent(
   }
 }
 
-describe('HarnessSdkJsonRpcServer', () => {
+describe('OrbitSdkJsonRpcServer', () => {
   it('reports a nested child creator after disposal when lifecycle dispatch belongs to the Team root', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-nested-creator-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-nested-creator-'))
     const ctx = await makeHarness(storageDir)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new OrbitSdkJsonRpcServer(ctx, transport)
     try {
       const root = await ctx.agents.create({ sessionId: brandString<SessionId>('root'), meta: { cwd: storageDir } })
       const creator = await ctx.agents.create({
@@ -213,10 +213,10 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('waits only for an existing SDK-owned session and includes a child-triggered root turn', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-wait-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-wait-'))
     const ctx = await makeHarness(storageDir)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new OrbitSdkJsonRpcServer(ctx, transport)
     class Adapter extends LlmAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         return Promise.resolve({ provider, id: model, name: model })
@@ -262,13 +262,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('changes effective directories through RPC while preserving Session origins and replayable context', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-directory-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-sdk-directory-'))
     const child = join(root, 'child')
     await mkdir(child)
     const ctx = await makeHarness(join(root, 'sessions'), true)
     ctx.llm.registerAdapter(['mock'], new MockAdapter([textResponse('directory observed')]))
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new OrbitSdkJsonRpcServer(ctx, transport)
     try {
       await expect(server.handleRequest('session/working-directory/get', { sessionId: 'a' }))
         .rejects.toThrow('SDK server is not initialized')
@@ -298,23 +298,25 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
   })
   it('creates a harness agent and calls the configured OpenAI-compatible endpoint', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { models: [{ id: 'dsagent-model' }] })
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
 
       const init = await server.handleRequest('initialize', {
         cwd: storageDir,
-        provider: 'deepseek-official',
+        provider: 'hosted-official',
         model: 'dsagent-model',
         reasoningEffort: 'max',
         maxTokens: 321,
       }) as { serverInfo: { name: string } }
-      expect(init.serverInfo.name).toBe('deepseek-harness-sdk-runtime')
+      expect(init.serverInfo.name).toBe('orbit-harness-sdk-runtime')
 
       const receipt = await server.handleRequest('session/prompt', {
         sessionId: 'main',
@@ -354,7 +356,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       const orphanHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('orphan-session'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'dsagent-model' },
+        agentOptions: { provider: 'hosted-official', model: 'dsagent-model' },
       })
       orphanHandle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'outside the sdk session map' }], source: { kind: 'user' } }))
       await orphanHandle.agent.whenIdle()
@@ -387,7 +389,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const liveAgents = new Map<string, Agent>([['main', mainAgent], ['other', otherAgent]])
     const ctx = testContext()
     ctx.provide('agents', { create, get: (id: SessionId) => liveAgents.get(String(id)) })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
     const prompt = (sessionId: string, text: string) => server.prompt({
@@ -422,7 +424,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(async () => handle), get: () => agent })
     ctx.provide('attachments', { saveImages })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -449,7 +451,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const handle = { agent, dispose: vi.fn(() => Promise.resolve()) }
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(async () => handle), get: () => agent })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -479,7 +481,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       get: () => live ? agent : undefined,
     })
     ctx.provide('attachments', { saveImages })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
 
@@ -513,7 +515,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       create: vi.fn(async () => handle),
       get: (id: SessionId) => (live && String(id) === 'zombie' ? agent : undefined),
     })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     // This isolated prompt test begins after the handshake boundary.
     ;(server as unknown as { initialized: boolean }).initialized = true
     const prompt = (text: string) => server.prompt({
@@ -610,7 +612,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(AgentRegistry)
     const transport = new FakeTransport()
-    const server = new HarnessSdkJsonRpcServer(ctx, transport)
+    const server = new OrbitSdkJsonRpcServer(ctx, transport)
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('message-outcome') })
     const agent = ({
       id: brandString<SessionId>('message-outcome'),
@@ -630,11 +632,11 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host only for subagent sessions with a direct creator', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
 
       await createLiveSession(ctx, {
         id: brandString<SessionId>('root-session'),
@@ -677,15 +679,17 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('creates an SDK session without an optional system prompt', { timeout: 15_000 }, async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-no-system-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-no-system-'))
     const llmServer = await mockCompletionServer()
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', llmServer.url)
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', llmServer.url)
     const ctx = await makeHarness(storageDir)
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { models: [{ id: 'plain-model' }] })
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'plain-model' })
+      await server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'plain-model' })
       await server.prompt({
         sessionId: 'plain',
         contentBlocks: [{ type: 'text', text: 'hello' }],
@@ -700,26 +704,26 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('notifies the host when a subagent run settles', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-end-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-end-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
 
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('main'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'hosted-official', model: 'hosted-official' },
       })
       const handle = await ctx.agents.create({
         sessionId: brandString<SessionId>('child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('main') },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'hosted-official', model: 'hosted-official' },
       })
       const parentlessHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('parentless-child-session'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       await settleSubagent(ctx, parentHandle.agent, {
         provider: 'spawn',
@@ -768,20 +772,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('ignores a remote run id that collides with a local child of the same parent', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-remote-collision-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-remote-collision-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('collision-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const collidingChild = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('remote-run-id'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('collision-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
 
       await settleSubagent(ctx, parentHandle.agent, {
@@ -806,20 +810,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('retains locality across continuation runs on one live child', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-continuation-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-continuation-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
       const parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('continuation-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const childHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('continuation-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('continuation-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
 
       await settleSubagent(ctx, parentHandle.agent, {
@@ -851,20 +855,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('correlates reused local ids by parent scope when runs settle out of order', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-reuse-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-reuse-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
       const oldParent = await ctx.agents.create({
         sessionId: brandString<SessionId>('old-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const oldChild = await oldParent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('old-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const first = Promise.withResolvers<SubagentResult>()
       const sameLifetime = Promise.withResolvers<SubagentResult>()
@@ -902,12 +906,12 @@ describe('HarnessSdkJsonRpcServer', () => {
       const newParent = await ctx.agents.create({
         sessionId: brandString<SessionId>('new-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const newChild = await newParent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('reused-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('new-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const secondRun = await startLifecycleFixture(ctx, 'reused', {
         parent: newParent.agent,
@@ -951,20 +955,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('keeps locality bound to the accepted run across provider re-registration', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-provider-reuse-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-provider-reuse-'))
     const ctx = await makeHarness(storageDir)
     try {
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport)
+      const server = new OrbitSdkJsonRpcServer(ctx, transport)
       const parent = await ctx.agents.create({
         sessionId: brandString<SessionId>('provider-reuse-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const child = await parent.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('provider-reuse-child'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('provider-reuse-parent') },
-        agentOptions: { model: 'deepseek-official' },
+        agentOptions: { model: 'hosted-official' },
       })
       const localResult = Promise.withResolvers<SubagentResult>()
       const remoteResult = Promise.withResolvers<SubagentResult>()
@@ -1047,7 +1051,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('uses the recorded local flag when start was missed and ignores remote runs', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-subagent-fallback-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-subagent-fallback-'))
     const ctx = await makeHarness(storageDir)
     let parentHandle: AgentHandle | undefined
     let handle: AgentHandle | undefined
@@ -1056,18 +1060,18 @@ describe('HarnessSdkJsonRpcServer', () => {
       parentHandle = await ctx.agents.create({
         sessionId: brandString<SessionId>('fallback-parent'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'hosted-official', model: 'hosted-official' },
       })
       handle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('fallback-child-session'),
         meta: { cwd: storageDir, parentSession: brandString<SessionId>('fallback-parent') },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'hosted-official', model: 'hosted-official' },
       })
       const fallbackChild = handle.agent
       failedHandle = await parentHandle.agent.ctx.agents.create({
         sessionId: brandString<SessionId>('failed-child-session'),
         meta: { cwd: storageDir },
-        agentOptions: { provider: 'deepseek-official', model: 'deepseek-official' },
+        agentOptions: { provider: 'hosted-official', model: 'hosted-official' },
       })
       const missedStartResult = Promise.withResolvers<SubagentResult>()
       const disposeMissedStartProvider = ctx.subagents.registerProvider({
@@ -1091,7 +1095,7 @@ describe('HarnessSdkJsonRpcServer', () => {
         signal: new AbortController().signal,
       }, true)
       const transport = new FakeTransport()
-      const server = new HarnessSdkJsonRpcServer(ctx, transport, { maxTokensAsSuccess: true })
+      const server = new OrbitSdkJsonRpcServer(ctx, transport, { maxTokensAsSuccess: true })
 
       missedStartResult.resolve({ output: [], stopReason: 'max-tokens' })
       await missedStartRun.result
@@ -1159,20 +1163,20 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('does not re-register an LLM adapter whose provider already has an owner', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-existing-llm-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-existing-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(LlmDeepSeek, { models: [{ id: 'preinstalled-model' }] })
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted, { models: [{ id: 'preinstalled-model' }] })
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       const inspect = server as unknown as { hasAdapterFor(provider: string): boolean }
 
-      expect(inspect.hasAdapterFor('deepseek-official')).toBe(true)
+      expect(inspect.hasAdapterFor('hosted-official')).toBe(true)
       expect(inspect.hasAdapterFor('missing-provider')).toBe(false)
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'preinstalled-model' })
+      await server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'preinstalled-model' })
 
-      expect(ctx.get('llm')?.listProviders().filter(provider => provider.id === 'deepseek-official')).toEqual([{ id: 'deepseek-official', name: 'DeepSeek API' }])
+      expect(ctx.get('llm')?.listProviders().filter(provider => provider.id === 'hosted-official')).toEqual([{ id: 'hosted-official', name: 'Hosted API' }])
       await server.shutdown()
     } finally {
       await ctx.fiber.dispose()
@@ -1181,22 +1185,22 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it.each([
-    ['a composition without DeepSeek authentication', false],
-    ['a composition that mounts DeepSeek authentication', true],
-  ] as const)('mounts the official route for %s and removes at shutdown only what it mounted', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-auth-'))
+    ['a composition without Hosted authentication', false],
+    ['a composition that mounts Hosted authentication', true],
+  ] as const)('rejects an unregistered provider without modifying %s', async (_composition, mounted) => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-fallback-auth-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
-    const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'deepseek-official') ?? false
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    if (mounted) await ctx.plugin(HostedAuth)
+    const officialRoute = (): boolean => ctx.get('llm')?.listProviders().some(provider => provider.id === 'hosted-official') ?? false
     // Reported as a boolean: a failed assertion must not print the service and its context.
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    const authentication = (): boolean => ctx.get('hostedAuth') !== undefined
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
-      expect([officialRoute(), authentication()]).toEqual([true, true])
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
+      await expect(server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' }))
+        .rejects.toThrow('no adapter registered')
+      expect([officialRoute(), authentication()]).toEqual([false, mounted])
       await server.shutdown()
       expect([officialRoute(), authentication()]).toEqual([false, mounted])
     } finally {
@@ -1205,68 +1209,41 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
   })
 
-  it.each([
-    ['a composition without DeepSeek authentication', false],
-    ['a composition that mounts DeepSeek authentication', true],
-  ] as const)('leaves %s as it was when the fallback route does not mount', async (_composition, mounted) => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-failed-'))
+  it('leaves an explicitly configured adapter under the control of its owner on shutdown', async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-owner-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    // The official route rejects a base URL that is no HTTP(S) root while it mounts.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'ftp://deepseek.test/anthropic')
-    if (mounted) await ctx.plugin(DeepSeekAuth)
-    const authentication = (): boolean => ctx.get('deepseekAuth') !== undefined
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await expect(server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' }))
-        .rejects.toThrow('Messages baseURL must be an HTTP(S) root')
-      expect(authentication()).toBe(mounted)
+      await ctx.plugin(HostedAuth)
+      const route = await ctx.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
+      await server.initialize({ cwd: storageDir, provider: 'hosted-official', model: 'hosted-v4-flash' })
       await server.shutdown()
-      expect(authentication()).toBe(mounted)
+      const registered = () => ctx.llm.listProviders().some(provider => provider.id === 'hosted-official')
+      expect(registered()).toBe(true)
+      await route.dispose()
+      expect(registered()).toBe(false)
     } finally {
       await ctx.fiber.dispose()
       await rm(storageDir, { recursive: true, force: true })
     }
   })
 
-  it('removes the DeepSeek authentication it mounted when the fallback route fails to dispose', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-fallback-dispose-'))
+  it('rejects a missing non-Hosted provider when an LLM service already exists', async () => {
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-new-llm-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    await ctx.plugin(HostedAuth)
+    await ctx.plugin(LlmHosted)
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
-      await server.initialize({ cwd: storageDir, provider: 'deepseek-official', model: 'deepseek-v4-flash' })
-      const [route] = ctx.registry.get(LlmDeepSeek)?.fibers ?? []
-      if (route === undefined) throw new Error('expected the fallback route fiber')
-      const rawDispose = route.dispose
-      const failure = new Error('route teardown failed')
-      vi.spyOn(route, 'dispose').mockImplementation(async () => {
-        await rawDispose()
-        throw failure
-      })
-      await expect(server.shutdown()).rejects.toBe(failure)
-      expect(ctx.get('deepseekAuth') !== undefined).toBe(false)
-    } finally {
-      await ctx.fiber.dispose()
-      await rm(storageDir, { recursive: true, force: true })
-    }
-  })
-
-  it('rejects a missing non-DeepSeek provider when an LLM service already exists', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-new-llm-'))
-    const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    await ctx.plugin(DeepSeekAuth)
-    await ctx.plugin(LlmDeepSeek)
-    try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
       await expect(server.initialize({ cwd: storageDir, provider: 'private', model: 'new-model' }))
         .rejects.toThrow('no adapter registered for provider "private"')
 
       expect(ctx.get('llm')?.listProviders()).toEqual([
-        { id: 'deepseek-official', name: 'DeepSeek API' },
+        { id: 'hosted-official', name: 'Hosted API' },
       ])
       await server.shutdown()
     } finally {
@@ -1278,13 +1255,13 @@ describe('HarnessSdkJsonRpcServer', () => {
   it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
     'rejects invalid initialize maxTokens %s at the wire boundary',
     async (maxTokens) => {
-      const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-max-tokens-'))
+      const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-invalid-max-tokens-'))
       const ctx = await makeHarness(storageDir)
       try {
-        const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+        const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
         await expect(server.initialize({
           cwd: storageDir,
-          provider: 'deepseek-official',
+          provider: 'hosted-official',
           model: 'model',
           maxTokens,
         })).rejects.toThrow('initialize maxTokens must be a positive safe integer')
@@ -1298,12 +1275,12 @@ describe('HarnessSdkJsonRpcServer', () => {
 
   it('rejects malformed initialize reasoningEffort values at the wire boundary', async () => {
     const ctx = new Context()
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     try {
       for (const reasoningEffort of ['', 42]) {
         await expect(server.handleRequest('initialize', {
           cwd: '.',
-          provider: 'deepseek-official',
+          provider: 'hosted-official',
           model: 'model',
           reasoningEffort,
         })).rejects.toThrow('initialize reasoningEffort must be a non-empty string')
@@ -1315,7 +1292,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unavailable exact model during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-invalid-route-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-invalid-route-'))
     const ctx = await makeHarness(storageDir)
     class RejectingAdapter extends LlmAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -1328,7 +1305,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
     const disposeAdapter = ctx.llm.registerAdapter(['private'], new RejectingAdapter())
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.initialize({ cwd: storageDir, provider: 'private', model: 'missing' }))
         .rejects.toThrow('model unavailable: private/missing')
       await expect(server.prompt({
@@ -1345,7 +1322,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects prompts while exact-route initialization is pending', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-pending-route-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-pending-route-'))
     const ctx = await makeHarness(storageDir)
     const resolution = Promise.withResolvers<LlmResolvedModelInfo>()
     const resolvedModel = { provider: 'private', id: 'selected', name: 'Selected' }
@@ -1362,7 +1339,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }
     const disposeAdapter = ctx.llm.registerAdapter(['private'], new PendingAdapter())
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       const initialization = server.initialize({ cwd: storageDir, provider: 'private', model: 'selected' })
       await vi.waitFor(() => { expect(resolveModelCalled).toBe(true) })
 
@@ -1384,17 +1361,18 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects an unsupported reasoning effort during initialize', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unsupported-reasoning-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-unsupported-reasoning-'))
     const ctx = await makeHarness(storageDir)
-    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
-    // A loopback endpoint keeps the fallback-mounted official route off the network; no request is sent.
-    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://127.0.0.1:9/anthropic')
+    vi.stubEnv('HOSTED_API_KEY', 'test-key')
+    vi.stubEnv('HOSTED_BASE_URL', 'http://127.0.0.1:9/anthropic')
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      await ctx.plugin(HostedAuth)
+      await ctx.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
       await expect(server.handleRequest('initialize', {
         cwd: storageDir,
-        provider: 'deepseek-official',
-        model: 'deepseek-v4-flash',
+        provider: 'hosted-official',
+        model: 'hosted-v4-flash',
         reasoningEffort: 'impossible',
       })).rejects.toThrow('does not support reasoning effort "impossible"')
       expect((server as unknown as { sessions: Map<string, unknown> }).sessions.size).toBe(0)
@@ -1408,7 +1386,7 @@ describe('HarnessSdkJsonRpcServer', () => {
   it('reports no adapter when the LLM service is absent', async () => {
     const ctx = new Context()
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
         hasAdapterFor(model: string): boolean
         shutdown(): Promise<Record<string, never>>
       }
@@ -1421,14 +1399,14 @@ describe('HarnessSdkJsonRpcServer', () => {
   })
 
   it('rejects unknown JSON-RPC runtime methods', async () => {
-    const storageDir = await mkdtemp(join(tmpdir(), 'dsh-jsonrpc-unknown-'))
+    const storageDir = await mkdtemp(join(tmpdir(), 'orbit-jsonrpc-unknown-'))
     const ctx = await makeHarness(storageDir)
     try {
-      const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+      const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
       await expect(server.handleRequest('does/not/exist', {}))
         .rejects
-        .toThrow('unknown DeepSeek Harness SDK runtime method: does/not/exist')
+        .toThrow('unknown Orbit SDK runtime method: does/not/exist')
 
       await server.shutdown()
     } finally {
@@ -1448,7 +1426,7 @@ describe('HarnessSdkJsonRpcServer', () => {
       .mockResolvedValueOnce(retryHandle)
     const ctx = testContext()
     ctx.provide('agents', { create, get: () => undefined })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
       getOrCreateSession(sessionId: string): Promise<{ handle: AgentHandle }>
       shutdown(): Promise<Record<string, never>>
     }
@@ -1479,7 +1457,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     }))
     const create = vi.spyOn(ctx.agents, 'create')
     const resolveCallConfig = vi.spyOn(ctx.llm, 'resolveCallConfig')
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
     try {
       await server.initialize({ cwd: '.', provider: 'mock', model: 'model', reasoningEffort: brandString<ReasoningEffortId>('high'), maxTokens: 123 })
       await server.prompt({ sessionId: 'relative', contentBlocks: [{ type: 'text', text: 'test relative cwd' }] })
@@ -1511,7 +1489,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const secondDispose = vi.fn(() => Promise.reject(new Error('second teardown failed')))
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(), get: () => undefined })
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport()) as unknown as {
       sessions: Map<string, { handle: AgentHandle; lastTurnEnd: undefined; activePrompt: boolean }>
       shutdown(): Promise<Record<string, never>>
     }
@@ -1538,7 +1516,7 @@ describe('HarnessSdkJsonRpcServer', () => {
     const ctx = testContext()
     ctx.provide('agents', { create: vi.fn(), get: () => undefined })
     vi.spyOn(ctx, 'on').mockImplementation(on)
-    const server = new HarnessSdkJsonRpcServer(ctx, new FakeTransport())
+    const server = new OrbitSdkJsonRpcServer(ctx, new FakeTransport())
 
     await expect(server.shutdown()).rejects.toBe(listenerFailure)
     expect(disposed.toSorted((a, b) => a - b)).toEqual(Array.from({ length: subscription }, (_, index) => index + 1))

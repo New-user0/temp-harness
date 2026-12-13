@@ -3,14 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/providers.md
 /configure-models:
-  en: b1631dcf25e805a1
-  zh: 8ded02e2ae87f00b
-/configure-models/configure-deepseek:
-  en: 2dbcf2b118d86e56
-  zh: 5cdc728de0ff3e42
+  en: e859f713a9eae738
+  zh: 333878e21463b39e
 /configure-models/add-a-third-party-provider:
-  en: 1043fe672fc51d1a
-  zh: fdf7974f32be6096
+  en: 8c59cc69af3962fb
+  zh: 22da906acfcbed9e
 /configure-models/add-a-custom-model-api:
   en: 1f55d7d94cbfbd80
   zh: 94e5a8bc7625d760
@@ -21,23 +18,23 @@
   en: e92ca9bb46f87505
   zh: f392a3c5ad1fea89
 /configure-models/advanced-configuration:
-  en: ad5b204874494aeb
-  zh: b8f589f76e6c00ec
+  en: 238c1fcbc4cc6be3
+  zh: 0d9fb2d954cb8c4e
 /configure-models/advanced-configuration/image-input:
-  en: ba16bcbc9cbeb53e
-  zh: 4d7e45b740d17a7b
-/configure-models/advanced-configuration/deepseek-account-models:
-  en: fc09d02a89b211a7
-  zh: e0f23a8912a24178
+  en: e84c6b985c16458c
+  zh: aba3d7505951d9f1
+/configure-models/advanced-configuration/hosted-account-models:
+  en: ea9ee1bca9317748
+  zh: ce52885e8d0517f5
 /configure-models/advanced-configuration/reasoning-effort:
-  en: 7b63c223a900e9b2
-  zh: d947e058f1c16876
+  en: 80a88df119ae543e
+  zh: dfa854c193944216
 /configure-models/advanced-configuration/request-compatibility:
-  en: cf531ba5fa83ecea
-  zh: 131cd734cfc06091
+  en: 1158f1760d8830dd
+  zh: f910b8500cb3a4c0
 /configure-models/advanced-configuration/providers-supplied-by-a-deployment:
-  en: 0b73233f039e4818
-  zh: d377cca36fdc812f
+  en: 0c6e0713932b9dd2
+  zh: f285af1107fed889
 /configure-models/troubleshooting:
-  en: bc2803e9b901127c
-  zh: d11fe7a1284045be
+  en: 40580d3871419d0d
+  zh: 5698e57a7dc74f51

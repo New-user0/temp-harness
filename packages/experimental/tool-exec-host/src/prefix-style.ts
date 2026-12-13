@@ -1,6 +1,6 @@
 /** Prefix style: each execution host receives a copy of every bound entry under a prefixed name. @module */
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { RUN_CODE_NAME, ToolCompositionError, type ToolDefinition, type ToolHostId } from '@deepseek-ai/dsh-tools'
+import type { ScopeKey } from '@orbit/scope'
+import { RUN_CODE_NAME, ToolCompositionError, type ToolDefinition, type ToolHostId } from '@orbit/tools'
 import type { ExecHostAliases } from './aliases.ts'
 import { copyDefinition, type ExecHostStyle, type TargetIn, type ToolView } from './style.ts'
 

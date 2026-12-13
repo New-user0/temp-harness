@@ -1,15 +1,15 @@
 /**
  * Instruction-file discovery and bounded, abort-aware provider reads.
  *
- * @module @deepseek-ai/dsh-agent-instructions/files
+ * @module @orbit/agent-instructions/files
  */
 
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, posix, relative, resolve, win32 } from 'node:path'
-import type { FileSystem, FsInfo, FsTarget, FsVersion } from '@deepseek-ai/dsh-fs'
-import { AGENTS_HOME_DIR_NAME, DSH_HOME_DIR_NAME, agentsHomeDisplay, dshHomeDisplay } from '@deepseek-ai/dsh-home-paths'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import type { FileSystem, FsInfo, FsTarget, FsVersion } from '@orbit/fs'
+import { AGENTS_HOME_DIR_NAME, ORBIT_HARNESS_HOME_DIR_NAME, agentsHomeDisplay, orbitHomeDisplay } from '@orbit/home-paths'
+import { assertNever } from '@orbit/util-values'
 import { resolveConfig, resolveDiscoveryConfig, type ResolvedConfig, type ResolvedDiscoveryConfig } from './config.ts'
 import { trimmedInstructionDigest } from './digest.ts'
 import {
@@ -68,7 +68,7 @@ interface DiscoverOptions {
    * Already-resolved harness home. The plugin resolves it once at mount and
    * passes it down so reconciliation and baseline loading cannot disagree.
    */
-  dshHome?: string
+  orbitHome?: string
   /**
    * Already-resolved shared agents root. The plugin resolves it once at mount
    * and passes it down so reconciliation and baseline loading cannot disagree.
@@ -105,7 +105,7 @@ export function instructionFileKey(absolutePath: string, host: string | undefine
 }
 
 /**
- * List the user-global instruction files in the home directory of an execution host: `.dsh/AGENTS.md`, then
+ * List the user-global instruction files in the home directory of an execution host: `.orbit-harness/AGENTS.md`, then
  * `.agents/AGENTS.md`, in the path form of that host's platform.
  * @param home - canonical home directory that the execution host's daemon reports.
  * @param platform - the daemon machine's `process.platform`.
@@ -113,7 +113,7 @@ export function instructionFileKey(absolutePath: string, host: string | undefine
  */
 export function executionHostHomeFiles(home: string, platform: string): string[] {
   const path = platform === 'win32' ? win32 : posix
-  return [DSH_HOME_DIR_NAME, AGENTS_HOME_DIR_NAME].map(root => path.join(home, root, USER_GLOBAL_FILE))
+  return [ORBIT_HARNESS_HOME_DIR_NAME, AGENTS_HOME_DIR_NAME].map(root => path.join(home, root, USER_GLOBAL_FILE))
 }
 
 interface UserGlobalRoot {
@@ -137,7 +137,7 @@ function userGlobalRoots(config: ResolvedDiscoveryConfig): UserGlobalRoot[] {
   return USER_GLOBAL_DIRECTORIES.map((directory) => {
     switch (directory) {
       case USER_GLOBAL_DIRECTORY:
-        return { directory, home: config.dshHome, display: dshHomeDisplay(config.dshHome) }
+        return { directory, home: config.orbitHome, display: orbitHomeDisplay(config.orbitHome) }
       case AGENTS_GLOBAL_DIRECTORY:
         return { directory, home: config.agentsHome, display: agentsHomeDisplay(config.agentsHome) }
       /* v8 ignore next -- USER_GLOBAL_DIRECTORIES is closed; this arm only makes adding a label a compile error. */

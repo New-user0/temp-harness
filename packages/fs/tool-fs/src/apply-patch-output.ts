@@ -1,8 +1,8 @@
 /** Canonical patch results, typed refusals, and compact model output. */
-import { FsError } from '@deepseek-ai/dsh-fs'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { FsError } from '@orbit/fs'
+import { OrbitError } from '@orbit/llm'
 import { computeHunkDiffs } from './diff.ts'
-import type { FileDiff, InferValue } from '@deepseek-ai/dsh-tools'
+import type { FileDiff, InferValue } from '@orbit/tools'
 import type { PatchExecutionReport, PatchFailureCode, PatchRefusal } from './patch/types.ts'
 
 /** Strict canonical output; full file texts feed rendering and are excluded from presentation metadata. */
@@ -41,14 +41,14 @@ export const patchOutputSchema = {
 export type PatchToolValue = InferValue<typeof patchOutputSchema>
 
 /** Patch syntax and symbolic-link refusals retain their own stable codes. */
-export class PatchToolError extends HarnessError {}
+export class PatchToolError extends OrbitError {}
 
-function rejection(code: PatchFailureCode, message: string): HarnessError {
+function rejection(code: PatchFailureCode, message: string): OrbitError {
   return code === 'PATCH_SYNTAX' || code === 'PATCH_SYMLINK_SOURCE'
     ? new PatchToolError(message, code) : new FsError(message, code)
 }
 
-function refusalError(first: PatchRefusal, ...rest: PatchRefusal[]): HarnessError {
+function refusalError(first: PatchRefusal, ...rest: PatchRefusal[]): OrbitError {
   const refusals = [first, ...rest]
   const lines = refusals.map(({ operation, failure }) =>
     `- operation ${operation.index + 1} (${operation.kind} ${operation.path}, patch line ${operation.patchLine}): ${failure.message}`)

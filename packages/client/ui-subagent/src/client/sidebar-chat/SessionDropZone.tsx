@@ -1,15 +1,15 @@
 /** Drop target that opens a Session dragged from the Session list in the right Sidebar. */
 import { useCallback } from 'react'
-import { DropZone, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionDragType } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import { DropZone, IconPanelLeftOutlineRegular } from '@orbit/client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
+import type { SessionId } from '@orbit/session/types'
+import type { SessionDragType } from '@orbit/client-ui-workspace/client'
+import type { PaneId } from '@orbit/client-ui-sidebar-right/client'
 import type { NS } from '../locales.ts'
 import css from './SessionDropZone.module.css'
 
 /** Drag data type the Session list sets to a dragged row's Session id. */
-export const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
+export const SESSION_DRAG_TYPE: SessionDragType = 'application/x-orbit-session'
 
 /** Viewport rectangle, in px, where a dragged Session can land. */
 export interface SessionDropTarget {

@@ -27,10 +27,10 @@ export const WORKER_STALL_PROFILE_PREFIX = '/stall-profiles/'
 export const WORKER_STALL_PROFILE_SUFFIX = '.cpuprofile'
 
 /** Query parameter read by the packaged timeline entry, which loads the capture it names. */
-export const INSPECTOR_PROFILE_QUERY = 'dshProfile'
+export const INSPECTOR_PROFILE_QUERY = 'orbitProfile'
 
 /** `postMessage` type the bottom panel sends its DevTools frame to load one retained capture in place. */
-export const INSPECTOR_OPEN_CAPTURE_MESSAGE = 'dsh-inspector:open-capture'
+export const INSPECTOR_OPEN_CAPTURE_MESSAGE = 'orbit-inspector:open-capture'
 
 /** Capture-time query parameter; a capture route answers 404 when it names another capture under a reused id. */
 export const STALL_CAPTURED_AT_QUERY = 'at'

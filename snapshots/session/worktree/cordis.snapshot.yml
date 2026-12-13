@@ -1,15 +1,15 @@
-- id: llm-deepseek
+- id: llm-hosted
   disabled: true
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@orbit/llm-replay'
       config:
         providers:
-          - id: deepseek-official
-            name: DeepSeek
+          - id: hosted-official
+            name: Hosted
             models:
-              - id: deepseek-v4-flash
+              - id: hosted-v4-flash
                 contextWindow: 1000000
                 defaultMaxTokens: 256000
                 reasoningEfforts: [off, low, high, max]
@@ -17,6 +17,6 @@
 
 - insert:
     - id: worktree
-      name: '@deepseek-ai/dsh-experimental-worktree'
+      name: '@orbit/experimental-worktree'
     - id: tool-worktree
-      name: '@deepseek-ai/dsh-experimental-tool-worktree'
+      name: '@orbit/experimental-tool-worktree'

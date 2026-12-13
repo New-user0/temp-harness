@@ -3,35 +3,35 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/document/office-kit/README.md
 /:
-  en: 3aa02c9e17e94752
-  zh: 1157a4f1863e19de
-/deepseek-ai-dsh-office-kit:
-  en: 37156fb2f1de123c
-  zh: 44b77def8f181d4b
-/deepseek-ai-dsh-office-kit/summary:
-  en: 48ed53fb21d0e85c
-  zh: a23906e60ae09ae3
-/deepseek-ai-dsh-office-kit/table-of-contents:
+  en: 1ba0d5fe755c0273
+  zh: 3dda71a1b35791cf
+/orbit-office-kit:
+  en: d50132051ba6dbb1
+  zh: 08e4718213c302bd
+/orbit-office-kit/summary:
+  en: b5b189a4fee7c797
+  zh: 4f73488692f02309
+/orbit-office-kit/table-of-contents:
   en: d152484eb41ac6b4
   zh: a134331a31395608
-/deepseek-ai-dsh-office-kit/use-this-package:
-  en: a17513b0772985e1
-  zh: 25107bd542b26dc6
-/deepseek-ai-dsh-office-kit/understand-the-implementation:
-  en: ae535a0a276f6622
-  zh: 23e1bc19e9985df8
-/deepseek-ai-dsh-office-kit/further-exploration:
-  en: 899b172c6aa3f98e
-  zh: a05945a28e172f5d
-/deepseek-ai-dsh-office-kit/model-experience:
-  en: a416fcd599de7097
-  zh: 784881503b170fcf
-/deepseek-ai-dsh-office-kit/model-experience/kv-cache-effect:
+/orbit-office-kit/use-this-package:
+  en: fda4d6f152f4336d
+  zh: 1343f922b0152a53
+/orbit-office-kit/understand-the-implementation:
+  en: fdc3bf22295dccf8
+  zh: d3cf5b9636236fcc
+/orbit-office-kit/further-exploration:
+  en: 6a02ddec2f3f647f
+  zh: f6bd655a6c9893cd
+/orbit-office-kit/model-experience:
+  en: 4fe22a1bc4471787
+  zh: 906345adc933a8de
+/orbit-office-kit/model-experience/kv-cache-effect:
   en: cd1110fd1b70aaa0
   zh: 623d77245348d129
-/deepseek-ai-dsh-office-kit/known-limitations-and-deferred-work:
-  en: 91a0e789bf641b2d
-  zh: 73eabbc9a26c7cda
-/deepseek-ai-dsh-office-kit/known-limitations-and-deferred-work/dev-note:
+/orbit-office-kit/known-limitations-and-deferred-work:
+  en: d6112125136bcb00
+  zh: 2aca897c15cb8b37
+/orbit-office-kit/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

@@ -150,8 +150,8 @@ def check_window_typing(helper, root, key, socket_path, fixture, state):
         a, app_a = connect(socket_path, activityReadKey=read_key)
         b, app_b = connect(socket_path)
         windows = a.call("listWindows", {"appHandle": app_a})
-        primary = next(row["windowId"] for row in windows if row["title"] == "DSH CUA primary fixture")
-        second = next(row["windowId"] for row in windows if row["title"] == "DSH CUA secondary fixture")
+        primary = next(row["windowId"] for row in windows if row["title"] == "ORBIT_HARNESS CUA primary fixture")
+        second = next(row["windowId"] for row in windows if row["title"] == "ORBIT_HARNESS CUA secondary fixture")
 
         writer, writer_app = connect(socket_path, textEventIntervalMs=4)
         tester, tester_app = connect(socket_path, recentActivityWindowMs="off")
@@ -347,7 +347,7 @@ def main():
                 settle_until = time.monotonic() + 5
                 while True:
                     windows = a.call("listWindows", {"appHandle": app_a})
-                    primary = next(value for value in windows if value["title"] == "DSH CUA primary fixture")
+                    primary = next(value for value in windows if value["title"] == "ORBIT_HARNESS CUA primary fixture")
                     size = [primary["bounds"]["width"], primary["bounds"]["height"]]
                     if size == json.loads(state.read_text())["primaryWindowSize"]:
                         break

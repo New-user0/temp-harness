@@ -10,18 +10,18 @@ import { zstdCompressSync } from 'node:zlib'
 import type { Browser, Page, Request as BrowserRequest } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, parseSeedFixture, realizeSeedFixture, renderSeedFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import { openSettings, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot, WEB_FIXTURE_TIME } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/message-actions', import.meta.url))
 // Borrowed read-only: this scenario needs any settled user+assistant pair, not
 // a new recording (workspace-management / sidebar-scrollbar pattern).
-const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/session.v3.jsonl', import.meta.url))
+const SEED = fileURLToPath(new URL('../../../snapshots/web/seeded-history/orbit-session.v3.jsonl', import.meta.url))
 const UI_EXPECTED = join(SNAPSHOT_DIR, 'ui.expected.md')
 const FORK_EXPECTED = join(SNAPSHOT_DIR, 'fork.expected.md')
 const UNOPENED_FORK_EXPECTED = join(SNAPSHOT_DIR, 'fork-unopened.expected.md')
@@ -127,7 +127,7 @@ function completedTailFixture(raw: string): string {
         message: {
           role: 'assistant',
           content: [{ type: 'text', text: 'DONE' }],
-          source: { kind: 'model', provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+          source: { kind: 'model', provider: 'hosted-official', model: 'hosted-v4-flash' },
           id: '{{message:99}}',
         },
         stream: [
@@ -170,7 +170,7 @@ function completedTailFixture(raw: string): string {
         turn: 3, step: 1,
         message: {
           role: 'assistant', id: '{{message:101}}',
-          source: { kind: 'model', provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+          source: { kind: 'model', provider: 'hosted-official', model: 'hosted-v4-flash' },
           content: [{ type: 'text', text: 'ORIGINAL ONLY' }],
         },
         stream: [
@@ -467,7 +467,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
     const projects = (await readdir(scaffold.persistenceRoot, { withFileTypes: true })).filter(entry => entry.isDirectory())
     expect(projects).toHaveLength(1)
     const directory = join(scaffold.persistenceRoot, projects[0]!.name, id)
-    const predecessor = join(directory, 'session.v3.jsonl.zstd')
+    const predecessor = join(directory, 'orbit-session.v3.jsonl.zstd')
     const createdAt = WEB_FIXTURE_TIME - 90_000
     const rows = [{ ...header, id, cwd: scaffold.workspaceCwd, createdAt },
       ...events.map((event, seq) => ({ ...event, seq, time: createdAt + seq + 1 }))]
@@ -498,7 +498,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
       expect(await page.getByRole('menuitem', { name: 'Fork session', exact: true }).count()).toBe(0)
       expect(forkRequests).toEqual(['/api/session/fork'])
       expect(scaffold.ctx.agents.get(id)).toBeUndefined()
-      expect(await readdir(directory)).toEqual(['session.v3.jsonl.zstd'])
+      expect(await readdir(directory)).toEqual(['orbit-session.v3.jsonl.zstd'])
       expect(await readFile(predecessor)).toEqual(source)
       await compareOrRefreshGolden(UNOPENED_FORK_EXPECTED,
         await captureStableAria(page, '[role="alert"]', scaffold.workspaceCwd), MODE)
@@ -506,7 +506,7 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
       await expect.poll(() => row.getAttribute('aria-selected')).toBe('true')
       await expect.poll(() => scaffold.ctx.agents.get(id)).toBeDefined()
       await expect(scaffold.ctx.sessionPersistence.stat(id)).resolves.toMatchObject({ formatStatus: 'current' })
-      expect(await readdir(directory)).toContain(`session.v${SESSION_FORMAT_VERSION}.jsonl.zstd`)
+      expect(await readdir(directory)).toContain(`orbit-session.v${SESSION_FORMAT_VERSION}.jsonl.zstd`)
       expect(await readFile(predecessor)).toEqual(source)
       expect(forkRequests).toEqual(['/api/session/fork'])
       expect(scaffold.ctx.agents.list().filter(agent => !existing.has(agent.id) && agent.id !== id)).toEqual([])

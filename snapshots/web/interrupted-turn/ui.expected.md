@@ -13,7 +13,7 @@
 - button "Stopped" [disabled] [expanded]
 - button "Read files"
 - paragraph: DONE
-- status: Task stoppedThe DSH process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when DSH restarted. Unfinished tool calls have unknown outcomes.
+- status: Task stoppedThe ORBIT_HARNESS process exited before this turn finished (for example, it was killed, crashed, or timed out while shutting down), so the turn was closed when ORBIT_HARNESS restarted. Unfinished tool calls have unknown outcomes.
 - button "Copy"
 - button "Good response"
 - button "Bad response"
@@ -23,7 +23,7 @@
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
 - 'button "Agent preset: Standard mode"': Standard mode
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+- button "Select model, current Hosted-V4-Flash": Hosted-V4-Flash
 - button "Send message" [disabled]
 - button "1 turns 2 steps · {{throughput}} tok/s": 1 turns 2 steps{{throughput}} tok/s
 - button "16K tok · Cache hit 98%": 16K tokCache hit 98%

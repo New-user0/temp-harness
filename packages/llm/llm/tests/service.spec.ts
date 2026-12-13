@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import type { AttachmentId } from '@orbit/attachment/types'
+import { brandString } from '@orbit/brand'
 import LlmRuntime, {
   errorChain,
   GenerateOptions,
-  HarnessError,
+  OrbitError,
   isContextWindowExceededError,
   isQuotaExceededError,
   LlmAdapter,
@@ -17,7 +17,7 @@ import LlmRuntime, {
   createMessage,
   createDeveloperMessage,
   createUserMessage,
-} from '@deepseek-ai/dsh-llm'
+} from '@orbit/llm'
 import type {
   LlmCallConfig,
   ConfigureCall,
@@ -27,10 +27,10 @@ import type {
   LlmProviderInfo,
   LlmResolvedModelInfo,
   SystemPromptUpdate,
-} from '@deepseek-ai/dsh-llm'
+} from '@orbit/llm'
 
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import type { ContextFormed } from '@orbit/llm'
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -185,9 +185,9 @@ describe('LlmRuntime', () => {
   })
 
   it('errorChain collapses a cause that repeats the wrapper message verbatim', () => {
-    // The `new HarnessError(String(value), code, { cause: value })` normalization
+    // The `new OrbitError(String(value), code, { cause: value })` normalization
     // pattern repeats its cause; rendering it twice would only add noise.
-    const wrapped = new HarnessError('boom', 'UNKNOWN', { cause: 'boom' })
+    const wrapped = new OrbitError('boom', 'UNKNOWN', { cause: 'boom' })
     expect(errorChain(wrapped)).toBe('boom')
   })
 
@@ -1624,27 +1624,27 @@ describe('LlmRuntime', () => {
     expect(() => new LlmError('busy', 'RATE_LIMIT', { requestId: 1 as never })).toThrow(/requestId/)
   })
 
-  it('LlmError extends the shared HarnessError base', async () => {
-    const { HarnessError, isHarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('LlmError extends the shared OrbitError base', async () => {
+    const { OrbitError, isOrbitError } = await import('@orbit/llm')
     const cause = new Error('root cause')
     const err = new LlmError('boom', 'AUTH', { cause })
-    expect(err).toBeInstanceOf(HarnessError)
-    expect(isHarnessError(err)).toBe(true)
+    expect(err).toBeInstanceOf(OrbitError)
+    expect(isOrbitError(err)).toBe(true)
     expect(err.code).toBe('AUTH')
     expect(err.cause).toBe(cause)
   })
 
-  it('HarnessError carries a code, names itself by subclass, and chains cause', async () => {
-    const { HarnessError, isHarnessError } = await import('@deepseek-ai/dsh-llm')
+  it('OrbitError carries a code, names itself by subclass, and chains cause', async () => {
+    const { OrbitError, isOrbitError } = await import('@orbit/llm')
     const root = new Error('root cause')
-    const err = new HarnessError('wrapper', 'UNKNOWN', { cause: root })
+    const err = new OrbitError('wrapper', 'UNKNOWN', { cause: root })
     expect(err).toBeInstanceOf(Error)
-    expect(err.name).toBe('HarnessError')
+    expect(err.name).toBe('OrbitError')
     expect(err.code).toBe('UNKNOWN')
     expect(err.cause).toBe(root)
-    expect(isHarnessError(err)).toBe(true)
-    expect(isHarnessError(root)).toBe(false)
-    expect(isHarnessError('nope')).toBe(false)
+    expect(isOrbitError(err)).toBe(true)
+    expect(isOrbitError(root)).toBe(false)
+    expect(isOrbitError('nope')).toBe(false)
   })
 
   it('removes the adapter when the returned disposer is called', async () => {

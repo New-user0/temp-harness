@@ -1,10 +1,10 @@
 /** Resource address validation and the independent child-reference lifetime. */
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { ISessions, SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { apply as applyResources } from '@deepseek-ai/dsh-client-resources/client'
+import { Context } from '@orbit/cordis'
+import { RemoteError, remoteErrorOf } from '@orbit/typert-protocol'
+import type { ISessions, SessionReference } from '@orbit/api-session-controller/client'
+import type { SessionId } from '@orbit/session/types'
+import { apply as applyResources } from '@orbit/client-resources/client'
 import { parseSidechatAddress, sidechatAddress, sidechatResourceProvider } from '../src/client/resource.ts'
 
 /** Conversation bindings whose fold is irrelevant to the case. */
@@ -40,9 +40,9 @@ describe('sidechat resources', () => {
   it('round trips escaped Session identities and rejects malformed input', () => {
     const id = 'session/a b' as SessionId
     expect(parseSidechatAddress(sidechatAddress(id))).toBe(id)
-    for (const value of ['sidebar://sidechat', 'dsh-resource://sidechat/session/',
-      'dsh-resource://sidechat/session/a/b', 'dsh-resource://sidechat/session/%ZZ',
-      'dsh-resource://sidechat/session/a?b']) expect(parseSidechatAddress(value)).toBeUndefined()
+    for (const value of ['sidebar://sidechat', 'orbit-resource://sidechat/session/',
+      'orbit-resource://sidechat/session/a/b', 'orbit-resource://sidechat/session/%ZZ',
+      'orbit-resource://sidechat/session/a?b']) expect(parseSidechatAddress(value)).toBeUndefined()
   })
 
   it('releases its independent reference when the tab resource closes', async () => {

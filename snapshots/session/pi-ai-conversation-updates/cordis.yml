@@ -1,4 +1,4 @@
-- id: llm-deepseek
+- id: llm-hosted
   disabled: true
 
 - id: llm-pi-ai

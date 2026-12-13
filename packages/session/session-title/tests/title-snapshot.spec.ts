@@ -1,20 +1,20 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type Session, type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import type { SessionTitleProviderId } from '@deepseek-ai/dsh-session-title/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import { createUserMessage } from '@orbit/llm'
+import { type Session, type SessionId, SessionSeq } from '@orbit/session'
+import AgentRegistry from '@orbit/agent'
+import SessionStore from '@orbit/session-store'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SessionTitleService from '@orbit/session-title'
+import type { SessionTitleProviderId } from '@orbit/session-title/types'
+import { brandString } from '@orbit/brand'
 import {
   checkpointRowsOf,
   createLiveSession,
   MemorySessionDataService,
   restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@orbit/agent-loop-testkit'
+import type { DecodedSessionLog } from '@orbit/agent-loop-testkit'
 
 const CONFIG = { fallbackMaxWords: 8, fallbackMaxBytes: 64, maxTitleBytes: 256 }
 

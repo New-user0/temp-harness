@@ -1,20 +1,20 @@
 /** Command input completion includes its admitted model activity without changing native handler results. */
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import CommandRuntime, { type CommandDefinitionId, type CommandDefinition } from '@deepseek-ai/dsh-commands'
-import GoalService from '@deepseek-ai/dsh-goal'
-import * as GoalDriver from '@deepseek-ai/dsh-goal-round-driver'
-import * as GoalCommand from '@deepseek-ai/dsh-command-goal'
-import PlanMode from '@deepseek-ai/dsh-plan-mode'
-import { createUserMessage, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import type { AttachmentStore } from '@orbit/attachment'
+import type { AttachmentId } from '@orbit/attachment/types'
+import { brandString } from '@orbit/brand'
+import CommandRuntime, { type CommandDefinitionId, type CommandDefinition } from '@orbit/commands'
+import GoalService from '@orbit/goal'
+import * as GoalDriver from '@orbit/goal-round-driver'
+import * as GoalCommand from '@orbit/command-goal'
+import PlanMode from '@orbit/plan-mode'
+import { createUserMessage, type GenerateOptions, type StreamChunk } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
 
 class GatedModel extends MockAdapter {
   readonly entered = Promise.withResolvers<undefined>()
@@ -52,7 +52,7 @@ async function setup(model = new MockAdapter([]), goal = false) {
   ctx.effect(() => ctx.llm.registerAdapter(['query-activity'], model))
   const notices: { method: string; params: object }[] = []
   const completed = Promise.withResolvers<object>()
-  const server = new HarnessSdkJsonRpcServer(ctx, {
+  const server = new OrbitSdkJsonRpcServer(ctx, {
     request: async () => { throw new Error('Unexpected host request') },
     notify: (method, params) => {
       if (params === undefined) throw new Error('SDK activity notifications require parameters')
@@ -65,7 +65,7 @@ async function setup(model = new MockAdapter([]), goal = false) {
   const sessionId = brandString<SessionId>('query-activity')
   const run = (text: string) => server.query({ sessionId, contentBlocks: [{ type: 'text', text }] })
   const register = (handler: CommandDefinition['handler']) => ctx.commands.register({
-    name: 'plan', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-plan-mode'), description: 'Plan', handler,
+    name: 'plan', definitionId: brandString<CommandDefinitionId>('@orbit/plan-mode'), description: 'Plan', handler,
   })
   return { ctx, server, loop, goals, notices, completed: completed.promise, run, register, sessionId, model }
 }
@@ -413,7 +413,7 @@ describe('SDK query activity completion', () => {
     const entered = Promise.withResolvers<undefined>()
     const release = Promise.withResolvers<undefined>()
     h.ctx.commands.register({
-      name: 'start-goal', definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-goal'), description: 'Start goal',
+      name: 'start-goal', definitionId: brandString<CommandDefinitionId>('@orbit/command-goal'), description: 'Start goal',
       handler: async ({ agent }) => {
         h.ctx.goals.create(agent, { objective: 'work' })
         entered.resolve(undefined)

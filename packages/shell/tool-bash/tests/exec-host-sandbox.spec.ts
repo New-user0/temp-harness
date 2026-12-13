@@ -11,36 +11,36 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import * as path from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import AgentRegistry, { type Agent } from '@orbit/agent'
 import ExecHostRegistry, {
   ExecHostError, type ExecHostCapabilities, type ExecHostContext, type ExecHostDefineOptions,
   type ExecHostExecResult, type ExecHostExecSandbox, type ExecHostFunction, type ExecHostHandlers,
   type ExecHostHandle, type ExecHostRunner, type ExecHostSandbox, type ExecHostValue,
-} from '@deepseek-ai/dsh-exec-host'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import { HarnessError, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import { ShellExecutor } from '@deepseek-ai/dsh-shell'
-import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@deepseek-ai/dsh-shell'
-import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolHostId } from '@deepseek-ai/dsh-tools'
-import { executeDefinitionFixture, executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
+} from '@orbit/exec-host'
+import type { JobId } from '@orbit/jobs'
+import LocalJobRegistry from '@orbit/jobs-local'
+import { OrbitError, type ToolCallId } from '@orbit/llm'
+import { LocalBashExecutor } from '@orbit/bash-local'
+import { ShellExecutor } from '@orbit/shell'
+import type { ShellExecRequest, ShellExecSpec, ShellExecution, ShellProcess } from '@orbit/shell'
+import { escalationHintMarker, type SandboxExecutionPolicy, type SandboxMode } from '@orbit/sandbox'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import type { SessionId } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SessionStore from '@orbit/session-store'
+import * as BashEnvPlugin from '@orbit/shell-env'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { type ToolHostId } from '@orbit/tools'
+import { executeDefinitionFixture, executeToolFixture } from '@orbit/tool-testkit'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import * as ToolJobs from '@orbit/tool-jobs'
+import ApprovalService, { type ApprovalOutcome } from '@orbit/user-approval'
+import { createLiveSession, MemorySessionDataService, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import * as ToolBash from '@orbit/tool-bash'
 import { withEscalationHint } from '../src/exec-host.ts'
 
 const buildHost = brandString<ToolHostId>('build-host')
@@ -372,7 +372,7 @@ async function settledOutput(context: Context, jobId: JobId): Promise<string> {
 }
 
 beforeEach(async () => {
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-exec-host-sandbox-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'orbit-exec-host-sandbox-')))
 })
 
 afterEach(async () => {
@@ -631,7 +631,7 @@ describe('withEscalationHint', () => {
 
   it('adds the danger-full-access hint to a refusal to confine, keeping its name, its code and the refusal as its cause', () => {
     const hinted = withEscalationHint(refusal, ['workspace-write', 'danger-full-access'])
-    expect(hinted).toBeInstanceOf(HarnessError)
+    expect(hinted).toBeInstanceOf(OrbitError)
     expect(hinted).toMatchObject({
       name: 'ExecHostError',
       message: `this daemon cannot enforce sandbox mode "read-only"\n${UNCONFINABLE_HINT}`,

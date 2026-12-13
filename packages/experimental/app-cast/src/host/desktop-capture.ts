@@ -1,10 +1,10 @@
 /** Desktop capture helper and its GPU receive channels. */
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-cua'
-import type {} from '@deepseek-ai/dsh-frame-forwarding'
-import type {} from '@deepseek-ai/dsh-subprocess'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/cua'
+import type {} from '@orbit/frame-forwarding'
+import type {} from '@orbit/subprocess'
 import { startCompanion } from './companion.ts'
 import { AppCastError, failureOf } from './failure.ts'
 import { Helper, type HelperProcess } from './helper.ts'
@@ -178,7 +178,7 @@ export class DesktopCapture {
     if (launcher) return startCompanion(launcher)
     const suffix = process.platform === 'win32' ? '.exe' : ''
     // A packaged Desktop loads this module from app.asar, while the helper it spawns is unpacked beside it.
-    const path = resolve(this.packageRoot, 'native/bin', `${process.platform}-${process.arch}`, 'dsh-app-cast-helper' + suffix)
+    const path = resolve(this.packageRoot, 'native/bin', `${process.platform}-${process.arch}`, 'orbit-app-cast-helper' + suffix)
       .replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked')
     if (!existsSync(path)) throw new AppCastError('capture-unavailable', 'The application capture helper has not been built.')
     return this.ctx.subprocess.spawn({ argv: [path], cwd: dirname(path),

@@ -6,7 +6,7 @@ English | [中文](2026-12-08-anthropic-conversation-updates-on-declared-routes.
 
 ## Problem
 
-A pi-ai route sends [tool changes in history](2026-09-20-dynamic-tool-updates.md) only when its model carries `supportsMidConvoSystemMessages` and `supportsMidConvoToolChanges`. pi-ai's installed catalog sets both for the Claude models of its named providers. A hand-declared `anthropic-messages` route has no catalog entry, and a model released after the installed catalog has none on any route: pi-ai 1.3.0, which dsh 0.2.2-rc.5 ships, does not list `claude-fable-5-2`. A model without the fields sends the current tools in `tools` on every request.
+A pi-ai route sends [tool changes in history](2026-09-20-dynamic-tool-updates.md) only when its model carries `supportsMidConvoSystemMessages` and `supportsMidConvoToolChanges`. pi-ai's installed catalog sets both for the Claude models of its named providers. A hand-declared `anthropic-messages` route has no catalog entry, and a model released after the installed catalog has none on any route: pi-ai 1.3.0, which orbit 0.2.2-rc.5 ships, does not list `claude-fable-5-2`. A model without the fields sends the current tools in `tools` on every request.
 
 When a skill adds tools during a tool round, that list changes while the open assistant message keeps its signed thinking, which [manual thinking requires](../../../../packages/llm/llm-pi-ai/README.md#known-limitations-and-deferred-work). An endpoint that binds thinking signatures to the request prefix then rejects each request of that round because the `tools` list differs from the one the thinking block was created with.
 

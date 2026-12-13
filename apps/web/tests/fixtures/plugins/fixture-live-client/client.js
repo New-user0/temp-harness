@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
   },
   factory(require) {
     const React = require('react')
-    const { IconFolderCloseRegular, IconNewChatOutlineRegular, MenuItemButton } = require('@deepseek-ai/dsh-client-ui-primitives')
+    const { IconFolderCloseRegular, IconNewChatOutlineRegular, MenuItemButton } = require('@orbit/client-ui-primitives')
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -130,9 +130,9 @@ window.__ModuleLoader__.load({
         })
         ctx.effect(() => {
           const ping = () => { counters.liveHits = String(Number(counters.liveHits ?? 0) + 1) }
-          window.addEventListener('dsh-fixture-ping', ping)
+          window.addEventListener('orbit-fixture-ping', ping)
           return async () => {
-            window.removeEventListener('dsh-fixture-ping', ping)
+            window.removeEventListener('orbit-fixture-ping', ping)
             await Promise.resolve()
             counters.liveDisposals = String(Number(counters.liveDisposals ?? 0) + 1)
           }

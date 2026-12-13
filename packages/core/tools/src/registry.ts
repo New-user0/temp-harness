@@ -1,9 +1,9 @@
 /** Composable tool registries and the batches `ctx.tools.execute()` runs. @module */
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ToolCallBlock, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
+import { OrbitError } from '@orbit/llm'
+import type { ToolCallBlock, ToolCallId } from '@orbit/llm'
+import type { Agent } from '@orbit/agent'
+import type { ScopeKey } from '@orbit/scope'
+import type { UserMessage } from '@orbit/session'
 import type { ToolDefinition, ToolExecutionResult } from './contracts.ts'
 import type { ToolStep } from './step.ts'
 
@@ -55,7 +55,7 @@ export interface ToolBatchInput {
   /**
    * Positive integer limiting how many concurrency-safe calls of this batch run
    * at once; program call limits remain separate. Undefined allows
-   * `DEFAULT_MAX_PARALLEL_TOOL_CALLS` from `@deepseek-ai/dsh-tools/pipeline`.
+   * `DEFAULT_MAX_PARALLEL_TOOL_CALLS` from `@orbit/tools/pipeline`.
    */
   readonly maxParallelToolCalls?: number
   /**
@@ -103,7 +103,7 @@ export class ToolBatchExecutionError extends Error {
 }
 
 /** The selected root registry is missing or unloaded; another registry must not take its calls. */
-export class ToolRegistryUnavailableError extends HarnessError {
+export class ToolRegistryUnavailableError extends OrbitError {
   constructor() {
     super('The selected tool registry is unavailable. Load a native or PTC tool registry in this composition before running the agent.', 'TOOL_REGISTRY_UNAVAILABLE')
     this.name = 'ToolRegistryUnavailableError'

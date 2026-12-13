@@ -17,12 +17,12 @@
  * log records a preset, the chip shows the one its Agent is composed under.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@orbit/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
+import type {} from '@orbit/api-remotes/client'
+import type { SessionSummary } from '@orbit/api-session-controller/client'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
+import type {} from '@orbit/agent-preset-registry/types'
 import { presetOptions, readRoster } from './settings-store.ts'
 import type { AgentPresetOption } from './settings-store.ts'
 

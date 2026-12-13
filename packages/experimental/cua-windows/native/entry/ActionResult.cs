@@ -1,7 +1,7 @@
 // Native action and hover replies use the field names consumed by the shared CUA client.
 using System.Text.Json.Serialization;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed record ActionResult(bool Dispatched, bool? ForegroundChanged);
 

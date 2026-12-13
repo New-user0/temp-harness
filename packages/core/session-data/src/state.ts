@@ -2,14 +2,14 @@
  * The State Map behind `ctx.sessionData`: the registration table of state
  * definitions and, per data view, one cell per key holding the state and the
  * seq of the last event folded into it.
- * @module @deepseek-ai/dsh-session-data/state
+ * @module @orbit/session-data/state
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import type { ZodType } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionSeqCursor } from '@deepseek-ai/dsh-session'
+import { OrbitError } from '@orbit/error'
+import { SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { Session, SessionEvent, SessionHeader, SessionSeqCursor } from '@orbit/session'
 import type {
   ReadonlySessionData,
   SessionStateEntry,
@@ -22,13 +22,13 @@ import type {
 } from './data.ts'
 
 /**
- * `HarnessError` code with which `register` refuses to share a key that is
+ * `OrbitError` code with which `register` refuses to share a key that is
  * live at another `stateVersion`.
  */
 export const SESSION_STATE_VERSION_CONFLICT = 'SESSION_STATE_VERSION_CONFLICT'
 
 /**
- * `HarnessError` code of a drive asked to fold across a seq the committed log
+ * `OrbitError` code of a drive asked to fold across a seq the committed log
  * does not hold; the Session log invariant keeps it from firing.
  */
 export const SESSION_STATE_LOG_GAP = 'SESSION_STATE_LOG_GAP'
@@ -147,7 +147,7 @@ export class SessionStateRegistry {
    * @param ctx - the registrant's context, whose fiber owns the effect.
    * @param registration - key, initial state, transition, and persisted form.
    * @returns the generation retained and the effect disposer releasing it.
-   * @throws `HarnessError` with code {@link SESSION_STATE_VERSION_CONFLICT}, synchronously, when the key is
+   * @throws `OrbitError` with code {@link SESSION_STATE_VERSION_CONFLICT}, synchronously, when the key is
    *   live at another `stateVersion`.
    */
   retain<K extends string, S>(
@@ -170,7 +170,7 @@ export class SessionStateRegistry {
         this.entries.set(key, entry)
       } else {
         if (existing.def.stateVersion !== erased.stateVersion) {
-          throw new HarnessError(
+          throw new OrbitError(
             `session state key ${JSON.stringify(key)} is already registered at stateVersion ${String(existing.def.stateVersion)}; refusing to share it with stateVersion ${String(erased.stateVersion)}`,
             SESSION_STATE_VERSION_CONFLICT,
           )
@@ -424,7 +424,7 @@ export class SessionStateRegistry {
       const event = view.eventAt(SessionSeq(seq))
       /* v8 ignore next 3 -- throughSeq never exceeds the committed log, whose seqs are contiguous by the Session invariant. */
       if (event === undefined || event.seq !== seq) {
-        throw new HarnessError(`session state ${JSON.stringify(def.key)} cannot advance across missing seq ${String(seq)}`, SESSION_STATE_LOG_GAP)
+        throw new OrbitError(`session state ${JSON.stringify(def.key)} cannot advance across missing seq ${String(seq)}`, SESSION_STATE_LOG_GAP)
       }
       try {
         cell.state = def.apply(cell.state, event)

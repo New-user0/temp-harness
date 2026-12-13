@@ -2,15 +2,15 @@
  * Vocabulary-contract tests for the sandbox seam: the fail-closed error's
  * structured identity is what tool results and consumers key on, so its
  * shape is pinned here, next to the vocabulary that owns it. Provider
- * behavior is each implementation's suite (`dsh-sandbox-local`); consumer
- * behavior is each consumer's (`dsh-bash-sandbox`).
+ * behavior is each implementation's suite (`orbit-sandbox-local`); consumer
+ * behavior is each consumer's (`orbit-bash-sandbox`).
  */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { SANDBOX_PREPARATION_ERROR_CODES, SANDBOX_UNAVAILABLE, SandboxPreparationError, SandboxProvider, SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import { Context } from '@orbit/cordis'
+import { OrbitError } from '@orbit/error'
+import { SANDBOX_PREPARATION_ERROR_CODES, SANDBOX_UNAVAILABLE, SandboxPreparationError, SandboxProvider, SandboxUnavailableError } from '@orbit/sandbox'
+import type { ConfinedArgv, SandboxPolicy } from '@orbit/sandbox'
 
 class BareProvider extends SandboxProvider {
   confine(_argv: readonly string[], _policy: SandboxPolicy): Promise<ConfinedArgv> {
@@ -61,7 +61,7 @@ describe('SandboxPreparationError', () => {
   it('carries a literal name, a closed code, and the platform failure as cause', () => {
     const cause = new Error('SetNamedSecurityInfoW failed (Win32 5)')
     const error = new SandboxPreparationError('cannot grant the workspace', 'SANDBOX_PREPARATION_FAILED', { cause })
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(OrbitError)
     expect(error).toMatchObject({ name: 'SandboxPreparationError', code: 'SANDBOX_PREPARATION_FAILED', cause })
     expect(SANDBOX_PREPARATION_ERROR_CODES).toEqual(['SANDBOX_PREPARATION_FAILED', 'SANDBOX_INVALID_TEMP_ROOT'])
   })

@@ -1,37 +1,37 @@
 /**
- * Integration: the real fetch backend (`dsh-web-fetch-http`) + a real search provider
- * (`dsh-web-deepseek-api`) + the real seam (`dsh-web`) + the model tool (`dsh-tool-web`) + the
- * tool-call timeout policy (`dsh-tool-call-timeout-policy`), exercised through `executeToolFixture()` —
+ * Integration: the real fetch backend (`orbit-web-fetch-http`) + a real search provider
+ * (`orbit-web-hosted-api`) + the real seam (`orbit-web`) + the model tool (`orbit-tool-web`) + the
+ * tool-call timeout policy (`orbit-tool-call-timeout-policy`), exercised through `executeToolFixture()` —
  * nothing bypasses the tool registry. Fetch verifies world effects against loopback HTTP; search uses the real
- * DeepSeek Search API provider with only its network boundary stubbed.
+ * Hosted Search API provider with only its network boundary stubbed.
  */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { executeToolFixture } from '@orbit/tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { AddressInfo } from 'node:net'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import * as WebFetchLocal from '@deepseek-ai/dsh-web-fetch-http'
-import * as WebDeepSeekApi from '@deepseek-ai/dsh-web-deepseek-api'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
-import * as TimeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context } from '@orbit/cordis'
+import AgentRegistry, { agentEvents, type Agent, type ModelSelection } from '@orbit/agent'
+import { ORBIT_HARNESS_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@orbit/launch-environment'
+import { brandString } from '@orbit/brand'
+import HostedAuth from '@orbit/hosted-auth'
+import type { ToolCallId } from '@orbit/llm/types'
+import { createScope } from '@orbit/scope'
+import type { SessionId } from '@orbit/session'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { type ToolExecutionResult } from '@orbit/tools'
+import { ToolStep } from '@orbit/tools/pipeline'
+import WebRuntime from '@orbit/web'
+import * as WebFetchLocal from '@orbit/web-fetch-http'
+import * as WebHostedApi from '@orbit/web-hosted-api'
+import * as ToolWeb from '@orbit/tool-web'
+import * as TimeoutPolicy from '@orbit/tool-call-timeout-policy'
 
 const testToolSignal = new AbortController().signal
-const SEARCH_API_BASE = 'https://api.deepseek.test/v1/tools'
+const SEARCH_API_BASE = 'https://api.hosted.test/v1/tools'
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void
 
@@ -63,13 +63,13 @@ beforeEach(async () => {
   await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(WebRuntime, {
-    searchProvider: WebDeepSeekApi.DEEPSEEK_SEARCH_API_PROVIDER_ID,
+    searchProvider: WebHostedApi.HOSTED_SEARCH_API_PROVIDER_ID,
     fetchProvider: WebFetchLocal.LOCAL_FETCH_PROVIDER_ID,
   })
   await ctx.plugin(WebFetchLocal, {})
-  ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { DEEPSEEK_API_KEY: 'search-key' } }]))
-  await ctx.plugin(DeepSeekAuth)
-  await ctx.plugin(WebDeepSeekApi, { searchBaseURL: SEARCH_API_BASE, sendOriginalQuestion: false })
+  ctx.provide(ORBIT_HARNESS_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([{ source: 'process', values: { HOSTED_API_KEY: 'search-key' } }]))
+  await ctx.plugin(HostedAuth)
+  await ctx.plugin(WebHostedApi, { searchBaseURL: SEARCH_API_BASE, sendOriginalQuestion: false })
   // The shipped deployment shape: the tool-call budget is declared by tool-web
   // config (default 30s, attached as ToolDefinition.timeoutMs) and enforced by
   // the zero-config timeout-policy plugin, set above the provider backstop so the
@@ -124,21 +124,21 @@ describe('web_fetch integration over the real backend', () => {
   })
 })
 
-describe('web_search integration over the real DeepSeek Search API provider', () => {
+describe('web_search integration over the real Hosted Search API provider', () => {
   it('runs web_search end-to-end and formats the provider result', async () => {
     const fetchMock = vi.fn(async (_endpoint: string, _init: { headers: HeadersInit; body: string }) => new Response(
       JSON.stringify({ results: [{ url: 'https://result.test', title: 'Result', snippet: 'a snippet', date: null }] }),
       { status: 200, headers: { 'content-type': 'application/json' } },
     ))
     vi.stubGlobal('fetch', fetchMock)
-    const out = await call('web_search', { queries: ['deepseek-official'] })
+    const out = await call('web_search', { queries: ['hosted-official'] })
     expect(out.isError).toBe(false)
     expect(out.content.map(b => b.type === 'text' ? b.text : '').join('')).toContain('[Result](https://result.test)')
     expect(fetchMock).toHaveBeenCalledOnce()
     const [endpoint, init] = fetchMock.mock.calls[0]!
     expect(endpoint).toBe(`${SEARCH_API_BASE}/search`)
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer search-key')
-    expect(JSON.parse(init.body)).toMatchObject({ query: 'deepseek-official' })
+    expect(JSON.parse(init.body)).toMatchObject({ query: 'hosted-official' })
   })
 })
 
@@ -195,7 +195,7 @@ describe('tool-call timeout returns TOOL_TIMEOUT (deadline wins over a slow fetc
   it('returns a structured TOOL_TIMEOUT (not the provider WEB_FETCH_TIMEOUT) when the tool-call budget wins', async () => {
     const out = await call('web_fetch', { url: slowBase }, tctx)
     expect(out.isError).toBe(true)
-    // The outer tool-call deadline won: TOOL_TIMEOUT, owned by dsh-tool-call-timeout-policy,
+    // The outer tool-call deadline won: TOOL_TIMEOUT, owned by orbit-tool-call-timeout-policy,
     // NOT the provider's own WEB_FETCH_TIMEOUT (its 30s backstop never fired).
     expect(out.error?.info?.code).toBe('TOOL_TIMEOUT')
     const text = out.content.map(b => (b.type === 'text' ? b.text : '')).join('')

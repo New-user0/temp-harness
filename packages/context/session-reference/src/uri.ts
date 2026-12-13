@@ -1,7 +1,7 @@
 /** Canonical session URI decoding and inline mention parsing. */
 
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import type { SessionId as SessionIdType } from '@orbit/session'
 import { SessionReferenceError } from './config.ts'
 import { encodeSessionReferenceUri, SESSION_REFERENCE_SCHEME } from './grammar.ts'
 import type { SessionReferenceInput } from './types.ts'
@@ -46,7 +46,7 @@ export interface ParsedSessionReferenceText {
  */
 export function parseSessionReferenceText(text: string): ParsedSessionReferenceText {
   const references: SessionReferenceInput[] = []
-  const pattern = /@\[((?:\\.|[^\\\]])*)\]\((dsh-session:[^\s)]*)\)|(dsh-session:[A-Za-z0-9_-]+)/gu
+  const pattern = /@\[((?:\\.|[^\\\]])*)\]\((orbit-session:[^\s)]*)\)|(orbit-session:[A-Za-z0-9_-]+)/gu
   const rendered = text.replace(pattern, (
     _match,
     rawLabel: string | undefined,

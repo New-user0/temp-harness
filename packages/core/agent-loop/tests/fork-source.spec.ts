@@ -1,19 +1,19 @@
 /** Fork creation stores the supplied history; a sharing backend persists the parent prefix first. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { SessionId, SessionSeq, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import { buildForkSeed } from '@deepseek-ai/dsh-session'
-import * as persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import * as sqlitePersistence from '@deepseek-ai/dsh-session-persistence-sqlite'
+import { SessionId, SessionSeq, SessionLogOffset } from '@orbit/session'
+import { buildForkSeed } from '@orbit/session'
+import * as persistence from '@orbit/session-persistence-jsonl'
+import * as sqlitePersistence from '@orbit/session-persistence-sqlite'
 import { headSegment, storedEvents } from '../../../session/session-persistence-sqlite/tests/fixtures/store.ts'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
 
 async function fixture(storage: 'sqlite' | 'jsonl' = 'sqlite') {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-agent-fork-source-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-agent-fork-source-'))
   const ctx = new Context()
   onTestFinished(async () => { try { await ctx.fiber.dispose() } finally { await rm(root, { recursive: true, force: true }) } })
   await mountAgentLoopTestDependencies(ctx)

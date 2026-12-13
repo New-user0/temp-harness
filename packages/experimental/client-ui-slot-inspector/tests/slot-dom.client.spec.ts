@@ -30,7 +30,7 @@ afterEach(() => {
 function appSlot(name = 't.slot'): { anchor: HTMLElement; content: HTMLElement } {
   const anchor = document.createElement('div')
   anchor.setAttribute('data-slot', name)
-  anchor.setAttribute('data-plugin', '@deepseek-ai/dsh-t.slot')
+  anchor.setAttribute('data-plugin', '@orbit/t.slot')
   const content = document.createElement('div')
   anchor.append(content)
   document.body.append(anchor)
@@ -73,7 +73,7 @@ describe('slot DOM lookup', () => {
     const description = describeTarget({ type: 'slot', name: 't.slot' })
     expect(description).toHaveLength(1)
     expect(description[0]?.element).toBe(anchor)
-    expect(description[0]?.plugin).toBe('@deepseek-ai/dsh-t.slot')
+    expect(description[0]?.plugin).toBe('@orbit/t.slot')
     anchor.removeAttribute('data-plugin')
     expect(describeTarget({ type: 'slot', name: 't.slot' })[0]?.plugin).toBeUndefined()
   })
@@ -174,7 +174,7 @@ describe('overlay resources', () => {
     expect(content.getAttribute('data-slot-inspector-tone')).toBe('0')
     expect(factoryContent.getAttribute('data-slot-inspector-box')).toBe('t.factory')
     expect(factoryContent.getAttribute('data-slot-inspector-kind')).toBe('factory')
-    expect(content.getAttribute('data-slot-inspector-label')).toBe('dsh-t.slot · t.slot')
+    expect(content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     expect(factoryContent.getAttribute('data-slot-inspector-label')).toBe('Factory · t.factory')
     expect(content.style.getPropertyValue('--slot-inspector-anchor-name')).toMatch(/^--slot-inspector-box-/)
     const children = document.body.children.length
@@ -183,7 +183,7 @@ describe('overlay resources', () => {
     expect(content.getAttribute('data-slot-inspector-selected')).toBe('t.slot')
     expect(content.hasAttribute('data-slot-inspector-box')).toBe(false)
     expect(content.hasAttribute('data-slot-inspector-hover')).toBe(false)
-    expect(content.getAttribute('data-slot-inspector-label')).toBe('dsh-t.slot · t.slot')
+    expect(content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     expect(factoryContent.hasAttribute('data-slot-inspector-selected')).toBe(false)
     expect(factoryContent.hasAttribute('data-slot-inspector-label')).toBe(false)
     expect(document.body.children.length).toBe(children)
@@ -269,7 +269,7 @@ describe('overlay resources', () => {
     expect(first.content.hasAttribute('data-slot-inspector-selected')).toBe(false)
     expect(second.content.getAttribute('data-slot-inspector-selected')).toBe('t.slot')
     expect(first.content.hasAttribute('data-slot-inspector-label')).toBe(false)
-    expect(second.content.getAttribute('data-slot-inspector-label')).toBe('dsh-t.slot · t.slot')
+    expect(second.content.getAttribute('data-slot-inspector-label')).toBe('t.slot · t.slot')
     overlay.setScene({
       boxes: false,
       selected: { type: 'slot', name: 't.slot' },

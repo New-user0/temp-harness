@@ -1,22 +1,22 @@
 /** Recovery of the per-Session selection from the `host` of `workspace-root/change` events. */
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore, { appendPluginRecord } from '@deepseek-ai/dsh-session-store'
-import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type {} from '@deepseek-ai/dsh-experimental-worktree'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { buildForkSeed, SessionLogOffset, type Session, type SessionId } from '@orbit/session'
+import SessionStore, { appendPluginRecord } from '@orbit/session-store'
+import { checkpointRowsOf, createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@orbit/agent-loop-testkit'
+import type {} from '@orbit/experimental-worktree'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@orbit/session/types' {
   interface PluginRecordMap {
     /** A record of another plugin, which the selection ignores. */
     'plugin:tool-exec-host-test/other': { readonly note: string }
   }
 }
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import LocalFileSystem from '@orbit/fs-local'
+import SystemPrompt from '@orbit/system-prompt'
+import WorkingDirectory from '@orbit/working-directory'
 import { ExecHostSelection } from '../src/selection.ts'
 
 async function setup(): Promise<{ ctx: Context; session: Session }> {

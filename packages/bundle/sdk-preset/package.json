@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-sdk-preset",
-  "description": "The dsh SDK preset profile bundle: the Web agent presets over the SDK application",
+  "name": "@orbit/sdk-preset",
+  "description": "The orbit SDK preset profile bundle: the Web agent presets over the SDK application",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/bundle/sdk-preset"
   },
   "type": "module",
@@ -37,7 +37,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "orbit": {
     "bundle": {
       "patch": [
         "./cordis.patch.yml",
@@ -50,48 +50,48 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-agent-instructions": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset": "workspace:*",
-    "@deepseek-ai/dsh-command-compact": "workspace:*",
-    "@deepseek-ai/dsh-command-goal": "workspace:*",
-    "@deepseek-ai/dsh-compaction-basic": "workspace:*",
-    "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
-    "@deepseek-ai/dsh-latest-reminder": "workspace:*",
-    "@deepseek-ai/dsh-persona": "workspace:*",
-    "@deepseek-ai/dsh-plan-mode": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-plugin-market": "workspace:*",
-    "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
-    "@deepseek-ai/dsh-terminal": "workspace:*",
-    "@deepseek-ai/dsh-terminal-bash": "workspace:*",
-    "@deepseek-ai/dsh-time-context": "workspace:*",
-    "@deepseek-ai/dsh-tool-ask-user": "workspace:*",
-    "@deepseek-ai/dsh-tool-bash": "workspace:*",
-    "@deepseek-ai/dsh-tool-bash-persistent": "workspace:*",
-    "@deepseek-ai/dsh-tool-cordis": "workspace:*",
-    "@deepseek-ai/dsh-tool-document": "workspace:*",
-    "@deepseek-ai/dsh-tool-fs": "workspace:*",
-    "@deepseek-ai/dsh-tool-fs-search": "workspace:*",
-    "@deepseek-ai/dsh-tool-goal": "workspace:*",
-    "@deepseek-ai/dsh-tool-jobs": "workspace:*",
-    "@deepseek-ai/dsh-tool-present": "workspace:*",
-    "@deepseek-ai/dsh-tool-pwsh": "workspace:*",
-    "@deepseek-ai/dsh-tool-pwsh-persistent": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/dsh-tool-schedule": "workspace:*",
-    "@deepseek-ai/dsh-tool-skill": "workspace:*",
-    "@deepseek-ai/dsh-tool-subagent": "workspace:*",
-    "@deepseek-ai/dsh-tool-subagent-control": "workspace:*",
-    "@deepseek-ai/dsh-tool-todo": "workspace:*",
-    "@deepseek-ai/dsh-tool-web": "workspace:*",
-    "@deepseek-ai/dsh-tool-workflow": "workspace:*",
-    "@deepseek-ai/dsh-workflow-ptc": "workspace:*"
+    "@orbit/agent-instructions": "workspace:*",
+    "@orbit/agent-preset": "workspace:*",
+    "@orbit/command-compact": "workspace:*",
+    "@orbit/command-goal": "workspace:*",
+    "@orbit/compaction-basic": "workspace:*",
+    "@orbit/compaction-tool-result-pruner": "workspace:*",
+    "@orbit/latest-reminder": "workspace:*",
+    "@orbit/persona": "workspace:*",
+    "@orbit/plan-mode": "workspace:*",
+    "@orbit/plugin-manager": "workspace:*",
+    "@orbit/plugin-market": "workspace:*",
+    "@orbit/skill-filesystem": "workspace:*",
+    "@orbit/terminal": "workspace:*",
+    "@orbit/terminal-bash": "workspace:*",
+    "@orbit/time-context": "workspace:*",
+    "@orbit/tool-ask-user": "workspace:*",
+    "@orbit/tool-bash": "workspace:*",
+    "@orbit/tool-bash-persistent": "workspace:*",
+    "@orbit/tool-cordis": "workspace:*",
+    "@orbit/tool-document": "workspace:*",
+    "@orbit/tool-fs": "workspace:*",
+    "@orbit/tool-fs-search": "workspace:*",
+    "@orbit/tool-goal": "workspace:*",
+    "@orbit/tool-jobs": "workspace:*",
+    "@orbit/tool-present": "workspace:*",
+    "@orbit/tool-pwsh": "workspace:*",
+    "@orbit/tool-pwsh-persistent": "workspace:*",
+    "@orbit/tool-registry-ptc": "workspace:*",
+    "@orbit/tool-schedule": "workspace:*",
+    "@orbit/tool-skill": "workspace:*",
+    "@orbit/tool-subagent": "workspace:*",
+    "@orbit/tool-subagent-control": "workspace:*",
+    "@orbit/tool-todo": "workspace:*",
+    "@orbit/tool-web": "workspace:*",
+    "@orbit/tool-workflow": "workspace:*",
+    "@orbit/workflow-ptc": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis": "workspace:~"
   }
 }

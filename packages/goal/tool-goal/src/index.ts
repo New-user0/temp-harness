@@ -1,23 +1,23 @@
 /**
  * Model-facing `get_goal`, `create_goal`, and `update_goal` tools over the
  * persisted same-session goal domain.
- * @module @deepseek-ai/dsh-tool-goal
+ * @module @orbit/tool-goal
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId, GoalRef, GoalView } from '@deepseek-ai/dsh-goal/types'
-import { boundContextSummary, createUserMessage, HarnessError } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import { brandString } from '@orbit/brand'
+import type { GoalId, GoalRef, GoalView } from '@orbit/goal/types'
+import { boundContextSummary, createUserMessage, OrbitError } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'tool-goal': { kind: 'tool-goal' } & ContextFormed
   }
 }
 
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { GenericCallView } from '@deepseek-ai/dsh-tools'
+import { defineTool } from '@orbit/tools'
+import type { GenericCallView } from '@orbit/tools'
 import {
   completionAuthority,
   goalToolExecution,
@@ -147,7 +147,7 @@ function hasRoundCap(value: number | undefined): value is number {
 function goalRef(goalId: string, revision: number): GoalRef {
   if (goalId.length === 0 || goalId !== goalId.trim()
     || !Number.isSafeInteger(revision) || revision < 1) {
-    throw new HarnessError(
+    throw new OrbitError(
       'goal_id must be non-empty and revision must be a positive safe integer',
       'GOAL_TOOL_INVALID_UPDATE',
     )
@@ -283,7 +283,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         const current = ctx.goals.get(execution.agent)
         if (args.action === 'resume' && current?.id === ref.id && current.revision === ref.revision
           && current.phase === 'paused') {
-          throw new HarnessError(
+          throw new OrbitError(
             'the model cannot resume a paused goal; the user must resume it',
             'GOAL_TOOL_RESUME_PAUSED',
           )
@@ -296,11 +296,11 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const authority = completionAuthority(ctx, execution)
       if (args.action === 'blocked'
         && (args.blocked_reason === undefined || args.blocked_reason.trim().length === 0)) {
-        throw new HarnessError('blocked_reason is required with action blocked', 'GOAL_TOOL_INVALID_UPDATE')
+        throw new OrbitError('blocked_reason is required with action blocked', 'GOAL_TOOL_INVALID_UPDATE')
       }
       if (args.action === 'blocked' && authority.kind === 'goal-round'
         && authority.goal.roundsStarted < resolved.blockedAfterConsecutiveRounds) {
-        throw new HarnessError(
+        throw new OrbitError(
           `blocked requires at least ${resolved.blockedAfterConsecutiveRounds} consecutive goal rounds; `
           + `current round is ${authority.goal.roundsStarted}`,
           'GOAL_TOOL_BLOCK_THRESHOLD',

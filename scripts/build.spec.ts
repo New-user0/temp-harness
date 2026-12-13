@@ -59,7 +59,7 @@ describe('repository build CLI', () => {
   })
 
   it('selects the complete build by default and one step set by scope', () => {
-    const defaults = { profile: undefined, serial: false, stageDshDocs: false, crossCheck: false }
+    const defaults = { profile: undefined, serial: false, stageOrbitDocs: false, crossCheck: false }
     expect(parseBuildArguments([])).toEqual({ ...defaults, scope: 'complete' })
     expect(parseBuildArguments(['--scope', 'artifacts', '--profile', 'official'])).toEqual({ ...defaults, scope: 'artifacts', profile: 'official' })
     expect(parseBuildArguments(['--scope', 'check'])).toEqual({ ...defaults, scope: 'check' })
@@ -70,38 +70,38 @@ describe('repository build CLI', () => {
   it.each([
     [{}, 'typescript7', 'typescript6'],
     [{ CI: 'true' }, 'typescript7', 'typescript6'],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true' }, 'typescript6', 'typescript7'],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1' }, 'typescript6', 'tsrs'],
-    [{ CI: 'true', DSH_TYPESCRIPT_COMPILER: 'typescript7' }, 'typescript6', 'typescript7'],
-    [{ DSH_TYPESCRIPT_COMPILER: 'tsrs' }, 'typescript6', 'tsrs'],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', DSH_TYPESCRIPT_COMPILER: 'typescript6' }, 'typescript7', 'typescript6'],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true' }, 'typescript6', 'typescript7'],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1' }, 'typescript6', 'tsrs'],
+    [{ CI: 'true', ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'typescript7' }, 'typescript6', 'typescript7'],
+    [{ ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'tsrs' }, 'typescript6', 'tsrs'],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'typescript6' }, 'typescript7', 'typescript6'],
   ] as const)('cross-checks the build of %j with %s', (selection, expected, builds) => {
     const env: NodeJS.ProcessEnv = { ...selection }
     const { compiler, description } = buildCompiler(true, env)
     expect(compiler).toBe(expected)
     expect(description).toBe(`${describeCompiler(expected)} (cross-check of ${builds})`)
     // Every process the command starts resolves the compiler that checks, not the one that builds.
-    expect(env.DSH_TYPESCRIPT_COMPILER).toBe(expected)
+    expect(env.ORBIT_HARNESS_TYPESCRIPT_COMPILER).toBe(expected)
   })
 
   it.each([
     [{}, 'typescript6', ''],
     [{ CI: 'true' }, 'typescript6', ''],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1' }, 'tsrs', ' (DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER=1)'],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true' }, 'typescript7', ' (DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER=1)'],
-    [{ DSH_TYPESCRIPT_COMPILER: 'tsrs' }, 'tsrs', ''],
-    [{ DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true', DSH_TYPESCRIPT_COMPILER: 'typescript6' }, 'typescript6', ''],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1' }, 'tsrs', ' (ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER=1)'],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true' }, 'typescript7', ' (ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER=1)'],
+    [{ ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'tsrs' }, 'tsrs', ''],
+    [{ ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: '1', CI: 'true', ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'typescript6' }, 'typescript6', ''],
   ] as const)('resolves %j to %s for a build, with the start-line note %j', (selection, expected, selectedBy) => {
     const env: NodeJS.ProcessEnv = { ...selection }
     expect(buildCompiler(false, env)).toEqual({ compiler: expected, description: `${describeCompiler(expected)}${selectedBy}` })
-    expect(env.DSH_TYPESCRIPT_COMPILER).toBe(expected)
+    expect(env.ORBIT_HARNESS_TYPESCRIPT_COMPILER).toBe(expected)
   })
 
   it.each([false, true])('resolves no compiler for an unknown name or an experimental switch value other than 1 (cross-check %j)', (crossCheck) => {
-    expect(() => buildCompiler(crossCheck, { DSH_TYPESCRIPT_COMPILER: 'ts6' })).toThrow('names no compiler')
-    const misconfigured: NodeJS.ProcessEnv = { DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: 'true', DSH_TYPESCRIPT_COMPILER: 'typescript6' }
-    expect(() => buildCompiler(crossCheck, misconfigured)).toThrow('DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER must be 1 when set, got "true"')
-    expect(misconfigured.DSH_TYPESCRIPT_COMPILER).toBe('typescript6')
+    expect(() => buildCompiler(crossCheck, { ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'ts6' })).toThrow('names no compiler')
+    const misconfigured: NodeJS.ProcessEnv = { ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: 'true', ORBIT_HARNESS_TYPESCRIPT_COMPILER: 'typescript6' }
+    expect(() => buildCompiler(crossCheck, misconfigured)).toThrow('ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER must be 1 when set, got "true"')
+    expect(misconfigured.ORBIT_HARNESS_TYPESCRIPT_COMPILER).toBe('typescript6')
   })
 
   it.each([
@@ -109,8 +109,8 @@ describe('repository build CLI', () => {
     [['--scope', 'lib'], '--scope must be artifacts, check, or typecheck'],
     [['--scope', 'check', '--profile', 'official'], '--profile selects artifact values and does not apply to --scope check'],
     [['--scope', 'typecheck', '--profile', 'official'], '--profile selects artifact values and does not apply to --scope typecheck'],
-    [['--scope', 'check', '--stage-dsh-docs'], '--stage-dsh-docs installs build output and does not apply to --scope check'],
-    [['--scope', 'typecheck', '--stage-dsh-docs'], '--stage-dsh-docs installs build output and does not apply to --scope typecheck'],
+    [['--scope', 'check', '--stage-orbit-docs'], '--stage-orbit-docs installs build output and does not apply to --scope check'],
+    [['--scope', 'typecheck', '--stage-orbit-docs'], '--stage-orbit-docs installs build output and does not apply to --scope typecheck'],
     [['--cross-check'], '--cross-check type-checks with the other TypeScript major and applies only to --scope typecheck'],
     [['--scope', 'artifacts', '--cross-check'], '--cross-check type-checks with the other TypeScript major and applies only to --scope typecheck'],
     [['--scope', 'check', '--cross-check'], '--cross-check type-checks with the other TypeScript major and applies only to --scope typecheck'],
@@ -122,17 +122,17 @@ describe('repository build CLI', () => {
 describe('repository build steps', () => {
   it('parses the explicit serial build option', () => {
     expect(parseBuildArguments(['--profile', 'official', '--serial']))
-      .toEqual({ scope: 'complete', profile: 'official', serial: true, stageDshDocs: false, crossCheck: false })
+      .toEqual({ scope: 'complete', profile: 'official', serial: true, stageOrbitDocs: false, crossCheck: false })
   })
 
   it('stages the published documentation only for the build and build:official scripts', () => {
     const scripts = packageScripts('package.json')
-    expect(parseBuildArguments(['--profile', 'official', '--stage-dsh-docs'])).toMatchObject({ scope: 'complete', profile: 'official', stageDshDocs: true })
-    expect(parseBuildArguments(['--scope', 'artifacts', '--stage-dsh-docs'])).toMatchObject({ scope: 'artifacts', stageDshDocs: true })
+    expect(parseBuildArguments(['--profile', 'official', '--stage-orbit-docs'])).toMatchObject({ scope: 'complete', profile: 'official', stageOrbitDocs: true })
+    expect(parseBuildArguments(['--scope', 'artifacts', '--stage-orbit-docs'])).toMatchObject({ scope: 'artifacts', stageOrbitDocs: true })
     const staging = (name: string): boolean => {
       const args = scripts[name]?.trim().split(/\s+/u).slice(2)
       if (args === undefined) throw new TypeError(`package.json declares no ${name} script`)
-      return parseBuildArguments(args).stageDshDocs
+      return parseBuildArguments(args).stageOrbitDocs
     }
     expect(staging('build')).toBe(true)
     expect(staging('build:official')).toBe(true)
@@ -247,7 +247,7 @@ describe('repository build steps', () => {
   })
 
   it('applies the environment overlay to every step', () => {
-    const environment = { DSH_CLIENT_TITLE: 'Title', DSH_BUILD_CLIENT_PROFILE: undefined }
+    const environment = { ORBIT_HARNESS_CLIENT_TITLE: 'Title', ORBIT_HARNESS_BUILD_CLIENT_PROFILE: undefined }
     for (const gate of buildGates(root, 'complete', compiler, environment)) expect(gate.env).toEqual(environment)
   })
 })

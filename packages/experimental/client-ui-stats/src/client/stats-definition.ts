@@ -9,10 +9,10 @@
  * (`replaceWindow`/`prepend`) cannot misattribute events.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import type {
   ConversationLocation, ConversationNodeContext, ConversationNodeDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@orbit/client-ui-conversation/client'
 import type {
   StatsCall,
   StatsCompactionState, StatsEventMetrics, StatsStepState, StatsViewNode,

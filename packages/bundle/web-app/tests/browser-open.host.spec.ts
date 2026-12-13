@@ -3,20 +3,20 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import { auditStartupEntries } from '@deepseek-ai/dsh-app-boot'
-import WebServer, { type WebEntryUrl } from '@deepseek-ai/dsh-host-webserver'
-import * as FrontendStatic from '@deepseek-ai/dsh-host-frontend-static'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import LocalCredentials from '@orbit/credentials-local'
+import * as Connection from '@orbit/client-connection'
+import { auditStartupEntries } from '@orbit/app-boot'
+import WebServer, { type WebEntryUrl } from '@orbit/host-webserver'
+import * as FrontendStatic from '@orbit/host-frontend-static'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
+import * as Token from '@orbit/host-authentication-token'
 import * as WebApp from '../src/index.ts'
 
 it('opens its tokenized URL only after the complete authenticated page is reachable', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-token-browser-open-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-token-browser-open-'))
   const ctx = new Context()
   const originalOpen = WebApp.internals.openBrowser
   const originalResolve = WebApp.internals.resolveDistIndex
@@ -25,7 +25,7 @@ it('opens its tokenized URL only after the complete authenticated page is reacha
     WebApp.internals.openBrowser = originalOpen
     WebApp.internals.resolveDistIndex = originalResolve
     vi.unstubAllEnvs()
-    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-token-browser-open-')) {
+    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('orbit-token-browser-open-')) {
       throw new Error(`refusing unexpected fixture cleanup path: ${root}`)
     }
     await rm(root, { recursive: true, force: true })

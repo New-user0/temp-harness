@@ -2,14 +2,14 @@
 import { EventEmitter, once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
 import { PassThrough, Readable } from 'node:stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
+import { brandString } from '@orbit/brand'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
-import type { IndexInjection, WebServer, WebRoute, WebUpgradeRoute } from '@deepseek-ai/dsh-host-webserver'
+import type { AttachmentStore } from '@orbit/attachment'
+import type { CredentialProvider } from '@orbit/credentials'
+import type { IndexInjection, WebServer, WebRoute, WebUpgradeRoute } from '@orbit/host-webserver'
 import {
   API_PATH,
   Config,
@@ -23,8 +23,8 @@ import {
 } from '../src/index.ts'
 import { DEFAULT_MAX_REQUEST_BODY_BYTES } from '../src/http-bridge.ts'
 import { provideBrowserCredentials } from './browser-credentials.ts'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
-import { BrowserAuth } from '@deepseek-ai/dsh-host-authentication-token/src/browser-auth.ts'
+import * as Token from '@orbit/host-authentication-token'
+import { BrowserAuth } from '@orbit/host-authentication-token/src/browser-auth.ts'
 
 /** The Peer an index render speaks for; this listener reads no field of it. */
 const PAGE_PEER = { principal: { kind: 'owner' } } as Parameters<WebServer['renderIndex']>[1]
@@ -317,8 +317,8 @@ describe('connection node half', () => {
       try {
         await web.await()
         await expect.poll(() => routes.find(route => route.path === API_PATH)).toBeDefined()
-        const bound = await browserCookie(ctx, '10.1.2.3:3080')
-        expect(connection.admit(fakeRequest({ host: '10.1.2.3:3080', cookie: bound }))).toHaveProperty('peer')
+        const bound = await browserCookie(ctx, '10.1.2.3:3180')
+        expect(connection.admit(fakeRequest({ host: '10.1.2.3:3180', cookie: bound }))).toHaveProperty('peer')
       } finally {
         await web.dispose()
       }
@@ -342,17 +342,17 @@ describe('connection node half', () => {
     for (const [protocol, secure] of [['http:', false], ['https:', true]] as const) {
       const { ctx, connection, dispose } = await mounted(undefined, protocol)
       try {
-        const url = await loginUrl(ctx, 'http://127.0.0.1:3080')
+        const url = await loginUrl(ctx, 'http://127.0.0.1:3180')
         const exchanged = fakeResponse()
         await ctx.waterfall('webserver/request',
-          fakeRequest({ host: '127.0.0.1:3080', 'x-forwarded-proto': secure ? 'http' : 'https' }, `${url.pathname}${url.search}`),
+          fakeRequest({ host: '127.0.0.1:3180', 'x-forwarded-proto': secure ? 'http' : 'https' }, `${url.pathname}${url.search}`),
           exchanged.response, async () => {},
         )
         const setCookie = exchanged.state.headers?.['set-cookie']
         expect(setCookie?.endsWith('; Secure'), protocol).toBe(secure)
         if (setCookie === undefined) throw new Error('browser token exchange did not set a cookie')
         expect(connection.admit(fakeRequest({
-          host: '127.0.0.1:3080',
+          host: '127.0.0.1:3180',
           cookie: setCookie.split(';', 1)[0]!,
         }))).toHaveProperty('peer')
       } finally {
@@ -473,34 +473,34 @@ describe('connection node half', () => {
     }
 
     const forged = fakeResponse()
-    await routes[0]!.handler(fakeRequest({ host: 'localhost:3080' }), forged.response)
+    await routes[0]!.handler(fakeRequest({ host: 'localhost:3180' }), forged.response)
     expect(forged.state).toMatchObject({ status: 401, body: 'unauthorized' })
     await dispose()
   })
 
   it('passes loopback and declared-authority requests through to the bridge', async () => {
-    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['harness.example:3080', '192.168.1.5'] })
+    const { ctx, routes, dispose } = await mounted({ trustedHosts: ['harness.example:3180', '192.168.1.5'] })
     // Loopback, no browser markers (curl shape): the fence passes; the carrier
     // answers 404 for a GET unary path — proof the bridge ran.
     const loopback = fakeResponse()
     await routes[0]!.handler(fakeRequest({
-      host: '127.0.0.1:3080',
-      cookie: await browserCookie(ctx, '127.0.0.1:3080'),
+      host: '127.0.0.1:3180',
+      cookie: await browserCookie(ctx, '127.0.0.1:3180'),
     }), loopback.response)
     expect(loopback.state.status).toBe(404)
     const lan = fakeResponse()
     await routes[0]!.handler(fakeRequest({
-      host: '192.168.1.5:3080',
-      cookie: await browserCookie(ctx, '192.168.1.5:3080'),
+      host: '192.168.1.5:3180',
+      cookie: await browserCookie(ctx, '192.168.1.5:3180'),
     }), lan.response)
     expect(lan.state.status).toBe(404)
     // Declared public authority, same-origin browser shape.
     const declared = fakeResponse()
     await routes[0]!.handler(fakeRequest({
-      host: 'harness.example:3080',
-      origin: 'http://harness.example:3080',
+      host: 'harness.example:3180',
+      origin: 'http://harness.example:3180',
       'sec-fetch-site': 'same-origin',
-      cookie: await browserCookie(ctx, 'harness.example:3080'),
+      cookie: await browserCookie(ctx, 'harness.example:3180'),
     }), declared.response)
     expect(declared.state.status).toBe(404)
     await dispose()
@@ -508,7 +508,7 @@ describe('connection node half', () => {
 
   it('shares its configured trust and authentication policy with sibling routes', async () => {
     const { ctx, connection, dispose } = await mounted({ trustedHosts: ['harness.example'] })
-    const loopback = fakeRequest({ host: '127.0.0.1:3080' })
+    const loopback = fakeRequest({ host: '127.0.0.1:3180' })
     const declared = fakeRequest({ host: 'harness.example' })
 
     expect(connection.admit(loopback)).toEqual({ rejection: 401 })
@@ -547,8 +547,8 @@ describe('connection node half', () => {
     }
     const result = fakeResponse()
     await route!.handler(fakePost({
-      host: '127.0.0.1:3080',
-      cookie: await browserCookie(ctx, '127.0.0.1:3080'),
+      host: '127.0.0.1:3180',
+      cookie: await browserCookie(ctx, '127.0.0.1:3180'),
     }, '/rpc/goals/create', request), result.response)
     expect(result.state.status).toBe(200)
     expect(JSON.parse(String(result.state.body))).toEqual({
@@ -605,9 +605,9 @@ describe('connection node half', () => {
     }
 
     const claimed = fakeResponse()
-    const loopbackCookie = await browserCookie(ctx, '127.0.0.1:3080')
+    const loopbackCookie = await browserCookie(ctx, '127.0.0.1:3180')
     await route.handler(fakePost({
-      host: '127.0.0.1:3080', cookie: loopbackCookie,
+      host: '127.0.0.1:3180', cookie: loopbackCookie,
     }, '/api/goals/create', request), claimed.response)
     expect(JSON.parse(String(claimed.state.body))).toEqual({
       type: 'server-response',
@@ -626,14 +626,14 @@ describe('connection node half', () => {
 
     const unclaimed = fakeResponse()
     await route.handler(fakeRequest({
-      host: '127.0.0.1:3080', cookie: loopbackCookie,
+      host: '127.0.0.1:3180', cookie: loopbackCookie,
     }, '/api/session.list'), unclaimed.response)
     expect(unclaimed.state.status).toBe(404)
 
     await remove()
     const withdrawn = fakeResponse()
     await route.handler(fakePost({
-      host: '127.0.0.1:3080', cookie: loopbackCookie,
+      host: '127.0.0.1:3180', cookie: loopbackCookie,
     }, '/api/goals/create', request), withdrawn.response)
     expect(withdrawn.state.status).toBe(404)
     expect(calls).toHaveLength(1)
@@ -665,9 +665,9 @@ describe('connection node half', () => {
       },
     )
     expect(connection.admit(fakeRequest({ host: 'other.example' }))).toEqual({ rejection: 403 })
-    expect(connection.admit(fakeRequest({ host: '127.0.0.1:3080' }))).toEqual({ rejection: 401 })
-    const cookie = await browserCookie(ctx, '127.0.0.1:3080')
-    const admission = connection.admit(fakeRequest({ host: '127.0.0.1:3080', cookie }))
+    expect(connection.admit(fakeRequest({ host: '127.0.0.1:3180' }))).toEqual({ rejection: 401 })
+    const cookie = await browserCookie(ctx, '127.0.0.1:3180')
+    const admission = connection.admit(fakeRequest({ host: '127.0.0.1:3180', cookie }))
     if ('rejection' in admission) throw new Error('valid token Cookie rejected')
     const tokenPeer = admission.peer
     expect(tokenPeer).not.toBe(connection.browserPeer)
@@ -680,10 +680,10 @@ describe('connection node half', () => {
       payload: { args: {} },
     }
     const answered = fakeResponse()
-    await route.handler(fakePost({ host: '127.0.0.1:3080', cookie }, '/api/goals/create', request), answered.response)
+    await route.handler(fakePost({ host: '127.0.0.1:3180', cookie }, '/api/goals/create', request), answered.response)
     expect(JSON.parse(String(answered.state.body))).toMatchObject({ result: { ok: true, value: null } })
     // A shell-owned carrier dispatches the shared handler without the bridge and speaks for the browser Peer too.
-    const direct = await connection.createSharedFetchHandler('/api').fetch(new Request('http://127.0.0.1:3080/api/goals/create', {
+    const direct = await connection.createSharedFetchHandler('/api').fetch(new Request('http://127.0.0.1:3180/api/goals/create', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(request),

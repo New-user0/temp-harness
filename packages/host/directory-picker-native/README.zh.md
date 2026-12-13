@@ -3,13 +3,13 @@ description: "目录选择 seam 的原生 OS 选择器后端：为坐在 web GUI
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-directory-picker-native
+# @orbit/host-directory-picker-native
 
 [English](README.md) | 中文
 
 ## 概述
 
-坐在宿主屏幕前的操作者通过原生 OS 选择器选择工作区目录：`dsh-host-directory-picker-native` 每次选择打开一个平台目录选择器，并解析出所选绝对路径（取消时为 `null`）。macOS 驱动带标准「编辑」菜单的脚本化 AppKit 面板，Linux 使用 Zenity 并以 KDialog 回退，Windows 在 spawn 的子进程中打开现代 `IFileOpenDialog`。只有操作者坐在宿主屏幕前时才可用——远程部署应组合[浏览后端](../directory-picker-browse/README.zh.md)。本包提供 Host 能力；浏览器交互是由[自适应目录选择](../directory-picker-auto/README.zh.md)选中的常驻注册 `directory.browser.native` Factory。
+坐在宿主屏幕前的操作者通过原生 OS 选择器选择工作区目录：`orbit-host-directory-picker-native` 每次选择打开一个平台目录选择器，并解析出所选绝对路径（取消时为 `null`）。macOS 驱动带标准「编辑」菜单的脚本化 AppKit 面板，Linux 使用 Zenity 并以 KDialog 回退，Windows 在 spawn 的子进程中打开现代 `IFileOpenDialog`。只有操作者坐在宿主屏幕前时才可用——远程部署应组合[浏览后端](../directory-picker-browse/README.zh.md)。本包提供 Host 能力；浏览器交互是由[自适应目录选择](../directory-picker-auto/README.zh.md)选中的常驻注册 `directory.browser.native` Factory。
 
 ## 目录
 
@@ -49,7 +49,7 @@ kind: "package-reference"
 
 ### 设计理念
 
-后端是平台选择器之上的一层薄服务：`NativeDirectoryPicker` 注册 `native` 能力，其 `pick` 转发给 `pickNativeDirectory`，选择器以子进程运行，因此宿主进程不会因对话框而阻塞。命令边界（`DirectoryPickerRunner`）与平台事实可注入；共享的免 shell 子进程运行器位于 [`dsh-native-command`](../../util/native-command/README.zh.md)。
+后端是平台选择器之上的一层薄服务：`NativeDirectoryPicker` 注册 `native` 能力，其 `pick` 转发给 `pickNativeDirectory`，选择器以子进程运行，因此宿主进程不会因对话框而阻塞。命令边界（`DirectoryPickerRunner`）与平台事实可注入；共享的免 shell 子进程运行器位于 [`orbit-native-command`](../../util/native-command/README.zh.md)。
 
 ### 平台机制
 
@@ -73,7 +73,7 @@ kind: "package-reference"
 当后端约定不够用时阅读以下内容：先看 seam 定义，再看替代后端与在两者之间选择的那个选择器。
 
 - [目录选择 seam](../directory-picker/README.zh.md)——`native` 能力约定与类型化错误词汇。
-- [目录选择能力 seam 决策](../../../.agents/notes/archived/architecture/2026-07-28-directory-picker-capability-seam.md)——后端为何在交互形态上彼此不同。
+- 目录选择能力 seam 决策——后端为何在交互形态上彼此不同。
 - [浏览后端](../directory-picker-browse/README.zh.md)——面向远程客户端的应用内替代方案。
 - [自适应选择器](../directory-picker-auto/README.zh.md)——native 与 browse 之间的启动时判定。
 - [免 shell 子进程运行器](../../util/native-command/README.zh.md)——选择器运行所依赖的共享子进程原语。

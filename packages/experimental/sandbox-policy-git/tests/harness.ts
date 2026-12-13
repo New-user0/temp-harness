@@ -4,19 +4,19 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createLiveSession, createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FileSystem } from '@deepseek-ai/dsh-fs'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import WorkingDirectoryService from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import { createLiveSession, createUnpublishedSession, MemorySessionDataService, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { FileSystem } from '@orbit/fs'
+import LocalFileSystem from '@orbit/fs-local'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import { type SessionId, SESSION_FORMAT_VERSION } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import WorkingDirectoryService from '@orbit/working-directory'
 
 const execute = promisify(execFile)
 
@@ -46,7 +46,7 @@ export async function cleanup(): Promise<void> {
  * @param parent - directory to create it in; the real sandbox suites pass one outside the temporary areas.
  */
 export async function scratch(parent = tmpdir()): Promise<{ base: string; repo: string }> {
-  const base = await realpath(await mkdtemp(join(parent, 'dsh-sandbox-policy-git-')))
+  const base = await realpath(await mkdtemp(join(parent, 'orbit-sandbox-policy-git-')))
   cleanups.push(() => rm(base, { recursive: true, force: true }))
   return { base, repo: await repository(base, 'repo') }
 }

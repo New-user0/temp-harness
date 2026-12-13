@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed record ObservationScope(WindowState Window, int MaxElements, int MaxDepth, bool IncludeMenus, bool Details);
 

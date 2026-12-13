@@ -2,27 +2,27 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import * as FsObservationPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import SandboxedFileSystem from '@deepseek-ai/dsh-fs-sandbox'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SandboxPolicyService, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { Context } from '@orbit/cordis'
+import { MemorySessionDataService, createUnpublishedSession, provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import type { Agent } from '@orbit/agent'
+import * as FsObservationPolicy from '@orbit/fs-observation-policy'
+import SandboxedFileSystem from '@orbit/fs-sandbox'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import SandboxPolicyService, { setSandboxMode } from '@orbit/sandbox-policy'
+import { createScope, type Scope } from '@orbit/scope'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolFs from '@orbit/tool-fs'
+import ToolRuntime from '@orbit/tools'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { assertWorkspaceOutsideTemp, outsideTempWorkspaceParent } from '../../../../scripts/snapshot-workspace-parent.ts'
 import { installForkEnforcementForAgent, installSourceSessionAccess } from '../src/host/fork-enforcement.ts'
 import type { ForkToolExecution } from '../src/host/fork-tool-guard.ts'
 import { ForkRegistry } from '../src/host/fork-registry.ts'
 import { executeOneTool } from './tool-call.ts'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
 
 const viewer = { providerId: 'feishu', tenantId: 'tenant-a', subjectId: 'viewer' }
 type AccessKind = 'source' | 'fork'
@@ -65,7 +65,7 @@ async function standInAgent(id: SessionId, cwd: string): Promise<Omit<Agent, 'ct
 }
 
 beforeEach(async ({ onTestFinished }) => {
-  base = realpathSync(mkdtempSync(join(outsideTempWorkspaceParent(), '.dsh-liveshare-policy-')))
+  base = realpathSync(mkdtempSync(join(outsideTempWorkspaceParent(), '.orbit-harness-liveshare-policy-')))
   ctx = new Context()
   disposeAccess = undefined
   onTestFinished(async () => {

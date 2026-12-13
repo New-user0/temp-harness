@@ -3,17 +3,17 @@
  * hosts, browses one host's directories, and records the host and directory a Session's tool calls
  * run on. It records no `workspace-root/change` itself: `ctx.toolExecHosts` owns that event, so the model's
  * `change_host` and this option commit the same record.
- * @module @deepseek-ai/dsh-client-ui-exec-host
+ * @module @orbit/client-ui-exec-host
  */
 
 import { posix, win32 } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { ExecHostFiles } from '@deepseek-ai/dsh-fs-exec-host'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { ToolExecHostService } from '@deepseek-ai/dsh-tool-exec-host'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@orbit/cordis'
+import type { ExecHostRegistry } from '@orbit/exec-host'
+import { OrbitError } from '@orbit/error'
+import { ExecHostFiles } from '@orbit/fs-exec-host'
+import type { Session } from '@orbit/session'
+import type { ToolExecHostService } from '@orbit/tool-exec-host'
+import { Remote, RemoteError, TypertRemoteService } from '@orbit/typert-protocol'
 import type {
   ExecHostOptionDirectory, ExecHostOptionHost, ExecHostOptionListing, ExecHostOptionRefusedReason,
   ExecHostOptionSelection, ExecHostOptionState, ExecHostOptionUnavailableReason,
@@ -21,7 +21,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Host half of the execution-host option; present while this bundle is enabled. */
     execHostOption: ExecHostOptionService
@@ -56,7 +56,7 @@ function unavailableFailure(host: string | null, error: unknown): RemoteError<'e
   const seen = new Set<Error>()
   for (let cause = error; cause instanceof Error && !seen.has(cause); cause = cause.cause) {
     seen.add(cause)
-    const reason = cause instanceof HarnessError ? UNAVAILABLE_REASONS.get(cause.code) : undefined
+    const reason = cause instanceof OrbitError ? UNAVAILABLE_REASONS.get(cause.code) : undefined
     if (reason !== undefined) {
       return new RemoteError('execHostOption/unavailable', messageOf(error), { host, reason }, { cause: error })
     }
@@ -109,7 +109,7 @@ function parentPath(path: string): string | null {
  * @returns the coded failure to report.
  */
 function readFailure(host: string, path: string, error: unknown): RemoteError {
-  const code = error instanceof HarnessError ? error.code : undefined
+  const code = error instanceof OrbitError ? error.code : undefined
   if (code === 'FS_NOT_FOUND' || code === 'FS_NOT_DIRECTORY') {
     return new RemoteError('execHostOption/not-a-directory', messageOf(error), { path, parent: parentPath(path) }, { cause: error })
   }
@@ -124,7 +124,7 @@ function readFailure(host: string, path: string, error: unknown): RemoteError {
  * @returns the coded failure to report.
  */
 function selectionFailure(host: string | null, error: unknown): RemoteError {
-  const reason = error instanceof HarnessError ? SELECTION_REFUSALS.get(error.code) : undefined
+  const reason = error instanceof OrbitError ? SELECTION_REFUSALS.get(error.code) : undefined
   return reason !== undefined
     ? new RemoteError('execHostOption/refused', messageOf(error), { host, reason }, { cause: error })
     : unavailableFailure(host, error)

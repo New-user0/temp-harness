@@ -1,5 +1,5 @@
 // The animator's JSON lines: each instruction it accepts, each line it refuses, and its answers.
-using DeepSeek.Cua.Animations;
+using Hosted.Cua.Animations;
 using Point = System.Windows.Point;
 
 internal static class InstructionChecks

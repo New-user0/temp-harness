@@ -1,7 +1,7 @@
-- id: llm-deepseek
+- id: llm-hosted
   config:
     models:
-      - id: deepseek-v4-flash
+      - id: hosted-v4-flash
         toolUpdate: in-history
 
 - insert:

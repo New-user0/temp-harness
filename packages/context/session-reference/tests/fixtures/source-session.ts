@@ -1,10 +1,10 @@
 /** Deterministic projected source shared by reference snapshot and Loader tests. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@orbit/cordis'
+import { createMessage, createUserMessage } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
 
 export const name = 'session-reference-source-fixture'
 /** Real Store, data provider, and persistence backend: the source is stored like any live Session. */

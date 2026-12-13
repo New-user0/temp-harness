@@ -1,12 +1,12 @@
 /** Host-owned device directory and connection presence for authenticated Peers. */
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import z from '@deepseek-ai/schemastery'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { Remote, RemoteError, TypertRemoteService, type PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type {} from '@orbit/client-connection'
+import z from '@orbit/schemastery'
+import { OrbitError } from '@orbit/error'
+import { Remote, RemoteError, TypertRemoteService, type PeerScope } from '@orbit/typert-protocol'
+import type { JsonValue } from '@orbit/util-values'
 import { mergeBrowserDetails, readBrowserDetailsReport, sameBrowserPlatform, withBrowserDetails } from './browser-details.ts'
 import { browserProfileSource, isBrowserProfileKey, recognizedDeviceId } from './recognition.ts'
 import { DeviceLifecycle } from './lifecycle.ts'
@@ -22,7 +22,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Device registration and presence in the current Host. */
     deviceHub: DeviceHub
@@ -111,7 +111,7 @@ function info(row: Row): DeviceInfo {
   const states: DevicePresenceState[] = []
   if (row.connected) {
     const live = bindings.some(binding => binding.connections > 0)
-    states.push({ source: 'dsh/gateway', status: live ? 'live' : 'disconnected' })
+    states.push({ source: 'orbit/gateway', status: live ? 'live' : 'disconnected' })
   }
   for (const binding of bindings) {
     for (const state of binding.states.values()) states.push({ ...state })
@@ -120,7 +120,7 @@ function info(row: Row): DeviceInfo {
     let status: 'pending' | 'preparing' | 'unknown' = 'unknown'
     if (row.login === 'pending') status = 'pending'
     else if (bindings.length > 0) status = 'preparing'
-    states.push({ source: 'dsh/admission', status })
+    states.push({ source: 'orbit/admission', status })
   }
   const secure = bindings.length === 0 ? row.identity.secure : bindings.every(binding => binding.admitted.secure)
   let display = row.identity
@@ -150,7 +150,7 @@ function releaseRow(row: Row): void {
 
 function requireAttributeSnapshot(snapshot: JsonValue | undefined): JsonValue {
   if (snapshot === undefined) {
-    throw new HarnessError('Device attributes require lossless JSON without "__proto__" keys.', 'DEVICE_HUB_INVALID_ATTRIBUTE')
+    throw new OrbitError('Device attributes require lossless JSON without "__proto__" keys.', 'DEVICE_HUB_INVALID_ATTRIBUTE')
   }
   return snapshot
 }
@@ -263,8 +263,8 @@ export default class DeviceHub extends TypertRemoteService {
    */
   registerRecognition(source: string, verify?: DeviceRecognitionVerifier): DeviceRecognitionRegistration {
     this.available()
-    if (!source.length) throw new HarnessError('Device recognition requires a source name.', 'DEVICE_HUB_INVALID_RECOGNITION')
-    if (this.recognition) throw new HarnessError('A device recognition policy is already registered.', 'DEVICE_HUB_DUPLICATE')
+    if (!source.length) throw new OrbitError('Device recognition requires a source name.', 'DEVICE_HUB_INVALID_RECOGNITION')
+    if (this.recognition) throw new OrbitError('A device recognition policy is already registered.', 'DEVICE_HUB_DUPLICATE')
     const policy: RecognitionPolicy = { source, verify }
     const dispose = this.ctx.effect(() => {
       this.setRecognition(policy)
@@ -274,10 +274,10 @@ export default class DeviceHub extends TypertRemoteService {
       identify: (peer, key) => {
         this.available()
         if (this.recognition !== policy) {
-          throw new HarnessError('Device recognition registration ended.', 'DEVICE_HUB_RECOGNITION_UNAVAILABLE')
+          throw new OrbitError('Device recognition registration ended.', 'DEVICE_HUB_RECOGNITION_UNAVAILABLE')
         }
         const binding = this.peers.get(peer)
-        if (!binding) throw new HarnessError('Device recognition requires a bound Peer.', 'DEVICE_HUB_UNBOUND')
+        if (!binding) throw new OrbitError('Device recognition requires a bound Peer.', 'DEVICE_HUB_UNBOUND')
         this.identify(peer, binding, source, key)
       },
       dispose: () => { void dispose() },
@@ -303,7 +303,7 @@ export default class DeviceHub extends TypertRemoteService {
     if (bound === undefined) {
       this.register(peer, login, 'login')
     } else if (bound.source === 'provider' || bound.admitted.id !== login.id) {
-      throw new HarnessError('This Peer already has another device binding.', 'DEVICE_HUB_DUPLICATE')
+      throw new OrbitError('This Peer already has another device binding.', 'DEVICE_HUB_DUPLICATE')
     } else {
       const { kind, secure, loginAt } = bound.admitted
       bound.lastKnownDeviceId = login.lastKnownDeviceId
@@ -380,10 +380,10 @@ export default class DeviceHub extends TypertRemoteService {
   ): DeviceAttributeRegistration<K> {
     this.available()
     if (key === '__proto__') {
-      throw new HarnessError('The directory cannot transmit the "__proto__" attribute.', 'DEVICE_HUB_INVALID_ATTRIBUTE')
+      throw new OrbitError('The directory cannot transmit the "__proto__" attribute.', 'DEVICE_HUB_INVALID_ATTRIBUTE')
     }
     if (this.attributeOwners.has(key)) {
-      throw new HarnessError(`Device attribute ${JSON.stringify(key)} already has a writer.`, 'DEVICE_HUB_DUPLICATE')
+      throw new OrbitError(`Device attribute ${JSON.stringify(key)} already has a writer.`, 'DEVICE_HUB_DUPLICATE')
     }
     const { merge } = options
     const owner: DeviceAttributeOptions<JsonValue> = merge ? { merge } : {}
@@ -401,7 +401,7 @@ export default class DeviceHub extends TypertRemoteService {
     const checkOwner = (): void => {
       this.available()
       if (this.attributeOwners.get(key) !== owner) {
-        throw new HarnessError('Device attribute registration ended.', 'DEVICE_HUB_ATTRIBUTE_DISPOSED')
+        throw new OrbitError('Device attribute registration ended.', 'DEVICE_HUB_ATTRIBUTE_DISPOSED')
       }
     }
     return {
@@ -409,7 +409,7 @@ export default class DeviceHub extends TypertRemoteService {
         const snapshot = snapshotDeviceJson(value)
         checkOwner()
         const row = this.rows.get(id)
-        if (!row) throw new HarnessError(`Device "${id}" is not in the directory.`, 'DEVICE_HUB_UNKNOWN_DEVICE')
+        if (!row) throw new OrbitError(`Device "${id}" is not in the directory.`, 'DEVICE_HUB_UNKNOWN_DEVICE')
         row.attributes.set(key, requireAttributeSnapshot(snapshot))
         this.publishDevice(id)
       },
@@ -426,16 +426,16 @@ export default class DeviceHub extends TypertRemoteService {
   /**
    * Publish the latest status of one provider-owned connection in its bound device's directory entry.
    * @param peer - authenticated Peer whose binding owns these observations.
-   * @param source - provider's source name. The Hub reserves dsh/admission and dsh/gateway.
+   * @param source - provider's source name. The Hub reserves orbit/admission and orbit/gateway.
    * @param open - called once at registration. Its stream must end pending reads on abort. Completion or failure withdraws its entry.
    * @returns a disposer that withdraws the entry immediately and waits for the stream to finish.
    */
   registerPresence(peer: PeerScope, source: string, open: (signal: AbortSignal) => AsyncIterable<string>): () => Promise<void> {
     this.available()
     const binding = this.peers.get(peer)
-    if (!binding) throw new HarnessError('Device presence requires a bound Peer.', 'DEVICE_HUB_UNBOUND')
-    if (source === 'dsh/admission' || source === 'dsh/gateway') {
-      throw new HarnessError(`Device presence source "${source}" is reserved by the Hub.`, 'DEVICE_HUB_RESERVED_SOURCE')
+    if (!binding) throw new OrbitError('Device presence requires a bound Peer.', 'DEVICE_HUB_UNBOUND')
+    if (source === 'orbit/admission' || source === 'orbit/gateway') {
+      throw new OrbitError(`Device presence source "${source}" is reserved by the Hub.`, 'DEVICE_HUB_RESERVED_SOURCE')
     }
     const id = brandString<DevicePresenceId>(randomUUID())
     const controller = new AbortController()
@@ -482,11 +482,11 @@ export default class DeviceHub extends TypertRemoteService {
     this.available()
     peer.signal.throwIfAborted()
     if (this.peers.has(peer)) {
-      throw new HarnessError('This Peer already has a device binding.', 'DEVICE_HUB_DUPLICATE')
+      throw new OrbitError('This Peer already has a device binding.', 'DEVICE_HUB_DUPLICATE')
     }
     const { lastKnownDeviceId, ...device } = login
     if (device.loginAt !== undefined && !Number.isFinite(device.loginAt)) {
-      throw new HarnessError('Device login time must be finite Unix milliseconds.', 'DEVICE_HUB_INVALID_LOGIN_TIME')
+      throw new OrbitError('Device login time must be finite Unix milliseconds.', 'DEVICE_HUB_INVALID_LOGIN_TIME')
     }
     const admitted = { ...device, ...(device.browser === undefined ? {} : { browser: { ...device.browser } }) }
     const previous = this.rows.get(device.id)
@@ -733,7 +733,7 @@ export default class DeviceHub extends TypertRemoteService {
 
   private identify(peer: PeerScope, binding: Binding, source: string, key: string): void {
     if (binding.source === 'provider') return
-    if (!key.length) throw new HarnessError('Device recognition requires a nonempty key.', 'DEVICE_HUB_INVALID_RECOGNITION')
+    if (!key.length) throw new OrbitError('Device recognition requires a nonempty key.', 'DEVICE_HUB_INVALID_RECOGNITION')
     const id = recognizedDeviceId(source, key)
     const previous = binding.row
     if (binding.recognizedBy !== undefined && previous.identity.id !== id) {

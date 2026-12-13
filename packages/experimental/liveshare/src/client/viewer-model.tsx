@@ -3,20 +3,20 @@
  *
  * The served page renders the owner's Session, so the model it runs on and the reasoning effort it
  * asks for are facts about that Session rather than choices for the reader. This seat fills the
- * composer's own model position — where a DSH user looks for it — with that model's name, or its id
+ * composer's own model position — where a ORBIT_HARNESS user looks for it — with that model's name, or its id
  * before the catalog arrives, and with the effort the next request would use. It renders through
  * {@link ViewerSeat}, whose `readOnly` switch is what keeps it a label.
  *
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-model
+ * @module @orbit/experimental-liveshare/src/client/viewer-model
  */
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context as ClientContext } from '@orbit/cordis'
+import type {} from '@orbit/api-remotes/client'
+import type {} from '@orbit/api-session-controller/client'
+import type {} from '@orbit/client-ui-renderer/client'
+import type { SessionId } from '@orbit/session/types'
+import type { PropsLocale } from '@orbit/client-ui-slots/client'
 import { NS } from './locales.ts'
 import { ViewerSeat, VIEWER_SEAT_PRIORITY } from './viewer-seat.tsx'
 

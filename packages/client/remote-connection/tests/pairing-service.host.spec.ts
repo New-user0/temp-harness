@@ -7,14 +7,14 @@ import { Socket } from 'node:net'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import DeviceHub from '@deepseek-ai/dsh-device-hub'
-import { newDeviceId } from '@deepseek-ai/dsh-device-hub/identity'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
-import WebServer, { type WebEntryUrl, type WebResourceRoute, type WebRoute } from '@deepseek-ai/dsh-host-webserver'
-import type { Principal, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@orbit/cordis'
+import type { CredentialKey, CredentialRecord } from '@orbit/credentials'
+import * as Connection from '@orbit/client-connection'
+import DeviceHub from '@orbit/device-hub'
+import { newDeviceId } from '@orbit/device-hub/identity'
+import * as Token from '@orbit/host-authentication-token'
+import WebServer, { type WebEntryUrl, type WebResourceRoute, type WebRoute } from '@orbit/host-webserver'
+import type { Principal, RemoteInvocation } from '@orbit/typert-protocol'
 import { afterEach, expect, it, vi } from 'vitest'
 import { MemoryCredentials } from '../../../credentials/credentials/tests/memory.ts'
 import { materializeTlsFixture } from '../../../host/webserver/tests/tls-fixture.ts'
@@ -25,7 +25,7 @@ import { renderPairingScript } from '../src/anonymous/index.ts'
 import { RemoteBrowserAuth } from '../src/remote-auth.ts'
 import { PairingRequests } from '../src/pairing-requests.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface PrincipalMap {
     /** Non-owner used to check approval independently of Gateway grants. */
     'pairing-test-guest': { readonly kind: 'pairing-test-guest' }
@@ -53,7 +53,7 @@ async function mounted(
   advertisedUrl = `${protocol}//localhost/`,
 ) {
   const ctx = new Context()
-  const root = protocol === 'https:' ? await mkdtemp(join(tmpdir(), 'dsh-pairing-tls-')) : undefined
+  const root = protocol === 'https:' ? await mkdtemp(join(tmpdir(), 'orbit-pairing-tls-')) : undefined
   cleanups.push(async () => {
     await ctx.fiber.dispose()
     if (root !== undefined) await rm(root, { recursive: true, force: true })
@@ -220,7 +220,7 @@ it('renews the same Remote Peer on approved pairing when the browser still holds
   const original = admit(first)
   expect(original).toHaveProperty('peer')
   const renewed = await collect(first)
-  expect(renewed).toMatch(/^dsh-remote-.*=v3\./u)
+  expect(renewed).toMatch(/^orbit-remote-.*=v3\./u)
   expect(admit(renewed)).toEqual(original)
 })
 
@@ -282,7 +282,7 @@ it('restores an uncollected applicant across Hub reload and binds its original p
   await hub.await()
   const [applicant] = owner.devices()
   expect(applicant).toMatchObject({
-    kind: 'phone', platform: 'ios', secure: false, states: [{ source: 'dsh/admission', status: 'pending' }],
+    kind: 'phone', platform: 'ios', secure: false, states: [{ source: 'orbit/admission', status: 'pending' }],
   })
   expect(applicant!.id).not.toBe(ticket.id)
   expect(owner.service.decidePairing(ticket.id, 'allow', owner.signal)).toBe('approved')
@@ -935,7 +935,7 @@ it('embeds pairing directly in the anonymous Remote page and removes its contrib
   const response = await send('/')
   expect(response.status).toBe(401)
   const html = await response.text()
-  expect(html).toContain('<dsh-device-pairing>')
+  expect(html).toContain('<orbit-device-pairing>')
   expect(html).toContain('<script defer src="./pairing/client.js"></script>')
   expect(response.headers.get('content-security-policy')).toContain("script-src 'self'")
   expect(html).not.toContain('name="token"')

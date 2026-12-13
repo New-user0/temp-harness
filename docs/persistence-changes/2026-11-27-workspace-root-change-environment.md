@@ -35,7 +35,7 @@ changes:
 <a id="compatibility"></a>
 ## Compatibility
 
-Existing records carry no `environment` and keep their meaning: an event without it selects the local environment. `cwd` stays the Session's local working directory in every event, so readers that know only `cwd` (the working-directory projection, workspace-changes, sandbox-policy-git, and the change-request panel) keep reading a local path. Older readers ignore the extra property, and the experimental dsh-tool-environment plugin, the only writer of `environment`, writes the current local directory into `cwd`. A reader that predates the field treats a selection event as a move to the unchanged local directory.
+Existing records carry no `environment` and keep their meaning: an event without it selects the local environment. `cwd` stays the Session's local working directory in every event, so readers that know only `cwd` (the working-directory projection, workspace-changes, sandbox-policy-git, and the change-request panel) keep reading a local path. Older readers ignore the extra property, and the experimental orbit-tool-environment plugin, the only writer of `environment`, writes the current local directory into `cwd`. A reader that predates the field treats a selection event as a move to the unchanged local directory.
 
 <a id="verification"></a>
 ## Verification

@@ -3,12 +3,12 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { AgentHandle } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import type { AgentHandle } from '@orbit/agent'
+import { brandString } from '@orbit/brand'
+import { createUserMessage } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import type {} from '@orbit/agent-preset-registry'
+import type {} from '@orbit/system-prompt'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -44,7 +44,7 @@ describe('chat agent preset', () => {
     agentHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('chat-preset-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'chat' },
-      agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      agentOptions: { provider: 'hosted-official', model: 'hosted-v4-flash' },
       setup: agentCtx => scaffold.ctx.agentPresets.mount(agentCtx, 'chat').then(() => undefined),
     })
     agentHandle.agent.followup(createUserMessage({
@@ -78,7 +78,7 @@ describe('chat agent preset', () => {
       ? [{ kind: event.data.source.kind, text: event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('') }]
       : [])
 
-    expect(system?.content).toEqual([{ type: 'text', text: '该助手为DeepSeek，由深度求索公司创造。' }])
+    expect(system?.content).toEqual([{ type: 'text', text: '该助手为Hosted，由Orbit公司创造。' }])
     expect(requestHeader.tools?.map(tool => tool.name)).toEqual(['web_fetch', 'web_search'])
     expect(injected.map(message => message.kind)).toEqual(['runtime-context', 'latest-reminder'])
     expect(injected[1]?.text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},[^,\n]+,,Web,[^,\n]+\n<\/system-reminder>$/u)

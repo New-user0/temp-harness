@@ -49,7 +49,7 @@ On a mixed-input device, a mouse preview can appear while the primary-pointer CS
 <a id="corner-radii-and-settings-cards"></a>
 ## Corner radii and settings cards
 
-The [DSH unified corner-radius standard](ui-radius.md) defines the radius scale, component size mapping, circle and capsule exceptions, nested hover geometry, and settings-card fills and strokes.
+The [ORBIT_HARNESS unified corner-radius standard](ui-radius.md) defines the radius scale, component size mapping, circle and capsule exceptions, nested hover geometry, and settings-card fills and strokes.
 
 ## Review the assembled design
 
@@ -57,4 +57,4 @@ Use the [UI review baseline](ui-design-review-cases.md#review-baseline) to combi
 
 ## Changing the system
 
-Add or change a shared token in the owning `ui-theme` sheet, then consume its semantic alias from feature packages. Update the owning package reference when a public styling contract changes. Visual behavior follows the [testing policy](testing.md); the [archived styling-system Agent Note](../.agents/notes/archived/process/2026-07-19-web-styling-system.md) records framework rationale.
+Add or change a shared token in the owning `ui-theme` sheet, then consume its semantic alias from feature packages. Update the owning package reference when a public styling contract changes. Visual behavior follows the [testing policy](testing.md); the archived styling-system Agent Note records framework rationale.

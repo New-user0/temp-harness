@@ -32,11 +32,11 @@ function writeHelper(packageRoot: string, arch: Arch, options: { bytes?: Buffer;
   const directory = join(packageRoot, 'native/bin', `win32-${arch}`)
   mkdirSync(directory, { recursive: true })
   const bytes = options.bytes ?? executableFor(arch)
-  const helper = join(directory, 'dsh-app-cast-helper.exe')
+  const helper = join(directory, 'orbit-app-cast-helper.exe')
   writeFileSync(helper, bytes)
-  writeFileSync(join(directory, 'dsh-app-cast-helper.LICENSE'), 'fixture license')
+  writeFileSync(join(directory, 'orbit-app-cast-helper.LICENSE'), 'fixture license')
   if (options.record !== null) {
-    writeFileSync(join(directory, 'dsh-app-cast-helper.json'), JSON.stringify({
+    writeFileSync(join(directory, 'orbit-app-cast-helper.json'), JSON.stringify({
       platform: `win32-${arch}`, sha256: createHash('sha256').update(bytes).digest('hex'), sdk: '1.2.3', ...options.record,
     }))
   }
@@ -46,7 +46,7 @@ function writeHelper(packageRoot: string, arch: Arch, options: { bytes?: Buffer;
 /** A copied runtime holding the helper. */
 function runtime(arch: Arch, options?: { bytes?: Buffer; record?: object | null }) {
   const root = temporaryDirectory()
-  return { root, helper: writeHelper(join(root, 'node_modules/@deepseek-ai/dsh-app-cast'), arch, options) }
+  return { root, helper: writeHelper(join(root, 'node_modules/@orbit/app-cast'), arch, options) }
 }
 
 it.each(['arm64', 'x64'] as const)('accepts the win32-%s helper its build record describes', (arch) => {
@@ -56,7 +56,7 @@ it.each(['arm64', 'x64'] as const)('accepts the win32-%s helper its build record
 
 it('requires the helper of the installer target', () => {
   const { root } = runtime('arm64')
-  expect(() => { verifyAppCastHelper(root, 'x64', '1.2.3') }).toThrow(/win32-x64.dsh-app-cast-helper\.exe is missing/u)
+  expect(() => { verifyAppCastHelper(root, 'x64', '1.2.3') }).toThrow(/win32-x64.orbit-app-cast-helper\.exe is missing/u)
 })
 
 it.each([
@@ -86,7 +86,7 @@ it('packs the built Windows helper, which Git ignores, with its record and licen
   const source = join(root, 'source')
   writeHelper(source, 'x64')
   mkdirSync(join(source, 'native/bin/darwin-arm64'))
-  writeFileSync(join(source, 'native/bin/darwin-arm64/dsh-app-cast-helper'), 'development build')
+  writeFileSync(join(source, 'native/bin/darwin-arm64/orbit-app-cast-helper'), 'development build')
   const manifest = JSON.parse(readFileSync(join(provider, 'package.json'), 'utf8')) as { name: string; files: string[] }
   writeFileSync(join(source, 'package.json'), JSON.stringify({ name: manifest.name, version: '1.0.0', files: manifest.files }))
   for (const file of ['.gitignore', '.npmignore']) copyFileSync(join(provider, 'native', file), join(source, 'native', file))
@@ -97,14 +97,14 @@ it('packs the built Windows helper, which Git ignores, with its record and licen
   const [pnpm, ...prefix] = pnpmCommand()
   await execa(pnpm, [...prefix, `--config.userconfig=${userconfig}`, 'pack', '--out', 'package.tgz'],
     { cwd: source, env: { ...environment, CI: 'true' }, extendEnv: false, timeout: 60_000 })
-  const installed = join(root, 'runtime/node_modules/@deepseek-ai/dsh-app-cast')
+  const installed = join(root, 'runtime/node_modules/@orbit/app-cast')
   mkdirSync(installed, { recursive: true })
   // A relative archive name keeps GNU tar from reading a Windows drive letter as a remote host.
   const listing = await execa('tar', ['-tzf', 'package.tgz'], { cwd: source })
   expect(listing.stdout.split(/\r?\n/u).filter(entry => entry.startsWith('package/native/bin/')).sort()).toEqual([
-    'package/native/bin/win32-x64/dsh-app-cast-helper.LICENSE',
-    'package/native/bin/win32-x64/dsh-app-cast-helper.exe',
-    'package/native/bin/win32-x64/dsh-app-cast-helper.json',
+    'package/native/bin/win32-x64/orbit-app-cast-helper.LICENSE',
+    'package/native/bin/win32-x64/orbit-app-cast-helper.exe',
+    'package/native/bin/win32-x64/orbit-app-cast-helper.json',
   ])
   await execa('tar', ['-xzf', join('..', '..', '..', '..', 'source', 'package.tgz'), '--strip-components=1'], { cwd: installed })
   expect(() => { verifyAppCastHelper(join(root, 'runtime'), 'x64', '1.2.3') }).not.toThrow()

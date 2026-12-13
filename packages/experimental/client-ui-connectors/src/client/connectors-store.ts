@@ -1,9 +1,9 @@
 /** Each official connector's installation state for the Connectors tab, read and switched through the Host plugin manager. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import type { BundleInfo } from '@deepseek-ai/dsh-api-remotes/client'
-import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context as ClientContext } from '@orbit/cordis'
+import type { BundleInfo } from '@orbit/api-remotes/client'
+import type { LocaleSnapshot } from '@orbit/client-locale/client'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
+import type { HostObservable } from '@orbit/client-ui-slots/client'
 import { CONNECTORS } from './connectors.ts'
 
 /** Whether the profile holds a connector's bundle, and whether it is switched on. */
@@ -23,7 +23,7 @@ export interface ConnectorsState {
 export interface ConnectorsFace {
   /** Tab state and the interface language, bound by the renderer as useConnectors and useLocale. */
   hooks: { connectors: SnapshotStore<ConnectorsState>; locale: HostObservable<LocaleSnapshot> }
-  /** DSH release the install buttons ask for; undefined in a build that carries none. */
+  /** ORBIT_HARNESS release the install buttons ask for; undefined in a build that carries none. */
   version: string | undefined
   /** Read the states unless a read already ran. */
   ensure: () => void
@@ -55,7 +55,7 @@ export class ConnectorsController {
 
   /**
    * Build the tab's injected face.
-   * @param version - the DSH release the install buttons ask for.
+   * @param version - the ORBIT_HARNESS release the install buttons ask for.
    * @returns the tab's state source and actions.
    */
   face(version: string | undefined): ConnectorsFace {

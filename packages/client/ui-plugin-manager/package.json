@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-plugin-manager",
-  "description": "Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
+  "name": "@orbit/client-ui-plugin-manager",
+  "description": "Plugin management for the orbit-harness web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/client/ui-plugin-manager"
   },
   "type": "module",
@@ -34,16 +34,16 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-modules",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-input-trigger",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-sidebar"
+        "@orbit/api-remotes",
+        "@orbit/client-locale",
+        "@orbit/client-modules",
+        "@orbit/client-ui-conversation",
+        "@orbit/client-ui-input-trigger",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-sidebar"
       ],
       "platform": "web"
     }
@@ -54,34 +54,34 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-modules": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-input-trigger": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-sidebar": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-official-bundles": "workspace:*",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-modules": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-conversation": "workspace:*",
+    "@orbit/client-ui-input-trigger": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-sidebar": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/package-manifest": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "clsx": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@deepseek-ai/dsh-util-crypto": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*",
-    "@deepseek-ai/dsh-util-text-search": "workspace:*"
+    "@orbit/util-crypto": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/plugin-manager": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/util-text-search": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -98,9 +98,9 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@orbit/typert-protocol": "workspace:*"
   }
 }

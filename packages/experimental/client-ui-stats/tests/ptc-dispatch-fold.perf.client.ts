@@ -17,17 +17,17 @@
 
 import { performance } from 'node:perf_hooks'
 import { it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import type { SessionEventLike, SessionEventLikeEntry } from '@deepseek-ai/dsh-api-session-controller/client'
-import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
-import { ConversationNodeAssembler } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm/types'
+import type { SessionEventLike, SessionEventLikeEntry } from '@orbit/api-session-controller/client'
+import { SessionSeq } from '@orbit/session/types'
+import type { SessionEvent } from '@orbit/session/types'
+import { ConversationNodeAssembler } from '@orbit/client-ui-conversation/client'
 import type {
   ConversationLocation, ConversationMatch, ConversationNodeContext, ConversationNodeDefinition,
   ConversationStartMatch, ConversationViewDefinition,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@orbit/client-ui-conversation/client'
 import { CALL_LIMIT, foldEvent, stepMetrics } from '../src/client/stats-fold.ts'
 import type { StatsSnapshot, StatsStepState, StatsViewNode } from '../src/client/stats-contract.ts'
 import { registerStatsDefinitions } from '../src/client/stats-definition.ts'

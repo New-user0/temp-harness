@@ -1,10 +1,10 @@
 /** Capture failures carry a code the Client localizes; native text stays a diagnostic. */
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import { HelperError } from './protocol.ts'
 import type { AppCastFailureCode } from '../types.ts'
 
 /** A capture failure with a stable classification. */
-export class AppCastError extends HarnessError {
+export class AppCastError extends OrbitError {
   /**
    * @param code - Classification the Client shows to the person.
    * @param message - Credential-free diagnostic.

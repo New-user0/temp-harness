@@ -2,9 +2,9 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { ConverterOptions, RuntimeInfo } from '@deepseek-ai/libreoffice-kit'
-import type { EditorDocument, OpenDocumentOptions } from '@deepseek-ai/libreoffice-kit/editor'
+import { Context } from '@orbit/cordis'
+import type { ConverterOptions, RuntimeInfo } from '@orbit/libreoffice-kit'
+import type { EditorDocument, OpenDocumentOptions } from '@orbit/libreoffice-kit/editor'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import OfficeKit, { Config } from '../src/index.ts'
 import { resolveKitModule, type KitModuleResolution } from '../src/locate.ts'
@@ -13,11 +13,11 @@ import { expectDefaultOutputsUntouched } from './default-outputs.ts'
 const home = await vi.hoisted(async () => {
   const { mkdtemp } = await import('node:fs/promises')
   const { tmpdir } = await import('node:os')
-  return mkdtemp(`${tmpdir()}/dsh-office-kit-editor-home-`)
+  return mkdtemp(`${tmpdir()}/orbit-office-kit-editor-home-`)
 })
-vi.mock('@deepseek-ai/dsh-home-paths', async (original) => {
+vi.mock('@orbit/home-paths', async (original) => {
   const path = await import('node:path')
-  return { ...await original<typeof import('@deepseek-ai/dsh-home-paths')>(), dshHomePath: (...segments: string[]) => path.join(home, ...segments) }
+  return { ...await original<typeof import('@orbit/home-paths')>(), orbitHomePath: (...segments: string[]) => path.join(home, ...segments) }
 })
 expectDefaultOutputsUntouched(home)
 
@@ -40,12 +40,12 @@ const kit = vi.hoisted(() => {
     openDocument: vi.fn<(options: OpenDocumentOptions) => Promise<EditorDocument>>(),
   }
 })
-vi.mock('@deepseek-ai/libreoffice-kit', () => ({
+vi.mock('@orbit/libreoffice-kit', () => ({
   ConversionError: kit.ConversionError,
   createConverter: kit.createConverter,
   discoverRuntime: kit.discoverRuntime,
 }))
-vi.mock('@deepseek-ai/libreoffice-kit/editor', () => ({
+vi.mock('@orbit/libreoffice-kit/editor', () => ({
   openDocument: kit.openDocument,
 }))
 
@@ -69,7 +69,7 @@ beforeEach(() => {
 afterEach(async () => { await ctx.fiber.dispose() })
 
 async function mount(config: Partial<Config> = {}): Promise<OfficeKit> {
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'dsh-office-kit-editor-outputs-'))
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'orbit-office-kit-editor-outputs-'))
   onTestFinished(() => rm(outputDirectory, { recursive: true, force: true }))
   await ctx.plugin(OfficeKit, { ...config, outputDirectory })
   return ctx.officeKit
@@ -89,7 +89,7 @@ function resolutionAt(index: number): Extract<KitModuleResolution, { kind: 'avai
 it('discovers runtime metadata using the provider Kit engine resolver and reuses the loaded Kit module', async () => {
   const provider = await mount()
   expect(await provider.discoverRuntime()).toEqual(runtimeInfo)
-  expect(vi.mocked(resolveKitModule).mock.calls[0]?.[0]()).toBe(import.meta.resolve('@deepseek-ai/libreoffice-kit'))
+  expect(vi.mocked(resolveKitModule).mock.calls[0]?.[0]()).toBe(import.meta.resolve('@orbit/libreoffice-kit'))
   expect(kit.discoverRuntime).toHaveBeenCalledExactlyOnceWith({ resolveEnginePackage: resolutionAt(0).resolveEnginePackage })
   expect(await provider.discoverRuntime()).toEqual(runtimeInfo)
   expect(resolveKitModule).toHaveBeenCalledOnce()
@@ -143,8 +143,8 @@ it('opens an interactive document lazily with provider font/archive settings, ca
     options: { maxInputBytes: 4096, maxOutputBytes: 16384, timeoutMs: 9000 },
   }
   expect(await provider.openDocument(request)).toBe(first)
-  expect(vi.mocked(resolveKitModule).mock.calls[0]?.[0]()).toBe(import.meta.resolve('@deepseek-ai/libreoffice-kit'))
-  expect(vi.mocked(resolveKitModule).mock.calls[1]?.[0]()).toBe(import.meta.resolve('@deepseek-ai/libreoffice-kit/editor'))
+  expect(vi.mocked(resolveKitModule).mock.calls[0]?.[0]()).toBe(import.meta.resolve('@orbit/libreoffice-kit'))
+  expect(vi.mocked(resolveKitModule).mock.calls[1]?.[0]()).toBe(import.meta.resolve('@orbit/libreoffice-kit/editor'))
   expect(kit.openDocument).toHaveBeenCalledExactlyOnceWith({
     ...request,
     options: {

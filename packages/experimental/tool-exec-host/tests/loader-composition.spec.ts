@@ -7,37 +7,37 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createDetachedSession, unsupportedInbox, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as LocalExecHost from '@deepseek-ai/dsh-exec-host-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@deepseek-ai/dsh-llm'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import LocalAttachmentStore from '@deepseek-ai/dsh-attachment-local'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import * as ShellEnv from '@deepseek-ai/dsh-shell-env'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import { createDetachedSession, unsupportedInbox, unsupportedModel } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import ExecHostRegistry from '@orbit/exec-host'
+import * as LocalExecHost from '@orbit/exec-host-local'
+import LocalFileSystem from '@orbit/fs-local'
+import LocalJobRegistry from '@orbit/jobs-local'
+import LlmRuntime, { LlmAdapter, ToolCallId, type GenerateOptions, type LlmModelInfo, type LlmResolvedModelInfo, type StreamChunk } from '@orbit/llm'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import type { SessionId } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import LocalSubprocess from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolFs from '@orbit/tool-fs'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import LocalAttachmentStore from '@orbit/attachment-local'
+import LocalBashExecutor from '@orbit/bash-local'
+import * as ShellEnv from '@orbit/shell-env'
+import * as ToolBash from '@orbit/tool-bash'
+import * as ToolFsSearch from '@orbit/tool-fs-search'
+import * as ToolJobs from '@orbit/tool-jobs'
+import ToolRuntime, { defineTool } from '@orbit/tools'
+import WorkingDirectory from '@orbit/working-directory'
 import * as ToolExecHost from '../src/index.ts'
 
-const daemon = fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-exec-host/src/daemon-entry.ts'))
+const daemon = fileURLToPath(import.meta.resolve('@orbit/exec-host/src/daemon-entry.ts'))
 
 /** 1x1 red PNG. */
 const PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64')
@@ -114,7 +114,7 @@ interface Booted {
 }
 
 async function boot(): Promise<Booted> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-tool-exec-host-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-tool-exec-host-loader-')))
   const local = join(root, 'local')
   const remote = join(root, 'remote')
   const { mkdir } = await import('node:fs/promises')
@@ -139,7 +139,7 @@ async function boot(): Promise<Booted> {
     '- name: cordis:tools',
     '- name: cordis:agent',
     '- name: cordis:llm', '- name: cordis:vision',
-    '- name: cordis:attachments', '  config:', `    dshHome: ${JSON.stringify(join(root, 'home'))}`,
+    '- name: cordis:attachments', '  config:', `    orbitHome: ${JSON.stringify(join(root, 'home'))}`,
     '- name: cordis:fs-local', '  config:', `    cwd: ${JSON.stringify(local)}`,
     '- name: cordis:working-directory', '  config:', `    defaultDirectory: ${JSON.stringify(local)}`,
     '- name: cordis:tool-fs',

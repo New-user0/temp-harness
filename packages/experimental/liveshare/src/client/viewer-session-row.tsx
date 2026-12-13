@@ -7,15 +7,15 @@
  * the reader does not hold, and opens the child once the Host lists it.
  *
  * The Liveshare client face mounts this module only on a viewer page.
- * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-session-row
+ * @module @orbit/experimental-liveshare/src/client/viewer-session-row
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { IconBranchOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionProjectionValues } from '@deepseek-ai/dsh-api-session-controller/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context as ClientContext } from '@orbit/cordis'
+import { IconBranchOutlineRegular, Tooltip } from '@orbit/client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
+import type { SessionProjectionValues } from '@orbit/api-session-controller/types'
+import { brandString } from '@orbit/brand'
+import type { SessionId } from '@orbit/session/types'
 import { NS } from './locales.ts'
 
 export const name = 'liveshare-viewer-session-row'

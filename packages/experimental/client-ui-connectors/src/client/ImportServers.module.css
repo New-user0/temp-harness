@@ -1,8 +1,8 @@
 .dialog {
   width: min(480px, 100%);
   max-height: min(800px, 100%);
-  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
-  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  --orbit-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --orbit-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 /* The whole content scrolls only in a viewport too short for the card; the footer stays put. The scroller reaches 4px

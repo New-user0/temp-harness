@@ -1,18 +1,18 @@
-import OTel from '@deepseek-ai/dsh-otel'
-import { Context } from '@deepseek-ai/cordis'
+import OTel from '@orbit/otel'
+import { Context } from '@orbit/cordis'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import ProductTelemetry, { Config as TelemetryConfig, type ProductTelemetryRecord } from '@deepseek-ai/dsh-host-product-telemetry-otel'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { collectEnvironment, type EnvironmentAttributes } from '@deepseek-ai/dsh-host-environment'
+import ProductTelemetry, { Config as TelemetryConfig, type ProductTelemetryRecord } from '@orbit/host-product-telemetry-otel'
+import { type SessionId, SessionSeq } from '@orbit/session'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { CompactionId } from '@orbit/compaction/types'
+import { collectEnvironment, type EnvironmentAttributes } from '@orbit/host-environment'
 import Analytics from '../src/index.ts'
 
-vi.mock('@deepseek-ai/dsh-host-environment', async importOriginal => ({
-  ...await importOriginal<typeof import('@deepseek-ai/dsh-host-environment')>(),
+vi.mock('@orbit/host-environment', async importOriginal => ({
+  ...await importOriginal<typeof import('@orbit/host-environment')>(),
   collectEnvironment: vi.fn(),
 }))
 const environment: EnvironmentAttributes = {
@@ -38,7 +38,7 @@ async function setup(enabled: boolean) {
   cleanup.push(() => ctx.fiber.dispose())
   const getDeviceIdentity = vi.fn().mockResolvedValue({ deviceId: 'login-device', userId: 'user-1', osVersion: 'fixture-os', ignored: 'private-field' })
   const emit = vi.fn<(record: ProductTelemetryRecord) => void>()
-  ctx.provide('deepseekAccount', { getDeviceIdentity } as never)
+  ctx.provide('hostedAccount', { getDeviceIdentity } as never)
   ctx.provide('webServer', {} as never)
   ctx.provide('productTelemetry', { emit } as never)
   const fiber = await ctx.plugin(Analytics, { enabled, appVersion: 'test-version' })
@@ -99,7 +99,7 @@ it('writes the selected event through the real exporter to an isolated collector
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
   ctx.provide('credentials', { readRecord: async () => undefined } as never)
-  ctx.provide('deepseekAccount', { getDeviceIdentity: async () => undefined } as never)
+  ctx.provide('hostedAccount', { getDeviceIdentity: async () => undefined } as never)
   ctx.provide('webServer', {} as never)
   await ctx.plugin(OTel)
   const exporter = await ctx.plugin(ProductTelemetry, TelemetryConfig({ endpoint: `http://127.0.0.1:${address.port}/v1/logs`, serviceName: 'test', serviceVersion: '1', compression: 'none' }))
@@ -153,7 +153,7 @@ it('omits an unavailable account and isolates exporter submission failure', asyn
 it('requires the exporter even when collection is disabled', async () => {
   const ctx = new Context()
   cleanup.push(() => ctx.fiber.dispose())
-  ctx.provide('deepseekAccount', { getDeviceIdentity: async () => undefined } as never)
+  ctx.provide('hostedAccount', { getDeviceIdentity: async () => undefined } as never)
   const fiber = ctx.plugin(Analytics, { enabled: false })
   await Promise.resolve()
   expect(ctx.get('productAnalytics')).toBeUndefined()

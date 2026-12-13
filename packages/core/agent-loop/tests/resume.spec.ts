@@ -1,32 +1,32 @@
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import * as PtcRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { PtcRuntime } from '@orbit/ptc-runtime'
+import * as PtcRegistry from '@orbit/tool-registry-ptc'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createMessage, createUserMessage } from '@orbit/llm'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { appendFile, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed, buildSessionHeader, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@deepseek-ai/dsh-session'
-import SessionStore, { Session } from '@deepseek-ai/dsh-session-store'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { ToolsService } from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { SessionAlreadyExistsError, type SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import LlmRuntime from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
+import { buildForkSeed, buildSessionHeader, interruptedTurnClosers, SessionLogOffset, SessionSeq, type SessionId, TOOL_NOT_STARTED, TOOL_OUTCOME_UNKNOWN } from '@orbit/session'
+import SessionStore, { Session } from '@orbit/session-store'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import type { SessionEvent } from '@orbit/session'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime, { ToolsService } from '@orbit/tools'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import { SessionAlreadyExistsError, type SessionHandle } from '@orbit/session-persistence'
 
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import AgentLoop from '@orbit/agent-loop'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { createDetachedSession } from '@orbit/agent-loop-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'tool-bash': { kind: 'tool-bash' } & ContextFormed
   }
@@ -41,7 +41,7 @@ function text(message: { content: readonly { type: string; text?: string }[] }):
 }
 
 async function persistentHarness(adapter: MockAdapter): Promise<{ ctx: Context; root: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-resume-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-resume-'))
   dirs.push(root)
   return { ctx: await mountPersistentHarness(root, adapter), root }
 }
@@ -672,7 +672,7 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
 
   it('resume over a torn physical tail continues from the committed prefix', async () => {
     const sessionId = brandString<SessionId>('torn-tail-resume')
-    const root = await mkdtemp(join(tmpdir(), 'dsh-resume-torn-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-resume-torn-'))
     dirs.push(root)
     const ctx1 = await mountPersistentHarness(root, new MockAdapter([]), 'none')
     await seedStoredSession(ctx1, sessionId, [

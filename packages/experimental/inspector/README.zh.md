@@ -3,13 +3,13 @@ description: "面向 Host 与浏览器 Client Cordis 运行时的实验性 Chrom
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-inspector
+# @orbit/experimental-inspector
 
 [English](README.md) | 中文
 
 ## 概述
 
-在 Chrome DevTools 中检查一个运行中的 dsh Host 及其浏览器 Client：Host 与 Client Console context、Host Sources 与调试、Host fetch 采集和共享 Cordis 树，全部 CDP 状态都在 Worker 中。它还把 Host 主线程卡顿记录为 CPU profile，可在 DevTools Performance 面板中打开。
+在 Chrome DevTools 中检查一个运行中的 orbit Host 及其浏览器 Client：Host 与 Client Console context、Host Sources 与调试、Host fetch 采集和共享 Cordis 树，全部 CDP 状态都在 Worker 中。它还把 Host 主线程卡顿记录为 CPU profile，可在 DevTools Performance 面板中打开。
 
 可选的[开发者工具组合包](../inspector-profile/README.zh.md) 同时启用 NodeJS 诊断和会话数据诊断，并开启 Host fetch 采集。Web startup 不需要也不接受 `--inspect`。
 
@@ -44,11 +44,11 @@ kind: "package-reference"
 Inspector 是唯一的 root 作用域 `shell.bottom` 占用者。其 Client 入口导出 `DEVTOOLS_TAB_SLOT`、`DevtoolsTabSlot` 与 `DevtoolsTabProps` 类型，以及 Inspector 声明的 root 作用域列表 slot `devtools.bottom.tab` 对应的 `SlotMap` 行。导入 Client 声明以获得注册类型检查，再通过 `ctx.slots.inject` 贡献：
 
 ```ts ignore-check
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-experimental-inspector/client'
-import type { DevtoolsTabProps } from '@deepseek-ai/dsh-experimental-inspector/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { DEVTOOLS_TAB_SLOT } from '@deepseek-ai/dsh-experimental-inspector/client'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/experimental-inspector/client'
+import type { DevtoolsTabProps } from '@orbit/experimental-inspector/client'
+import type { PropsLocale } from '@orbit/client-ui-slots/client'
+import { DEVTOOLS_TAB_SLOT } from '@orbit/experimental-inspector/client'
 import { NS, dictionaries } from './locales.ts'
 import { SlotsView } from './SlotsView.tsx'
 
@@ -77,7 +77,7 @@ Host 在相对于应用根目录的 `inspector/devtools/devtools_app.html` 路�
 
 [分发构建](scripts/build-devtools.ts)将 ESM 入口、共享 chunk、显式 Worker、注入脚本与运行时资源输出到 `lib/devtools`，保留原始模块相对资源 URL，包括部署子路径。CSS 文本模块、图片变量和最小英文 locale 常量替代 GN 生成输入，不修改 npm 源码。前端直接使用上游模块内的英文 UIStrings，不包含翻译文件或词条生成器，其他语言偏好回退英文。所有上游面板均保留，包括 Lighthouse。Memory 带有解析 Worker，Performance 记录 Host CPU。发布包包含构建资源、完整性清单和 Chromium license，不包含构建用 npm 源码或 Vite 依赖。
 
-前端在构建时选择浏览器运行时适配器、排除 Node 专用传输，不使用 import map。同源连接 bootstrap 和采样加载器先于应用入口执行；带 `dshProfile` 打开的页面不建立实时连接。底部面板添加 `disableLocaleInfoBar=true`，bootstrap 设置 DevTools 自己的 `disable-locale-info-bar` 偏好，不改变语言。升级前端时，需要一起调整 npm 版本和源码配置，然后重跑面板和 Worker 检查；不兼容的源码变动会使构建失败。
+前端在构建时选择浏览器运行时适配器、排除 Node 专用传输，不使用 import map。同源连接 bootstrap 和采样加载器先于应用入口执行；带 `orbitProfile` 打开的页面不建立实时连接。底部面板添加 `disableLocaleInfoBar=true`，bootstrap 设置 DevTools 自己的 `disable-locale-info-bar` 偏好，不改变语言。升级前端时，需要一起调整 npm 版本和源码配置，然后重跑面板和 Worker 检查；不兼容的源码变动会使构建失败。
 
 <a id="runtime-layout"></a>
 ## 运行时布局
@@ -136,7 +136,7 @@ Host 插件注入 `webServer` 和 `connection`，接受以下字段：
 | `maxStallProfiles` | `20` | 是 | Worker 保留的采样数量，最多 20 |
 | `traceSkill` | `true` | 是 | 存在 skill 注册表时注册 `inspector-trace` skill |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-experimental-inspector)是全部已接受字段及其声明的详尽来源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitexperimental-inspector)是全部已接受字段及其声明的详尽来源。
 
 标为**即时生效**的字段声明为 `.volatile()`：无论来自[插件页](#plugins-page-configuration)还是配置文件，修改都会应用到运行中的 Inspector，不重启 Worker，也不重新挂载插件。其余字段在 Worker 启动时就固定在 Worker 和 Client bootstrap 中，修改其中任何一个都会重启 Inspector。`stallSamplingIntervalUs` 不能即时生效，因为 V8 拒绝在 profile 录制期间修改采样间隔，而滚动 profile 始终在录制。
 
@@ -147,7 +147,7 @@ Worker 监听后，Host 会记录一个 `devtools://` URL。同一个 Worker 提
 <a id="plugins-page-configuration"></a>
 ## 插件页中的配置
 
-Host 提供 profile entry `experimental-inspector` 的表单期间，Client 端在插件页的 `plugins.row.config` slot 中注册组合包行 `experimental-inspector` 的配置，key 为 `@deepseek-ai/dsh-experimental-inspector-profile#experimental-inspector`。开发者工具组合包页面上的这一行随之出现打开该页的**配置**控件；设置中不列出该页。该页需要 `slots`、`locale` 和 `configForms` 服务，并作为独立 chunk 加载；它不需要已连接的 Worker。存在 Settings 服务时，Host 插件向其注册 `configure({ auto: false })`，因为该页取代了自动生成的页面。
+Host 提供 profile entry `experimental-inspector` 的表单期间，Client 端在插件页的 `plugins.row.config` slot 中注册组合包行 `experimental-inspector` 的配置，key 为 `@orbit/experimental-inspector-profile#experimental-inspector`。开发者工具组合包页面上的这一行随之出现打开该页的**配置**控件；设置中不列出该页。该页需要 `slots`、`locale` 和 `configForms` 服务，并作为独立 chunk 加载；它不需要已连接的 Worker。存在 Settings 服务时，Host 插件向其注册 `configure({ auto: false })`，因为该页取代了自动生成的页面。
 
 该页把八个即时生效字段分为**网络**（`captureFetch`）和**卡顿采集**（`profileStalls`、五个整数限制和 `traceSkill`）两组。修改先暂存：**保存** 通过一次带 revision 校验的 mutation 写入全部修改，离开页面会丢弃未保存的修改。数字字段会显示是否存在已保存的覆盖值，并提供 **恢复默认**；留空的字段保存时等同于恢复默认。小于 1 的数字和大于 20 的 `maxStallProfiles` 会被标为无效；心跳间隔不小于卡顿阈值时，这两个字段都会被标为无效；只要暂存了其中任何一项，**保存** 就不可用。
 
@@ -157,8 +157,8 @@ Host 提供 profile entry `experimental-inspector` 的表单期间，Client 端�
 两个插件端都提供同一个服务：
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { InspectorJsonValue } from '@deepseek-ai/dsh-experimental-inspector'
+import type { Context } from '@orbit/cordis'
+import type { InspectorJsonValue } from '@orbit/experimental-inspector'
 
 declare const ctx: Context
 declare const topic: string
@@ -175,7 +175,7 @@ await ctx.inspector.cordis.getTree()
 
 Elements document 包含固定的 `<host>` 与 `<clients>` 容器。`<host>` 包含 Host root Context；`<clients>` 为每个 Client source 包含一个 `<client>`，每个 `<client>` 再包含该 realm 的根 Context。Cordis root Fiber 不显示。移除 Cordis 服务调用的 `shadow` 包装层后，其他 Fiber 都是 `fiber.parent` 的子节点，并包含唯一一个表示 `fiber.ctx` 的 Context 子节点；Fiber 只携带 `uid="<Cordis Fiber.uid>"`，Context element 不携带 attribute。只有 Context 的 `extend()`、`isolate()` 与 `intercept()` 层仍然是直接 Context 后代。
 
-Host 与 Client 发布同一种嵌套 `CordisTreeSnapshot` 类型。Context 与 Fiber 节点携带用于 realm-local 对象查询的不透明 object 句柄；Fiber 还携带 Cordis `uid`。Worker 把这些 realm 快照组合成一棵 `{ host, clients }` inspection tree。Worker 按 source generation 分配 `BackendNodeId`；每条 DevTools 连接分配自己的 `NodeId`；`DOM.resolveNode` 请求所属 Host 或 Client Runtime 生成连接本地 `RemoteObjectId`。`DOM.requestNode` 把该 object id 映射回同一个 Elements 节点。`ctx.inspector.cordis.getTree()` 与 `DSHInspector.getCordisTree` 读取不含 routing 句柄或 CDP id 的 detached 消费方无关 tree。
+Host 与 Client 发布同一种嵌套 `CordisTreeSnapshot` 类型。Context 与 Fiber 节点携带用于 realm-local 对象查询的不透明 object 句柄；Fiber 还携带 Cordis `uid`。Worker 把这些 realm 快照组合成一棵 `{ host, clients }` inspection tree。Worker 按 source generation 分配 `BackendNodeId`；每条 DevTools 连接分配自己的 `NodeId`；`DOM.resolveNode` 请求所属 Host 或 Client Runtime 生成连接本地 `RemoteObjectId`。`DOM.requestNode` 把该 object id 映射回同一个 Elements 节点。`ctx.inspector.cordis.getTree()` 与 `ORBIT_HARNESSInspector.getCordisTree` 读取不含 routing 句柄或 CDP id 的 detached 消费方无关 tree。
 
 节点按 DevTools 连接做深度受限下发：调用方省略 `depth` 时 `DOM.getDocument` 提供三层 document，被扣留的层级通过 `childNodeCount` 声明数量，展开时经 `DOM.requestChildNodes` 获取（`depth: -1` 取整棵子树）。重复展开只补发缺失的子节点列表，保留已有前端节点对象和已加载的深层后代。经 `DOM.performSearch`、`DOM.requestNode` 或 `DOM.pushNodesByBackendIdsToFrontend` 流出的 NodeId 会先把尚未下发的祖先层级以 `DOM.setChildNodes` 事件推送出去。
 
@@ -201,7 +201,7 @@ response headers 到达后，调用方 abort 可能会终止 observer clone；�
 
 除 `stallSamplingIntervalUs` 外的卡顿字段都会应用到运行中的 profiler。Host 把完整的限制发给 Worker，并在间隔变化时重启自己的心跳定时器。Worker 在两次观测之间采用新的时间限制和轮询间隔：正在进行的观测或 profile 重启沿用开始时的限制，之后的观测按新限制判断已在进行中的心跳间隔或 profile 窗口。已保留的采样不受影响。调低 `maxStallProfiles` 会立即淘汰超出新上限的最旧采样，并发布剩余的元数据。关闭 `profileStalls` 会停止 Host 心跳和 Worker 的 profiler，并丢弃已保留的采样；重新开启会启动新的 profiler，其采样 id 从 1 重新开始。profiling 关闭期间，DevTools Console 连接和 `ctx.inspector.stalls` 订阅者保持订阅，并会收到下一个 profiler 的采样。
 
-每条采样会在所有启用了 `Log` domain 的 DevTools Console 中公告，包括该 Console 连接前已保留的采样。公告链接指向 Host 的 `inspector/devtools/devtools_app.html?panel=timeline&dshProfile=<url>` 入口，该入口会把采样载入 Performance 面板，且不连接实时调试目标；在任何浏览器 Client 连接之前，链接指向 Worker 源上的原始 profile。Host 在 `inspector/stall-profiles/<id>.cpuprofile` 提供每条采样，要求 WebServer 准入及 owner Peer，并从 Worker 流式转发，不经过 fetch 采集。所有生成的链接都带 `?at=<capturedAt>`，因此 Inspector 重启前发出的链接返回 404，而不是同 id 的另一条采样。未知 id 返回 404，GET 和 HEAD 以外的方法返回 405，Worker 不可达时返回 502。`dshProfile` 加载器只接受同源的采样 URL；已不再保留的 id 会显示提示，而不是空白时间线。
+每条采样会在所有启用了 `Log` domain 的 DevTools Console 中公告，包括该 Console 连接前已保留的采样。公告链接指向 Host 的 `inspector/devtools/devtools_app.html?panel=timeline&orbitProfile=<url>` 入口，该入口会把采样载入 Performance 面板，且不连接实时调试目标；在任何浏览器 Client 连接之前，链接指向 Worker 源上的原始 profile。Host 在 `inspector/stall-profiles/<id>.cpuprofile` 提供每条采样，要求 WebServer 准入及 owner Peer，并从 Worker 流式转发，不经过 fetch 采集。所有生成的链接都带 `?at=<capturedAt>`，因此 Inspector 重启前发出的链接返回 404，而不是同 id 的另一条采样。未知 id 返回 404，GET 和 HEAD 以外的方法返回 405，Worker 不可达时返回 502。`orbitProfile` 加载器只接受同源的采样 URL；已不再保留的 id 会显示提示，而不是空白时间线。
 
 Web Client 在窗口右下角添加一个悬浮按钮。其角标统计本标签页尚未列出过的已保留采样；已查看集合在同一标签页刷新后保留，id 被复用但采样时间不同的采样视为新采样。菜单按从新到旧列出采样的本地时间和持续时长，较早日期的采样会在时间前显示日期。选择其中一条会打开底部 NodeJS 诊断面板，并把该采样载入其 Performance 面板；菜单中的 **打开 NodeJS 诊断** 一行只打开面板，不载入采样。
 
@@ -219,7 +219,7 @@ CDP target 通过 `Runtime.evaluate` 提供 Host 和已连接 Client realm 中�
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 `dsh-tool-skill` 间接呈现，由其渲染 `inspector-trace` 目录项与指令正文；Inspector 本身不增加面向模型的输入。
+通过 `orbit-tool-skill` 间接呈现，由其渲染 `inspector-trace` 目录项与指令正文；Inspector 本身不增加面向模型的输入。
 
 #### KV Cache 影响
 

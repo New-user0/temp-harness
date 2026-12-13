@@ -1,6 +1,6 @@
 /** Agent access to Session terminals: control checks, typed failures and the agent's terminal handle. */
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { SubprocessTerminalForeground, SubprocessTerminalSignal } from '@deepseek-ai/dsh-subprocess'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
+import type { SubprocessTerminalForeground, SubprocessTerminalSignal } from '@orbit/subprocess'
 import type { BrowserTerminal } from './terminal.ts'
 import type { TerminalScreenMark, TerminalScreenPage, TerminalScreenRequest, WebTerminalId, WebTerminalInfo } from './types.ts'
 
@@ -32,7 +32,7 @@ export interface AgentTerminalRequest {
   /** Executable names tried in order among discovered shells before the environment default. */
   readonly preferredShells: readonly string[]
   /**
-   * Variables added to the shell environment; the controller's `DSH_SESSION_ID`, and `HISTFILE` in confined
+   * Variables added to the shell environment; the controller's `ORBIT_HARNESS_SESSION_ID`, and `HISTFILE` in confined
    * POSIX shells, take precedence.
    */
   readonly env?: Readonly<Record<string, string>>

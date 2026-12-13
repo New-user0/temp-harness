@@ -17,8 +17,8 @@
   max-width: calc(100vw - 24px);
   padding: 16px;
   /* A brand-tinted edge marks the notice as product guidance. */
-  --dsh-composer-notice-edge: color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent);
-  border: 1px solid var(--dsh-composer-notice-edge);
+  --orbit-composer-notice-edge: color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, transparent);
+  border: 1px solid var(--orbit-composer-notice-edge);
   border-radius: var(--dsw-radius-xl);
   background: var(--dsw-specific-input-major);
   box-shadow: var(--dsw-elevation-soft);
@@ -119,7 +119,7 @@
 
 .arrowEdge {
   fill: none;
-  stroke: var(--dsh-composer-notice-edge);
+  stroke: var(--orbit-composer-notice-edge);
 }
 
 /* Below the access-mode chip's own cut at 460px, the controls before this

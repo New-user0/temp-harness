@@ -6,9 +6,9 @@
  * @module
  */
 
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import type { McpOAuthConfigInput, ReconnectConfig } from '@deepseek-ai/dsh-mcp-client'
+import z from '@orbit/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@orbit/timeout'
+import type { McpOAuthConfigInput, ReconnectConfig } from '@orbit/mcp-client'
 
 /**
  * One managed server entry. Deliberately flat rather than a per-transport

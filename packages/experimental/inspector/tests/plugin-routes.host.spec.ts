@@ -3,16 +3,16 @@
 import { randomBytes } from 'node:crypto'
 import { createServer as createHttpServer, request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http'
 import { connect, createConnection, createServer, type AddressInfo, type Socket } from 'node:net'
-import { Context } from '@deepseek-ai/cordis'
-import type { Message } from '@deepseek-ai/cordis'
-import type { WebRoute, WebServer, WebUpgradeRoute } from '@deepseek-ai/dsh-host-webserver'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
+import { Context } from '@orbit/cordis'
+import type { Message } from '@orbit/cordis'
+import type { WebRoute, WebServer, WebUpgradeRoute } from '@orbit/host-webserver'
+import * as Connection from '@orbit/client-connection'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { apply, Config, inject, name } from '../src/index.ts'
 import { startInspector, type InspectorHandle } from '../src/host/bridge/controller.ts'
 import { dispatchHttp, dispatchUpgrade } from './fixtures/web-carrier.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface PrincipalMap {
     inspectorAuthorizationTest: { readonly kind: 'inspector-authorization-test' }
   }
@@ -205,13 +205,13 @@ describe('experimental Inspector Host DevTools routes', () => {
     const selected = await socketPair()
     const reply = readUpgrade(selected.client)
     await dispatchUpgrade(context!, upgrade, upgradeRequest('/inspector/devtools/cdp?clientSourceId=client-fixture', {
-      'sec-websocket-protocol': ['dsh-fixture', 'dsh-other'],
+      'sec-websocket-protocol': ['orbit-fixture', 'orbit-other'],
       'sec-websocket-extensions': undefined,
       'user-agent': 'fixture',
-    }), selected.server, clientTextFrame(JSON.stringify({ id: 1, method: 'DSHInspector.getSources' })))
+    }), selected.server, clientTextFrame(JSON.stringify({ id: 1, method: 'ORBIT_HARNESSInspector.getSources' })))
     const answered = await reply
     expect(answered.status).toMatch(/^HTTP\/1\.1 101 /u)
-    expect(answered.headers.toLowerCase()).toContain('sec-websocket-protocol: dsh-fixture')
+    expect(answered.headers.toLowerCase()).toContain('sec-websocket-protocol: orbit-fixture')
     expect(answered.message.id).toBe(1)
     expect(answered.message.result).toHaveProperty('sources')
 
@@ -219,7 +219,7 @@ describe('experimental Inspector Host DevTools routes', () => {
     const later = readUpgrade(unselected.client)
     await dispatchUpgrade(context!, upgrade, upgradeRequest(undefined, {}), unselected.server, Buffer.alloc(0))
     await vi.waitFor(() => { expect(unselected.received().toString('latin1')).toMatch(/^HTTP\/1\.1 101 /u) })
-    unselected.client.write(clientTextFrame(JSON.stringify({ id: 1, method: 'DSHInspector.getSources' })))
+    unselected.client.write(clientTextFrame(JSON.stringify({ id: 1, method: 'ORBIT_HARNESSInspector.getSources' })))
     expect((await later).message).toMatchObject({ id: 1 })
 
     const reset = await socketPair()

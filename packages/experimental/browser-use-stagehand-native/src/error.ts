@@ -1,6 +1,6 @@
 /** Machine-routable Stagehand browser failures, shared by the host and its browser Worker. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link StagehandError} code:
@@ -33,7 +33,7 @@ export function isStagehandErrorCode(code: unknown): code is StagehandErrorCode 
 }
 
 /** Stagehand browser failure carrying a stable {@link StagehandErrorCode}. */
-export class StagehandError extends HarnessError {
+export class StagehandError extends OrbitError {
   override readonly code: StagehandErrorCode
 
   /**

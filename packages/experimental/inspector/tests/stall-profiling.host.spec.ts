@@ -33,7 +33,7 @@ describe('stall capture links', () => {
     viewer.observeAppOrigin('http://127.0.0.1:9999')
     expect(viewer.url(stall)).toBe(
       'http://127.0.0.1:9999/inspector/devtools/devtools_app.html?panel=timeline'
-      + '&dshProfile=http%3A%2F%2F127.0.0.1%3A9999%2Finspector%2Fstall-profiles%2F7.cpuprofile%3Fat%3D1700000000123',
+      + '&orbitProfile=http%3A%2F%2F127.0.0.1%3A9999%2Finspector%2Fstall-profiles%2F7.cpuprofile%3Fat%3D1700000000123',
     )
     viewer.observeAppOrigin('https://frontend.example')
     expect(new URL(viewer.url(stall)).origin).toBe('https://frontend.example')
@@ -89,11 +89,11 @@ describe('experimental Inspector stall profiling', () => {
     expect(probed.status).toBe(200)
     expect(await probed.text()).toBe('')
     expect((await fetch(new URL('/stall-profiles/999.cpuprofile', inspector.endpoint.httpUrl))).status).toBe(404)
-    expect(cdp.events.filter(event => String(event.params?.title).startsWith('dsh-inspector-stall-rotation'))).toEqual([])
+    expect(cdp.events.filter(event => String(event.params?.title).startsWith('orbit-inspector-stall-rotation'))).toEqual([])
     // Rotations run as main-thread scripts; the Host Sources catalog omits them.
     expect(cdp.events.some(event => event.method === 'Debugger.scriptParsed')).toBe(true)
     expect(cdp.events.filter(event => event.method === 'Debugger.scriptParsed'
-      && event.params?.url === 'dsh-inspector-stall-rotation')).toEqual([])
+      && event.params?.url === 'orbit-inspector-stall-rotation')).toEqual([])
 
     secondCdp = await TestCdpClient.connect(inspector.endpoint.webSocketDebuggerUrl)
     expect((await secondCdp.call('Log.enable')).error).toBeUndefined()

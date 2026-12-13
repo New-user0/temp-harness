@@ -1,10 +1,10 @@
-/** Synthetic `session_projcache` records whose size distribution follows one measured DSH home. */
+/** Synthetic `session_projcache` records whose size distribution follows one measured ORBIT_HARNESS home. */
 
 /** Quantile anchors, in percent, of the measured per-record distribution. */
 const QUANTILES = [0, 10, 25, 50, 75, 90, 95, 99, 99.9, 100] as const
 
 /**
- * Aggregate quantiles of the 5,355 projection-cache records in one developer's DSH home, measured on
+ * Aggregate quantiles of the 5,355 projection-cache records in one developer's ORBIT_HARNESS home, measured on
  * 2026-12-01. Only counts and byte totals were extracted; no content, projection key, identity, or path.
  * The home held 229,793 rows (43 per record), 12.1 million JSON values, 194.1 MB of compact JSON, and
  * 424.3 MB as stored with two-space indentation.

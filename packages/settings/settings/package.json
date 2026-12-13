@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-settings",
-  "description": "Abstract user-settings seam (ctx.settings) for the DeepSeek Harness",
+  "name": "@orbit/settings",
+  "description": "Abstract user-settings seam (ctx.settings) for the Orbit",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/settings/settings"
   },
   "type": "module",
@@ -37,27 +37,27 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-hmr": "workspace:*",
-    "@deepseek-ai/dsh-agent-default-model": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/cordis-plugin-timer": "workspace:~",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
     "yaml": "^2.8.1"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-config-editor": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/config-editor": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cosmokit": "workspace:~",
     "yaml": "^2.8.1"
   }
 }

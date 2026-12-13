@@ -3,16 +3,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import * as SessionLogDownload from '@deepseek-ai/dsh-session-log-export'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import Include from '@orbit/cordis-plugin-include'
+import type { Agent } from '@orbit/agent'
+import CommandRuntime from '@orbit/commands'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import * as SessionLogDownload from '@orbit/session-log-export'
+import { brandString } from '@orbit/brand'
+import { createLiveSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
 
 let root: string | undefined
 let context: Context | undefined
@@ -26,12 +26,12 @@ afterEach(async () => {
 
 describe('session-log-download real Loader composition', () => {
   it('discovers and executes /export through the assembled command plane', async () => {
-    root = await mkdtemp(join(tmpdir(), 'dsh-session-export-loader-'))
+    root = await mkdtemp(join(tmpdir(), 'orbit-session-export-loader-'))
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
-      "- name: '@deepseek-ai/dsh-session-store'",
-      "- name: '@deepseek-ai/dsh-commands'",
-      "- name: '@deepseek-ai/dsh-session-log-export'",
+      "- name: '@orbit/session-store'",
+      "- name: '@orbit/commands'",
+      "- name: '@orbit/session-log-export'",
       '',
     ].join('\n'))
 
@@ -43,9 +43,9 @@ describe('session-log-download real Loader composition', () => {
     await context.plugin(Loader)
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session-store', SessionStore],
-      ['@deepseek-ai/dsh-commands', CommandRuntime],
-      ['@deepseek-ai/dsh-session-log-export', SessionLogDownload],
+      ['@orbit/session-store', SessionStore],
+      ['@orbit/commands', CommandRuntime],
+      ['@orbit/session-log-export', SessionLogDownload],
     ])
     context.loader.internal = {
       version: 'v2',
@@ -67,7 +67,7 @@ describe('session-log-download real Loader composition', () => {
     })
     const agent = { session, status: 'idle', options: {} } as unknown as Agent
     expect(context.commands.list(agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-session-log-export',
+      definitionId: '@orbit/session-log-export',
       name: 'export', description: 'Download this Session log as a ZIP archive',
     })
     const execution = await context.commands.execute(agent, '/export', [], new AbortController().signal)

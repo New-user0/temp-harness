@@ -41,9 +41,9 @@ async function main(): Promise<void> {
     target: 'cua-helper', version, commit,
   })
   console.log(`CUA_PACKAGING_RECORD ${journal.directory}`)
-  const scratch = mkdtempSync(join(tmpdir(), 'dsh-cua-package-'))
-  const previousDirectory = process.env.DSH_DESKTOP_PACKAGING_RUN_DIR
-  process.env.DSH_DESKTOP_PACKAGING_RUN_DIR = journal.directory
+  const scratch = mkdtempSync(join(tmpdir(), 'orbit-cua-package-'))
+  const previousDirectory = process.env.ORBIT_HARNESS_DESKTOP_PACKAGING_RUN_DIR
+  process.env.ORBIT_HARNESS_DESKTOP_PACKAGING_RUN_DIR = journal.directory
   const controller = new AbortController()
   const stop = (): void => { controller.abort() }
   process.once('SIGINT', stop)
@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   }
   const verify = async (application: string, architecture: 'arm64' | 'x64'): Promise<void> => {
     verifyMacOSRuntimeCode(application, signing)
-    for (const executable of ['Contents/MacOS/dsh-cua-native', 'Contents/Helpers/dsh-app-cast-helper']) {
+    for (const executable of ['Contents/MacOS/orbit-cua-native', 'Contents/Helpers/orbit-app-cast-helper']) {
       await run('/usr/bin/lipo', ['-verify_arch', architecture === 'x64' ? 'x86_64' : 'arm64', join(application, executable)])
     }
     await run('/usr/bin/xcrun', ['stapler', 'validate', application])
@@ -100,8 +100,8 @@ async function main(): Promise<void> {
   } finally {
     process.off('SIGINT', stop)
     process.off('SIGTERM', stop)
-    if (previousDirectory === undefined) delete process.env.DSH_DESKTOP_PACKAGING_RUN_DIR
-    else process.env.DSH_DESKTOP_PACKAGING_RUN_DIR = previousDirectory
+    if (previousDirectory === undefined) delete process.env.ORBIT_HARNESS_DESKTOP_PACKAGING_RUN_DIR
+    else process.env.ORBIT_HARNESS_DESKTOP_PACKAGING_RUN_DIR = previousDirectory
     rmSync(scratch, { recursive: true, force: true })
   }
   journal.finish(true)

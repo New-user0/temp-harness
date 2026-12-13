@@ -1,9 +1,9 @@
 /**
  * Load one retained Host CPU capture into the packaged Performance panel.
- * A Console capture link names the capture with the `dshProfile` parameter; the embedded frontend receives the
+ * A Console capture link names the capture with the `orbitProfile` parameter; the embedded frontend receives the
  * capture id from the bottom panel that owns its frame. Imports resolve against the frontend sources at build time.
  */
-const OPEN_CAPTURE = 'dsh-inspector:open-capture'
+const OPEN_CAPTURE = 'orbit-inspector:open-capture'
 const chinese = globalThis.navigator.language.toLowerCase().startsWith('zh')
 const copy = chinese
   ? { unavailable: '这个卡顿采样已不可用，Inspector 重启后会清空保留的采样', failed: '无法在 Performance 面板中打开这个卡顿采样' }
@@ -76,7 +76,7 @@ const ownCapture = (value) => {
   }
 }
 
-const profile = new URLSearchParams(globalThis.location.search).get('dshProfile')
+const profile = new URLSearchParams(globalThis.location.search).get('orbitProfile')
 if (profile !== null) {
   const url = ownCapture(profile)
   if (url !== undefined) void open(url)

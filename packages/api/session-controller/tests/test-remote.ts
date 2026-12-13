@@ -3,19 +3,19 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { MemorySessionDataService, prepareStoredSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@deepseek-ai/dsh-session'
-import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ModelSelection as AgentModelSelection } from '@deepseek-ai/dsh-agent'
+import { MemorySessionDataService, prepareStoredSession } from '@orbit/agent-loop-testkit'
+import { buildSessionHeader, SessionLogOffset, checkSessionLog } from '@orbit/session'
+import { ArraySessionData } from '@orbit/session-data'
+import { Context, Service } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type { ModelSelection as AgentModelSelection } from '@orbit/agent'
 import type {
   AdmittedPromptContentPart,
   AttachmentAdmissionPart,
   ImageAttachmentLimits,
-} from '@deepseek-ai/dsh-attachment'
-import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
+} from '@orbit/attachment'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId } from '@orbit/session'
+import type { SessionObservation } from '@orbit/session-query'
 import type { SessionProjectionsValue } from '../src/types.ts'
 import {
   SessionPersistenceNotFoundError,
@@ -28,18 +28,18 @@ import {
   type SessionPersistenceOpenOptions,
   type SessionPersistenceSnapshot,
   type SessionPersistenceStatOptions,
-} from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
+} from '@orbit/session-persistence'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionQueryEngine from '@orbit/session-query'
 import { vi } from 'vitest'
 import {
   RemoteError,
   remoteErrorOf,
   type RemoteResult,
-} from '@deepseek-ai/dsh-typert-protocol'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
+} from '@orbit/typert-protocol'
+import RemoteAccessService from '@orbit/api-remote-access'
 import SessionController from '../src/index.ts'
 import type {
   SessionAttachmentRequest,
@@ -246,7 +246,7 @@ export async function createServiceBackedSession(ctx: Context, id: SessionId, me
  * @returns the backend's session root directory.
  */
 export async function mountTestPersistence(ctx: Context): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-session-controller-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-session-controller-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'test-remote.mountTestPersistence()')
   const sessions = join(root, 'sessions')
   await ctx.plugin(JsonlSessionPersistence, { root: sessions, compression: 'none' })

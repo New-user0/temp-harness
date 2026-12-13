@@ -7,22 +7,22 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LlmRuntime, { createUserMessage, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import AgentRegistry, { type Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { brandString } from '@orbit/brand'
+import LocalFileSystem from '@orbit/fs-local'
+import LlmRuntime, { createUserMessage, type GenerateOptions } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import PersistedSessionData from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SessionStore from '@orbit/session-store'
+import SystemPrompt from '@orbit/system-prompt'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import ToolRuntime from '@orbit/tools'
+import WorkingDirectory from '@orbit/working-directory'
 import * as WorkingDirectoryContext from '../src/index.ts'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
@@ -37,7 +37,7 @@ afterEach(async () => {
 })
 
 async function boot(): Promise<{ ctx: Context; local: string; moved: string }> {
-  root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-working-directory-context-loader-')))
+  root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-working-directory-context-loader-')))
   const local = join(root, 'local')
   const moved = join(root, 'moved')
   await mkdir(local)

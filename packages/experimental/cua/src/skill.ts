@@ -1,8 +1,8 @@
 /** The `computer-use` skill a native CUA provider registers: rules for acting on the user's apps, accounts and files. */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-skill'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/skill'
 
 const DESCRIPTION = 'Rules for acting on or reading the user’s apps (mail, calendar, chat, browser, file manager, system settings) and accounts, by cua, shell, scripts or app APIs, and for deleting or replacing files the user already had: not disturbing the user, when to ask, what only the user may do, what needs confirmation, privacy, checking and reporting. Load before the first such step, even a read-only one; not needed for work on a code project. Load again after your context has been summarized.'
 
@@ -18,7 +18,7 @@ export function registerComputerUseSkill(ctx: Context): void {
     name: 'computer-use',
     description: DESCRIPTION,
     source: 'runtime',
-    provider: 'dsh-cua',
+    provider: 'orbit-cua',
     content: readFileSync(fileURLToPath(new URL('../assets/computer-use.md', import.meta.url)), 'utf8').trimEnd(),
   })
 }

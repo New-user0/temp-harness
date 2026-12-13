@@ -3,13 +3,13 @@ description: "Adaptive directory picker: samples the web GUI host's situation wh
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-directory-picker-auto
+# @orbit/host-directory-picker-auto
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-host-directory-picker-auto` chooses one directory-picking interaction each time its Host face activates, normally once per boot. In that activation the Host face samples the host's situation and mounts the matching native or browse backend as an in-memory Loader entry. It advertises that choice to every rendered page as one structured global. Its browser face then selects between two always-registered surface Factories and fills `ui-workspace`'s three directory-flow holes through the unified `directory.browser`. No picker request is added. That choice is fixed for the activation; a later Host-face activation samples again, while pages already open keep the advertisement they received.
+`orbit-host-directory-picker-auto` chooses one directory-picking interaction each time its Host face activates, normally once per boot. In that activation the Host face samples the host's situation and mounts the matching native or browse backend as an in-memory Loader entry. It advertises that choice to every rendered page as one structured global. Its browser face then selects between two always-registered surface Factories and fills `ui-workspace`'s three directory-flow holes through the unified `directory.browser`. No picker request is added. That choice is fixed for the activation; a later Host-face activation samples again, while pages already open keep the advertisement they received.
 
 ## Table of Contents
 
@@ -66,11 +66,11 @@ The package separates three questions that used to be fused into one runtime mou
 `src/advertisement.ts` is shared by both faces and owns the entire wire contract:
 
 ```ts
-export const DIRECTORY_PICKER_BACKEND_KEY = '__DSH_DIRECTORY_PICKER_BACKEND__'
+export const DIRECTORY_PICKER_BACKEND_KEY = '__ORBIT_HARNESS_DIRECTORY_PICKER_BACKEND__'
 export interface DirectoryPickerAdvertisement { readonly kind: 'native' | 'browse' }
 ```
 
-The Host face appends `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }` through a `webserver/index-inject` listener, so the value travels with every rendered index page ahead of later script rows, like `__DSH_BOOT__`. It is JSON-serializable and fixed for one activation of the Host face. `__DSH_DIRECTORY_PICKER__` is the desktop preload's bridge object and must never be reused for it.
+The Host face appends `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, value: { kind } }` through a `webserver/index-inject` listener, so the value travels with every rendered index page ahead of later script rows, like `__ORBIT_HARNESS_BOOT__`. It is JSON-serializable and fixed for one activation of the Host face. `__ORBIT_HARNESS_DIRECTORY_PICKER__` is the desktop preload's bridge object and must never be reused for it.
 
 ### Browser selection lifecycle
 
@@ -110,7 +110,7 @@ The Host face appends `{ kind: 'global', name: DIRECTORY_PICKER_BACKEND_KEY, val
 Read these when the chooser's contract is not enough: the seam definition first, then the two backends and the surfaces it selects between.
 
 - [Directory-picker seam](../directory-picker/README.md) — the capability contract the Host backends implement.
-- [Directory-picker capability seam decision](../../../.agents/notes/archived/architecture/2026-07-28-directory-picker-capability-seam.md) — why backends differ in interaction shape.
+- Directory-picker capability seam decision — why backends differ in interaction shape.
 - [Always-registered surfaces decision](../../../.agents/notes/implemented/architecture/2026-12-03-directory-picker-surfaces-and-boot-advertisement.md) — why browser registration, Host resolution, and hole occupancy were separated.
 - [Native backend](../directory-picker-native/README.md) and [browse backend](../directory-picker-browse/README.md) — the two capabilities this package mounts.
 - [ui-directory-picker-native](../../client/ui-directory-picker-native/README.md) and [ui-directory-picker-browse](../../client/ui-directory-picker-browse/README.md) — the provider Factories the browser half selects between.

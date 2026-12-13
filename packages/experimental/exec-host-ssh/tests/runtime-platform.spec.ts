@@ -67,7 +67,7 @@ describe('SSH runtime destination detection', () => {
   })
 
   it('treats uname failure as a POSIX shell only for an explicit Node executable', async () => {
-    const noUname = result('DSH_POSIX_UNAME_UNAVAILABLE\n', 1)
+    const noUname = result('ORBIT_HARNESS_POSIX_UNAME_UNAVAILABLE\n', 1)
     const managed = runWith(noUname)
     await expect(probeRuntimeTarget(managed, signal()))
       .rejects.toMatchObject({
@@ -109,7 +109,7 @@ const success = (process: SpawnSyncReturns<string>): string => {
 }
 
 async function temporaryProfile(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-node-runtime-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-node-runtime-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   return realpath(dir)
 }
@@ -130,7 +130,7 @@ describe.skipIf(process.platform === 'win32')('POSIX pre-Node commands', () => {
   it('publishes verified executable bytes and disregards an incomplete or corrupted cache', async () => {
     const root = await temporaryProfile()
     const home = join(root, "remote user's home")
-    const target = join(home, '.cache', 'dsh', 'daemon', 'node', key, 'node')
+    const target = join(home, '.cache', 'orbit', 'daemon', 'node', key, 'node')
     const env = { ...process.env, HOME: home }
     const run = (op: RuntimeOperation, input?: Buffer) =>
       spawnSync('/bin/sh', ['-c', runtimeCommand(linux, op)], { env, input, encoding: 'utf8', timeout: 10_000 })
@@ -238,7 +238,7 @@ describe('installer commands', () => {
 
   it('passes each operation to one static installer as arguments', () => {
     const posix = operations.map(operation => runtimeCommand(linux, operation))
-    expect(new Set(posix.map(command => command.slice(0, command.indexOf("'dsh-node-installer'")))).size).toBe(1)
+    expect(new Set(posix.map(command => command.slice(0, command.indexOf("'orbit-node-installer'")))).size).toBe(1)
     const windows = operations.map(operation => runtimeCommand(win32, operation))
     expect(new Set(windows.map(command => JSON.stringify(windowsParts(command)))).size).toBe(1)
     const expected = [
@@ -305,7 +305,7 @@ describe('Windows pre-Node commands', () => {
     const digest = hash(bytes)
     const install = { ...options, version: process.versions.node, maxBytes: bytes.length, digest, acquisition: upload }
     const exe = success(run(install, bytes)).trim()
-    expect(exe).toBe(join(home, '.cache', 'dsh', 'daemon', 'node', key, 'node.exe'))
+    expect(exe).toBe(join(home, '.cache', 'orbit', 'daemon', 'node', key, 'node.exe'))
     expect(hash(await readFile(exe))).toBe(digest)
     expect(success(run({ ...cache, digest })).trim()).toBe(exe)
     const corrupted = Buffer.from('corrupted Windows executable')

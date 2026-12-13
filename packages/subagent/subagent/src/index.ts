@@ -8,8 +8,8 @@
  * select one by name.
  *
  * This package owns the Service Definition role of the capability seam. Service Providers
- * (`@deepseek-ai/dsh-subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
- * consumer (`@deepseek-ai/dsh-tool-subagent`) are separate packages.
+ * (`@orbit/subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
+ * consumer (`@orbit/tool-subagent`) are separate packages.
  *
  * `startActivation` establishes every child under the activation manager, which
  * owns execution, result delivery, and resource release. Local providers declare
@@ -26,23 +26,23 @@
  * serialization and hostile-input validation belong at real process, worker,
  * persistence, and model boundaries.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @orbit/subagent
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@orbit/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ContentBlock, MessageId, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type {} from '@orbit/working-directory'
+import type {} from '@orbit/attachment'
+import { brandString } from '@orbit/brand'
+import { scopeTarget } from '@orbit/scope'
+import type { Scoped } from '@orbit/scope'
+import { assertObjectJsonSchema } from '@orbit/tools'
+import type { ContentBlock, MessageId, ReasoningEffortId } from '@orbit/llm'
+import type { Agent, ModelSelection } from '@orbit/agent'
+import type { SessionId } from '@orbit/session'
+import { canonicalClientTimeZone } from '@orbit/util-time'
+import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@orbit/typert-protocol'
 import {
   rejectModelSelection, rejectPrompt, validateControlRequest,
 } from './control.ts'
@@ -131,7 +131,7 @@ export type { SubagentDescendantListEntry } from './list-children.ts'
 export type { SubagentRunEndInfo, SubagentRunInfo } from './types.ts'
 export type { SubagentCatalogEntry, SubagentIdentityProjection, SubagentTimingProjection } from './projection-types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     subagents: SubagentRuntime
   }

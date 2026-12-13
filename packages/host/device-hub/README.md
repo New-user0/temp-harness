@@ -3,7 +3,7 @@ description: "Authenticated browser presence and the Host device directory."
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-device-hub
+# @orbit/device-hub
 
 English | [中文](README.zh.md)
 
@@ -56,11 +56,11 @@ The `secure` flag reports TLS observed by the Host listener. A TLS-terminating r
 A Host plugin can declare its own device kind in `DeviceKindMap`. For example, an SSH provider can bind an authenticated Peer to a device ID it has issued or verified. Pass `ctx.deviceHub` to the helper and call the returned disposer when the binding ends.
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
+import type { PeerScope } from '@orbit/typert-protocol'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceKindMap {
     ssh: true
   }
@@ -78,12 +78,12 @@ The directory sends the literal value `ssh` even to clients built without the pr
 A Host plugin can add information to a device registered by another plugin. Declare the key and its JSON value type in `DeviceAttributeMap`, then call `registerAttribute(key)` once from the contributing plugin's scope. Use a plugin prefix to avoid naming collisions. The Hub rejects a second registration for the same key. The directory's JSON decoder drops keys named exactly `__proto__`, so the Hub rejects that name for both attributes and keys in JSON objects at any depth.
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
 
 type Author = 'custom' | 'my' | 'remote'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceAttributeMap {
     'inventory/author': Author
     'audit/lastAccessAt': string
@@ -128,9 +128,9 @@ A Host plugin can call `ctx.deviceHub.observeLifecycle(listener)` to discover de
 For example, a plugin can keep track of the device associated with each currently bound Peer. Pass the plugin's `ctx.deviceHub` to this helper.
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
+import type { PeerId } from '@orbit/typert-protocol'
 
 function trackBindings(hub: DeviceHub) {
   const deviceByPeer = new Map<PeerId, DeviceId>()
@@ -167,8 +167,8 @@ Call `ctx.deviceHub.observeDirectory(listener)` to track records across all devi
 For example, a Host plugin can maintain a set of SSH devices with at least one reconnecting channel. When the last such channel recovers, the plugin receives an `updated` event and removes the device from its set. The device stays in the directory.
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId, DeviceInfo } from '@deepseek-ai/dsh-device-hub/types'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId, DeviceInfo } from '@orbit/device-hub/types'
 
 function trackReconnectingSsh(hub: DeviceHub) {
   const ids = new Set<DeviceId>()
@@ -200,8 +200,8 @@ After binding a Peer, a Host plugin can call `registerPresence(peer, source, ope
 
 ```ts
 import { on, type EventEmitter } from 'node:events'
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { PeerScope } from '@orbit/typert-protocol'
 
 type SshChannel = EventEmitter & {
   readonly closed: boolean
@@ -222,19 +222,19 @@ The Hub removes the stream's entry when the iterable ends or throws. Unbinding t
 
 ## Read presence
 
-The owner can read `deviceHub/list` or subscribe to the Client resource `dsh-resource://device-hub/devices`. The response contains `hostId`, `currentDeviceId`, `devices` and `pollIntervalMs`. `currentDeviceId` identifies the calling Peer’s verified device. It is null for an unbound Peer or a login awaiting recognition. Each interactive browser tab opens a `deviceHub/presence` stream on its authenticated Gateway connection. The first frame arrives when a provider binds that Peer and contains the Host UUID and the name of any source requesting client evidence. Until then, the tab contributes no device row or browser report. The Gateway heartbeat detects silent transport loss. If the stream ends unexpectedly, the tab logs the failure and waits for a new connection before reopening it. Host plugins can call `hasPresence(peer)` to check whether any tab on that Peer has an open browser presence stream. Other Peers bound to the same device have their own counts.
+The owner can read `deviceHub/list` or subscribe to the Client resource `orbit-resource://device-hub/devices`. The response contains `hostId`, `currentDeviceId`, `devices` and `pollIntervalMs`. `currentDeviceId` identifies the calling Peer’s verified device. It is null for an unbound Peer or a login awaiting recognition. Each interactive browser tab opens a `deviceHub/presence` stream on its authenticated Gateway connection. The first frame arrives when a provider binds that Peer and contains the Host UUID and the name of any source requesting client evidence. Until then, the tab contributes no device row or browser report. The Gateway heartbeat detects silent transport loss. If the stream ends unexpectedly, the tab logs the failure and waits for a new connection before reopening it. Host plugins can call `hasPresence(peer)` to check whether any tab on that Peer has an open browser presence stream. Other Peers bound to the same device have their own counts.
 
-Each device has a `states` array. Its entries identify the `source` and the latest `status`. Plugin streams also carry a Hub-issued `streamId`, unique to that registration and stable between updates. Two SSH channels can therefore report different states under the same source. A client can read `live` from `dsh/gateway` and `reconnecting` from `example/ssh` on the same device, even if it was built without the SSH plugin.
+Each device has a `states` array. Its entries identify the `source` and the latest `status`. Plugin streams also carry a Hub-issued `streamId`, unique to that registration and stable between updates. Two SSH channels can therefore report different states under the same source. A client can read `live` from `orbit/gateway` and `reconnecting` from `example/ssh` on the same device, even if it was built without the SSH plugin.
 
-The Hub reserves two source names. It reports `dsh/admission` only when there is no Gateway or plugin state to show.
+The Hub reserves two source names. It reports `orbit/admission` only when there is no Gateway or plugin state to show.
 
 | Source | Status | Meaning |
 |---|---|---|
-| `dsh/gateway` | `live` | At least one Gateway presence stream is open. |
-| `dsh/gateway` | `disconnected` | The last Gateway presence stream ended. |
-| `dsh/admission` | `pending` | The applicant is waiting for approval. |
-| `dsh/admission` | `preparing` | An authenticated Peer is bound to the device. |
-| `dsh/admission` | `unknown` | The directory retains the device after its binding ended. |
+| `orbit/gateway` | `live` | At least one Gateway presence stream is open. |
+| `orbit/gateway` | `disconnected` | The last Gateway presence stream ended. |
+| `orbit/admission` | `pending` | The applicant is waiting for approval. |
+| `orbit/admission` | `preparing` | An authenticated Peer is bound to the device. |
+| `orbit/admission` | `unknown` | The directory retains the device after its binding ended. |
 
 `pollIntervalMs` defaults to 2000. It sets the interval between reads while a client subscribes to the directory and the retry delay for browser presence when the Hub reloads. `maxDevices` defaults to 256 and limits retained disconnected or pending rows. Devices with an authenticated Peer remain in the directory regardless of this setting. Once unbinding exceeds the limit, the Hub removes the oldest rows without a bound Peer.
 

@@ -1,13 +1,13 @@
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@orbit/agent-default-model'
   config:
-    provider: deepseek-official
-    model: deepseek-v4-flash-vision-exp
+    provider: hosted-official
+    model: hosted-v4-flash-vision-exp
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@orbit/session-persistence-jsonl'
   config:
-    root: !!js dshHomePath('sessions')
+    root: !!js orbitHomePath('sessions')
     compression: none
 
 - id: tool-registry-native
@@ -17,7 +17,7 @@
   disabled: true
 
 - id: system-prompt
-  name: '@deepseek-ai/dsh-system-prompt'
+  name: '@orbit/system-prompt'
   config:
     personaPrefix: |
       You are a coding assistant powered by the {{model}} model.
@@ -25,13 +25,13 @@
       Verify your work by running the code or tests. Keep answers brief and factual.
 
 - id: attachment-local
-  name: '@deepseek-ai/dsh-attachment-local'
+  name: '@orbit/attachment-local'
 
 - insert:
     - id: computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@orbit/computer-use'
     - id: cua-native
-      name: '@deepseek-ai/dsh-cua-macos'
+      name: '@orbit/cua-macos'
       config:
         agentPreset: false
         blockSystemInput: false
@@ -40,7 +40,7 @@
         allowedApps: [{"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "Fixture", "executablePath": "/fixture/app"}]
 
 - id: user-questions
-  name: '@deepseek-ai/dsh-user-questions'
+  name: '@orbit/user-questions'
 
 - insert:
     - id: cua-permission-fixture

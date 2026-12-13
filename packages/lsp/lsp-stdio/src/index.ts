@@ -8,26 +8,26 @@
  *
  * Namespace plugin (named exports, no default export). Lifecycle is effect-scoped: disposal
  * unregisters from `ctx.lsp` and tears down every live server.
- * @module @deepseek-ai/dsh-lsp-stdio
+ * @module @orbit/lsp-stdio
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { LspError, type LspProviderId } from '@deepseek-ai/dsh-lsp'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import { LspError, type LspProviderId } from '@orbit/lsp'
+import { OrbitError } from '@orbit/error'
 import type {
   LspProvider,
   LspProviderQuery,
   LspQueryResult,
-} from '@deepseek-ai/dsh-lsp'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+} from '@orbit/lsp'
+import { MAX_TIMER_DELAY_MS } from '@orbit/timeout'
 import { abortable, abortError } from './abort.ts'
 import { canonicalizeWorkspace, readHostSource } from './host.ts'
 import type { HostWorkspace } from './host.ts'
 import { LspInstance } from './instance.ts'
 import type { ConnectionSpawner } from './connection.ts'
 import type { InstanceSpec } from './instance.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 /** Cordis plugin name for loader diagnostics. */
 export const name = 'lsp-stdio'
@@ -110,21 +110,21 @@ function throwTeardownFailures(results: readonly PromiseSettledResult<void>[], m
  * and `code` so tool results route on the query outcome; `cause` aggregates both failures. It does
  * not keep the query failure's class, so route on `name` and `code`, not `instanceof`.
  */
-class LspQueryTeardownError extends HarnessError {
-  constructor(query: HarnessError, teardown: unknown, cause: AggregateError) {
+class LspQueryTeardownError extends OrbitError {
+  constructor(query: OrbitError, teardown: unknown, cause: AggregateError) {
     super(`${query.message}; language server teardown also failed: ${messageOf(teardown)}`, query.code, { cause })
     this.name = query.name
   }
 }
 
 /**
- * Combine a query failure with the teardown failure of its instance. A `HarnessError` query
+ * Combine a query failure with the teardown failure of its instance. A `OrbitError` query
  * failure keeps its identity on the combined error; any other query failure has no identity to keep
  * and both surface as an `AggregateError`.
  */
 function queryAndTeardownFailure(query: unknown, teardown: unknown): Error {
   const both = new AggregateError([query, teardown], 'LSP operation and teardown failed')
-  return query instanceof HarnessError ? new LspQueryTeardownError(query, teardown, both) : both
+  return query instanceof OrbitError ? new LspQueryTeardownError(query, teardown, both) : both
 }
 
 /** Read a thrown value's message for a combined failure report. */

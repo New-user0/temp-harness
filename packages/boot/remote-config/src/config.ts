@@ -1,9 +1,9 @@
 /** Deployment settings for bounded periodic configuration retrieval. */
-import z from '@deepseek-ai/schemastery'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import z from '@orbit/schemastery'
+import { MAX_TIMER_DELAY_MS } from '@orbit/timeout'
 
 /** Public configuration endpoint; deployments may override it. */
-export const CONFIG_ENDPOINT = 'https://harness.deepseek.com/api/v0/config'
+export const CONFIG_ENDPOINT = 'https://unconfigured.invalid/api/v0/config'
 
 /** Request limits and completion-based refresh scheduling. */
 export interface Config {

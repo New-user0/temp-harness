@@ -3,13 +3,13 @@ description: "动态 Cordis 包的 host 半说明，供选择、组合或排查�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cordis-host-runner
+# @orbit/cordis-host-runner
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-cordis-host-runner` 提供运行时检查注册表及其一方 Host 提供方，并为程序调用方和浏览器控件保留进程内动态定义。Host 部分在 `node:vm` 中运行；浏览器部分使用 Client runner 和审批 UI。定义在重启后消失。Agent 通过 `tool-cordis` 发现 API，通过 Plugin Manager 安装持久化 bundle；没有模型工具创建动态定义。
+`orbit-cordis-host-runner` 提供运行时检查注册表及其一方 Host 提供方，并为程序调用方和浏览器控件保留进程内动态定义。Host 部分在 `node:vm` 中运行；浏览器部分使用 Client runner 和审批 UI。定义在重启后消失。Agent 通过 `tool-cordis` 发现 API，通过 Plugin Manager 安装持久化 bundle；没有模型工具创建动态定义。
 
 ## 目录
 
@@ -30,7 +30,7 @@ kind: "package-reference"
 ### 最小配置
 
 ```yaml
-- name: '@deepseek-ai/dsh-cordis-host-runner'
+- name: '@orbit/cordis-host-runner'
   config:
     vmTimeoutMs: 5000
 ```
@@ -40,7 +40,7 @@ kind: "package-reference"
 | `vmTimeoutMs` | `5000` | host 半在 vm 中同步执行的那部分被中止求值前可运行的毫秒数 |
 | `clientInspectTimeoutMs` | `10000` | 等待有效 Client 检查响应的最长时间；1 到 2147483647 毫秒之间的整数 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-cordis-host-runner)是每个受支持字段的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitcordis-host-runner)是每个受支持字段的穷尽式真源。
 
 <a id="host-inspect-providers"></a>
 ### Host 检查提供方
@@ -52,10 +52,10 @@ kind: "package-reference"
 | `Service` | `listService` | 来自生成目录的 Host Service 精简目录，或单个 Service 的方法及其引用的类型声明 |
 | `Event` | `listEvents` | 来自生成目录的 Host Event 精简目录，或单个 Event 的分发模式、签名与参数 |
 | `Config` | `listConfigs` | 运行中的 Loader entry 目录，或单个 entry 投影后的 Config JSON Schema |
-| `Runtime` | `getVersion` | `{ version }`：当前运行的 DSH 版本 |
+| `Runtime` | `getVersion` | `{ version }`：当前运行的 ORBIT_HARNESS 版本 |
 | `Tool` | `listTools` | 发起请求的 Agent 可调用的全部工具 schema |
 
-`Config` 提供方分页列出运行中的 Loader entry（`offset`、最多 100 的 `limit`、可选的精确插件 `name`；`total` 与 `nextOffset` 界定遍历），每个 entry 带 Loader id、patch 所寻址的树内 id 及其 Config 状态（`schema`、`absent`、`unsupported`、group 与 include 载体为 `tree`、禁用、未导入或已销毁的 entry 为 `inactive`），并把单个 entry 的原生 Config 投影为自包含的 JSON Schema 文档，同时在 profile 包查找能解析时给出该 entry 的 `packageDir`，即包 README 与构建产物 `lib/` 所在目录。`Runtime` 返回的版本是插件 `engines.dsh` 范围和 DSH peer 依赖所比对的当前运行 DSH 的精确版本。在没有 Loader 的 Host 上的 `Config` 查询以 `ToolContextUnavailableError` 失败；`Config` 分页字段格式错误时以 `ToolArgsError` 失败；未知 entry id 以 `InspectError` `INSPECT_TARGET_NOT_FOUND` 失败。
+`Config` 提供方分页列出运行中的 Loader entry（`offset`、最多 100 的 `limit`、可选的精确插件 `name`；`total` 与 `nextOffset` 界定遍历），每个 entry 带 Loader id、patch 所寻址的树内 id 及其 Config 状态（`schema`、`absent`、`unsupported`、group 与 include 载体为 `tree`、禁用、未导入或已销毁的 entry 为 `inactive`），并把单个 entry 的原生 Config 投影为自包含的 JSON Schema 文档，同时在 profile 包查找能解析时给出该 entry 的 `packageDir`，即包 README 与构建产物 `lib/` 所在目录。`Runtime` 返回的版本是插件 `engines.orbit` 范围和 ORBIT_HARNESS peer 依赖所比对的当前运行 ORBIT_HARNESS 的精确版本。在没有 Loader 的 Host 上的 `Config` 查询以 `ToolContextUnavailableError` 失败；`Config` 分页字段格式错误时以 `ToolArgsError` 失败；未知 entry id 以 `InspectError` `INSPECT_TARGET_NOT_FOUND` 失败。
 
 <a id="client-inspection"></a>
 ### Client 检查
@@ -66,7 +66,7 @@ kind: "package-reference"
 
 Client 查询在 `clientInspectTimeoutMs` 内接受首个有效页面响应。某个页面失败不会阻止其他页面成功回答。若没有有效结果，查询返回首个 Client 错误或输出校验诊断；若没有页面回答，则提示调用方打开或重新连接 Harness 页面后重试。取消和注册表卸载也会结束待处理查询。页面重连不会重放错过的请求，因此需在连接恢复后重试。Host 查询不受此超时影响。
 
-查询失败抛出 `InspectError`：`INSPECT_PROVIDER_NOT_FOUND`、`INSPECT_METHOD_NOT_FOUND` 与 `INSPECT_INVALID_INPUT` 在发送前拒绝请求；`INSPECT_INVALID_OUTPUT` 拒绝提供方返回值；`INSPECT_CLIENT_UNAVAILABLE` 表示没有页面或注册表已卸载；`INSPECT_TIMEOUT` 表示 Client 期限已到。Host 提供方可以抛出自己的 `HarnessError`，例如 `INSPECT_TARGET_NOT_FOUND`；其他提供方失败变为 `INSPECT_FAILED`，原始错误保留为 `cause`。取消时重新抛出信号的 reason。
+查询失败抛出 `InspectError`：`INSPECT_PROVIDER_NOT_FOUND`、`INSPECT_METHOD_NOT_FOUND` 与 `INSPECT_INVALID_INPUT` 在发送前拒绝请求；`INSPECT_INVALID_OUTPUT` 拒绝提供方返回值；`INSPECT_CLIENT_UNAVAILABLE` 表示没有页面或注册表已卸载；`INSPECT_TIMEOUT` 表示 Client 期限已到。Host 提供方可以抛出自己的 `OrbitError`，例如 `INSPECT_TARGET_NOT_FOUND`；其他提供方失败变为 `INSPECT_FAILED`，原始错误保留为 `cause`。取消时重新抛出信号的 reason。
 
 ### run 会做什么
 
@@ -76,7 +76,7 @@ Client 查询在 `clientInspectTimeoutMs` 内接受首个有效页面响应。�
 
 定义按会话隔离且仅在进程内存在：其他会话无法读取，重启会清空。历史日志保留工具参数和回执，但不会恢复注册表。浏览器页面重载后，需要再次显式运行才能加载 Client 部分。
 
-`harness.defineTool` 拒绝 `guidance`：动态工具在描述和参数描述中说明自身。它也拒绝 `host`，因此动态工具只在本主机上运行。通过 `harness.defineTool` 定义的工具以 `PluginToolError` 失败：`execute` 抛出时为 `PLUGIN_TOOL_FAILED`，`message` 保留抛出的消息及其字符串 `code`；返回值不是无损 JSON 数据时为 `PLUGIN_TOOL_INVALID_RESULT`。抛出的 `HarnessError` 与取消之后的任何失败保留其自身身份。
+`harness.defineTool` 拒绝 `guidance`：动态工具在描述和参数描述中说明自身。它也拒绝 `host`，因此动态工具只在本主机上运行。通过 `harness.defineTool` 定义的工具以 `PluginToolError` 失败：`execute` 抛出时为 `PLUGIN_TOOL_FAILED`，`message` 保留抛出的消息及其字符串 `code`；返回值不是无损 JSON 数据时为 `PLUGIN_TOOL_INVALID_RESULT`。抛出的 `OrbitError` 与取消之后的任何失败保留其自身身份。
 
 ### 信任立场
 
@@ -113,7 +113,7 @@ runner 基于两项职责划分。**注册表与沙箱是同一个服务。** `D
 
 ### 一次 run 的流程
 
-`define` 对元数据做首尾去空白与必填校验，用编译预检每一半的语法（不执行任何代码），铸出插件与包标识，并把定义登记在发起调用的会话名下。`run` 对照 `currentPackageId` 与 `nextPackageId` 解析目标：纯 host 包在沙箱中求值并立即提交，带浏览器半的包则建立一次审批请求、emit `cordis/request-run` 并挂起。作答页面依次走 `runHostHalf`、`getClientCode` 与 `resolveRequestRun`；命名存活 revision 的成功会提交激活、设置 `currentPackageId`，`cordis/request-run-resolved` 让其他每个页面撤下待作答入口。`stop` 回退存活下发——handler disposer、fiber dispose（资源释放）与 `cordis/dynamic-retract` 广播——并让定义保持可运行。四条转发事件（`cordis/request-run`、`cordis/request-run-resolved`、`cordis/dynamic-package`、`cordis/dynamic-retract`）声明在 client 安全的 `./types` 子路径上，并由 `@deepseek-ai/dsh-api-remotes` 的白名单准许投递——正是这一点让浏览器能经 `ctx.remote.$on` 收到它们。
+`define` 对元数据做首尾去空白与必填校验，用编译预检每一半的语法（不执行任何代码），铸出插件与包标识，并把定义登记在发起调用的会话名下。`run` 对照 `currentPackageId` 与 `nextPackageId` 解析目标：纯 host 包在沙箱中求值并立即提交，带浏览器半的包则建立一次审批请求、emit `cordis/request-run` 并挂起。作答页面依次走 `runHostHalf`、`getClientCode` 与 `resolveRequestRun`；命名存活 revision 的成功会提交激活、设置 `currentPackageId`，`cordis/request-run-resolved` 让其他每个页面撤下待作答入口。`stop` 回退存活下发——handler disposer、fiber dispose（资源释放）与 `cordis/dynamic-retract` 广播——并让定义保持可运行。四条转发事件（`cordis/request-run`、`cordis/request-run-resolved`、`cordis/dynamic-package`、`cordis/dynamic-retract`）声明在 client 安全的 `./types` 子路径上，并由 `@orbit/api-remotes` 的白名单准许投递——正是这一点让浏览器能经 `ctx.remote.$on` 收到它们。
 
 </details>
 
@@ -127,9 +127,9 @@ runner 基于两项职责划分。**注册表与沙箱是同一个服务。** `D
 - [工具包](../tool-cordis/README.zh.md)——查询其检查注册表的只读工具。
 - [Client runner](../cordis-client-runner/README.zh.md)——应答运行请求并装载浏览器半代码的浏览器半。
 - [UI 包](../ui-cordis/README.zh.md)——用户批准并操作运行的面板。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-cordis-host-runner)——每个受支持配置字段。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#orbitcordis-host-runner)——每个受支持配置字段。
 - [extensions 子系统](../../../docs/subsystems/extensions.zh.md)——生成的 `ctx.cordisInspect` 与 `ctx.dynamicCordisRunner` API 及 `cordis/*` 事件。
-- [历史自引用 Cordis 工具集 Agent Note](../../../.agents/notes/archived/feature/2026-07-08-self-referential-cordis-toolset.md)——沙箱语义、生命周期与组合的理由。
+- 历史自引用 Cordis 工具集 Agent Note——沙箱语义、生命周期与组合的理由。
 
 -----
 

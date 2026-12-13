@@ -1,0 +1,15 @@
+# Keyless parent-model overlay for the ORBIT_HARNESS SDK diagnostic snapshot.
+
+- id: llm-hosted
+  name: '@orbit/llm-hosted-api-key'
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@orbit/llm-replay'
+      config:
+        providers:
+          - id: hosted-official
+            name: Hosted
+            models:
+              - id: hosted-v4-flash

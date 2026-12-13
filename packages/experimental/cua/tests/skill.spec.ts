@@ -1,11 +1,11 @@
 /** A native CUA provider registers the packaged computer-use skill in a mounted skill registry while `offerSkill` is on. */
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import ComputerUseRegistry from '@deepseek-ai/dsh-computer-use'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import Subprocess from '@deepseek-ai/dsh-subprocess'
+import { Context, FiberState } from '@orbit/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import ComputerUseRegistry from '@orbit/computer-use'
+import SkillRegistry from '@orbit/skill'
+import Subprocess from '@orbit/subprocess'
 import { expect, it, onTestFinished } from 'vitest'
 import * as Cua from '../src/index.ts'
 
@@ -13,7 +13,7 @@ const SUMMARY = {
   name: 'computer-use',
   description: 'Rules for acting on or reading the user’s apps (mail, calendar, chat, browser, file manager, system settings) and accounts, by cua, shell, scripts or app APIs, and for deleting or replacing files the user already had: not disturbing the user, when to ask, what only the user may do, what needs confirmation, privacy, checking and reporting. Load before the first such step, even a read-only one; not needed for work on a code project. Load again after your context has been summarized.',
   invocation: { modelInvocable: true, userInvocable: true },
-  provider: 'dsh-cua',
+  provider: 'orbit-cua',
   source: 'runtime',
 }
 

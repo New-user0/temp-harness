@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesktopHostProcess } from '../src/host-process.ts'
 import { createSharedTextureChannel, parseSharedTextureHostRequest } from '../src/shared-texture/channel.ts'
 import type { SharedTextureHostLink } from '../src/shared-texture/presenter.ts'
-import type { SharedTextureHostRequest } from '@deepseek-ai/dsh-desktop-host/types'
+import type { SharedTextureHostRequest } from '@orbit/desktop-host/types'
 
 const roots: string[] = []
 const hosts: DesktopHostProcess[] = []
@@ -23,11 +23,11 @@ function hostWith(
   source: string, handle: (request: SharedTextureHostRequest, host: SharedTextureHostLink) => Promise<unknown>,
   onFailure?: (error: Error) => void,
 ) {
-  const runtime = mkdtempSync(join(tmpdir(), 'dsh-shared-texture-channel-'))
+  const runtime = mkdtempSync(join(tmpdir(), 'orbit-shared-texture-channel-'))
   roots.push(runtime)
-  const packageRoot = join(runtime, 'node_modules', '@deepseek-ai', 'dsh-desktop-host')
+  const packageRoot = join(runtime, 'node_modules', '@orbit', 'desktop-host')
   mkdirSync(join(packageRoot, 'lib'), { recursive: true })
-  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@deepseek-ai/dsh-desktop-host","type":"module"}\n')
+  writeFileSync(join(packageRoot, 'package.json'), '{"name":"@orbit/desktop-host","type":"module"}\n')
   writeFileSync(join(packageRoot, 'lib', 'index.js'), source)
   const host = new DesktopHostProcess(process.execPath, runtime, runtime, {
     onFailure, channels: [createSharedTextureChannel(handle)],
@@ -65,7 +65,7 @@ it('routes valid control to Main with the Host identity and answers each request
         const first = replies.get(17), unsupported = replies.get(18), adapter = replies.get(23)
         if (first.value.pid !== process.pid || !unsupported.error.includes('gpu-compositing-disabled') || adapter.value !== '0:1234') process.exit(9)
         for (const invalid of [19, 20, 21, 22]) if (typeof replies.get(invalid).error !== 'string') process.exit(8)
-        process.send({ type: 'ready', url: 'http://127.0.0.1:3080/' })
+        process.send({ type: 'ready', url: 'http://127.0.0.1:3180/' })
       }
       if (message.type === 'shutdown') {
         process.send({ type: 'shared-texture', requestId: 24, request: { op: 'adapter-luid', timeoutMs: 1000 } })
@@ -93,8 +93,8 @@ it.each([
   const failure = vi.fn()
   const request = vi.fn(async () => undefined)
   const host = hostWith(`process.send(${envelope}); setInterval(() => {}, 1000)`, request, failure)
-  await expect(host.start()).rejects.toThrow('dsh desktop host sent invalid shared-texture control')
-  expect(failure).toHaveBeenCalledWith(new Error('dsh desktop host sent invalid shared-texture control'))
+  await expect(host.start()).rejects.toThrow('orbit-harness desktop host sent invalid shared-texture control')
+  expect(failure).toHaveBeenCalledWith(new Error('orbit-harness desktop host sent invalid shared-texture control'))
   expect(request).not.toHaveBeenCalled()
 })
 

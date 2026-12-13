@@ -1,16 +1,16 @@
 /** Host Cordis plugin for the cross-realm Inspector Worker and full fetch capture. */
 
-import type { Context, Volatile } from '@deepseek-ai/cordis'
+import type { Context, Volatile } from '@orbit/cordis'
 import { request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { connect } from 'node:net'
 import type { Duplex } from 'node:stream'
-import type { IndexInjection, WebRoute } from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-client-connection'
-import type {} from '@deepseek-ai/dsh-cmdline'
+import type { IndexInjection, WebRoute } from '@orbit/host-webserver'
+import type {} from '@orbit/client-connection'
+import type {} from '@orbit/cmdline'
 // Type-only: the Loader's `loader/volatile-update` event and the optional `settings` service.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@orbit/cordis-plugin-loader'
+import type {} from '@orbit/settings'
 import {
   resolveInspectorOptions,
   startInspector,
@@ -197,10 +197,10 @@ export async function apply(ctx: Context, config: HostPluginConfig): Promise<voi
       disposers.push(() => pending)
       disposers.push(ctx.on('loader/volatile-update', () => { pending = pending.then(applyLive) }))
       disposers.push(ctx.on('webserver/index-inject', (table: IndexInjection[]) => {
-        table.push({ kind: 'global', name: '__DSH_INSPECTOR__', value: handle.endpoint.client })
+        table.push({ kind: 'global', name: '__ORBIT_HARNESS_INSPECTOR__', value: handle.endpoint.client })
       }))
       const assets = serveStatic(fileURLToPath(new URL('./lib/devtools/',
-        import.meta.resolve('@deepseek-ai/dsh-experimental-inspector/package.json'))), {
+        import.meta.resolve('@orbit/experimental-inspector/package.json'))), {
         index: false, redirect: false, fallthrough: true,
         setHeaders: (res) => { res.setHeader('X-Content-Type-Options', 'nosniff') },
       })
@@ -282,7 +282,7 @@ export async function apply(ctx: Context, config: HostPluginConfig): Promise<voi
         },
       }))
       // This readiness URL is emitted while the plugin tree is still loading, before a logger sink is guaranteed.
-      console.log(`dsh inspector: ${handle.endpoint.devtoolsFrontendUrl}`)
+      console.log(`orbit inspector: ${handle.endpoint.devtoolsFrontendUrl}`)
       ready.resolve(handle.endpoint.client)
       if (ctx.get('cmdlineArgs')?.get().includes('--inspect')) {
         const { default: open, apps } = await import('open')

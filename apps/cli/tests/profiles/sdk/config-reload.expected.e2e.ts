@@ -3,8 +3,8 @@ import { createServer } from 'node:http'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { FiberState } from '@deepseek-ai/cordis'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { FiberState } from '@orbit/cordis'
+import { Orbit } from '@orbit/sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { z } from 'zod'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
@@ -42,8 +42,8 @@ async function fixture(test: TestContext) {
     { id: 'hmr', disabled: false },
     { insert: [{ id: 'fiber-status-observer', name: observer, config: { output: statusFile } }] },
   ]))
-  const harness = new DeepSeekHarness({
-    cwd: root, processCwd: root, dshHome: join(root, 'home'), model: 'deepseek-v4-pro', patches: [patch],
+  const harness = new Orbit({
+    cwd: root, processCwd: root, orbitHome: join(root, 'home'), model: 'hosted-v4-pro', patches: [patch],
     env: profileEnvironment(root, `http://127.0.0.1:${address.port}`),
   })
   const abort = (): void => { void harness.close() }

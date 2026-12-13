@@ -2,8 +2,8 @@
 
 import { createHmac } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
+import type { CredentialProvider } from '@orbit/credentials'
+import type { PeerId } from '@orbit/typert-protocol'
 import { BrowserAuth, browserDeviceIdentity } from '../src/browser-auth.ts'
 import type { BrowserLoginLedger, BrowserLoginAdmission } from '../src/browser-auth.ts'
 import type { ConnectionIndexRequest, ConnectionIndexResponse } from '../src/types.ts'
@@ -65,7 +65,7 @@ function createAuth(
   return BrowserAuth.create(processOwner, credentials(store), maxAgeDays)
 }
 
-function request(url: string, authority = '127.0.0.1:3080', init?: {
+function request(url: string, authority = '127.0.0.1:3180', init?: {
   cookie?: string
   method?: string
 }): ConnectionIndexRequest {
@@ -81,7 +81,7 @@ function request(url: string, authority = '127.0.0.1:3080', init?: {
 
 function exchange(
   auth: BrowserAuth,
-  authority = '127.0.0.1:3080',
+  authority = '127.0.0.1:3180',
   secure = false,
   cookie?: string,
 ): { cookie: string; launchUrl: string; state: ResponseState } {
@@ -126,7 +126,7 @@ describe('API credentials', () => {
     expect(res.state).toEqual({
       status: 401,
       headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' },
-      body: 'dsh web authentication required; reopen the URL printed by dsh web.\n',
+      body: 'orbit-harness web authentication required; reopen the URL printed by orbit-harness web.\n',
     })
     expect(publish).not.toHaveBeenCalled()
   })
@@ -135,7 +135,7 @@ describe('API credentials', () => {
     vi.useFakeTimers()
     const store = new RecordCredentials()
     const auth = await createAuth(store)
-    const authority = '127.0.0.1:3080'
+    const authority = '127.0.0.1:3180'
     const id = 'api-operator' as PeerId
     const issuedAt = Date.now()
     const publish = vi.fn(() => id)
@@ -157,12 +157,12 @@ describe('API credentials', () => {
     expect(auth.authenticateApi(request('/', authority, { cookie: exchange(auth).cookie }))).toBeUndefined()
     expect(auth.authenticateBrowser(request('/', authority, { cookie: cookie.replace('=v2.', '=v1.') }), false)).toBeUndefined()
     expect(auth.authenticateApi(request('/', authority, { cookie: `${cookie.slice(0, -1)}!` }))).toBeUndefined()
-    expect(auth.authenticateApi(request('/', 'localhost:3080', { cookie }))).toBeUndefined()
+    expect(auth.authenticateApi(request('/', 'localhost:3180', { cookie }))).toBeUndefined()
     expect(auth.authenticateApi(request('/', '127.0.0.1:3081', { cookie }))).toBeUndefined()
     expect(auth.authenticateApi(request('/', authority, { cookie }), true)).toBeUndefined()
     for (const invalid of [
       { ...payload, version: 3 },
-      { ...payload, authority: 'localhost:3080' },
+      { ...payload, authority: 'localhost:3180' },
       { ...payload, id: '' },
       { ...payload, id: 42 },
       { ...payload, id: undefined },
@@ -183,7 +183,7 @@ describe('API credentials', () => {
 })
 
 describe('browser login admission', () => {
-  const authority = '127.0.0.1:3080'
+  const authority = '127.0.0.1:3180'
   const makeRequest = (auth: BrowserAuth, cookie?: string) =>
     request(auth.authenticatedUrl(`http://${authority}/`), authority, cookie ? { cookie } : {})
   const ledger = () => ({
@@ -329,7 +329,7 @@ describe('BrowserAuth', () => {
   it('issues distinct simultaneous logins and renews a valid login for its full lifetime', async () => {
     vi.useFakeTimers()
     const auth = await createAuth(new RecordCredentials(), 1)
-    const authority = '127.0.0.1:3080'
+    const authority = '127.0.0.1:3180'
     const read = (cookie: string) => auth.authenticateBrowser(request('/', authority, { cookie }), false)
     const first = exchange(auth).cookie
     const second = exchange(auth).cookie
@@ -370,7 +370,7 @@ describe('BrowserAuth', () => {
   it('uses precise same-browser hints and omits hardware and OS placeholders', async () => {
     const auth = await createAuth(new RecordCredentials())
     const { cookie } = exchange(auth)
-    const host = '127.0.0.1:3080'
+    const host = '127.0.0.1:3180'
     const login = auth.authenticateBrowser({ headers: { host, cookie } }, false)!
     const read = (userAgent: string, hints?: Record<string, string>) => {
       return browserDeviceIdentity(login, { headers: new Headers({ 'user-agent': userAgent, ...hints }) }, false)
@@ -434,7 +434,7 @@ describe('BrowserAuth', () => {
     ['test-client', '', 'unknown', undefined],
   ] as const)('reports device details for %s with platform hint %s', async (userAgent, hint, kind, platform) => {
     const auth = await createAuth(new RecordCredentials())
-    const origin = 'http://localhost:3080'
+    const origin = 'http://localhost:3180'
     const url = new URL(auth.authenticatedUrl(origin))
     const headers = { host: url.host, 'user-agent': userAgent, 'sec-ch-ua-platform': hint }
     const res = response()
@@ -451,7 +451,7 @@ describe('BrowserAuth', () => {
     const store = new RecordCredentials()
     const auth = await createAuth(store)
     const nonce = Buffer.alloc(16, 1).toString('base64url')
-    const identities = ['localhost:3080', 'localhost:3081'].map((authority) => {
+    const identities = ['localhost:3180', 'localhost:3081'].map((authority) => {
       const name = cookieNameOf(exchange(auth, authority).cookie)
       const issuedAt = Date.now()
       const cookie = signedCookie(store, name, { version: 1, authority, nonce, issuedAt, expiresAt: issuedAt + 60_000 })
@@ -467,7 +467,7 @@ describe('BrowserAuth', () => {
     vi.useFakeTimers()
     const store = new RecordCredentials()
     const auth = await createAuth(store)
-    const authority = '127.0.0.1:3080'
+    const authority = '127.0.0.1:3180'
     const name = cookieNameOf(exchange(auth).cookie)
     const dates = { version: 1, authority, issuedAt: Date.now(), expiresAt: Date.now() + 10000 }
     const cookie = signedCookie(store, name, dates)
@@ -511,27 +511,27 @@ describe('BrowserAuth', () => {
     })
     expect(login.state.headers?.['set-cookie']).toMatch(/; Max-Age=2592000; Path=\/; Expires=.*; HttpOnly; SameSite=Strict$/u)
     expect(login.state.headers?.['set-cookie']).not.toContain('Secure')
-    expect(first.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: login.cookie }), false)).toBeDefined()
+    expect(first.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: login.cookie }), false)).toBeDefined()
     expect(first.authenticateBrowser({
-      headers: new Headers({ host: '127.0.0.1:3080', cookie: login.cookie }),
+      headers: new Headers({ host: '127.0.0.1:3180', cookie: login.cookie }),
     }, false)).toBeDefined()
     expect(first.authenticateBrowser({ headers: new Headers() }, false)).toBeUndefined()
-    expect(first.authenticateBrowser(request('/', 'localhost:3080', { cookie: login.cookie }), false)).toBeUndefined()
+    expect(first.authenticateBrowser(request('/', 'localhost:3180', { cookie: login.cookie }), false)).toBeUndefined()
     expect(first.authenticateBrowser(request('/', '127.0.0.1:3081', { cookie: login.cookie }), false)).toBeUndefined()
 
     const reloaded = await createAuth(store, 30, processOwner)
-    expect(reloaded.authenticatedUrl('http://127.0.0.1:3080')).toBe(login.launchUrl)
-    expect(reloaded.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: login.cookie }), false)).toBeDefined()
+    expect(reloaded.authenticatedUrl('http://127.0.0.1:3180')).toBe(login.launchUrl)
+    expect(reloaded.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: login.cookie }), false)).toBeDefined()
 
     const restarted = await createAuth(store)
-    expect(new URL(restarted.authenticatedUrl('http://127.0.0.1:3080')).searchParams.get('token'))
+    expect(new URL(restarted.authenticatedUrl('http://127.0.0.1:3180')).searchParams.get('token'))
       .not.toBe(new URL(login.launchUrl).searchParams.get('token'))
-    expect(restarted.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: login.cookie }), false)).toBeDefined()
+    expect(restarted.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: login.cookie }), false)).toBeDefined()
     const staleUrl = new URL(login.launchUrl)
     const redirected = response()
     expect(restarted.authorizeIndex(request(
       `${staleUrl.pathname}${staleUrl.search}`,
-      '127.0.0.1:3080',
+      '127.0.0.1:3180',
       { cookie: login.cookie },
     ), redirected.value)).toBe(false)
     expect(redirected.state).toEqual({
@@ -556,7 +556,7 @@ describe('BrowserAuth', () => {
 
   it('rejects HTTP cookie replay after enabling TLS on the same authority', async () => {
     const store = new RecordCredentials()
-    const authority = 'harness.example:3080'
+    const authority = 'harness.example:3180'
     const plain = exchange(await createAuth(store), authority)
     const restarted = await createAuth(store)
     const denied = response()
@@ -574,13 +574,13 @@ describe('BrowserAuth', () => {
 
   it('preserves the caller authority and mount while adding only this process token', async () => {
     const auth = await createAuth(new RecordCredentials())
-    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/dsh/'))
+    const mounted = new URL(auth.authenticatedUrl('https://gateway.example/tools/orbit/'))
     expect(mounted.origin).toBe('https://gateway.example')
-    expect(mounted.pathname).toBe('/tools/dsh/')
+    expect(mounted.pathname).toBe('/tools/orbit/')
     expect([...mounted.searchParams.keys()]).toEqual(['token'])
 
-    const loopback = new URL(auth.authenticatedUrl('http://127.0.0.1:3080/'))
-    expect(loopback.origin).toBe('http://127.0.0.1:3080')
+    const loopback = new URL(auth.authenticatedUrl('http://127.0.0.1:3180/'))
+    expect(loopback.origin).toBe('http://127.0.0.1:3180')
     expect(loopback.pathname).toBe('/')
     expect(loopback.searchParams.get('token')).toBe(mounted.searchParams.get('token'))
 
@@ -599,7 +599,7 @@ describe('BrowserAuth', () => {
     const auth = await createAuth(new RecordCredentials())
     const { cookie } = exchange(auth)
     const allowed = response()
-    expect(auth.authorizeIndex(request('/index.html', '127.0.0.1:3080', { cookie }), allowed.value)).toBe(true)
+    expect(auth.authorizeIndex(request('/index.html', '127.0.0.1:3180', { cookie }), allowed.value)).toBe(true)
     expect(allowed.state).toEqual({})
 
     for (const candidate of [
@@ -607,7 +607,7 @@ describe('BrowserAuth', () => {
       request('/?token=wrong'),
       request('/?token=wrong&token=again'),
       request('/index.html?token=wrong'),
-      request(auth.authenticatedUrl('http://127.0.0.1:3080'), '127.0.0.1:3080', { method: 'HEAD' }),
+      request(auth.authenticatedUrl('http://127.0.0.1:3180'), '127.0.0.1:3180', { method: 'HEAD' }),
     ]) {
       const denied = response()
       expect(auth.authorizeIndex(candidate, denied.value)).toBe(false)
@@ -618,7 +618,7 @@ describe('BrowserAuth', () => {
       })
       expect(denied.state.body).toBe(candidate.method === 'HEAD'
         ? undefined
-        : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+        : 'orbit-harness web authentication required; reopen the URL printed by orbit-harness web.\n')
     }
   })
 
@@ -630,37 +630,37 @@ describe('BrowserAuth', () => {
     const { cookie } = exchange(auth)
     const [name, value] = cookie.split('=') as [string, string]
 
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: `${name}=broken` }), false)).toBeUndefined()
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: `${name}=${value.slice(0, -1)}x` }), false)).toBeUndefined()
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: `${name}=%` }), false)).toBeUndefined()
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', {
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: `${name}=broken` }), false)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: `${name}=${value.slice(0, -1)}x` }), false)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: `${name}=%` }), false)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', {
       cookie: signedBodyCookie(store, name, 'a'),
     }), false)).toBeUndefined()
     expect(auth.authenticateBrowser({ headers: {} }, false)).toBeUndefined()
     expect(auth.authenticateBrowser({ headers: { host: 'bad host', cookie } }, false)).toBeUndefined()
     expect(auth.authenticateBrowser({ headers: { host: 'localhost:invalid-port', cookie } }, false)).toBeUndefined()
-    expect(auth.authenticateBrowser({ headers: { host: '127.0.0.1:3080' } }, false)).toBeUndefined()
+    expect(auth.authenticateBrowser({ headers: { host: '127.0.0.1:3180' } }, false)).toBeUndefined()
 
     const invalidPayloads: unknown[] = [
       'not json',
       null,
-      { version: 2, authority: '127.0.0.1:3080', issuedAt: Date.now(), expiresAt: Date.now() + 1000 },
+      { version: 2, authority: '127.0.0.1:3180', issuedAt: Date.now(), expiresAt: Date.now() + 1000 },
       { version: 1, authority: 42, issuedAt: Date.now(), expiresAt: Date.now() + 1000 },
-      { version: 1, authority: '127.0.0.1:3080', issuedAt: 'now', expiresAt: Date.now() + 1000 },
-      { version: 1, authority: '127.0.0.1:3080', issuedAt: Date.now(), expiresAt: 'later' },
+      { version: 1, authority: '127.0.0.1:3180', issuedAt: 'now', expiresAt: Date.now() + 1000 },
+      { version: 1, authority: '127.0.0.1:3180', issuedAt: Date.now(), expiresAt: 'later' },
     ]
     for (const payload of invalidPayloads) {
-      expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', {
+      expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', {
         cookie: signedCookie(store, name, payload),
       }), false)).toBeUndefined()
     }
 
     const shorter = await createAuth(store, 1)
-    expect(shorter.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie }), false)).toBeUndefined()
+    expect(shorter.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie }), false)).toBeUndefined()
     vi.setSystemTime(new Date('2026-09-24T00:00:00.000Z'))
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie }), false)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie }), false)).toBeUndefined()
     vi.setSystemTime(new Date('2026-08-23T00:00:00.000Z'))
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie }), false)).toBeUndefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie }), false)).toBeUndefined()
   })
 
   it('expires all but the 16 most recently issued cookies of other ports when it signs in', async () => {
@@ -671,20 +671,20 @@ describe('BrowserAuth', () => {
     const others = signedInPorts(auth, 40_000, 19)
     vi.advanceTimersByTime(1000)
 
-    const within = exchange(auth, '127.0.0.1:3080', false, [previous, ...others.slice(3)].join('; '))
+    const within = exchange(auth, '127.0.0.1:3180', false, [previous, ...others.slice(3)].join('; '))
     expect(within.state.headers?.['set-cookie']).toBeTypeOf('string')
 
     // Request order is unrelated to issue order; the three earliest sign-ins go.
-    const crowded = exchange(auth, '127.0.0.1:3080', false, [
-      'theme=dark', ...[...others].reverse(), previous, 'dsh-auth-fixture=signed', 'flag',
+    const crowded = exchange(auth, '127.0.0.1:3180', false, [
+      'theme=dark', ...[...others].reverse(), previous, 'orbit-auth-fixture=signed', 'flag',
     ].join('; '))
     expect(setCookies(crowded.state)).toEqual([
       expect.stringMatching(new RegExp(`^${cookieNameOf(previous)}=v1\\..*; Max-Age=2592000; Path=/; `, 'u')),
       expired(others[2]!), expired(others[1]!), expired(others[0]!),
     ])
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: crowded.cookie }), false)).toBeDefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: crowded.cookie }), false)).toBeDefined()
 
-    const tls = exchange(auth, '127.0.0.1:3080', true, others.slice(0, 17).join('; '))
+    const tls = exchange(auth, '127.0.0.1:3180', true, others.slice(0, 17).join('; '))
     expect(setCookies(tls.state).slice(1)).toEqual([expired(others[0]!, true)])
   })
 
@@ -705,11 +705,11 @@ describe('BrowserAuth', () => {
     ].map((value, index) => `${cookieNameOf(exchange(auth, `127.0.0.1:${String(42_000 + index)}`).cookie)}=${value}`)
     const repeated = `${cookieNameOf(elsewhere[0]!)}=${claim({ issuedAt: Date.now() + 60_000 })}`
 
-    const signedIn = exchange(auth, '127.0.0.1:3080', false, [...unreadable, ...elsewhere].join('; '))
+    const signedIn = exchange(auth, '127.0.0.1:3180', false, [...unreadable, ...elsewhere].join('; '))
     expect(setCookies(signedIn.state).slice(1)).toEqual(unreadable.map(pair => expired(pair)))
 
     // A name that appears twice counts once.
-    const repeatedName = exchange(auth, '127.0.0.1:3080', false, [unreadable[0]!, ...elsewhere, repeated].join('; '))
+    const repeatedName = exchange(auth, '127.0.0.1:3180', false, [unreadable[0]!, ...elsewhere, repeated].join('; '))
     expect(setCookies(repeatedName.state).slice(1)).toEqual([expired(unreadable[0]!)])
   })
 
@@ -720,16 +720,16 @@ describe('BrowserAuth', () => {
     expect(store).toMatchObject({ reads: 0, modifies: 1 })
 
     await store.deleteRecord()
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: first.cookie }), false)).toBeDefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: first.cookie }), false)).toBeDefined()
     const sameActivation = exchange(auth)
-    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: sameActivation.cookie }), false)).toBeDefined()
+    expect(auth.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: sameActivation.cookie }), false)).toBeDefined()
     expect(store).toMatchObject({ reads: 0, modifies: 1 })
 
     const reactivated = await createAuth(store)
     const second = exchange(reactivated)
     expect(second.cookie).not.toBe(first.cookie)
-    expect(reactivated.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: first.cookie }), false)).toBeUndefined()
-    expect(reactivated.authenticateBrowser(request('/', '127.0.0.1:3080', { cookie: second.cookie }), false)).toBeDefined()
+    expect(reactivated.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: first.cookie }), false)).toBeUndefined()
+    expect(reactivated.authenticateBrowser(request('/', '127.0.0.1:3180', { cookie: second.cookie }), false)).toBeDefined()
     expect(store).toMatchObject({ reads: 0, modifies: 2 })
   })
 

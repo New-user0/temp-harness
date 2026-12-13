@@ -1,13 +1,13 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-settings-account",
-  "description": "Manage DeepSeek login and open Platform billing pages",
+  "name": "@orbit/client-ui-settings-account",
+  "description": "Manage Hosted login and open Platform billing pages",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/client/ui-settings-account"
   },
   "type": "module",
@@ -27,16 +27,16 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-chat",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-theme",
-        "@deepseek-ai/dsh-client-ui-responsive"
+        "@orbit/api-remotes",
+        "@orbit/client-locale",
+        "@orbit/client-ui-chat",
+        "@orbit/client-ui-layout",
+        "@orbit/client-ui-settings",
+        "@orbit/client-ui-theme",
+        "@orbit/client-ui-responsive"
       ],
       "platform": "web"
     }
@@ -47,33 +47,33 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-chat": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-theme": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-remote-access": "workspace:*",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/client-locale": "workspace:*",
+    "@orbit/client-store": "workspace:*",
+    "@orbit/client-test-runtime": "workspace:*",
+    "@orbit/client-ui-chat": "workspace:*",
+    "@orbit/client-ui-layout": "workspace:*",
+    "@orbit/client-ui-primitives": "workspace:*",
+    "@orbit/client-ui-renderer": "workspace:*",
+    "@orbit/client-ui-settings": "workspace:*",
+    "@orbit/client-ui-slots": "workspace:*",
+    "@orbit/client-ui-theme": "workspace:*",
+    "@orbit/hosted-account": "workspace:*",
+    "@orbit/settings": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/big.js": "^6.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@deepseek-ai/dsh-client-ui-settings-models": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
+    "@orbit/client-ui-settings-models": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
     "big.js": "^7.0.1",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-responsive": "workspace:*"
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-ui-responsive": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -86,6 +86,6 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/schemastery": "workspace:~"
   }
 }

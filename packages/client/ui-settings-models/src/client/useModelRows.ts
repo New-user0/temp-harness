@@ -1,7 +1,7 @@
 /** Local model-row identities, disclosures, capacity text, drag ordering, and the fields a refused save marked. */
 
 import { useRef, useState } from 'react'
-import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
+import type { HostedModelDraft } from './HostedModelsEditor.tsx'
 
 /** Text fields whose unfinished spelling belongs to one draft row. */
 export type CapacityField = 'contextWindow' | 'maxTokens'
@@ -41,7 +41,7 @@ export interface ModelRowOrder {
 }
 
 interface ModelRows {
-  rows: (RowState & { model: DeepSeekModelDraft; order: ModelRowOrder })[]
+  rows: (RowState & { model: HostedModelDraft; order: ModelRowOrder })[]
   /** Whether the list's section is unfolded. */
   listOpen: boolean
   setListOpen: (open: boolean) => void
@@ -69,7 +69,7 @@ function createRow(key: number, expanded = false): RowState {
 }
 
 /** Whether a draft row has no model ID yet, which only its unfolded fields can supply. */
-function unnamed(model: DeepSeekModelDraft): boolean {
+function unnamed(model: HostedModelDraft): boolean {
   const id = model['id']
   return typeof id !== 'string' || id.length === 0
 }
@@ -87,7 +87,7 @@ function unnamed(model: DeepSeekModelDraft): boolean {
  * @returns row state and local editing and ordering actions.
  */
 export function useModelRows(
-  models: readonly DeepSeekModelDraft[], onChange: (models: DeepSeekModelDraft[]) => void, disabled: boolean,
+  models: readonly HostedModelDraft[], onChange: (models: HostedModelDraft[]) => void, disabled: boolean,
   check: ModelRowsCheck,
 ): ModelRows {
   const nextKey = useRef(0)

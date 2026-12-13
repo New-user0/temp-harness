@@ -1,6 +1,6 @@
-/** Attachment failure class. @module @deepseek-ai/dsh-attachment/error */
+/** Attachment failure class. @module @orbit/attachment/error */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 const IMAGE_ADMISSION_ERROR_CODES = [
   'TOO_MANY_IMAGES',
@@ -38,12 +38,12 @@ const IMAGE_ADMISSION_ERROR_CODE_SET: ReadonlySet<string> = new Set(IMAGE_ADMISS
 const ATTACHMENT_ERROR_CODE_SET: ReadonlySet<string> = new Set(ATTACHMENT_ERROR_CODES)
 
 /**
- * Stable failures suitable for host RPC error mapping. Extends {@link HarnessError}, so a tool
+ * Stable failures suitable for host RPC error mapping. Extends {@link OrbitError}, so a tool
  * result that fails with it records `name` `AttachmentError` and its `code`. Consumers that may
  * receive an error from a duplicate package installation identify it with {@link isAttachmentError},
  * which matches the code instead of the prototype chain.
  */
-export class AttachmentError extends HarnessError {
+export class AttachmentError extends OrbitError {
   /** Stable machine-routing failure code. */
   override readonly code: AttachmentErrorCode
 

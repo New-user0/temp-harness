@@ -1,8 +1,8 @@
 // A successful probe holds the desktop slot through dispatch, except while the request waits for the client's answer
 // to a prepare frame. A busy probe releases it before sleeping.
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed partial class DesktopExecutor
 {

@@ -2,7 +2,7 @@
 
 [English](working-directory.md) | 中文
 
-Session 的当前目录由 [`dsh-working-directory`](../../packages/session/working-directory/README.zh.md) 拥有。不可变 header 标识原始项目；`workspace-root/change` 记录后续目录相关操作所用目录的每次移动。生成的[持久化目录](../persistence-catalog.zh.md) 拥有事件声明。
+Session 的当前目录由 [`orbit-working-directory`](../../packages/session/working-directory/README.zh.md) 拥有。不可变 header 标识原始项目；`workspace-root/change` 记录后续目录相关操作所用目录的每次移动。生成的[持久化目录](../persistence-catalog.zh.md) 拥有事件声明。
 
 ## 目录选择
 
@@ -16,7 +16,7 @@ Session 的当前目录由 [`dsh-working-directory`](../../packages/session/work
 
 ## 模型上下文
 
-[`dsh-working-directory-context`](../../packages/context/working-directory-context/README.zh.md) 把初始值与后续当前值作为必需的用户上下文快照交给模型，即使可选运行时上下文被禁用也不例外，并在每次组装提示词之前通过 `ensure` 验证该目录。当 `ctx.toolExecHosts` 报告模型无法切换宿主且 Session 已选定执行宿主时，快照改为给出该宿主的目录。每次已提交变更都会尝试通过普通 Agent 收件箱排入通知；取消或销毁可能丢弃尚未进入请求的通知。目录事件仍然保留，下一次获准进入的请求会收到当前值。目录上下文不进入系统提示词。
+[`orbit-working-directory-context`](../../packages/context/working-directory-context/README.zh.md) 把初始值与后续当前值作为必需的用户上下文快照交给模型，即使可选运行时上下文被禁用也不例外，并在每次组装提示词之前通过 `ensure` 验证该目录。当 `ctx.toolExecHosts` 报告模型无法切换宿主且 Session 已选定执行宿主时，快照改为给出该宿主的目录。每次已提交变更都会尝试通过普通 Agent 收件箱排入通知；取消或销毁可能丢弃尚未进入请求的通知。目录事件仍然保留，下一次获准进入的请求会收到当前值。目录上下文不进入系统提示词。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -72,7 +72,7 @@ ensure(agent: Agent, signal?: AbortSignal): Promise<string>
  * @param path - absolute path or a path relative to its current directory.
  * @param signal - cancellation before the durable change.
  * @returns the canonical absolute directory, committed before fulfillment.
- * A notice failure is warned and leaves the committed directory, which `dsh-working-directory-context` names in
+ * A notice failure is warned and leaves the committed directory, which `orbit-working-directory-context` names in
  * the next request.
  * @throws {@link WorkingDirectoryError} `WORKING_DIRECTORY_INVALID` for an empty path and
  *   `WORKING_DIRECTORY_NOT_FOUND` when the path is not an existing directory, or the rejection of a

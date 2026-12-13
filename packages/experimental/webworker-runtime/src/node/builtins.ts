@@ -104,9 +104,9 @@ const BUILTINS: Record<string, StaticModuleFactory> = {
 
 /** Exact package or subpath specifiers served by worker stubs and fakes. */
 const EXTERNALS: Record<string, StaticModuleFactory> = {
-  '@deepseek-ai/libreoffice-kit': () => libreofficeKit,
-  '@deepseek-ai/libreoffice-kit/editor': () => libreofficeEditor,
-  '@deepseek-ai/node-addon-system/flock': () => systemFlock,
+  '@orbit/libreoffice-kit': () => libreofficeKit,
+  '@orbit/libreoffice-kit/editor': () => libreofficeEditor,
+  '@orbit/node-addon-system/flock': () => systemFlock,
   'koffi': () => koffi,
   'sharp': () => sharp,
   'node-pty': () => nodePty,

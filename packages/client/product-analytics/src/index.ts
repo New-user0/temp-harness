@@ -1,14 +1,14 @@
 /** Desktop-only analytics RPC and live compaction collection. */
-import { type Context, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-host-product-telemetry-otel'
-import { collectEnvironment, type EnvironmentAttributes } from '@deepseek-ai/dsh-host-environment'
-import type {} from '@deepseek-ai/dsh-deepseek-account'
-import type {} from '@deepseek-ai/dsh-settings'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-compaction/types'
+import { type Context, type Volatile } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import { Remote, TypertRemoteService } from '@orbit/typert-protocol'
+import type {} from '@orbit/host-product-telemetry-otel'
+import { collectEnvironment, type EnvironmentAttributes } from '@orbit/host-environment'
+import type {} from '@orbit/hosted-account'
+import type {} from '@orbit/settings'
+import type {} from '@orbit/cordis-plugin-loader'
+import type {} from '@orbit/session'
+import type {} from '@orbit/compaction/types'
 import type { ProductEvent } from './events.ts'
 
 /** Application-owned collection policy; no user settings surface. */
@@ -23,7 +23,7 @@ export interface Config {
   environmentQueryMaxOutputBytes: number
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     productAnalytics: ProductAnalytics
   }
@@ -31,7 +31,7 @@ declare module '@deepseek-ai/cordis' {
 
 /** Authenticated event intake; disabled instances do not inspect identity or accept new events. */
 export default class ProductAnalytics extends TypertRemoteService {
-  static inject = ['deepseekAccount', 'productTelemetry']
+  static inject = ['hostedAccount', 'productTelemetry']
   static Config = z.object({
     enabled: z.boolean().default(true).volatile(), appVersion: z.string(),
     environmentQueryTimeoutMillis: z.number().step(1).min(1).max(2_147_483_647).default(5000),
@@ -106,7 +106,7 @@ export default class ProductAnalytics extends TypertRemoteService {
         signal: this.environmentLifetime.signal,
       })
       const [environment, identity] = await Promise.all([
-        this.environment, this.ctx.deepseekAccount.getDeviceIdentity().catch(() => undefined),
+        this.environment, this.ctx.hostedAccount.getDeviceIdentity().catch(() => undefined),
       ])
       if (!this.enabled()) return
       const { missing_fields: missingFields, ...metadata } = environment

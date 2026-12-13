@@ -3,13 +3,13 @@ description: "Required runtime context that names the Session's working director
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-working-directory-context
+# @orbit/working-directory-context
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-working-directory-context` tells the model which directory it works in. Every request of an Agent carries the required runtime-context line `Current working directory: "<path>".`, which stays when optional runtime context is off and never enters the system prompt. Before each request the plugin validates the Session's directory through [`dsh-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `dsh-base` and `dsh-sdk-minimal` bundles mount it beside the directory service.
+`orbit-working-directory-context` tells the model which directory it works in. Every request of an Agent carries the required runtime-context line `Current working directory: "<path>".`, which stays when optional runtime context is off and never enters the system prompt. Before each request the plugin validates the Session's directory through [`orbit-working-directory`](../../session/working-directory/README.md), so a directory that disappeared is replaced by the original project first. The `orbit-base` and `orbit-sdk-minimal` bundles mount it beside the directory service.
 
 ## Table of Contents
 
@@ -25,13 +25,13 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin in a composition with `@deepseek-ai/dsh-working-directory` and `@deepseek-ai/dsh-system-prompt`, the two services it injects. It takes no configuration.
+Mount this plugin in a composition with `@orbit/working-directory` and `@orbit/system-prompt`, the two services it injects. It takes no configuration.
 
 ```yaml
-- name: '@deepseek-ai/dsh-working-directory-context'
+- name: '@orbit/working-directory-context'
 ```
 
-The line names the directory `ctx.workingDirectory.get(session)` reports after validation. With the experimental [`dsh-tool-exec-host`](../../experimental/tool-exec-host/README.md) plugin and `allowHostSwitch: false`, an execution host that the Session selected is the Agent's only machine, and the line names the directory on that host instead.
+The line names the directory `ctx.workingDirectory.get(session)` reports after validation. With the experimental [`orbit-tool-exec-host`](../../experimental/tool-exec-host/README.md) plugin and `allowHostSwitch: false`, an execution host that the Session selected is the Agent's only machine, and the line names the directory on that host instead.
 
 -----
 
@@ -65,8 +65,8 @@ Disposing the plugin removes the entry and the listener. An assembly that is in 
 Read these pages when the package-level contract is not enough.
 
 - [Working directories](../../../docs/subsystems/working-directory.md) — directory selection, recovery, and model context.
-- [`dsh-working-directory`](../../session/working-directory/README.md) — the directory service this plugin validates through and reads.
-- [`dsh-tool-exec-host`](../../experimental/tool-exec-host/README.md) — execution-host selection and `allowHostSwitch`.
+- [`orbit-working-directory`](../../session/working-directory/README.md) — the directory service this plugin validates through and reads.
+- [`orbit-tool-exec-host`](../../experimental/tool-exec-host/README.md) — execution-host selection and `allowHostSwitch`.
 - [Context group map](../README.md) — sibling request-context packages.
 
 -----

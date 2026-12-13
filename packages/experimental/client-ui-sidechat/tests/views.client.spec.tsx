@@ -5,11 +5,11 @@ import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { makeTranslate } from '@orbit/client-test-runtime'
+import type { MessageId } from '@orbit/api-remotes/client'
+import type { SessionId } from '@orbit/session/types'
 import { en as commonEn } from '../../../client/locale/src/locales/en.ts'
-import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
+import type { ShortcutCatalogEntry } from '@orbit/client-shortcuts/client'
 import type { SidechatArchiveConfirm, SidechatNotice, SidechatRenameTarget } from '../src/client/control.ts'
 import { SIDECHAT_SHORTCUT_ID, SidechatGuideArtwork, SidechatGuideEntry } from '../src/client/guide.tsx'
 import {
@@ -233,7 +233,7 @@ it('renders the floating selection action only in main conversations and clears 
 
 it.each([
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'orbit-resource://sidechat/session/child',
     title: 'Live title',
     byId: { child: { displayTitle: 'Live title', running: false } },
     statuses: new Map(),
@@ -241,7 +241,7 @@ it.each([
     expectedState: undefined,
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'orbit-resource://sidechat/session/child',
     title: 'Running from list',
     byId: { child: { displayTitle: 'Running from list', running: true } },
     statuses: new Map(),
@@ -249,7 +249,7 @@ it.each([
     expectedState: 'ongoing',
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'orbit-resource://sidechat/session/child',
     title: 'Waiting for approval',
     byId: { child: { displayTitle: 'Waiting for approval', running: true } },
     statuses: new Map([[CHILD, { running: true, pendingInteraction: { kind: 'approval' } } as never]]),
@@ -257,7 +257,7 @@ it.each([
     expectedState: 'warning',
   },
   {
-    address: 'dsh-resource://sidechat/session/child',
+    address: 'orbit-resource://sidechat/session/child',
     title: en.title,
     byId: {},
     statuses: new Map(),

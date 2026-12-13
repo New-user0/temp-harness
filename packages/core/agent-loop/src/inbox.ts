@@ -1,19 +1,19 @@
 /**
  * Driver-owned durable agent inbox projection and command facade.
  *
- * @module @deepseek-ai/dsh-agent-loop/inbox
+ * @module @orbit/agent-loop/inbox
  */
 
-import type { MessageId } from '@deepseek-ai/dsh-llm'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { Session, SessionEvent, SessionEventMap, UserMessage } from '@deepseek-ai/dsh-session'
+import type { MessageId } from '@orbit/llm'
+import type { ProjectionDefinition } from '@orbit/session-projection'
+import type { Session, SessionEvent, SessionEventMap, UserMessage } from '@orbit/session'
 import type {
   AgentEventDispatch,
   Inbox as InboxContract,
   InboxState,
   InboxTarget,
   InboxWireState,
-} from '@deepseek-ai/dsh-agent'
+} from '@orbit/agent'
 import { z } from 'zod'
 
 const messages = z.array(z.custom<UserMessage>(

@@ -10,20 +10,20 @@ import {
   type AgentUnderTest,
   type InputScript,
   type NormalizeContext,
-} from '@deepseek-ai/dsh-session-snapshot'
-import { foldGoal } from '@deepseek-ai/dsh-goal'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+} from '@orbit/session-snapshot'
+import { foldGoal } from '@orbit/goal'
+import type { SessionEvent } from '@orbit/session'
 import { describe, expect, it } from 'vitest'
 
 // This lifecycle proof has goal-specific timestamp normalization and semantic
 // assertions, so it owns a separate snapshot root from the generic suite.
 const scenarioDir = join(dirname(fileURLToPath(import.meta.url)), 'goal-expected/goal-round-driver')
-const fixtureFile = join(scenarioDir, 'session.jsonl')
+const fixtureFile = join(scenarioDir, 'orbit-session.jsonl')
 const overrideFile = join(scenarioDir, 'replay.override.json')
 const stdoutExpected = join(scenarioDir, 'stdout.expected.jsonl')
 const sessionExpected = join(scenarioDir, 'session.expected.jsonl')
 const wrapupDir = join(dirname(fileURLToPath(import.meta.url)), 'goal-expected/goal-wrapup')
-const refreshing = process.env.DSH_SNAPSHOT === 'refresh'
+const refreshing = process.env.ORBIT_HARNESS_SNAPSHOT === 'refresh'
 
 const agent: AgentUnderTest = {
   binScript: fileURLToPath(new URL('../../../../src/bin.ts', import.meta.url)),
@@ -126,7 +126,7 @@ describe('same-session goal snapshot through the ACP automation driver', () => {
     const result = await runScenario(input, {
       agent,
       mode: 'replay',
-      fixtureFile: join(wrapupDir, 'session.jsonl'),
+      fixtureFile: join(wrapupDir, 'orbit-session.jsonl'),
       overrideFile: join(wrapupDir, 'replay.override.json'),
       configPath: agent.configPath,
     })

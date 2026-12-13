@@ -1,7 +1,7 @@
 /** Projection of custom section slot registrations and registered activities into the unified panel roster, in the reader's order. */
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { resolveSlotLabel, type StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context as ClientContext } from '@orbit/cordis'
+import { createSnapshotStore, type ObservableSnapshot } from '@orbit/client-store'
+import { resolveSlotLabel, type StoredEntry } from '@orbit/client-ui-slots/client'
 import type { SessionPanelActivity } from './activities.ts'
 import type { SessionPanelSection } from './slots.ts'
 
@@ -14,7 +14,7 @@ const DEFAULT_ACTIVITY_ORDER = 200
 export const ENVIRONMENT_SECTION_ID = 'environment'
 
 /** localStorage key of the section order the reader chose: section ids, first to last. */
-export const SECTION_ORDER_STORAGE_KEY = 'dsh.sessionPanel.sectionOrder'
+export const SECTION_ORDER_STORAGE_KEY = 'orbit.sessionPanel.sectionOrder'
 
 /**
  * Project live custom section registrations and registered activities in

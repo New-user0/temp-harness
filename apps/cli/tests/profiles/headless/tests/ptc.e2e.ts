@@ -1,37 +1,37 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@orbit/tool-testkit'
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, HarnessError } from '@deepseek-ai/dsh-llm'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { RUN_CODE_NAME, defineTool } from '@deepseek-ai/dsh-tools'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { createUserMessage, type ToolCallId, OrbitError } from '@orbit/llm'
+import { type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { SessionEvent } from '@orbit/session'
+import { RUN_CODE_NAME, defineTool } from '@orbit/tools'
+import type { ToolExecutionResult } from '@orbit/tools'
+import type { Agent } from '@orbit/agent'
 
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createLiveSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { LocalBashExecutor } from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as LlmDeepSeek from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import NodeRuntime, { type Config as NodeRuntimeConfig } from '@deepseek-ai/dsh-ptc-runtime-node'
-import Sandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as AgentInstructions from '@deepseek-ai/dsh-agent-instructions'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
-import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { createLiveSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { LocalBashExecutor } from '@orbit/bash-local'
+import * as BashEnvPlugin from '@orbit/shell-env'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import * as ToolBash from '@orbit/tool-bash'
+import * as LlmHosted from '@orbit/llm-hosted-api-key'
+import HostedAuth from '@orbit/hosted-auth'
+import NodeRuntime, { type Config as NodeRuntimeConfig } from '@orbit/ptc-runtime-node'
+import Sandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import LocalFileSystem from '@orbit/fs-local'
+import * as ToolFs from '@orbit/tool-fs'
+import * as AgentInstructions from '@orbit/agent-instructions'
+import LocalJobRegistry from '@orbit/jobs-local'
+import * as ToolJobs from '@orbit/tool-jobs'
+import CordisHostRunner from '@orbit/cordis-host-runner'
+import * as ToolCordis from '@orbit/tool-cordis'
 
 /**
  * With-key PTC mode proof: a real model receives only `run_code`, composes two
@@ -73,8 +73,8 @@ async function ptcModeHarness(cwd: string): Promise<Context> {
     tools: { mode: 'ptc' },
   })
   await harness.plugin(AgentLoop, {})
-  await harness.plugin(DeepSeekAuth)
-  await harness.plugin(LlmDeepSeek)
+  await harness.plugin(HostedAuth)
+  await harness.plugin(LlmHosted)
   if (harness.get('subprocess') === undefined) await harness.plugin(LocalSubprocessRuntime)
   await harness.plugin(BashEnvPlugin)
   await harness.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
@@ -94,8 +94,8 @@ async function workspacePtcModeHarness(): Promise<Context> {
   await harness.plugin(ToolFs)
   await harness.plugin(AgentInstructions, { maxBytes: 65536 })
   await harness.plugin(AgentLoop, {})
-  await harness.plugin(DeepSeekAuth)
-  await harness.plugin(LlmDeepSeek, { models: [{ id: 'deepseek-v4-flash' }] })
+  await harness.plugin(HostedAuth)
+  await harness.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
   await mountRuntime(harness, PER_CALL)
   return harness
 }
@@ -173,7 +173,7 @@ async function backgroundPtcModeHarness(mode: PtcMode, cwd: string): Promise<Con
 
 describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process contracts', (mode) => {
   it('returns formatted read content from inspect through the real outer run_code result', async () => {
-    workdir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ptc-inspect-read-')))
+    workdir = await realpath(await mkdtemp(join(tmpdir(), 'orbit-ptc-inspect-read-')))
     const path = join(workdir, 'a.txt')
     await writeFile(path, 'alpha\nbeta\n')
     ctx = await typedPtcModeHarness(mode)
@@ -235,7 +235,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
       description: 'Fail for ToolCallError coverage.',
       parameters: {},
       output: { schema: { type: 'null' }, render: () => [] },
-      execute: () => Promise.reject(new HarnessError('expected failure', 'EXPECTED_INTERNAL_CODE')),
+      execute: () => Promise.reject(new OrbitError('expected failure', 'EXPECTED_INTERNAL_CODE')),
     }))
 
     const value = completion(await runCode(ctx, `
@@ -272,7 +272,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('returns a background job id, settles the outer run, and polls that id to completion', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-background-'))
+    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-background-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
 
     const jobId = completion(await runCode(ctx, `
@@ -295,7 +295,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   }, 15_000)
 
   it('pre-abort spawns nothing; post-publication abort leaves job_kill as the cancellation owner', { timeout: 15_000, retry: 0 }, async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-task-cancel-'))
+    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-task-cancel-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
 
     const pre = new AbortController()
@@ -345,7 +345,7 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
   })
 
   it('keeps foreground bash coupled to the outer signal', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-foreground-cancel-'))
+    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-foreground-cancel-'))
     ctx = await backgroundPtcModeHarness(mode, workdir)
     const controller = new AbortController()
     const startedAt = Date.now()
@@ -394,11 +394,11 @@ function waitForIdle(harness: Context, agent: Agent): Promise<void> {
   })
 }
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a program over real tools', () => {
+describe.skipIf(!process.env.HOSTED_API_KEY)('PTC mode: real model writes a program over real tools', () => {
   it('collapses the wire tool list to [run_code], bridges sub-calls, and returns curated output', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-e2e-'))
     ctx = await ptcModeHarness(workdir)
-    const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-ptc'), { provider: 'deepseek-official', model: 'deepseek-v4-flash' }, { cwd: workdir })
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-ptc'), { provider: 'hosted-official', model: 'hosted-v4-flash' }, { cwd: workdir })
 
     agent.followup(createUserMessage({
       content: [{
@@ -441,7 +441,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a pr
   }, 180_000)
 
   it('projects nested workspace instructions discovered by an fs sub-call', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'dsh-ptc-workspace-e2e-'))
+    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-workspace-e2e-'))
     await mkdir(join(workdir, '.git'), { recursive: true })
     await mkdir(join(workdir, 'pkg/deep'), { recursive: true })
     await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)
@@ -450,7 +450,7 @@ describe.skipIf(!process.env.DEEPSEEK_API_KEY)('PTC mode: real model writes a pr
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>('e2e-ptc-workspace-session'),
       meta: { cwd: workdir },
-      agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
+      agentOptions: { provider: 'hosted-official', model: 'hosted-v4-flash' },
     })
 
     handle.agent.followup(createUserMessage({

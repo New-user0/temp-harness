@@ -3,13 +3,13 @@ description: "在每次模型请求中给出 Session 工作目录的必需运行
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-working-directory-context
+# @orbit/working-directory-context
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-working-directory-context` 告诉模型它在哪个目录中工作。Agent（智能体）的每次请求都携带必需的运行时上下文行 `Current working directory: "<path>".`；关闭可选运行时上下文时该行仍然保留，且它从不进入系统提示词。每次请求之前，插件通过 [`dsh-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`dsh-base` 与 `dsh-sdk-minimal` 两个 bundle 把它挂载在目录服务旁边。
+`orbit-working-directory-context` 告诉模型它在哪个目录中工作。Agent（智能体）的每次请求都携带必需的运行时上下文行 `Current working directory: "<path>".`；关闭可选运行时上下文时该行仍然保留，且它从不进入系统提示词。每次请求之前，插件通过 [`orbit-working-directory`](../../session/working-directory/README.zh.md) 验证 Session 的目录，因此已消失的目录会先被替换为原始项目。`orbit-base` 与 `orbit-sdk-minimal` 两个 bundle 把它挂载在目录服务旁边。
 
 ## 目录
 
@@ -25,13 +25,13 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在包含 `@deepseek-ai/dsh-working-directory` 与 `@deepseek-ai/dsh-system-prompt` 的组合中挂载此插件；它注入的正是这两个服务。它不接受任何配置。
+在包含 `@orbit/working-directory` 与 `@orbit/system-prompt` 的组合中挂载此插件；它注入的正是这两个服务。它不接受任何配置。
 
 ```yaml
-- name: '@deepseek-ai/dsh-working-directory-context'
+- name: '@orbit/working-directory-context'
 ```
 
-该行给出经验证后由 `ctx.workingDirectory.get(session)` 报告的目录。使用实验性的 [`dsh-tool-exec-host`](../../experimental/tool-exec-host/README.zh.md) 插件且 `allowHostSwitch: false` 时，Session 选定的执行主机就是 Agent 唯一的机器，该行改为给出该主机上的目录。
+该行给出经验证后由 `ctx.workingDirectory.get(session)` 报告的目录。使用实验性的 [`orbit-tool-exec-host`](../../experimental/tool-exec-host/README.zh.md) 插件且 `allowHostSwitch: false` 时，Session 选定的执行主机就是 Agent 唯一的机器，该行改为给出该主机上的目录。
 
 -----
 
@@ -65,8 +65,8 @@ kind: "package-reference"
 包级约定不够用时阅读以下页面。
 
 - [工作目录](../../../docs/subsystems/working-directory.zh.md)——目录选择、恢复与模型上下文。
-- [`dsh-working-directory`](../../session/working-directory/README.zh.md)——本插件借以验证并读取目录的目录服务。
-- [`dsh-tool-exec-host`](../../experimental/tool-exec-host/README.zh.md)——执行主机选择与 `allowHostSwitch`。
+- [`orbit-working-directory`](../../session/working-directory/README.zh.md)——本插件借以验证并读取目录的目录服务。
+- [`orbit-tool-exec-host`](../../experimental/tool-exec-host/README.zh.md)——执行主机选择与 `allowHostSwitch`。
 - [context 组地图](../README.zh.md)——相邻的请求上下文包。
 
 -----

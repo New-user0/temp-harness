@@ -6,15 +6,15 @@
  */
 
 import { describe, expect, onTestFinished, vi } from 'vitest'
-import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import type { LlmAttemptId } from '@deepseek-ai/dsh-llm/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteStreamCarrierError } from '@deepseek-ai/dsh-api-gateway/client'
-import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
-import { ok, type RemoteMock } from '@deepseek-ai/dsh-remote-mock'
-import { createClientTest, type TestClient, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { SessionSeq, type SessionEvent } from '@orbit/session/types'
+import type { AttachmentId } from '@orbit/attachment/types'
+import type { LlmAttemptId } from '@orbit/llm/types'
+import { brandString } from '@orbit/brand'
+import type { SessionId } from '@orbit/api-remotes/client'
+import { RemoteStreamCarrierError } from '@orbit/api-gateway/client'
+import { RemoteError, type RemoteResult } from '@orbit/typert-protocol'
+import { ok, type RemoteMock } from '@orbit/remote-mock'
+import { createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
 import { Session } from '../src/client/sessions/session.ts'
 import { SessionEventStream } from '../src/client/transport.ts'
 import type { SessionFollowRequest, SessionEventsPage, SessionPageRequest } from '../src/types.ts'
@@ -25,7 +25,7 @@ import {
 } from './remote/session.client.ts'
 
 /** A Session talks through the Gateway client; its dependency cone is the Typert registry and the Connection. */
-const API_ROSTER = webApp.closure(['@deepseek-ai/dsh-api-gateway'])
+const API_ROSTER = webApp.closure(['@orbit/api-gateway'])
 const it = createClientTest({ roster: API_ROSTER })
 const SID = 'fk-s1' as SessionId
 const PARENT = 'fk-parent' as SessionId

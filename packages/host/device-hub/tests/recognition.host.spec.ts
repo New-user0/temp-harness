@@ -1,7 +1,7 @@
 /** Device recognition from deployment-owned evidence across independent authentication providers. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { DeviceLogoutProvider, DeviceRecognitionRegistration } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@orbit/cordis'
+import type { DeviceLogoutProvider, DeviceRecognitionRegistration } from '@orbit/device-hub/types'
+import type { PeerScope } from '@orbit/typert-protocol'
 import { expect, it, vi } from 'vitest'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { caller, fixture, gateway, reportProfile } from './host-fixture.ts'
@@ -22,7 +22,7 @@ it('lists one device when a known browser login reconnects before reporting its 
 
   const returning = createOwner()
   hub.bindLogin(returning, { ...device, lastKnownDeviceId: id })
-  expect(list()).toMatchObject([{ id, states: [{ source: 'dsh/gateway', status: 'disconnected' }] }])
+  expect(list()).toMatchObject([{ id, states: [{ source: 'orbit/gateway', status: 'disconnected' }] }])
   expect(caller(ctx, returning, 'list').list(returning.signal).currentDeviceId).toBeNull()
   await expect(caller(ctx, returning, 'requestLogout').requestLogout(id, returning.signal))
     .rejects.toMatchObject({ code: 'device-hub/device-required' })
@@ -40,7 +40,7 @@ it('lists one device when a known browser login reconnects before reporting its 
   try {
     await presence.next()
     await reportProfile(ctx, resumed, key)
-    expect(list()).toMatchObject([{ id, states: [{ source: 'dsh/gateway', status: 'live' }] }])
+    expect(list()).toMatchObject([{ id, states: [{ source: 'orbit/gateway', status: 'live' }] }])
     expect(caller(ctx, resumed, 'list').list(resumed.signal).currentDeviceId).toBe(id)
   } finally { await presence.return?.() }
 })
@@ -112,14 +112,14 @@ it('groups independent login Peers by a Host-verified asset while preserving the
     recognition.identify(peer, 'laptop-712')
     recognition.identify(other, 'laptop-712')
     const [row] = caller(ctx, peer, 'list').list(peer.signal).devices
-    expect(row).toMatchObject({ lastLoginAt: latest, states: [{ source: 'dsh/gateway', status: 'live' }] })
+    expect(row).toMatchObject({ lastLoginAt: latest, states: [{ source: 'orbit/gateway', status: 'live' }] })
     expect(hub.lookup(other)?.id).toBe(row?.id)
     expect(hub.lookup(peer)?.id).toBe(row?.id)
     expect(row?.id).not.toBe(device.id)
     expect(row?.id).not.toBe('laptop-712')
     await first.return?.()
     expect(hub.hasPresence(other)).toBe(true)
-    expect(hub.lookup(peer)?.states).toEqual([{ source: 'dsh/gateway', status: 'live' }])
+    expect(hub.lookup(peer)?.states).toEqual([{ source: 'orbit/gateway', status: 'live' }])
   } finally {
     await first.return?.()
     await second.return?.()
@@ -271,7 +271,7 @@ it('revokes known credentials while another login is pending and accepts a fresh
   expect(await management.requestLogout(id, manager.signal)).toMatchObject({ status: 'completed' })
   expect(revokeDevice).toHaveBeenCalledExactlyOnceWith(id)
   expect(caller(ctx, manager, 'list').list(manager.signal).devices).toContainEqual(expect.objectContaining({
-    id, states: [{ source: 'dsh/admission', status: 'pending' }],
+    id, states: [{ source: 'orbit/admission', status: 'pending' }],
   }))
   hub.bindLogin(peer, device)
   const api = caller(ctx, peer, 'reportRecognition')

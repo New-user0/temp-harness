@@ -1,6 +1,6 @@
 /** Machine-routable subprocess failures shared by every `ctx.subprocess` provider and its consumers. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link SubprocessError} code:
@@ -26,7 +26,7 @@ export const SUBPROCESS_ERROR_CODES = [
 export type SubprocessErrorCode = typeof SUBPROCESS_ERROR_CODES[number]
 
 /** Subprocess failure carrying a stable {@link SubprocessErrorCode}. */
-export class SubprocessError extends HarnessError {
+export class SubprocessError extends OrbitError {
   override readonly code: SubprocessErrorCode
 
   /**
@@ -64,11 +64,11 @@ export class SubprocessExecutableNotFoundError extends SubprocessError {
  * @returns a {@link SubprocessError} for a platform spawn error, recognized by
  *   its string errno `code`: `SUBPROCESS_SPAWN_NOT_FOUND` for `ENOENT` and
  *   `SUBPROCESS_SPAWN_FAILED` for any other errno. Every other value, including
- *   a `HarnessError`, is returned unchanged, because it is not a spawn failure
+ *   a `OrbitError`, is returned unchanged, because it is not a spawn failure
  *   this helper can classify.
  */
 export function subprocessSpawnFailure(error: unknown, program: string): unknown {
-  if (!(error instanceof Error) || error instanceof HarnessError) return error
+  if (!(error instanceof Error) || error instanceof OrbitError) return error
   const errno = (error as { code?: unknown }).code
   if (typeof errno !== 'string') return error
   const detail = error.message

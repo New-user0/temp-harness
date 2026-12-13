@@ -13,7 +13,7 @@ using Brush = System.Windows.Media.Brush;
 using Color = System.Windows.Media.Color;
 using Image = System.Windows.Controls.Image;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 /// One window's virtual pointer. Every animation is baked into WPF keyframes when its action starts, so this
 /// thread ticks only until the last of them ends or the pointer hides.

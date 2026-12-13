@@ -3,13 +3,13 @@ description: "System-prompt assembly for users and maintainers adding prompt sec
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-system-prompt
+# @orbit/system-prompt
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-system-prompt` assembles ordered sections, runtime facts, variables, and tool schemas. Each Session receives only new or changed system text; unchanged instructions remain in history. Cordis lifecycle determines whether a registered source is active. Same-named registrations support scoped overrides. Invalid complete-prompt combinations and unresolved variables fail assembly.
+`orbit-system-prompt` assembles ordered sections, runtime facts, variables, and tool schemas. Each Session receives only new or changed system text; unchanged instructions remain in history. Cordis lifecycle determines whether a registered source is active. Same-named registrations support scoped overrides. Invalid complete-prompt combinations and unresolved variables fail assembly.
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `dsh-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, the registry every prompt contribution lands in. Register through `agent.ctx` to contribute only to that agent. For the same section name, the nearest scope wins; within one scope, the latest live registration wins. Sibling scopes remain independent.
+Mount `orbit-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, the registry every prompt contribution lands in. Register through `agent.ctx` to contribute only to that agent. For the same section name, the nearest scope wins; within one scope, the latest live registration wins. Sibling scopes remain independent.
 
 <a id="configure-the-prompt"></a>
 ### Configure the prompt
@@ -35,7 +35,7 @@ Mount `dsh-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, t
 The config owns the fixed opener, runtime context, deployment persona prefix and suffix, and tool order; everything else comes from registered contributions.
 
 ```yaml
-- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@orbit/system-prompt'
   config:
     includeHarnessIdentity: true
     includeRuntimeContext: true
@@ -45,7 +45,7 @@ The config owns the fixed opener, runtime context, deployment persona prefix and
 
 | Field | Default | Meaning |
 |---|---|---|
-| `includeHarnessIdentity` | `true` | Include the fixed `You are an AI agent powered by DeepSeek Harness.` first-party opener at order −1000. Set false only when a compatibility deployment owns the complete system prompt. |
+| `includeHarnessIdentity` | `true` | Include the fixed `You are an AI agent powered by Orbit.` first-party opener at order −1000. Set false only when a compatibility deployment owns the complete system prompt. |
 | `includeRuntimeContext` | `true` | Include optional ordered dynamic runtime context in assembly |
 | `personaPrefix` | `''` | Global persona prefix template at order `0`, before first-party guidance |
 | `personaSuffix` | `''` | Global `deployment:persona-suffix` template at order `10200`, after first-party guidance |
@@ -53,7 +53,7 @@ The config owns the fixed opener, runtime context, deployment persona prefix and
 
 `personaPrefix` and `personaSuffix` are read at each assembly. A configuration update that changes only these two fields keeps the plugin and every registration mounted, and a Session receives the new text as an ordinary section update. A change to any other field remounts the plugin, and every contributor registers again.
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-system-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load. At `assemble()`, each listed name must be offered by the assembling scope's own or inherited registrations and inclusions, or declared by its root; any other name rejects that assembly, so a name nothing registers rejects every one. `run_code` is declared only by a PTC root, so listing it rejects assemblies under a native root. A known name that the scope does not declare, because a restriction hides it or a PTC root binds it in programs, is absent from that scope's order.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitsystem-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load. At `assemble()`, each listed name must be offered by the assembling scope's own or inherited registrations and inclusions, or declared by its root; any other name rejects that assembly, so a name nothing registers rejects every one. `run_code` is declared only by a PTC root, so listing it rejects assemblies under a native root. A known name that the scope does not declare, because a restriction hides it or a PTC root binds it in programs, is absent from that scope's order.
 
 ### Contribute a prompt section
 
@@ -158,7 +158,7 @@ The package-level contract is enough for most consumers; read these when you nee
 - [System-prompt subsystem](../../../docs/subsystems/system-prompt.md) — the exact cross-package types and generated service API.
 - [tools package](../tools/README.md) — the tool registry whose schemas flow into assembly.
 - [Prompt variables Agent Note](../../../.agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md) — who owns which prompt facts.
-- [First-party prompt order Agent Note](../../../.agents/notes/archived/architecture/2026-08-25-sparse-first-party-prompt-section-orders.md) — the sparse named order allocation.
+- First-party prompt order Agent Note — the sparse named order allocation.
 - [Core group map](../README.md) — how the core packages compose.
 
 -----
@@ -175,7 +175,7 @@ The first accepted assembly commits an initial `system/message` before user mess
 ##### Harness identity
 
 ```markdown
-You are an AI agent powered by DeepSeek Harness.
+You are an AI agent powered by Orbit.
 ```
 
 #### Token effect
@@ -190,7 +190,7 @@ Ordinary updates preserve earlier messages. Route changes, resume, explicit requ
 
 #### What the model sees
 
-For shipped tools, the model receives the entries the Agent's root registry declares for the step: under a native root, the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-registry-ptc), ordered by configuration or lexicographically after restrictions and the tools providers add per Agent; under a [PTC root](../tool-registry-ptc/README.md), only `run_code`. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A tool's `guidance` section has the tool's scope and lifetime and renders only while the Agent can call the tool, so a restriction removes both the schema and that section.
+For shipped tools, the model receives the entries the Agent's root registry declares for the step: under a native root, the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#orbittool-registry-ptc), ordered by configuration or lexicographically after restrictions and the tools providers add per Agent; under a [PTC root](../tool-registry-ptc/README.md), only `run_code`. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A tool's `guidance` section has the tool's scope and lifetime and renders only while the Agent can call the tool, so a restriction removes both the schema and that section.
 
 #### Token effect
 

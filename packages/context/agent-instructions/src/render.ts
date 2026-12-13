@@ -1,16 +1,16 @@
 /**
  * Model-facing workspace instruction rendering within an explicit byte budget.
  *
- * @module @deepseek-ai/dsh-agent-instructions/render
+ * @module @orbit/agent-instructions/render
  */
 
 import * as nodePath from 'node:path'
 import {
   AGENTS_HOME_ENV,
   DEFAULT_AGENTS_HOME_DISPLAY,
-  DEFAULT_DSH_HOME_DISPLAY,
-  DSH_HOME_ENV,
-} from '@deepseek-ai/dsh-home-paths'
+  DEFAULT_ORBIT_HARNESS_HOME_DISPLAY,
+  ORBIT_HARNESS_HOME_ENV,
+} from '@orbit/home-paths'
 import type { InstructionFile, LoadedInstructionFile } from './files.ts'
 
 const SYSTEM_REMINDER_OPEN = '<system-reminder>'
@@ -160,8 +160,8 @@ export function displayPathFunctions(path: string): nodePath.PlatformPath {
  * @returns `user-global`, `agents-global`, `.`, or the containing project-relative or absolute directory.
  */
 export function scopeForDisplayPath(displayPath: string): string {
-  if (displayPath === `${DEFAULT_DSH_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
-    || displayPath === `$${DSH_HOME_ENV}/${USER_GLOBAL_FILE}`) return USER_GLOBAL_DIRECTORY
+  if (displayPath === `${DEFAULT_ORBIT_HARNESS_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
+    || displayPath === `$${ORBIT_HARNESS_HOME_ENV}/${USER_GLOBAL_FILE}`) return USER_GLOBAL_DIRECTORY
   if (displayPath === `${DEFAULT_AGENTS_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
     || displayPath === `$${AGENTS_HOME_ENV}/${USER_GLOBAL_FILE}`) return AGENTS_GLOBAL_DIRECTORY
   return displayPathFunctions(displayPath).dirname(displayPath)
@@ -178,7 +178,7 @@ export function isUserGlobalDirectory(directory: string): boolean {
 
 /**
  * Whether a decoded scope directory is a user-global root in the home directory of a selected execution host, such as
- * `/home/u/.dsh`. Only such a directory is absolute: project scopes are project-relative, and
+ * `/home/u/.orbit-harness`. Only such a directory is absolute: project scopes are project-relative, and
  * {@link escapeProjectDisplayPath} keeps them from reading as absolute paths.
  * @param directory - `user-global`, `agents-global`, `.`, a project-relative directory, or an absolute directory.
  * @returns true for an absolute directory in POSIX or Windows form.

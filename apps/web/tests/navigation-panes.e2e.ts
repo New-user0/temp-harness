@@ -13,12 +13,12 @@ import type { Browser, Locator, Page, Response } from 'playwright'
 import { chromium } from 'playwright'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createToolResultMessage } from '@deepseek-ai/dsh-llm'
-import type SessionToolResults from '@deepseek-ai/dsh-client-ui-trajectory'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { brandString } from '@orbit/brand'
+import { type ToolCallId, createToolResultMessage } from '@orbit/llm'
+import type SessionToolResults from '@orbit/client-ui-trajectory'
+import { defineTool } from '@orbit/tools'
+import { parseSessionLog } from '@orbit/llm-replay'
+import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@orbit/session'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
@@ -27,7 +27,7 @@ import { expandOwningTurnProcess, newEnglishPage, saveFailureShot } from './supp
 import { expectWrappedTerminalCommand } from './terminal-command-browser.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/navigation-panes', import.meta.url))
-const SEED = join(SNAPSHOT_DIR, 'session.v3.jsonl')
+const SEED = join(SNAPSHOT_DIR, 'orbit-session.v3.jsonl')
 const TRAJECTORY_EXPECTED = join(SNAPSHOT_DIR, 'trajectory.expected.md')
 const TIMING_EXPECTED = join(SNAPSHOT_DIR, 'timing.expected.md')
 const SEARCH_EXPECTED = join(SNAPSHOT_DIR, 'search-results.expected.md')
@@ -42,7 +42,7 @@ const LIVE_RESULT_EXPECTED = join(CODE_CARD_DIR, 'live-result.expected.md')
 const RUNNING_RESULT_EXPECTED = join(CODE_CARD_DIR, 'live-result-running.expected.md')
 const MODE = webSnapshotMode()
 const SEED_ID = 'navigation-panes-web-e2e'
-const EXPORTED_LOG_FILE = `session.v${SESSION_FORMAT_VERSION}.jsonl`
+const EXPORTED_LOG_FILE = `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`
 
 // Turn 1 leads with a distinctive word: the session-title fallback takes the
 // first words of the first message, so the sidebar-search scenario has a
@@ -453,7 +453,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     const response = await responsePromise
     expect(response.status()).toBe(200)
     const download = await downloadPromise
-    expect(download.suggestedFilename()).toMatch(/^dsh-session-.+\.zip$/)
+    expect(download.suggestedFilename()).toMatch(/^orbit-session-.+\.zip$/)
     const dialog = page.getByRole('dialog', { name: 'Session download started' })
     await dialog.waitFor({ timeout: 30_000 })
     // The real host streamed the ZIP; its root entry is the persisted log
@@ -532,11 +532,11 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     await page.evaluate(() => {
       const clipboard = navigator.clipboard
       const originalWrite = clipboard.write.bind(clipboard)
-      Reflect.set(globalThis, '__dshClipboardWrites', 0)
+      Reflect.set(globalThis, '__orbitClipboardWrites', 0)
       Object.defineProperty(clipboard, 'write', {
         configurable: true,
         value: (...args: Parameters<typeof originalWrite>) => {
-          Reflect.set(globalThis, '__dshClipboardWrites', Number(Reflect.get(globalThis, '__dshClipboardWrites')) + 1)
+          Reflect.set(globalThis, '__orbitClipboardWrites', Number(Reflect.get(globalThis, '__orbitClipboardWrites')) + 1)
           return originalWrite(...args)
         },
       })
@@ -551,7 +551,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     expect(response.status()).toBe(200)
     expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8')
     await page.getByText('Session copied as Markdown.', { exact: true }).waitFor({ timeout: 30_000 })
-    expect(await page.evaluate(() => Number(Reflect.get(globalThis, '__dshClipboardWrites')))).toBe(1)
+    expect(await page.evaluate(() => Number(Reflect.get(globalThis, '__orbitClipboardWrites')))).toBe(1)
 
     const sourcePath = (await scaffold.ctx.sessionPersistence.stat(brandString<SessionId>(SEED_ID)))?.location?.path
     if (sourcePath === undefined) throw new Error('seeded Session has no materialized artifact location')
@@ -726,7 +726,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       'live-result-evicted.expected.md', 'live-result.expected.md', 'live-result-running.expected.md',
     ])
     await assertFixtureInventory(SNAPSHOT_DIR, [
-      'session.v3.jsonl', 'search-id-results.expected.md', 'search-results.expected.md', 'trajectory.expected.md',
+      'orbit-session.v3.jsonl', 'search-id-results.expected.md', 'search-results.expected.md', 'trajectory.expected.md',
       'terminal-card.expected.md', 'timing.expected.md',
     ])
   })

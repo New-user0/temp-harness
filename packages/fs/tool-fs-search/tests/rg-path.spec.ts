@@ -7,11 +7,11 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ToolExecution, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { resolveRgPath, runRipgrep } from '@deepseek-ai/dsh-tool-fs-search'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import type { ToolExecution, ToolExecutionToken } from '@orbit/tools'
+import { resolveRgPath, runRipgrep } from '@orbit/tool-fs-search'
 
 // Any access to the mocked module's surface throws — the shape a missing
 // platform package produces at module evaluation.

@@ -4,13 +4,13 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { lastAssistantStreamChunk, type RetryPolicyConfig, type TokenUsage } from '@deepseek-ai/dsh-llm'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { lastAssistantStreamChunk, type RetryPolicyConfig, type TokenUsage } from '@orbit/llm'
+import { Orbit } from '@orbit/sdk-client'
+import type { SessionEvent } from '@orbit/session'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 const fixturePath = fileURLToPath(new URL('./fixtures/dynamic-tool-cache.mjs', import.meta.url))
-const dshBin = fileURLToPath(new URL('../../../lib/bin.js', import.meta.url))
+const orbitBin = fileURLToPath(new URL('../../../lib/bin.js', import.meta.url))
 const sampleTool = 'cache_sample'
 const sampleLabelGuidance = 'Place each generated sample label on its own line.'
 // Provider cache blocks may leave a short uncached suffix of an unchanged request.
@@ -71,28 +71,28 @@ function registryChanges(previous: ObservedRequest, request: ObservedRequest): {
   ]
 }
 
-describe.skipIf(!process.env.DEEPSEEK_API_KEY)('SDK native tool updates with real DeepSeek', () => {
+describe.skipIf(!process.env.HOSTED_API_KEY)('SDK native tool updates with real Hosted', () => {
   it.each([false, true])('keeps the preceding conversation cached after a tool addition (prompt update: %s)', async (updatePrompt) => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-tool-cache-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-sdk-tool-cache-'))
     onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
     const sampleLabel = `CACHE_SAMPLE_${randomUUID()}`
     const evidencePath = join(root, 'requests.jsonl')
     const callsPath = join(root, 'calls.txt')
     const patch = join(root, 'dynamic-tool-cache.patch.yml')
     await writeFile(patch, JSON.stringify([
-      { id: 'llm-deepseek', config: {
-        apiKeyEnv: 'DEEPSEEK_API_KEY', thinking: 'disabled', maxTokens: 1024,
+      { id: 'llm-hosted', config: {
+        apiKeyEnv: 'HOSTED_API_KEY', thinking: 'disabled', maxTokens: 1024,
         retryPolicy: { mode: 'normal', maxRetries: 0 } satisfies RetryPolicyConfig,
-        models: [{ id: 'deepseek-flash', systemPromptUpdate: 'in-history', toolUpdate: 'addition-only' }],
+        models: [{ id: 'hosted-flash', systemPromptUpdate: 'in-history', toolUpdate: 'addition-only' }],
       } },
-      { id: 'session-log-deepseek', disabled: true },
-      { id: 'plugin-package-inventory-deepseek', disabled: true },
+      { id: 'session-log-hosted', disabled: true },
+      { id: 'plugin-package-inventory-hosted', disabled: true },
       { insert: [{ id: 'sdk-dynamic-tool-cache-fixture', name: fixturePath, config: { evidencePath, callsPath, sampleLabel, updatePrompt } }] },
     ]))
-    const harness = new DeepSeekHarness({
-      dshBin, profile: 'sdk', patches: [patch], dshHome: join(root, 'home'),
-      cwd: root, processCwd: root, provider: 'deepseek-official', model: 'deepseek-flash',
-      env: { ...process.env, DSH_TELEMETRY_DISABLED: '1', DSH_PERMISSION_MODE: 'danger-full-access' },
+    const harness = new Orbit({
+      orbitBin, profile: 'sdk', patches: [patch], orbitHome: join(root, 'home'),
+      cwd: root, processCwd: root, provider: 'hosted-official', model: 'hosted-flash',
+      env: { ...process.env, ORBIT_HARNESS_TELEMETRY_DISABLED: '1', ORBIT_HARNESS_PERMISSION_MODE: 'danger-full-access' },
       initializeTimeoutMs: 30_000,
     })
     onTestFinished(async () => { await harness.close() })

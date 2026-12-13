@@ -3,13 +3,13 @@ description: "Web @file 与 @session 引用 source：候选项、排序，以及
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-reference
+# @orbit/client-ui-reference
 
 [English](README.md) | 中文
 
 ## 概述
 
-Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话时，可以使用 `dsh-client-ui-reference`。菜单先列出文件，再列出会话；其中一组无法加载时，另一组仍然可用。选择文件、文件夹或会话，或把 Session 行拖放到输入框上，会插入带稳定剪贴板形式的原子引用；文件夹行还允许用户在不关闭补全的情况下继续下钻。文件行省略多余的根目录位置，会话行仅在工作区与当前工作区不同时显示该工作区。会话 mention 会在捕获模型上下文前接受校验，而浏览候选项不会影响模型。
+Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话时，可以使用 `orbit-client-ui-reference`。菜单先列出文件，再列出会话；其中一组无法加载时，另一组仍然可用。选择文件、文件夹或会话，或把 Session 行拖放到输入框上，会插入带稳定剪贴板形式的原子引用；文件夹行还允许用户在不关闭补全的情况下继续下钻。文件行省略多余的根目录位置，会话行仅在工作区与当前工作区不同时显示该工作区。会话 mention 会在捕获模型上下文前接受校验，而浏览候选项不会影响模型。
 
 ## 目录
 
@@ -31,7 +31,7 @@ Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话�
 
 选择文件会关闭补全，并显示为带文件图标与业务色文件名的原子行内引用。目录行携带两个动词：选定 pick（点击行主体或 Enter）把文件夹本身解析为同类原子引用——文件夹图标、带尾斜杠的标签、以规范 `@dir/` mention 为序列化形式；钻取动作（Tab 或行尾 chevron）则保持带文件夹图标的可编辑路径纯文本，并让菜单在尾部斜杠处保持活跃，用户可以继续进入下一层。选定的文件或文件夹引用携带绝对路径，即列表中的路径与 Session 当前工作目录拼接的结果，因此该目录变化后发出的文本仍指向同一个文件；钻取文本仍相对该目录。Session 的目录未知，或绝对路径无法写成 mention 时，引用保留列表中的写法。包含空白的路径使用 `@"path with spaces"`，用户显式打开的引号会继续保留。
 
-选择会话会插入一个原子的行内引用，其隐藏 `ref` 与剪贴板表示均为宿主返回的规范 `@[label](dsh-session:…)` mention；可见形式为聊天气泡图标加会话标题。发送会经 `session.prompt` 携带该 mention，session-reference 服务会在 `agent/pre-step` 校验它并捕获模型上下文。
+选择会话会插入一个原子的行内引用，其隐藏 `ref` 与剪贴板表示均为宿主返回的规范 `@[label](orbit-session:…)` mention；可见形式为聊天气泡图标加会话标题。发送会经 `session.prompt` 携带该 mention，session-reference 服务会在 `agent/pre-step` 校验它并捕获模型上下文。
 
 共享文件右键菜单最底部提供**添加到对话**。它将所选文件作为同类引用插入该 Session 的草稿，保留现有文字和选中内容，恢复输入焦点但不发送。引用记录解析后的绝对路径，不包含行号。打开菜单时 Session 不可编辑，或路径无法用 mention 语法表示时，此入口不可用；菜单打开期间草稿变为不可编辑时，点击会提示失败而不插入。切换界面语言时，已打开菜单的标题和失败提示随之更新。
 
@@ -72,11 +72,11 @@ Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话�
 
 ### Session 放置
 
-每个输入框通过 `conversation.input.overlay` 条目注册其卡片，`shell.overlay` 条目则通过文档 portal 为每个提供放置目标的 Session 渲染一个 [`DropZone`](../ui-primitives/README.zh.md#component-catalog)。只有存在已注册的输入框时，才有文档级拖拽监听器，它们随插件一同移除。`dragstart` 时，插件读取 [Session 行](../ui-workspace/README.zh.md)设置的 `application/x-dsh-session` 数据，测量已注册的卡片，并把满足以下条件的卡片提供为放置目标：包含可编辑的 `data-composer-input`，且不计放置目标时是其自身中心处最上层的元素。位于屏幕之外，或处于 `inert` 或隐藏子树内的卡片不会被命中。之所以略过放置目标，一是因为本插件测量时，右侧栏为同一次拖拽提供的[用于打开 Session 的放置目标](../ui-subagent/README.zh.md)已经渲染，并且在右侧栏收起时会延伸到输入框之上；二是因为结束未被捕获的拖拽所留下的放置目标会一直保留到下一次鼠标移动。本插件的放置目标叠放在右侧栏的放置目标之上。放下时先聚焦草稿再插入，因此编辑从草稿保留的光标位置开始，而不是从页面选区开始。浏览器根据会话列表中的行，使用 [session-reference 语法](../../context/session-reference/README.zh.md#mention-syntax)格式化该 mention。宿主根据自己的标题投影为 `@` 候选设置标签，因此对于标题只由该列表携带的 Session，两个标签不同；mention 的 URI 相同。
+每个输入框通过 `conversation.input.overlay` 条目注册其卡片，`shell.overlay` 条目则通过文档 portal 为每个提供放置目标的 Session 渲染一个 [`DropZone`](../ui-primitives/README.zh.md#component-catalog)。只有存在已注册的输入框时，才有文档级拖拽监听器，它们随插件一同移除。`dragstart` 时，插件读取 [Session 行](../ui-workspace/README.zh.md)设置的 `application/x-orbit-session` 数据，测量已注册的卡片，并把满足以下条件的卡片提供为放置目标：包含可编辑的 `data-composer-input`，且不计放置目标时是其自身中心处最上层的元素。位于屏幕之外，或处于 `inert` 或隐藏子树内的卡片不会被命中。之所以略过放置目标，一是因为本插件测量时，右侧栏为同一次拖拽提供的[用于打开 Session 的放置目标](../ui-subagent/README.zh.md)已经渲染，并且在右侧栏收起时会延伸到输入框之上；二是因为结束未被捕获的拖拽所留下的放置目标会一直保留到下一次鼠标移动。本插件的放置目标叠放在右侧栏的放置目标之上。放下时先聚焦草稿再插入，因此编辑从草稿保留的光标位置开始，而不是从页面选区开始。浏览器根据会话列表中的行，使用 [session-reference 语法](../../context/session-reference/README.zh.md#mention-syntax)格式化该 mention。宿主根据自己的标题投影为 `@` 候选设置标签，因此对于标题只由该列表携带的 Session，两个标签不同；mention 的 URI 相同。
 
 ### 序列化
 
-文件选择把共享 `@path` 语法所定义的自然文本（使用绝对路径）保留为隐藏的序列化与剪贴板形式。会话选择使用规范的 `@[label](dsh-session:…)` mention；序列化永远不会根据可见标题重建身份。
+文件选择把共享 `@path` 语法所定义的自然文本（使用绝对路径）保留为隐藏的序列化与剪贴板形式。会话选择使用规范的 `@[label](orbit-session:…)` mention；序列化永远不会根据可见标题重建身份。
 
 插件还向 [UserText](../ui-conversation/README.zh.md#sent-user-text) 注册文件和目录匹配器，并拥有它们的 `conversation.user.text.node` renderer。每次查询返回原文偏移之后的下一个完整候选引用，不执行文件发现；共享计算器按原文位置裁定重叠。两个节点 renderer 都订阅绑定 Session 的 `pathPresence` 键控 Hook，其背后是 `workspaceFiles/stat`：stat 成功或 `workspace-file/not-regular-file` 失败（目录、无论指向何处的符号链接或其他非普通条目）即确认路径存在，`workspace-file/not-found` 判定不存在，其他失败则保持未确认，由下一个订阅者重试。插件持有这些结果，每个 Session 与路径保留一份，并在卸载时中止未完成的 stat；选定 pick 会把其路径记为已确认。存在性不通过 `useResource` 读取 [`file` 资源](../../api/workspace-files/README.zh.md)：该 provider 在有读取方挂载期间为每个 Session 与路径保持一个 Host 变更订阅，而一次提及只需要一个结果。可交互的文件节点还通过 Injection 接收绑定 Session 的 `openFile`；导航失败时保留引用，提供局部重试／关闭对话框。目录节点仍为标签。
 
@@ -92,7 +92,7 @@ Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话�
 - [ui-input-trigger](../ui-input-trigger/README.zh.md)——该 source 注册进的行内建议机制。
 - [file-reference](../../context/file-reference/README.zh.md)——`@file` seam 及其提供方约定。
 - [session-reference](../../context/session-reference/README.zh.md)——`@session` seam 与准备后快照的语义。
-- [Web 输入机器与 slash 流水线](../../../.agents/notes/archived/architecture/2026-07-25-web-input-machine-and-slash-pipeline.md)——引用与命令如何共享输入机器。
+- Web 输入机器与 slash 流水线——引用与命令如何共享输入机器。
 
 -----
 

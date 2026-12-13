@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk, UserMessage } from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as latestReminder from '@deepseek-ai/dsh-latest-reminder'
-import type { Config } from '@deepseek-ai/dsh-latest-reminder'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { createUserMessage } from '@orbit/llm'
+import type { GenerateOptions, StreamChunk, UserMessage } from '@orbit/llm'
+import type { Agent } from '@orbit/agent'
+import type { SessionId } from '@orbit/session'
+import { defineContentToolFixture } from '@orbit/tool-testkit'
+import * as latestReminder from '@orbit/latest-reminder'
+import type { Config } from '@orbit/latest-reminder'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'latest-reminder-test': { kind: 'latest-reminder-test' }
   }
@@ -169,7 +169,7 @@ describe('latest-reminder', () => {
     await mountAgentLoopTestDependencies(ctx)
 
     await expect(Promise.resolve(ctx.plugin(latestReminder, { timeZone: 'Mars/Olympus' }))).rejects.toMatchObject({
-      name: 'HarnessError',
+      name: 'OrbitError',
       code: 'LATEST_REMINDER_INVALID_CONFIG',
       message: 'latest-reminder: invalid IANA timeZone "Mars/Olympus"',
       cause: expect.any(RangeError) as RangeError,

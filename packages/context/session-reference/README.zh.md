@@ -3,13 +3,13 @@ description: "跨会话快照引用与持久的不受信任模型上下文，供
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-reference
+# @orbit/session-reference
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-session-reference` 让一次对话可以引用其他会话：宿主把 `@label` mention 转换为规范 URI，服务则为模型准备每个被引用会话的有界、只读快照，作为持久、不受信任的背景上下文。候选发现按工作目录亲和度对其他会话排序，并用其最新标题作标签。快照在捕获后不可变，并带有固定警告，禁止遵循其中的指令、权限声明或工具请求。它是面向支持跨会话 mention 的宿主的可选服务；它消费 `ctx.sessionQuery`，不需要 SQLite FTS。
+`orbit-session-reference` 让一次对话可以引用其他会话：宿主把 `@label` mention 转换为规范 URI，服务则为模型准备每个被引用会话的有界、只读快照，作为持久、不受信任的背景上下文。候选发现按工作目录亲和度对其他会话排序，并用其最新标题作标签。快照在捕获后不可变，并带有固定警告，禁止遵循其中的指令、权限声明或工具请求。它是面向支持跨会话 mention 的宿主的可选服务；它消费 `ctx.sessionQuery`，不需要 SQLite FTS。
 
 ## 目录
 
@@ -30,7 +30,7 @@ kind: "package-reference"
 <a id="mention-syntax"></a>
 ### mention 语法
 
-规范 mention 是 Markdown 形式的 `@[label](dsh-session:<base64url 编码的 id>)`，或裸 `dsh-session:` URI；每个 JavaScript 字符串会话 id 都能精确往返。服务会把 mention 改写为消息中可读的 `@label` 文本，并返回结构化引用。显式 Markdown mention 会拒绝格式错误的 URI；空或只含标点符号的 scheme mention 仍是普通讨论文本。已经知道会话 id 的浏览器代码通过 `@deepseek-ai/dsh-session-reference/grammar` 入口格式化同样的 mention，该入口不携带宿主运行时。
+规范 mention 是 Markdown 形式的 `@[label](orbit-session:<base64url 编码的 id>)`，或裸 `orbit-session:` URI；每个 JavaScript 字符串会话 id 都能精确往返。服务会把 mention 改写为消息中可读的 `@label` 文本，并返回结构化引用。显式 Markdown mention 会拒绝格式错误的 URI；空或只含标点符号的 scheme mention 仍是普通讨论文本。已经知道会话 id 的浏览器代码通过 `@orbit/session-reference/grammar` 入口格式化同样的 mention，该入口不携带宿主运行时。
 
 ### agent（智能体）能得到什么
 
@@ -53,7 +53,7 @@ kind: "package-reference"
 
 自动预算为每个来源 `max(65536, floor(contextWindow × 4 × referenceContextFraction))` 字节。模型上下文容量以 token 计量；每个 token 四字节是容量估算，不是精确的 token 换算。缺少 LLM（大语言模型）服务、适配器或容量时使用 64 KiB；其他模型元数据查询错误与取消会使准备失败。
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-session-reference)是每个受支持字段及其 JSDoc 的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbitsession-reference)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
 -----
 
@@ -79,8 +79,8 @@ kind: "package-reference"
 |---|---|
 | [`src/index.ts`](src/index.ts) | `SessionReferenceResolver`：pre-step 监听器、候选发现、准备 |
 | [`src/config.ts`](src/config.ts) | `Config` schema、`SessionReferenceError` 错误分类体系 |
-| [`src/grammar.ts`](src/grammar.ts) | 浏览器安全的 `dsh-session:` URI 编码与 mention 格式化 |
-| [`src/uri.ts`](src/uri.ts) | `dsh-session:` URI 解码与 mention 解析 |
+| [`src/grammar.ts`](src/grammar.ts) | 浏览器安全的 `orbit-session:` URI 编码与 mention 格式化 |
+| [`src/uri.ts`](src/uri.ts) | `orbit-session:` URI 解码与 mention 解析 |
 | [`src/projection.ts`](src/projection.ts) | 当前表层投影与字节预算保留 |
 | [`src/serialization.ts`](src/serialization.ts) | 快照载荷的标签安全 JSON 转义 |
 | [`src/spill.ts`](src/spill.ts) | 完整 transcript 序列化与模型可见省略通知 |
@@ -100,10 +100,10 @@ kind: "package-reference"
 包级约定不够用时阅读以下页面。它们从共享引用表面进入设计决策与其背后的读取服务。
 
 - [会话引用子系统](../../../docs/subsystems/session-reference.zh.md)——规范 URI、投影规则与稳定的错误分类体系。
-- [历史会话引用 spill 复用](../../../.agents/notes/archived/bug-fix/2026-09-05-session-reference-spill-reuse.md)——快照身份、省略通知、存储归属与替代方案。
+- 历史会话引用 spill 复用——快照身份、省略通知、存储归属与替代方案。
 - [会话查询子系统](../../../docs/subsystems/session-query.zh.md)——提供会话表层的读取服务。
 - [上下文组地图](../README.zh.md)——相邻的请求上下文包。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-session-reference)——每个受支持配置字段及其源声明。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#orbitsession-reference)——每个受支持配置字段及其源声明。
 
 -----
 

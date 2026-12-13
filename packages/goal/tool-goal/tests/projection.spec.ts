@@ -5,30 +5,30 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
 import {
   checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, restoreCheckpoint,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { GoalId } from '@deepseek-ai/dsh-goal/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed, MessageSource } from '@deepseek-ai/dsh-llm'
+} from '@orbit/agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { GoalId } from '@orbit/goal/types'
+import { createUserMessage } from '@orbit/llm'
+import type { ContextFormed, MessageSource } from '@orbit/llm'
 import {
   SESSION_FORMAT_VERSION,
   type SessionEvent,
   type SessionId,
   SessionLogOffset,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { goalToolTurnProjectionDefinition } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
-import type { GoalToolTurnState } from '@deepseek-ai/dsh-tool-goal/src/projection.ts'
+} from '@orbit/session'
+import SessionStore, { type Session } from '@orbit/session-store'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { ProjectionHandle } from '@orbit/session-projection'
+import { goalToolTurnProjectionDefinition } from '@orbit/tool-goal/src/projection.ts'
+import type { GoalToolTurnState } from '@orbit/tool-goal/src/projection.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

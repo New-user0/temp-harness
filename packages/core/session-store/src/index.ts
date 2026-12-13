@@ -3,21 +3,21 @@
  * the derived LLM message history. Persistence is a plugin concern (subscribe
  * to `session/event`, drain on `session/flush`).
  *
- * @module @deepseek-ai/dsh-session-store
+ * @module @orbit/session-store
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { deepFreeze, snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
-import { scopeOf, scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { Message, ToolHistory } from '@deepseek-ai/dsh-llm'
+import { Context, Service } from '@orbit/cordis'
+import { deepFreeze, snapshotJsonValue } from '@orbit/util-values'
+import { scopeOf, scopeTarget } from '@orbit/scope'
+import type { Scoped } from '@orbit/scope'
+import { OrbitError } from '@orbit/error'
+import type { Message, ToolHistory } from '@orbit/llm'
 import {
   needsInheritedSeedMarker,
   SessionLogOffset,
   SessionSeq,
   validateSessionEventData,
-} from '@deepseek-ai/dsh-session'
+} from '@orbit/session'
 import type {
   EpochHeader,
   PluginRecord,
@@ -35,10 +35,10 @@ import type {
   SessionSurface,
   SurfaceEventType,
   SurfaceIntent,
-} from '@deepseek-ai/dsh-session'
-import type { Session as SessionInterface, SessionStore as SessionStoreInterface } from '@deepseek-ai/dsh-session'
-import { SESSION_STATE_UNREGISTERED } from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData, SessionData } from '@deepseek-ai/dsh-session-data'
+} from '@orbit/session'
+import type { Session as SessionInterface, SessionStore as SessionStoreInterface } from '@orbit/session'
+import { SESSION_STATE_UNREGISTERED } from '@orbit/session-data'
+import type { ReadonlySessionData, SessionData } from '@orbit/session-data'
 import { SurfaceManager } from './surface.ts'
 import { requestContextStateDefinition, requestHeaderStateDefinition } from './request-header.ts'
 import { snapshotToolHistory, toolHistoryStateDefinition } from './tool-history.ts'
@@ -549,14 +549,14 @@ export class Session implements SessionInterface {
    * with the historical additions recorded by developer messages, or the
    * complete active declarations alone while the latest header lacks its
    * update record.
-   * @throws `HarnessError` with code `SESSION_STATE_UNREGISTERED` when the state is not registered.
+   * @throws `OrbitError` with code `SESSION_STATE_UNREGISTERED` when the state is not registered.
    */
   toolHistory(): ToolHistory {
     const entry = this.data.getState(toolHistoryStateDefinition.key)
     if (entry?.meta.error) throw entry.error
     const state = entry?.value as ToolHistoryState | undefined
     if (state === undefined) {
-      throw new HarnessError(`session "${this.id}" has no registered "${toolHistoryStateDefinition.key}" state`, SESSION_STATE_UNREGISTERED)
+      throw new OrbitError(`session "${this.id}" has no registered "${toolHistoryStateDefinition.key}" state`, SESSION_STATE_UNREGISTERED)
     }
     const snapshot = snapshotToolHistory(state)
     if (snapshot !== this.frozenToolHistory) this.frozenToolHistory = deepFreeze(snapshot)
@@ -630,8 +630,8 @@ export class SessionStore extends Service implements SessionStoreInterface {
         parameter: 'session',
         wire: 'sessionId',
         resource: 'session',
-        hostTypeSymbol: '@deepseek-ai/dsh-session#Session',
-        wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+        hostTypeSymbol: '@orbit/session#Session',
+        wireTypeSymbol: '@orbit/session/types#SessionId',
         resolve: sessionId => this.get(sessionId),
       })
     })

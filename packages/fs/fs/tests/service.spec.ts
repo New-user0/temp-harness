@@ -1,14 +1,14 @@
 /**
  * Tests for the filesystem Service Definition: registration, duplicate-service
  * behavior and disposal. The provider primitives and
- * policy live in `dsh-fs-local` and `dsh-fs-observation-policy`; this seam owns only the
+ * policy live in `orbit-fs-local` and `orbit-fs-observation-policy`; this seam owns only the
  * abstract service contract, so a minimal fake backend exercises it.
  */
 
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@orbit/fs'
+import { brandString } from '@orbit/brand'
 import type {
   FsDirEntry,
   FsEditOutcome,
@@ -18,7 +18,7 @@ import type {
   FsTarget,
   FsWriteIntent,
   FsWriteOutcome,
-} from '@deepseek-ai/dsh-fs'
+} from '@orbit/fs'
 
 /** A minimal in-memory fake implementing the provider primitives. */
 class FakeFileSystem extends FileSystem {
@@ -197,7 +197,7 @@ describe('FileSystem provider seam', () => {
 })
 
 describe('FsError', () => {
-  it('carries a stable code and HarnessError name', () => {
+  it('carries a stable code and OrbitError name', () => {
     const error = new FsError('nope', 'FS_NOT_FOUND')
     expect(error.code).toBe('FS_NOT_FOUND')
     expect(error.name).toBe('FsError')

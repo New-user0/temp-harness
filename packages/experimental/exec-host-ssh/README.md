@@ -3,7 +3,7 @@ description: "Contribute one execution host reached through OpenSSH with strict 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-exec-host-ssh
+# @orbit/exec-host-ssh
 
 English | [中文](README.zh.md)
 
@@ -25,11 +25,11 @@ Run execution-host functions and copy files to or from a machine reachable throu
 <a id="use-this-package"></a>
 ## Use this package
 
-Install `ssh` and `ssh-keygen` locally and mount this provider beside the registry. The destination needs an SSH server, not a preinstalled Node. Linux and macOS use a POSIX shell; native Windows uses Windows PowerShell through OpenSSH. The provider prepares the daemon on first use and defaults to `~/.cache/dsh/daemon/daemon-1.js` in the SSH user's home. Set `daemonPath` to a destination-native absolute path to override it.
+Install `ssh` and `ssh-keygen` locally and mount this provider beside the registry. The destination needs an SSH server, not a preinstalled Node. Linux and macOS use a POSIX shell; native Windows uses Windows PowerShell through OpenSSH. The provider prepares the daemon on first use and defaults to `~/.cache/orbit/daemon/daemon-1.js` in the SSH user's home. Set `daemonPath` to a destination-native absolute path to override it.
 
 ```yaml
-- name: '@deepseek-ai/dsh-exec-host'
-- name: '@deepseek-ai/dsh-exec-host-ssh'
+- name: '@orbit/exec-host'
+- name: '@orbit/exec-host-ssh'
   config:
     handle: ssh-build
     displayName: Build machine
@@ -41,7 +41,7 @@ Install `ssh` and `ssh-keygen` locally and mount this provider beside the regist
 | `handle` | `ssh-` followed by `host` | Opaque stable registry identifier |
 | `displayName` | `host` | User-facing label; it may repeat |
 | `host` | required | OpenSSH destination or alias |
-| `daemonPath` | Remote `~/.cache/dsh/daemon/daemon-<protocol major>.js` | Optional absolute destination path; a missing daemon, and one that predates a required capability, is installed automatically |
+| `daemonPath` | Remote `~/.cache/orbit/daemon/daemon-<protocol major>.js` | Optional absolute destination path; a missing daemon, and one that predates a required capability, is installed automatically |
 | `node` | Omitted | Use this already installed destination executable instead of managed Node |
 | `bootstrap.node.version` | `24.22.3` | Exact version of managed Node, including a local override |
 | `bootstrap.node.sources` | `https://nodejs.org/dist`, `https://npmmirror.com/mirrors/node` | HTTPS distribution bases; the first supplies checksums for non-default releases |
@@ -49,7 +49,7 @@ Install `ssh` and `ssh-keygen` locally and mount this provider beside the regist
 | `bootstrap.node.downloadTimeoutMs` | 12000 | Separate download budget for the destination and the host |
 | `configFile` | OpenSSH search | Configuration passed with `-F` to every SSH operation |
 | `hostKeys` | `[]` | Verified `SHA256:` fingerprints accepted for unknown hosts |
-| `knownHostsFile` | `$DSH_HOME/state/exec-host-ssh/known_hosts` | File receiving explicitly trusted keys |
+| `knownHostsFile` | `$ORBIT_HARNESS_HOME/state/exec-host-ssh/known_hosts` | File receiving explicitly trusted keys |
 | `ssh`, `sshKeygen` | `ssh`, `ssh-keygen` | Executable argv prefixes without options |
 | `scp` | `[]` | `scp` argv prefix without options, such as `['scp']`, which copies files with OpenSSH `scp`; when empty, copies go through the daemon |
 | `killGraceMs` | 2000 | Grace before forcibly terminating SSH processes |
@@ -60,7 +60,7 @@ Install `ssh` and `ssh-keygen` locally and mount this provider beside the regist
 | `bootstrap.ripgrep.setupTimeoutMs` | 20000 | Time the whole ripgrep setup may take, covering every download attempt, verification, upload and installation; keep it below the registry's `connectTimeoutMs` |
 | `bootstrap.downloadStallTimeoutMs` | 5000 | Bound on a Node source or checksum probe, and on time without data during a ripgrep download |
 
-The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-exec-host-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an execution host.
+The [configuration catalog](../../../docs/config-catalog.md#orbitexec-host-ssh) owns the exhaustive field reference. Set a distinct handle when separate registrations would otherwise collide. Display names never select an execution host.
 
 ### Host keys
 
@@ -82,7 +82,7 @@ Configure managed Node and ripgrep under `bootstrap.node` and `bootstrap.ripgrep
 <a id="node-runtime"></a>
 ### Node runtime
 
-After SSH host verification, the provider detects the destination OS and architecture. It reuses a verified executable in the SSH user's `~/.cache/dsh/daemon/node/`. On a cache miss it probes the configured sources from the destination and downloads there first. If that fails, the host probes and downloads the same target build, checks its SHA-256, and sends the bytes over SSH stdin. A stalled source gives way to the next one while time remains in the phase. The destination uses curl's low-speed check; the host measures time since the last payload bytes. A progressing download can use the remaining phase budget. This works without an installed daemon or SFTP. Both paths verify the payload before running it and publish only a complete executable.
+After SSH host verification, the provider detects the destination OS and architecture. It reuses a verified executable in the SSH user's `~/.cache/orbit/daemon/node/`. On a cache miss it probes the configured sources from the destination and downloads there first. If that fails, the host probes and downloads the same target build, checks its SHA-256, and sends the bytes over SSH stdin. A stalled source gives way to the next one while time remains in the phase. The destination uses curl's low-speed check; the host measures time since the last payload bytes. A progressing download can use the remaining phase budget. This works without an installed daemon or SFTP. Both paths verify the payload before running it and publish only a complete executable.
 
 The default release uses pinned Node SHA-256 checksums for macOS x64/ARM64, Windows x64/ARM64, and Linux x64 (glibc or musl), ARM64 (glibc), ppc64le, and s390x. For another release, use an exact version compatible with the daemon (`^24.22.3 || >=26.13.1`). The first configured HTTPS source is trusted to supply its `SHASUMS256.txt`; other sources supply only the matching bytes. If the provider recognizes the target but there is no compatible archive, set `bootstrap.node.file` to a trusted unpacked Node executable for that target and version. For an unidentified target that can run POSIX shell commands or Windows PowerShell, set `node` to an already installed remote executable. Do not combine `bootstrap.node.file` with `node`.
 
@@ -90,7 +90,7 @@ On macOS and Linux, the remote download uses `curl`, and the installer needs `ta
 
 ### Daemon bootstrap
 
-The provider checks that the selected Node executable meets the daemon's engine range and provides the required built-in modules. It reads the standalone bundle from the installed `@deepseek-ai/dsh-exec-host/daemon.js` export. A daemon file's first line (its banner) states the package version, protocol `{ major, minor }`, capabilities, and Node engine range. The provider reads the banner and checks the file's SHA-256 before reuse without executing the file.
+The provider checks that the selected Node executable meets the daemon's engine range and provides the required built-in modules. It reads the standalone bundle from the installed `@orbit/exec-host/daemon.js` export. A daemon file's first line (its banner) states the package version, protocol `{ major, minor }`, capabilities, and Node engine range. The provider reads the banner and checks the file's SHA-256 before reuse without executing the file.
 
 An installed daemon is reused, without rewriting it, when its protocol major equals the bundle's and its capabilities cover every capability the bundle requires, whatever its release. A different patch version, a newer minor and an identical release stay untouched, so one destination serves Harness releases of the same major and a rolled-back Harness keeps working. A same-release file with different bytes is replaced, because the local build differs. A daemon that lacks a required capability is replaced when it comes from an older release.
 
@@ -98,7 +98,7 @@ If the daemon is absent, or an older one must be replaced, the provider sends th
 
 If the remote installer is killed, a private random `<daemonPath>.upload-*` file or `<daemonPath>.install-lock` directory may remain. The installer never publishes a partially written daemon at the final path. Inspect leftovers and remove them manually only when no installer is using them.
 
-The provider never replaces a daemon of another protocol major, nor a newer daemon that lacks a required capability. It reports `EXEC_HOST_DAEMON_UPGRADE_REQUIRED` naming both versions and protocols, the missing capabilities, the absolute daemon path and the side to upgrade, then stops opening connections for that execution host until the provider reloads; later runs fail with the same report instead of repeating the SSH round trips. Neither case downgrades a file, and no connection mixes protocols. A daemon whose banner names a single-integer protocol, such as the protocol 3 daemon that release 0.2.3-alpha.3 installs at `~/.cache/dsh/environment/daemon.js`, is refused the same way, naming its version and protocol; the default path never names such a file, so only a `daemonPath` shared with that release reaches it. A file that is not a regular file, a symlink, an unreadable or unrecognized banner, or a version that cannot be ordered against the bundle fails with `EXEC_HOST_SSH_DAEMON_INCOMPATIBLE` and is left unchanged. `SshExecHostError` also reports `EXEC_HOST_SSH_NODE_NOT_FOUND`, `EXEC_HOST_SSH_NODE_UNSUPPORTED`, `EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED`, `EXEC_HOST_SSH_DEPENDENCY_MISSING`, or `EXEC_HOST_SSH_BOOTSTRAP_FAILED`, with the missing prerequisite or corrective action.
+The provider never replaces a daemon of another protocol major, nor a newer daemon that lacks a required capability. It reports `EXEC_HOST_DAEMON_UPGRADE_REQUIRED` naming both versions and protocols, the missing capabilities, the absolute daemon path and the side to upgrade, then stops opening connections for that execution host until the provider reloads; later runs fail with the same report instead of repeating the SSH round trips. Neither case downgrades a file, and no connection mixes protocols. A daemon whose banner names a single-integer protocol, such as the protocol 3 daemon that release 0.2.3-alpha.3 installs at `~/.cache/orbit/environment/daemon.js`, is refused the same way, naming its version and protocol; the default path never names such a file, so only a `daemonPath` shared with that release reaches it. A file that is not a regular file, a symlink, an unreadable or unrecognized banner, or a version that cannot be ordered against the bundle fails with `EXEC_HOST_SSH_DAEMON_INCOMPATIBLE` and is left unchanged. `SshExecHostError` also reports `EXEC_HOST_SSH_NODE_NOT_FOUND`, `EXEC_HOST_SSH_NODE_UNSUPPORTED`, `EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED`, `EXEC_HOST_SSH_DEPENDENCY_MISSING`, or `EXEC_HOST_SSH_BOOTSTRAP_FAILED`, with the missing prerequisite or corrective action.
 
 ### ripgrep
 

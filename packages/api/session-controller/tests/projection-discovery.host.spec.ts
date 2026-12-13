@@ -4,29 +4,29 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import { SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { SessionHeader } from '@orbit/session'
+import type { SessionPersistenceSnapshot } from '@orbit/session-persistence'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import SessionProjectionCache, {
   checkpointRecord,
   projectionCacheDomainSpec,
   type CheckpointRecord,
-} from '@deepseek-ai/dsh-session-projection-cache'
-import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
-import * as StorageJson from '@deepseek-ai/dsh-storage-json'
-import { subagentCatalogProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/catalog.ts'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+} from '@orbit/session-projection-cache'
+import { titleProjectionDefinition } from '@orbit/session-title'
+import Storage from '@orbit/storage'
+import * as StorageDomain from '@orbit/storage-domain'
+import * as StorageJson from '@orbit/storage-json'
+import { subagentCatalogProjectionDefinition } from '@orbit/subagent/src/catalog.ts'
+import { RemoteError } from '@orbit/typert-protocol'
 import { attachStoredSession, createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const contexts: Context[] = []
 const roots: string[] = []
@@ -46,7 +46,7 @@ afterEach(async () => {
 })
 
 async function harness(withPersistence = true) {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-projection-discovery-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-projection-discovery-'))
   roots.push(root)
   const ctx = new Context()
   contexts.push(ctx)
@@ -90,7 +90,7 @@ async function stored(
     isSeeded: false,
     ...fields,
   }
-  const path = join(fixture.root, 'logs', '_no-cwd', id, `session.v${version}.jsonl`)
+  const path = join(fixture.root, 'logs', '_no-cwd', id, `orbit-session.v${version}.jsonl`)
   const bytes = `${JSON.stringify({ type: 'session', ...header, version })}\n`
   await mkdir(dirname(path), { recursive: true })
   await writeFile(path, bytes)
@@ -179,7 +179,7 @@ describe('Session projection discovery', () => {
     expect(fixture.ctx.sessions.list()).toEqual([])
     for (const source of [parent, child, grandchild, fork, unrelated]) {
       expect(await readFile(source.path, 'utf8')).toBe(source.bytes)
-      expect(await readdir(dirname(source.path))).toEqual(['session.v3.jsonl'])
+      expect(await readdir(dirname(source.path))).toEqual(['orbit-session.v3.jsonl'])
     }
   })
 
@@ -265,7 +265,7 @@ describe('Session projection discovery', () => {
     expect(open).not.toHaveBeenCalled()
     expect(fixture.ctx.sessions.get(parent.header.id)).toBeUndefined()
     expect(await readFile(parent.path, 'utf8')).toBe(parent.bytes)
-    expect(await readdir(dirname(parent.path))).toEqual(['session.v3.jsonl'])
+    expect(await readdir(dirname(parent.path))).toEqual(['orbit-session.v3.jsonl'])
   })
 
   it('reads sequenced projections after write publication replaces the disk format status', async () => {
@@ -293,7 +293,7 @@ describe('Session projection discovery', () => {
     expect(await readFile(parent.path, 'utf8')).toBe(parent.bytes)
     // POSIX retains the write-lock inode after close; Windows uses a semaphore.
     expect((await readdir(dirname(parent.path))).filter(name => name !== 'session.lock').sort())
-      .toEqual(['session.v3.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`].sort())
+      .toEqual(['orbit-session.v3.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`].sort())
   })
 
   it('reports unsupported current-format events instead of deferring migration', async () => {

@@ -1,29 +1,29 @@
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, Inbox } from '@deepseek-ai/dsh-agent'
-import { AttachmentError } from '@deepseek-ai/dsh-attachment'
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { createUserMessage, type MessageId } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import TypertRegistry from '@orbit/typert-registry'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import { RemoteError } from '@orbit/typert-protocol'
+import { Context } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import type { Agent, Inbox } from '@orbit/agent'
+import { AttachmentError } from '@orbit/attachment'
+import type { AttachmentId } from '@orbit/attachment/types'
+import { brandString } from '@orbit/brand'
+import type { ImageAttachmentRef } from '@orbit/attachment'
+import { createUserMessage, type MessageId } from '@orbit/llm'
+import type { ContextFormed } from '@orbit/llm'
 import {
   type SessionId, SessionLogOffset,
-} from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { subagentIdentityProjectionDefinition } from '@deepseek-ai/dsh-subagent/src/projection.ts'
+} from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { UserMessage } from '@orbit/session'
+import { snapshotSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@orbit/subagent'
+import { subagentIdentityProjectionDefinition } from '@orbit/subagent/src/projection.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiSessionAgentController } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
-import { MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession } from '@orbit/agent-loop-testkit'
 import { installSessionReadTestServices } from './test-remote.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@orbit/llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

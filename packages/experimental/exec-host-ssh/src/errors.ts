@@ -1,7 +1,7 @@
 /** Structured failures owned by the SSH execution-host provider. */
 
-import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@orbit/exec-host'
+import { OrbitError } from '@orbit/llm'
 
 /** Stable failure categories for SSH prerequisites, daemon installation and file copies. */
 export type SshExecHostErrorCode =
@@ -20,7 +20,7 @@ export type SshExecHostErrorCode =
  * names the protocol pair rather than a transport prerequisite, so it carries no transport prefix, and it is the one
  * category no retry can resolve: the provider that reported it stops attempting connections for that execution host.
  */
-export class SshExecHostError extends HarnessError {
+export class SshExecHostError extends OrbitError {
   /**
    * @param code - stable failure category.
    * @param message - affected host or artifact and the required correction.

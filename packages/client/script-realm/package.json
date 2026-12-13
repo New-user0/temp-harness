@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-script-realm",
+  "name": "@orbit/client-script-realm",
   "description": "Direct-reference script environments and Cordis-owned provider registration",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/client/script-realm"
   },
   "type": "module",
@@ -28,11 +28,11 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/brand": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -43,7 +43,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "orbit": {
     "client": {
       "platform": "web"
     }

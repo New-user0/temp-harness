@@ -3,7 +3,7 @@ description: "Discover concrete OpenSSH aliases and contribute lazy SSH executio
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-exec-host-ssh-config
+# @orbit/exec-host-ssh-config
 
 English | [中文](README.zh.md)
 
@@ -25,11 +25,11 @@ Make concrete aliases from a local OpenSSH configuration available as execution 
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount the registry and discovery provider. The [Execution host bundle](../client-ui-exec-host/README.md) mounts both, reading `~/.ssh/config` with default settings; a profile patch on its `exec-host-ssh-config` row changes them. Each selected destination needs an SSH server and a supported login shell. The [single SSH provider](../exec-host-ssh/README.md#node-runtime) installs Node for recognized targets by default. Set `ssh.node: node` to use a Node executable already on the destination's `PATH`. Each remote user's default daemon path is `~/.cache/dsh/daemon/daemon-<protocol major>.js`, which is `daemon-1.js` for protocol major 1. Set `ssh.daemonPath` to override this with a common absolute path; the single-SSH provider owns verification and replacement rules.
+Mount the registry and discovery provider. The [Execution host bundle](../client-ui-exec-host/README.md) mounts both, reading `~/.ssh/config` with default settings; a profile patch on its `exec-host-ssh-config` row changes them. Each selected destination needs an SSH server and a supported login shell. The [single SSH provider](../exec-host-ssh/README.md#node-runtime) installs Node for recognized targets by default. Set `ssh.node: node` to use a Node executable already on the destination's `PATH`. Each remote user's default daemon path is `~/.cache/orbit/daemon/daemon-<protocol major>.js`, which is `daemon-1.js` for protocol major 1. Set `ssh.daemonPath` to override this with a common absolute path; the single-SSH provider owns verification and replacement rules.
 
 ```yaml
-- name: '@deepseek-ai/dsh-exec-host'
-- name: '@deepseek-ai/dsh-exec-host-ssh-config'
+- name: '@orbit/exec-host'
+- name: '@orbit/exec-host-ssh-config'
   config:
     file: ~/.ssh/config
     handlePrefix: ssh-
@@ -45,7 +45,7 @@ Mount the registry and discovery provider. The [Execution host bundle](../client
 | `debounceMs` | `100` | Milliseconds without further changes to the watched files and directories before discovery runs again |
 | `ssh` | `{}` | Common single-SSH provider settings, such as `bootstrap.ripgrep.sources` for the ripgrep download; optional `daemonPath` overrides each remote user's cache path |
 
-An alias `build` contributes `{ handle: 'ssh-build', displayName: 'build' }` with the default prefix. Discovery skips handles already registered by any provider. Register explicit SSH execution hosts before loading discovery; later registrations with the same handle still fail. `host`, `handle`, `displayName` and `configFile` inside `ssh` are rejected because discovery owns those values. Other settings use the [single SSH provider](../exec-host-ssh/README.md#use-this-package) defaults and validation. The [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-exec-host-ssh-config) owns the exhaustive field reference.
+An alias `build` contributes `{ handle: 'ssh-build', displayName: 'build' }` with the default prefix. Discovery skips handles already registered by any provider. Register explicit SSH execution hosts before loading discovery; later registrations with the same handle still fail. `host`, `handle`, `displayName` and `configFile` inside `ssh` are rejected because discovery owns those values. Other settings use the [single SSH provider](../exec-host-ssh/README.md#use-this-package) defaults and validation. The [configuration catalog](../../../docs/config-catalog.md#orbitexec-host-ssh-config) owns the exhaustive field reference.
 
 Aliases must be concrete `Host` names; wildcard patterns and negated names do not create execution hosts. Discovery follows top-level `Include` directives and those under exactly `Host *`. Other conditional Host or Match Includes are excluded, avoiding aliases whose containing condition would not apply when selected. Relative Include paths resolve from the user's `.ssh` directory, as OpenSSH does. Include matches are read in sorted order, duplicate aliases are combined and Include cycles fail. An absent `~/.ssh/config` contributes no aliases, as OpenSSH reads no user configuration then; other missing source files, undeclared requested aliases and invalid SSH settings fail loading.
 

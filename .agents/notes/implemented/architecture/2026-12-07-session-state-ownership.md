@@ -22,7 +22,7 @@ The underlying gap is ownership: state is part of the data, so its computation, 
 
 | Layer | Owns | Does not own |
 |---|---|---|
-| **`SessionDataService`** (`@deepseek-ai/dsh-session-data`) | A Session's data content: Event Log + State Map. A state definition has `key/init/apply`; the registration object may carry `stateVersion/stateSchema`, the persisted form. A prepended `session/event` listener advances every live registration; reads serve value and meta by key. | views, the storage medium, write timing |
+| **`SessionDataService`** (`@orbit/session-data`) | A Session's data content: Event Log + State Map. A state definition has `key/init/apply`; the registration object may carry `stateVersion/stateSchema`, the persisted form. A prepended `session/event` listener advances every live registration; reads serve value and meta by key. | views, the storage medium, write timing |
 | **`session-data-persisted`** (provider) | Stores the Event Log through `sessionPersistence`; a read open restores state cells from the cache's rows and validates them; implements the zero-I/O `getStatesFromCache`. | writing back to the cache, write timing |
 | **`session-projection-cache`** | Storage, identity, write timing, and configuration; `write` encodes rows from `getStates()`; hands the provider identity-matched rows through `checkpointRowsFor(data)` / `checkpointRowsForHeader(header, options)`. | the projection package (no dependency), computation, views |
 | **`SessionProjectionRegistry`** | State → view only: `register` registers the state on `sessionData` inside the same effect and keeps the wire part; the view pass publishes under the existing gating; `getProjections(subject, keys?)` reads `getState` and converts to views; `snapshot`/`snapshotData` are deprecated and forward to it; `getProjectionsFromCache` views `getStatesFromCache`. | `apply`, state cells, any checkpoint API |
@@ -82,7 +82,7 @@ Every record below is a partial supersession, kept and cross-linked.
 
 **Lazy restore of read-mode data on the first `getState`.** Not adopted: it makes the data object look up the cache on the read path and requires `getState` to distinguish "never read" from "no record"; restoring at `open` happens once, writes nothing back, and is synchronous.
 
-**Keep `coldSnapshot` and widen the cache's write entry to a data for the importer.** Not adopted: the cache writes live Sessions only. The importer creates the data through `sessionData.create` and a short-lived Agent whose `session/created` writes the rows ([chat import](../feature/2026-11-11-deepseek-chat-export-import.md)).
+**Keep `coldSnapshot` and widen the cache's write entry to a data for the importer.** Not adopted: the cache writes live Sessions only. The importer creates the data through `sessionData.create` and a short-lived Agent whose `session/created` writes the rows ([chat import](../feature/2026-11-11-hosted-chat-export-import.md)).
 
 **Delete the predecessor-title fallback.** Not adopted: after a Host restart a forked Session's title comes from a record of an earlier format generation. The `acceptLowerFormatVersion: true` option keeps it, and the caller names `['title']`.
 
@@ -101,7 +101,7 @@ Every record below is a partial supersession, kept and cross-linked.
 ## Consequences
 
 - One registration, advancement, and persistence path serves projection units and kernel state alike; the written record's key set is every `sessionData` registration with a `stateVersion`, which equals the projection unit set today and may exceed it later by design.
-- A composition that mounts `@deepseek-ai/dsh-session-projection` needs a `sessionData` provider first; every test harness mounts one, and the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/session-state-map/guide.md) names the removed facades.
+- A composition that mounts `@orbit/session-projection` needs a `sessionData` provider first; every test harness mounts one, and the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/session-state-map/guide.md) names the removed facades.
 - The cache package no longer depends on the projection package, and `session-data-persisted` depends on the cache package as a peer; a cold read of a long log pays no full fold when its rows restore, and cold observation in `session-query` reads one path.
 - A kernel transition that throws stops that key alone; the other keys, projection units included, keep advancing. The warn text names `state` where it named `projection`.
 - Follow-ups outside this change: persisted kernel state (`stateVersion/stateSchema` on the three kernel registrations), restoring on a write open, renaming the cache package, deleting the deprecated `snapshot`/`snapshotData` and the deprecated `stateOf(session, key)`, and rewriting the transitional markers on `eventAt/snapshotEvents`.

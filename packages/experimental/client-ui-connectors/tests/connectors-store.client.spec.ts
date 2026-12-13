@@ -1,6 +1,6 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { BundleInfo, ChangeResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
+import { Context } from '@orbit/cordis'
+import type { BundleInfo, ChangeResult } from '@orbit/api-remotes/client'
+import { TestRemote } from '@orbit/client-test-runtime'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { ConnectorsController } from '../src/client/connectors-store.ts'
 
@@ -8,8 +8,8 @@ type Refused = { ok: false; error: { code: string; message: string } }
 type ListAnswer = { ok: true; value: BundleInfo[] } | Refused
 type SwitchAnswer = { ok: true; value: ChangeResult } | Refused
 
-const NOTION = '@deepseek-ai/dsh-notion'
-const TENCENT_DOCS = '@deepseek-ai/dsh-tencent-docs'
+const NOTION = '@orbit/notion'
+const TENCENT_DOCS = '@orbit/tencent-docs'
 
 function bundle(name: string, installed: boolean, enabled: boolean): BundleInfo {
   return {
@@ -40,7 +40,7 @@ const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resol
 
 it('reads each connector as missing, installed, or on, once, and only after the tab first asks', async () => {
   const { controller, face, listBundles } = bench(Promise.resolve({ ok: true, value: [
-    bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false), bundle('dsh-unrelated', true, true),
+    bundle(NOTION, true, true), bundle(TENCENT_DOCS, true, false), bundle('orbit-unrelated', true, true),
   ] }))
   expect(face.version).toBe('1.2.3')
   controller.changed()
@@ -50,9 +50,9 @@ it('reads each connector as missing, installed, or on, once, and only after the 
   face.ensure()
   await vi.waitFor(() => { expect(face.hooks.connectors.getSnapshot().status).toBe('ready') })
   const expected = {
-    '@deepseek-ai/dsh-feishu': 'missing', '@deepseek-ai/dsh-wecom': 'missing', '@deepseek-ai/dsh-dingtalk': 'missing',
-    '@deepseek-ai/dsh-tencent-meeting': 'missing', [NOTION]: 'enabled', [TENCENT_DOCS]: 'installed',
-    '@deepseek-ai/dsh-linear': 'missing',
+    '@orbit/feishu': 'missing', '@orbit/wecom': 'missing', '@orbit/dingtalk': 'missing',
+    '@orbit/tencent-meeting': 'missing', [NOTION]: 'enabled', [TENCENT_DOCS]: 'installed',
+    '@orbit/linear': 'missing',
   }
   expect(listBundles).toHaveBeenCalledExactlyOnceWith({ names: Object.keys(expected) })
   expect(face.hooks.connectors.getSnapshot().connectors).toEqual(expected)

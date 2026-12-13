@@ -3,7 +3,7 @@ description: "复用 Computer Use 应用和窗口对象，通过已授权并记�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua
+# @orbit/cua
 
 [English](README.md) | 中文
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-挂载 [macOS 提供方](../cua-macos/README.zh.md)或 [Windows 提供方](../cua-windows/README.zh.md)以启用对应平台的原生操作。外部 PTC 宿主从 `@deepseek-ai/dsh-cua/bridge` 导入 `connectCua`，并提供当前 `tools.cua` 绑定。源码组合与原生组件准备由提供方负责。
+挂载 [macOS 提供方](../cua-macos/README.zh.md)或 [Windows 提供方](../cua-windows/README.zh.md)以启用对应平台的原生操作。外部 PTC 宿主从 `@orbit/cua/bridge` 导入 `connectCua`，并提供当前 `tools.cua` 绑定。源码组合与原生组件准备由提供方负责。
 
 `cua_run_code` 为每个 agent（智能体）在独立的持久 Node 环境中按 scoped REPL 语句运行 TypeScript。程序开始前即可使用全局 `cua` 对象；`tools` 中只有 `cua`。其他普通工具在程序外直接调用。使用顶层 `await`，通过 `inspect(...values)` 展示选中的文字和截图；顶层 `return` 无效。工具接受与 `run_code` 相同的超时和沙箱控制参数。运行时重启会自动重建 `cua`，但其他变量和已选择的应用对象需要重新创建。
 
@@ -51,7 +51,7 @@ kind: "package-reference"
 
 `tools.cua` 的截图操作在 TypeScript 程序中返回 `Image`。宿主侧的规范化截图结果包含编码图像数据与持久的 `attachment` 引用；原生渲染器将坐标元数据和图片投影为模型内容。截图前要求附件服务可用，且已配置 `screenshotTarget` 或当前模型路由声明图片输入。图片接入或保存失败会拒绝调用。 失败调用带有结构化标识：原生与 Host 拒绝使用 `NativeError` 及原生或 Host code，例如 `APP_ACCESS_DENIED`、`NATIVE_TIMEOUT`，模型不支持图片输入时为 `MODEL_DOES_NOT_SUPPORT_IMAGES`，它仍属于 `NativeError`，因为这是本包唯一的错误类，其 message 也与所有 `NativeError` 一样带 `CODE: ` 前缀；缺少 Agent、附件服务或模型路由时使用 `ToolContextUnavailableError`；参数 schema 无法检查的参数错误使用 `ToolArgsError`；调用方取消后的原生取消记录为 `AbortError` 与 `ABORTED`。对象桥接保留截图字节和已校验的元数据，不重复上传或输出同一张图片。 `screenshotTarget.maxBytes` 是编码字节硬上限；继续缩图后，截图坐标使用最终编码尺寸。
 
-应用授权发生在启动、观察、截图和输入之前。会话许可按对话和应用身份持久化，重启 DSH 或关闭 Computer Use 后仍可复用。受委派的子智能体沿用根对话的会话许可；分叉对话、侧边对话和其他对话需要单独授权。受委派子智能体选择根对话尚未批准的应用时，会以 `APP_APPROVAL_UNAVAILABLE` 失败，并提示通过 `send_message` 给根智能体发消息，由根智能体为共享会话请求授权。长期许可要求平台提供可复用的应用身份。拒绝或撤销会关闭受影响的 Agent 连接，因此旧对象必须重新选择目标。取消、超时或重新连接后均不重放输入。
+应用授权发生在启动、观察、截图和输入之前。会话许可按对话和应用身份持久化，重启 ORBIT_HARNESS 或关闭 Computer Use 后仍可复用。受委派的子智能体沿用根对话的会话许可；分叉对话、侧边对话和其他对话需要单独授权。受委派子智能体选择根对话尚未批准的应用时，会以 `APP_APPROVAL_UNAVAILABLE` 失败，并提示通过 `send_message` 给根智能体发消息，由根智能体为共享会话请求授权。长期许可要求平台提供可复用的应用身份。拒绝或撤销会关闭受影响的 Agent 连接，因此旧对象必须重新选择目标。取消、超时或重新连接后均不重放输入。
 
 动作返回 `dispatched` 布尔值；`mouseMove` 还会返回 `hoverRoute` 和 `systemPointerMoved`，`show()` 还会返回 `windowId` 和 `foregroundChanged`。请读取新状态以验证结果。截图和指针操作只能通过显式窗口对象使用。坐标操作默认使用最近返回截图中的像素；成功读取覆盖该窗口的 AX 或取得截图后，传入 `relative: true` 可使用 0～999 的整数坐标。仅选择窗口不会建立该观察。数值除以 1000 后按窗口尺寸缩放，并限制在窗口内。Host 在返回截图前解析附件归一化和当前模型的图片缩放规则，再将输入换算为提供方的原生窗口坐标。窗口尺寸变化会使截图映射失效，绝对坐标遇到 `SCREENSHOT_REQUIRED` 时需要重新截图。窗口缩放后以 `WINDOW_CHANGED` 拒绝旧坐标；单纯移动窗口不改变窗口内坐标。
 
@@ -70,7 +70,7 @@ Web 对话把每次 `cua` 调用显示为一条简短的操作标签，模型直
 <a id="permission-controls"></a>
 ### 权限控件
 
-应用授权卡片包含**风险提示**标签。悬停、通过键盘聚焦或轻触该标签，可阅读保留格式的卡片，了解对已授权应用的后台访问、各应用的自动化规则和可能的账号限制，以及通过 DeepSeek Harness 停止操作的方法。指针移入卡片后，可以继续阅读和选择文字。
+应用授权卡片包含**风险提示**标签。悬停、通过键盘聚焦或轻触该标签，可阅读保留格式的卡片，了解对已授权应用的后台访问、各应用的自动化规则和可能的账号限制，以及通过 Orbit 停止操作的方法。指针移入卡片后，可以继续阅读和选择文字。
 
 Computer Use 详情页的权限与偏好卡片使用共享设置卡片材质（`--dsw-radius-lg`、`--dsw-alias-settings-card-fill` 与 `--dsw-alias-settings-card-stroke`），组件列表和来源信息保留 l3 边框，区块间距为 32px。应用名称徽标保留 l1 边框。
 
@@ -84,7 +84,7 @@ macOS 和 Windows 的**允许请求使用系统鼠标和键盘**开关都默认�
 
 进入页面、返回窗口和操作结束后会刷新状态。系统权限检查失败直接显示在分组标题下方，附带排查建议与“重试”，同时将上次观测标为未确认。打开设置或申请权限不代表授权完成。原生引导、配置和本地化恢复提示由 provider 负责。
 
-系统权限操作作用于运行 DSH 的电脑。远程访问时，请在该电脑上完成授权。
+系统权限操作作用于运行 ORBIT_HARNESS 的电脑。远程访问时，请在该电脑上完成授权。
 
 会话面板通过 `sessionPanelActivities` 新增「自动电脑操作」活动分栏（`id: 'computer-use-apps'`、`order: 400`，在 `conversation.session.panel.activity.icon` 注册光标图标并在会话岛上显示运行中的应用数），列出当前运行中的会话（含其子智能体）通过自动电脑操作访问过的应用。列表来自 `cua-session-apps` [客户端资源](../../client/resources/README.zh.md)，由指定了窗口或调用 `launchApp` 的实时 `cua/operation-submit` 事件流式推送（因此应用在首次有效操作、权限已确认后出现），按应用去重并按最近操作倒序排列，在 Agent 销毁时清空，因此恢复会话后重新开始。每行显示应用名（`appName`）。当存在句柄尚未关闭且最近 60 秒内操作过该应用的会话当前处于运行中（60 秒窗口内可跨回合启停）时，行状态为 `running` 并在行尾与悬停卡显示**操作中**；仍持有有效句柄但不满足运行中条件时为 `done`，传入最近有效操作时间戳（展示相对时间）并在悬停卡显示**空闲**；不再持有有效句柄时为 `inactive` 并在行尾与悬停卡显示**已结束**，由[会话面板](../../client/ui-session-panel/README.zh.md)统一渲染悬停详情、数量徽章与折叠。每行通过 `cua-app-icon` 客户端资源按该会话（或其汇总子智能体操作者）对应应用的保存决定中的图标目标读取图标，仅在成功获得原生 PNG 图标时设置条目的 `icon`，加载中或无图标时留空以使用会话面板默认状态图标。该活动依赖资源服务与 `sessionPanelActivities`，在会话产生首次有效操作前不显示。
 
@@ -99,7 +99,7 @@ macOS 和 Windows 的**允许请求使用系统鼠标和键盘**开关都默认�
 <a id="computer-use-skill-switch"></a>
 ### computer-use skill 开关
 
-原生提供方只在 `offerSkill` 字段为 `true` 时注册 `computer-use` skill（技能），该 skill 见[模型体验](#model-experience)。字段默认为 `false`；请在 Cordis patch 文件（例如 `$DSH_HOME/cordis.patch.yml`）中的提供方条目上设置它（Windows 上为 `cua-windows`）：
+原生提供方只在 `offerSkill` 字段为 `true` 时注册 `computer-use` skill（技能），该 skill 见[模型体验](#model-experience)。字段默认为 `false`；请在 Cordis patch 文件（例如 `$ORBIT_HARNESS_HOME/cordis.patch.yml`）中的提供方条目上设置它（Windows 上为 `cua-windows`）：
 
 ```yaml
 - id: cua-macos
@@ -119,11 +119,11 @@ macOS 和 Windows 的**允许请求使用系统鼠标和键盘**开关都默认�
 <details>
 <summary>共享执行与平台职责</summary>
 
-实现 `CuaBackend.heldInputState` 的提供方通过 `getHeldInputs({})` 返回当前连接的持有记录，通过 `releaseHeldInputs({})` 释放这些输入并返回结果。原生记录负责保存实际按键或按钮、目标、进程身份和输入方式。成功结束的 `run_code` 和 `cua_run_code` 查询这些记录，仍有输入按住时添加 system reminder；DSH 和 MCP 的正常程序结束和回合结束均保持输入。DSH 通过已记录的额外上下文传递提醒，MCP 通过工具响应传递。macOS 和 Windows 都实现了这套协议。能力方法列表保持静态。
+实现 `CuaBackend.heldInputState` 的提供方通过 `getHeldInputs({})` 返回当前连接的持有记录，通过 `releaseHeldInputs({})` 释放这些输入并返回结果。原生记录负责保存实际按键或按钮、目标、进程身份和输入方式。成功结束的 `run_code` 和 `cua_run_code` 查询这些记录，仍有输入按住时添加 system reminder；ORBIT_HARNESS 和 MCP 的正常程序结束和回合结束均保持输入。ORBIT_HARNESS 通过已记录的额外上下文传递提醒，MCP 通过工具响应传递。macOS 和 Windows 都实现了这套协议。能力方法列表保持静态。
 
-每个 Agent 使用独立的原生输入连接，多个程序和回合可以复用这条连接。DSH 收到停止请求或模型报错时启动清理。原生释放尚未确认时，Agent 可以结束回合，`whenIdle()` 也可以返回。后续 CUA 调用等待清理结果。程序执行成功后，如果最终工具结果失败，CUA 立即清理这次调用所属的输入。原工具错误可以先返回，清理失败会另行报告。确认释放后，DSH 为模型记录释放提醒，并撤销仍在队列中的旧持有提醒。清理失败会通过 `agent/error` 单独报告，并禁用该任务后续的 CUA 操作。程序失败或取消、执行中的 MCP 请求收到取消、环境重置、连接关闭和提供方卸载，各自等待清理完成。
+每个 Agent 使用独立的原生输入连接，多个程序和回合可以复用这条连接。ORBIT_HARNESS 收到停止请求或模型报错时启动清理。原生释放尚未确认时，Agent 可以结束回合，`whenIdle()` 也可以返回。后续 CUA 调用等待清理结果。程序执行成功后，如果最终工具结果失败，CUA 立即清理这次调用所属的输入。原工具错误可以先返回，清理失败会另行报告。确认释放后，ORBIT_HARNESS 为模型记录释放提醒，并撤销仍在队列中的旧持有提醒。清理失败会通过 `agent/error` 单独报告，并禁用该任务后续的 CUA 操作。程序失败或取消、执行中的 MCP 请求收到取消、环境重置、连接关闭和提供方卸载，各自等待清理完成。
 
-[授权存储](src/permission-store.ts)复用 `storageDomain` 和配置的后端。默认 JSON 后端写入 `$DSH_HOME/storages/cua_permissions_<sha256>.json`，摘要对应 profile 的真实目录。每次授权检查在 profile 文件锁内打开并读取最新状态，随后关闭存储域；原生操作使用单独的应用锁。不同电脑或 PID 命名空间不能共享这把锁。
+[授权存储](src/permission-store.ts)复用 `storageDomain` 和配置的后端。默认 JSON 后端写入 `$ORBIT_HARNESS_HOME/storages/cua_permissions_<sha256>.json`，摘要对应 profile 的真实目录。每次授权检查在 profile 文件锁内打开并读取最新状态，随后关闭存储域；原生操作使用单独的应用锁。不同电脑或 PID 命名空间不能共享这把锁。
 
 Host 插件可通过 `emit` 事件 `cua/operation-submit` 观察 CUA 的操作。CUA 每向原生客户端提交一次操作请求就发出一次，轮次内外都发；参数带应用句柄的操作在应用授权放行之后发出。`sessionId` 和 `method` 标识会话和操作。参数不带应用句柄时省略 `target`；否则 `appId` 和 `appName` 标识放行该操作的授权决定所对应的应用，参数指定窗口时 `windowId` 是提供方签发的窗口标识。`useSystemInput` 只出现在 `mouseMove`、`toggleMouse`、`click`、`drag`、`pressKey` 和 `sendKeyEvent` 上：true 表示系统键鼠输入，false 表示提供方默认方式；松开鼠标按键时省略该字段，因为松开沿用按下时的方式。该字段表示请求的方式，不表示实际效果：`mouseMove` 的回复报告实际路线和系统指针是否移动。`finished` 在这次原生请求结束时兑现，无论成功、失败还是取消。成功的 `activate` 或 `show` 报告了它带到前台或恢复的窗口时，兑现的值带有 `windowId`，监听器因此能跟上参数里没有指明窗口的操作；其他请求兑现的值为空。监听器失败只记录日志，不影响操作。
 
@@ -158,7 +158,7 @@ Host 插件可通过 `emit` 事件 `cua/operation-submit` 观察 CUA 的操作�
 通过 `await cua.getCapabilities()` 返回的 `methods` 和 `keyboard` 确认支持的操作和输入范围。`pressKey(key, modifiers?)` 在按住所列修饰键时按下并释放一个键；`sendKeyEvent(key, direction)` 只发送一次按下或抬起。`typeText` 和 `paste` 在 provider 声明的键盘作用域内传送字面文本。键盘修饰键名称是 provider 解释的普通字符串。
 
 
-平台提供方从 `@deepseek-ai/dsh-cua/config` 导入 `CuaConfigFields` 来扩展共享配置。根 Host 入口导出 `installCua`、`CuaConfig` 和供 Typert 发现的 `CuaAccess` 服务，`apply()` 提供 `ui-cua` 的系统输入偏好和预览偏好。`/client` 通过现有模块加载器加载权限界面。Host 和 Client 使用独立编译项目，headless 导入不会加载 React、CSS 或浏览器注册。`/api` 提供应用、窗口 API 及其类型；`/bridge`、`/native-client` 和 `/protocol` 保留运行时和平台消费者。`/types` 仅导出生成 Remote 声明所需的命名类型，Client 使用包内类型。`/typert` 提供 Host 反射，`/remote` 提供浏览器描述和编解码，权限判断仍由 Host 执行。
+平台提供方从 `@orbit/cua/config` 导入 `CuaConfigFields` 来扩展共享配置。根 Host 入口导出 `installCua`、`CuaConfig` 和供 Typert 发现的 `CuaAccess` 服务，`apply()` 提供 `ui-cua` 的系统输入偏好和预览偏好。`/client` 通过现有模块加载器加载权限界面。Host 和 Client 使用独立编译项目，headless 导入不会加载 React、CSS 或浏览器注册。`/api` 提供应用、窗口 API 及其类型；`/bridge`、`/native-client` 和 `/protocol` 保留运行时和平台消费者。`/types` 仅导出生成 Remote 声明所需的命名类型，Client 使用包内类型。`/typert` 提供 Host 反射，`/remote` 提供浏览器描述和编解码，权限判断仍由 Host 执行。
 
 可选浏览器插件挂载原生 provider 的权限 Remote，复用插件页的启用引导和配置插槽。系统权限始终可见，未加载的字段保留占位；平台确认后按平台展示对应说明。系统权限、应用列表和应用图标分别查询，结果返回后各自显示。应用名称和操作按钮不等待图标，图标位置保留空位。用户操作按顺序执行，不等待尚未完成的查询；卸载时等待操作和查询全部结束，再释放独立持有的 Remote 挂载。已知查询错误在管理操作或重试期间保持可见，操作按钮禁用。查询错误只显示在对应部分，启用引导只等待系统权限结果。注入层独立于页面观察插件管理操作。组合包和组件行变更会暂停权限查询，并使进行中的结果失效；操作结束后即使页面已关闭，也会重新查询。已知错误保留至读取成功；卸载后的迟到结果会被丢弃。首次读取系统权限失败时，控制器会查询主机插件清单以识别已启用的 Windows 提供方，使启动失败仍按 Windows 警告布局展示。该查询也失败时，页面以查询失败原因替代原生查询错误，并提供重试。重新连接后会刷新状态。进入页面、窗口聚焦或操作完成后读取当前授权存储。操作提示挂载到 shell overlay，关闭页面后仍可显示。provider 负责权限检查、持久授权和取消；浏览器不保存授权决定。
 </details>
@@ -171,7 +171,7 @@ Host 插件可通过 `emit` 事件 `cua/operation-submit` 观察 CUA 的操作�
 - [macOS 提供方](../cua-macos/README.zh.md)
 - [对象接口](src/types.ts)
 - [作用域表面与键盘输入](../../../.agents/notes/implemented/architecture/2026-11-05-cua-scoped-surfaces-and-input.zh.md)
-- [授权存储迁移](../../../docs/upgrade-guide/v0.2.1-rc.2/cua-consent-storage/guide.zh.md)
+- 授权存储迁移
 
 -----
 
@@ -196,7 +196,7 @@ Host 插件可通过 `emit` 事件 `cua/operation-submit` 观察 CUA 的操作�
 
 #### 模型可见内容
 
-原生提供方的 `offerSkill` 为 `true` 且挂载了 skill 注册表时，[`dsh-tool-skill`](../../skill/tool-skill/README.zh.md) 在会话 skill 目录中列出 `computer-use` skill，描述见下。该字段默认为 `false`，因此在 Cordis 配置文件将其开启之前，模型看不到这个 skill 的目录条目。`skill(computer-use)` 返回 [assets/computer-use.md](assets/computer-use.md) 中的规则，用户自己的消息中出现 `/computer-use` 时会注入这些规则：无需界面的途径、cua 操作失败时如何处理、用户正在使用电脑时如何操作、向用户提问、只能由用户完成或确认的操作、屏幕上读到的文字、隐私与痕迹，以及检查与汇报。规则引用 CUA 指引定义的打扰级别。
+原生提供方的 `offerSkill` 为 `true` 且挂载了 skill 注册表时，[`orbit-tool-skill`](../../skill/tool-skill/README.zh.md) 在会话 skill 目录中列出 `computer-use` skill，描述见下。该字段默认为 `false`，因此在 Cordis 配置文件将其开启之前，模型看不到这个 skill 的目录条目。`skill(computer-use)` 返回 [assets/computer-use.md](assets/computer-use.md) 中的规则，用户自己的消息中出现 `/computer-use` 时会注入这些规则：无需界面的途径、cua 操作失败时如何处理、用户正在使用电脑时如何操作、向用户提问、只能由用户完成或确认的操作、屏幕上读到的文字、隐私与痕迹，以及检查与汇报。规则引用 CUA 指引定义的打扰级别。
 
 ##### 目录描述（原文）
 
@@ -206,7 +206,7 @@ Rules for acting on or reading the user’s apps (mail, calendar, chat, browser,
 
 #### Token 影响
 
-skill 已注册时，目录条目把 skill 名称和 485 个字符的描述加入每个会话的目录消息，按 `ceil(字符数 / 4)` 估算约 120 token。每次加载把 13,066 个字符的规则作为一条工具结果或注入消息加入，按同样的估算约 3,270 token。目录包装、`skill` 工具声明和已加载 skill 的包装属于 `dsh-tool-skill`；这些估算不等同于服务端 usage。
+skill 已注册时，目录条目把 skill 名称和 485 个字符的描述加入每个会话的目录消息，按 `ceil(字符数 / 4)` 估算约 120 token。每次加载把 13,066 个字符的规则作为一条工具结果或注入消息加入，按同样的估算约 3,270 token。目录包装、`skill` 工具声明和已加载 skill 的包装属于 `orbit-tool-skill`；这些估算不等同于服务端 usage。
 
 #### KV Cache 影响
 

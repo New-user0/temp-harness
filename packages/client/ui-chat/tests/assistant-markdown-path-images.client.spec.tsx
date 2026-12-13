@@ -17,19 +17,19 @@ function textBlock(text: string): AssistantBlock {
   return { kind: 'text', text }
 }
 
-const BASE = 'http://127.0.0.1:3080/'
-const MOUNTED_BASE = 'http://127.0.0.1:3080/tools/dsh/'
+const BASE = 'http://127.0.0.1:3180/'
+const MOUNTED_BASE = 'http://127.0.0.1:3180/tools/orbit/'
 
 describe('localPathMediaUrl', () => {
   it('maps an absolute POSIX path to the file route of the document, root or mount', () => {
     const path = encodeURIComponent('/tmp/graph.png')
     for (const [base, root] of [
       [BASE, BASE],
-      ['https://127.0.0.1:3080/', 'https://127.0.0.1:3080/'],
+      ['https://127.0.0.1:3180/', 'https://127.0.0.1:3180/'],
       [MOUNTED_BASE, MOUNTED_BASE],
-      ['dsh-app://app/', 'dsh-app://app/'],
-      ['dsh-app://app/index.html', 'dsh-app://app/'],
-      ['http://127.0.0.1:3080/tools/dsh/index.html', MOUNTED_BASE],
+      ['orbit-app://app/', 'orbit-app://app/'],
+      ['orbit-app://app/index.html', 'orbit-app://app/'],
+      ['http://127.0.0.1:3180/tools/orbit/index.html', MOUNTED_BASE],
     ]) {
       expect(localPathMediaUrl(base!, '/tmp/graph.png')).toBe(`${root!}api/file?path=${path}`)
     }
@@ -37,9 +37,9 @@ describe('localPathMediaUrl', () => {
 
   it('keeps unsupported application transports inert', () => {
     expect(localPathMediaUrl('about:blank', '/tmp/graph.png')).toBeUndefined()
-    expect(localPathMediaUrl('dsh-app://shell/', '/tmp/graph.png')).toBeUndefined()
+    expect(localPathMediaUrl('orbit-app://shell/', '/tmp/graph.png')).toBeUndefined()
     expect(localPathMediaUrl('file:///app', '/tmp/graph.png')).toBeUndefined()
-    expect(localPathMediaUrl('ws://127.0.0.1:3080/', '/tmp/graph.png')).toBeUndefined()
+    expect(localPathMediaUrl('ws://127.0.0.1:3180/', '/tmp/graph.png')).toBeUndefined()
   })
 
   it('keeps destinations that cannot be Host-served local files inert', () => {
@@ -56,7 +56,7 @@ describe('localPathMediaUrl', () => {
 })
 
 describe('AssistantMarkdown local-path images', () => {
-  it.each([BASE, 'dsh-app://app/'])('renders a local image in closing prose through %s', (base) => {
+  it.each([BASE, 'orbit-app://app/'])('renders a local image in closing prose through %s', (base) => {
     vi.spyOn(document, 'baseURI', 'get').mockReturnValue(base)
     const { container } = render(
       <AssistantMarkdown renderSlot={() => null} useDisclosure={useDisclosure} useGroupAction={useSearchableHidden}

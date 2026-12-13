@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import { LspConnection } from '../src/connection.ts'
-import type { ConnectionWriter } from '@deepseek-ai/dsh-lsp-stdio/src/connection.ts'
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
-import { spawnSubprocess } from '@deepseek-ai/dsh-subprocess-local/src/spawn.ts'
+import type { ConnectionWriter } from '@orbit/lsp-stdio/src/connection.ts'
+import { scrubbedParentEnv } from '@orbit/subprocess'
+import { spawnSubprocess } from '@orbit/subprocess-local/src/spawn.ts'
 
 const fixtureServer = fileURLToPath(new URL('./fixture-server.ts', import.meta.url))
 
@@ -51,11 +51,11 @@ describe('LspConnection', () => {
     expect(result).toMatchObject({ capabilities: { hoverProvider: true } })
   })
 
-  it('forwards explicit DSH_* env entries to the child', async () => {
-    // A configured DSH_* fact must reach the child: the seam scrubs only the
+  it('forwards explicit ORBIT_HARNESS_* env entries to the child', async () => {
+    // A configured ORBIT_HARNESS_* fact must reach the child: the seam scrubs only the
     // ambient namespace, and the explicit entry merges after that scrub. The
     // fixture echoes the named variable back as hover text.
-    const conn = connect({ LSP_FAKE_ECHO_ENV: 'DSH_LSP_TEST_FACT', DSH_LSP_TEST_FACT: 'managed' })
+    const conn = connect({ LSP_FAKE_ECHO_ENV: 'ORBIT_HARNESS_LSP_TEST_FACT', ORBIT_HARNESS_LSP_TEST_FACT: 'managed' })
     await conn.request('initialize', { capabilities: {} })
     expect(await conn.request('textDocument/hover', {})).toEqual({ contents: 'managed' })
   })
@@ -196,8 +196,8 @@ describe('LspConnection edge behavior', () => {
     expect(conn.settledFailure(unrelated)).toBe(unrelated)
   })
 
-  it('keeps a subprocess provider HarnessError as the spawn failure', async () => {
-    const providerFailure = new HarnessError('sandbox refused the launch', 'SANDBOX_DENIED')
+  it('keeps a subprocess provider OrbitError as the spawn failure', async () => {
+    const providerFailure = new OrbitError('sandbox refused the launch', 'SANDBOX_DENIED')
     const conn = new LspConnection({
       command: process.execPath,
       args: ['-e', 'setInterval(()=>{}, 1000)'],

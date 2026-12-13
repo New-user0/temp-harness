@@ -6,15 +6,15 @@
  * entry, installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@orbit/plugin-manager', '@orbit/cordis-plugin-loader',
+  '@orbit/cordis-plugin-include', '@orbit/api-gateway',
+  '@orbit/host-webserver', '@orbit/client-modules',
+  '@orbit/client-ui-plugin-manager',
+  '@orbit/host-plugin-inventory', '@orbit/typert-registry',
+  '@orbit/api-remotes', '@orbit/api-remote-access',
+  '@orbit/cordis-plugin-timer', '@orbit/client-connection',
+  '@orbit/host-frontend-static', '@orbit/tools',
+  '@orbit/hmr',
 ])
 
 /**
@@ -24,22 +24,22 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * configuration still enables them.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-desktop-host',
-  '@deepseek-ai/dsh-headless',
-  '@deepseek-ai/dsh-sdk-app',
-  '@deepseek-ai/dsh-sdk-preset',
-  '@deepseek-ai/dsh-acp-app',
-  '@deepseek-ai/dsh-sdk-minimal',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-client-ui-exec-host',
+  '@orbit/base',
+  '@orbit/web-app',
+  '@orbit/desktop-host',
+  '@orbit/headless',
+  '@orbit/sdk-app',
+  '@orbit/sdk-preset',
+  '@orbit/acp-app',
+  '@orbit/sdk-minimal',
+  '@orbit/experimental-tool-worktree',
+  '@orbit/cua-mcp',
+  '@orbit/client-ui-exec-host',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
 export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@orbit/office-frame-forwarding-bundle',
 ])
 
 /**
@@ -47,10 +47,10 @@ export const DESKTOP_ONLY_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
+  '@orbit/cua-bundle',
+  '@orbit/experimental-voice-input-bundle',
+  '@orbit/read-aloud-bundle',
+  '@orbit/experimental-plugin-market-bundle',
 ]
 
 /**
@@ -58,42 +58,42 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-subagent-codex',
-  '@deepseek-ai/dsh-subagent-claude-code',
+  '@orbit/experimental-inspector-profile',
+  '@orbit/experimental-auto-review',
+  '@orbit/timeline',
+  '@orbit/experimental-terminal-bundle',
+  '@orbit/experimental-cot-translation-bundle',
+  '@orbit/experimental-session-search',
+  '@orbit/experimental-session-titles-bundle',
+  '@orbit/experimental-badge-skill-bundle',
+  '@orbit/experimental-ralph-bundle',
+  '@orbit/office-frame-forwarding-bundle',
+  '@orbit/session-auto-resume',
+  '@orbit/subagent-codex',
+  '@orbit/subagent-claude-code',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-cua-bundle',
-  '@deepseek-ai/dsh-cua-mcp',
-  '@deepseek-ai/dsh-timeline',
-  '@deepseek-ai/dsh-experimental-terminal-bundle',
-  '@deepseek-ai/dsh-experimental-voice-input-bundle',
-  '@deepseek-ai/dsh-read-aloud-bundle',
-  '@deepseek-ai/dsh-experimental-auto-review',
-  '@deepseek-ai/dsh-experimental-inspector-profile',
-  '@deepseek-ai/dsh-experimental-forge-bundle',
-  '@deepseek-ai/dsh-experimental-tool-worktree',
-  '@deepseek-ai/dsh-experimental-cot-translation-bundle',
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-session-titles-bundle',
-  '@deepseek-ai/dsh-experimental-badge-skill-bundle',
-  '@deepseek-ai/dsh-experimental-ralph-bundle',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
-  '@deepseek-ai/dsh-experimental-liveshare',
-  '@deepseek-ai/dsh-session-auto-resume',
-  '@deepseek-ai/dsh-client-ui-connectors',
-  '@deepseek-ai/dsh-client-ui-exec-host',
-  '@deepseek-ai/dsh-office-frame-forwarding-bundle',
+  '@orbit/cua-bundle',
+  '@orbit/cua-mcp',
+  '@orbit/timeline',
+  '@orbit/experimental-terminal-bundle',
+  '@orbit/experimental-voice-input-bundle',
+  '@orbit/read-aloud-bundle',
+  '@orbit/experimental-auto-review',
+  '@orbit/experimental-inspector-profile',
+  '@orbit/experimental-forge-bundle',
+  '@orbit/experimental-tool-worktree',
+  '@orbit/experimental-cot-translation-bundle',
+  '@orbit/experimental-session-search',
+  '@orbit/experimental-session-titles-bundle',
+  '@orbit/experimental-badge-skill-bundle',
+  '@orbit/experimental-ralph-bundle',
+  '@orbit/experimental-plugin-market-bundle',
+  '@orbit/experimental-liveshare',
+  '@orbit/session-auto-resume',
+  '@orbit/client-ui-connectors',
+  '@orbit/client-ui-exec-host',
+  '@orbit/office-frame-forwarding-bundle',
 ])

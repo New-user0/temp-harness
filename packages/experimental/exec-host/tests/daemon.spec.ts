@@ -176,7 +176,7 @@ describe('execution host daemon', () => {
   })
 
   it('runs shipped source with fs, path, exec and host calls in a fresh context', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const calls: unknown[] = []
     const { peer } = await daemon(async (method, params) => {
       calls.push([method, params])
@@ -218,9 +218,9 @@ describe('execution host daemon', () => {
     const script = "process.stdout.write(String(require('node:fs').fstatSync(0).isCharacterDevice()))"
     await expect(run(plain.peer, async (args: { node: string; script: string }, env) => (await env.exec([args.node, '-e', args.script])).stdout, { node, script }))
       .resolves.toBe('true')
-    const searching = connection(undefined, bounds, { ripgrep: '/opt/dsh/rg' })
+    const searching = connection(undefined, bounds, { ripgrep: '/opt/orbit/rg' })
     await searching.peer.request('auth', authRequest(searching.limits))
-    await expect(run(searching.peer, (_args: null, env) => env.ripgrep)).resolves.toBe('/opt/dsh/rg')
+    await expect(run(searching.peer, (_args: null, env) => env.ripgrep)).resolves.toBe('/opt/orbit/rg')
   })
 
   it('keeps shipped definitions by hash for later runs of the connection and refuses unknown or mismatched hashes', async () => {
@@ -286,7 +286,7 @@ describe('execution host daemon', () => {
   })
 
   it('clears the timers a run leaves pending when it ends', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const { peer } = await daemon()
     const late = join(directory, 'late')
     await expect(run(peer, (file: string, env) => {
@@ -339,7 +339,7 @@ describe('execution host daemon', () => {
   })
 
   it('ends the exec process groups of a run whose worker is terminated or dies', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const started = Promise.withResolvers<undefined>()
     const { peer, input } = await daemon(async () => { started.resolve(undefined) }, bounds, 400)
     const script = (file: string) => [
@@ -472,7 +472,7 @@ describe('execution host daemon', () => {
   it('rejects empty argv and spawn failures', async () => {
     const { peer } = await daemon()
     await expect(run(peer, (_args: null, env) => env.exec([]))).rejects.toThrow('exec requires a command')
-    await expect(run(peer, (_args: null, env) => env.exec(['/nonexistent/dsh-exec-host']))).rejects.toThrow('ENOENT')
+    await expect(run(peer, (_args: null, env) => env.exec(['/nonexistent/orbit-exec-host']))).rejects.toThrow('ENOENT')
   })
 
   it('runs a command whose output outgrows the message limit to its exit, returning the last bytes of each stream', async () => {
@@ -480,8 +480,8 @@ describe('execution host daemon', () => {
     const kept = Math.floor((maxMessageBytes - 4096) / 4)
     const { peer } = await daemon(undefined, { maxFrameBytes: 1024, maxMessageBytes })
     // Each stream ends in a character outside Latin-1, so its retained text travels in its largest encoding, UTF-16.
-    const marker = 'dsh final marker ✓'
-    const warning = 'dsh final warning ✓'
+    const marker = 'orbit final marker ✓'
+    const warning = 'orbit final warning ✓'
     const script = [
       "process.stdout.write('a'.repeat(200000))",
       `process.stderr.write('b'.repeat(200000) + ${JSON.stringify(warning)})`,
@@ -533,7 +533,7 @@ describe('execution host daemon', () => {
     const typed = run(peer, () => { throw Object.assign(new TypeError('remote failure'), { code: 'E_REMOTE' }) })
     await expect(typed).rejects.toBeInstanceOf(RemoteRequestError)
     await expect(typed).rejects.toMatchObject({ name: 'TypeError', message: 'remote failure', code: 'E_REMOTE' })
-    await expect(run(peer, async (_args: null, env) => await env.fs.readFile('/nonexistent/dsh-exec-host-daemon')))
+    await expect(run(peer, async (_args: null, env) => await env.fs.readFile('/nonexistent/orbit-exec-host-daemon')))
       .rejects.toMatchObject({ name: 'Error', code: 'ENOENT' })
   })
 
@@ -545,7 +545,7 @@ describe('execution host daemon', () => {
         return { name, message, code }
       }
       return {
-        exec: await env.exec(['/nonexistent/dsh-exec-host']).then(() => null, fields),
+        exec: await env.exec(['/nonexistent/orbit-exec-host']).then(() => null, fields),
         origin: await env.origin.check!().then(() => null, fields),
       }
     }, null, undefined, ['check'])).resolves.toEqual({
@@ -562,7 +562,7 @@ describe('execution host daemon', () => {
   })
 
   it('answers a run that returns only once the processes it left running have ended', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const pidFile = join(directory, 'pid')
     const { peer } = await daemon()
     const pid = Number(await run(peer, async ({ node, file }: { node: string; file: string }, env) => {
@@ -578,7 +578,7 @@ describe('execution host daemon', () => {
   })
 
   it('answers a cancelled run only once the process group it started has ended, after the SIGKILL escalation', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const pidFile = join(directory, 'pid')
     const killGraceMs = 300
     const started = Promise.withResolvers<undefined>()
@@ -624,7 +624,7 @@ describe('execution host daemon', () => {
   })
 
   it('kills the process group of an exec that ignores SIGTERM after the run returns', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const pidFile = join(directory, 'pids')
     const script = [
       "process.on('SIGTERM', () => {})",
@@ -671,7 +671,7 @@ describe('execution host daemon', () => {
   })
 
   it('waits for busy runs to stop when the host disconnects, terminating one that does not', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-remote-daemon-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-remote-daemon-'))
     const { peer, input, closed } = await daemon(undefined, bounds, 400)
     const file = (name: string): string => join(directory!, name)
     // The functions report through files, so the host writes nothing that could follow the end of its stream.
@@ -706,7 +706,7 @@ describe('execution host sandbox', () => {
   const confining: ExecHostSandboxCapability = { runners: ['bwrap'], enforcement: 'full' }
 
   it('canonicalizes the daemon home directory and falls back to cwd when unavailable', async () => {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-daemon-home-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-daemon-home-')))
     const realHome = join(directory, 'real')
     const linkedHome = join(directory, 'link')
     await mkdir(realHome)
@@ -738,7 +738,7 @@ describe('execution host sandbox', () => {
   })
 
   it('runs a confined policy where no runner is usable, fencing its writes and refusing its commands', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-exec-host-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-exec-host-sandbox-'))
     const inside = join(directory, 'inside.txt')
     // Outside every writable root, including the temp areas `workspace-write` grants; the guard refuses before writing.
     const outside = join('/', `${basename(directory)}-outside.txt`)
@@ -773,7 +773,7 @@ describe('execution host sandbox', () => {
     })).rejects.toThrow(/additionalWritableRoots must be absolute/)
     // A policy the wire admits keeps its extra roots through parsing, and the run sees them.
     // An extra root names a physical directory; a symlinked spelling is the wire's to refuse.
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-sandbox-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-exec-host-sandbox-')))
     const roots = async (_args: null, env: ExecHostContext) => env.sandbox.additionalWritableRoots
     await expect(peer.request('run', {
       ...request, ...shipped(roots.toString(), []),
@@ -782,10 +782,10 @@ describe('execution host sandbox', () => {
   })
 
   it.skipIf(!bwrapUsable)('runs a confined command wrapped, reporting its denial and its enforcement', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-exec-host-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-exec-host-sandbox-'))
     // `writableRoots` grants `/tmp` by name and the platform temp dir from `os.tmpdir()`; a runner whose `TMPDIR` points
     // elsewhere still grants `/tmp`, so the area the guard must allow is named here rather than inferred.
-    const outside = await mkdtemp(join('/tmp', 'dsh-exec-host-outside-'))
+    const outside = await mkdtemp(join('/tmp', 'orbit-exec-host-outside-'))
     const opened = connection(undefined, bounds, { sandbox: confining })
     await opened.peer.request('auth', authRequest(opened.limits))
     const { peer } = opened
@@ -807,7 +807,7 @@ describe('execution host sandbox', () => {
     }
     const allowed = join(directory, 'inside.txt')
     // The workspace's parent exists inside the profile and stays read-only, so writing there is a policy denial.
-    const readOnly = join(directory, '..', 'dsh-exec-host-denied.txt')
+    const readOnly = join(directory, '..', 'orbit-exec-host-denied.txt')
     await expect(peer.request('run', {
       run: 7, ...shipped(source.toString(), []), args: { denied: readOnly, allowed, temp: join(outside, 'outside.txt') },
       sandbox: { mode: 'workspace-write', workspaceRoot: directory },
@@ -822,7 +822,7 @@ describe('execution host sandbox', () => {
   })
 
   it.skipIf(bwrapUsable)('never runs a confined command unconfined when the runner cannot start', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-exec-host-sandbox-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-exec-host-sandbox-'))
     const opened = connection(undefined, bounds, { sandbox: confining })
     await opened.peer.request('auth', authRequest(opened.limits))
     const source = async (marker: string, env: ExecHostContext) => env.exec(['sh', '-c', 'touch "$0"', marker])

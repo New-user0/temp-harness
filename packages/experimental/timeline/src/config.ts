@@ -1,5 +1,5 @@
-import Schema from '@deepseek-ai/schemastery'
-import type { Volatile } from '@deepseek-ai/cordis'
+import Schema from '@orbit/schemastery'
+import type { Volatile } from '@orbit/cordis'
 import defaults from './defaults.ts'
 import { appLanguage, defaultReportCadence, languages, MINUTE_MS, PROMPT_LIMIT, progressPrecisions } from './policy.ts'
 import type { Language, OutputLanguage, ProgressPrecision } from './policy.ts'

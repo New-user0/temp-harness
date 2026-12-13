@@ -5,7 +5,7 @@ import { notAvailableError } from '../notImplementedFail.ts'
  * @returns A rejection identifying the unavailable native Office capability.
  */
 export function openDocument(): Promise<never> {
-  return Promise.reject(Object.assign(notAvailableError('@deepseek-ai/libreoffice-kit/editor', 'openDocument'), {
+  return Promise.reject(Object.assign(notAvailableError('@orbit/libreoffice-kit/editor', 'openDocument'), {
     code: 'unavailable',
   }))
 }

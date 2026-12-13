@@ -17,7 +17,7 @@
       - alert: "llm-pi-ai: provider \"openrouter\" cannot serve model \"111\"; the installed catalog does not list it, and this provider's models use more than one API protocol, so its protocol cannot be inferred; add the model through a custom model API instead"
       - paragraph:
         - link "模型配置指南":
-          - /url: https://deepseek-harness.github.io/deepseek-harness/guide/providers
+          - /url: https://github.com/New-user0/temp-harness/tree/main/docs/user/guide/providers
     - listitem:
       - text: zai
       - button "编辑 zai": 编辑
@@ -29,5 +29,5 @@
       - alert: "llm-pi-ai: provider \"acme-gateway\" model \"custom-model\" needs an api; the installed catalog does not describe it, so set the route's api to the wire protocol its endpoint speaks"
       - paragraph:
         - link "模型配置指南":
-          - /url: https://deepseek-harness.github.io/deepseek-harness/guide/providers
+          - /url: https://github.com/New-user0/temp-harness/tree/main/docs/user/guide/providers
   - button "添加模型提供商"

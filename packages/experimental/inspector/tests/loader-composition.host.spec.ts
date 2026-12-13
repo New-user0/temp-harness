@@ -5,12 +5,12 @@ import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
-import { ConnectionAuthentication, HostConnectionService } from '@deepseek-ai/dsh-client-connection'
-import { composeEntries, loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import WebServer from '@orbit/host-webserver'
+import { ConnectionAuthentication, HostConnectionService } from '@orbit/client-connection'
+import { composeEntries, loadOverlayPatches } from '@orbit/app-boot'
 import open from 'open'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as Inspector from '../src/index.ts'
@@ -49,16 +49,16 @@ async function refusedUpgrade(url: string, origin: string): Promise<{ statusCode
 
 describe('experimental Inspector through a real Loader composition', () => {
   it.each([false, true])('starts inspection with --inspect=%s and opens Chrome only when requested', async (flag) => {
-    root = await mkdtemp(join(tmpdir(), 'dsh-inspector-loader-'))
+    root = await mkdtemp(join(tmpdir(), 'orbit-inspector-loader-'))
     const configPath = join(root, 'cordis.yml')
-    const entries = composeEntries([loadOverlayPatches('dsh', fileURLToPath(
+    const entries = composeEntries([loadOverlayPatches('orbit', fileURLToPath(
       new URL('../../inspector-profile/cordis.patch.yml', import.meta.url),
     ))])
     const inspector = entries.find(entry => entry.id === 'experimental-inspector')!
     // Stall profiling stays off: a running V8 CPU profiler discards the coverage counts of code compiled before it
     // started, including the plugin entry's module statements.
     await writeFile(configPath, JSON.stringify([
-      { name: '@deepseek-ai/dsh-host-webserver', config: { host: '127.0.0.1', port: 0 } },
+      { name: '@orbit/host-webserver', config: { host: '127.0.0.1', port: 0 } },
       { name: 'fixture:connection' },
     ]))
 
@@ -76,9 +76,9 @@ describe('experimental Inspector through a real Loader composition', () => {
     })
     context.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-host-webserver', WebServer],
+      ['@orbit/host-webserver', WebServer],
       ['fixture:connection', (ctx: Context) => { new ConnectionAuthentication(ctx); new HostConnectionService(ctx, []) }],
-      ['@deepseek-ai/dsh-experimental-inspector', Inspector],
+      ['@orbit/experimental-inspector', Inspector],
     ])
     context.loader.internal = {
       version: 'v2',
@@ -100,7 +100,7 @@ describe('experimental Inspector through a real Loader composition', () => {
       .filter(entry => entry.fiber === undefined && !entry.disabled))
       .toEqual([])
     const inspectorEntry = [...context.loader.entries()]
-      .find(entry => entry.options.name === '@deepseek-ai/dsh-experimental-inspector')
+      .find(entry => entry.options.name === '@orbit/experimental-inspector')
     expect(inspectorEntry?.disabled).toBe(false)
     expect(open).toHaveBeenCalledTimes(flag ? 1 : 0)
     const connection = context.connection as HostConnectionService

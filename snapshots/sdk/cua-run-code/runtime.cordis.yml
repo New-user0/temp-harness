@@ -2,15 +2,15 @@
 - id: llm-replay
   config:
     providers:
-      - id: deepseek-official
-        name: DeepSeek
+      - id: hosted-official
+        name: Hosted
         models:
-          - id: deepseek-v4-flash-vision-exp
+          - id: hosted-v4-flash-vision-exp
             inputModalities: [text, image]
 
 - insert:
     - id: computer-use
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@orbit/computer-use'
     - id: cua-run-code-fixture
       name: '../../session/cua-run-code/provider.mjs'
       config:
@@ -21,4 +21,4 @@
     - id: capture-window-target
       name: './capture-window-target.mjs'
       config:
-        path: !!js dshHomePath('window-target.json')
+        path: !!js orbitHomePath('window-target.json')

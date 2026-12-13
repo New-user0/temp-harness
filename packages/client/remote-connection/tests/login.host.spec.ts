@@ -1,22 +1,22 @@
 /** QR login credentials, owner-only management, and anonymous exchange. */
-import { Context } from '@deepseek-ai/cordis'
-import type { WebResourceRoute, WebRoute, WebServer } from '@deepseek-ai/dsh-host-webserver'
-import type { Principal, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
-import DeviceHub from '@deepseek-ai/dsh-device-hub'
-import * as Token from '@deepseek-ai/dsh-host-authentication-token'
+import { Context } from '@orbit/cordis'
+import type { WebResourceRoute, WebRoute, WebServer } from '@orbit/host-webserver'
+import type { Principal, RemoteInvocation } from '@orbit/typert-protocol'
+import DeviceHub from '@orbit/device-hub'
+import * as Token from '@orbit/host-authentication-token'
 import { IncomingMessage, type ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { EventEmitter, once } from 'node:events'
 import { Duplex } from 'node:stream'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
+import * as Connection from '@orbit/client-connection'
 import { MemoryCredentials } from '../../../credentials/credentials/tests/memory.ts'
 import RemoteConnection from '../src/index.ts'
 import { LoginTickets } from '../src/login-tickets.ts'
 import { RemoteBrowserAuth } from '../src/remote-auth.ts'
 import type { RemoteLoginTicket } from '../src/types.ts'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface PrincipalMap {
     /** Non-owner exercising direct QR invitation calls. */
     'qr-test-guest': { readonly kind: 'qr-test-guest' }
@@ -567,7 +567,7 @@ it('issues separate login cookies and devices for QR redemptions in the same mil
   vi.spyOn(Date, 'now').mockReturnValue(Date.now())
   const first = await exchange(route, credential(service.create()))
   expect(first.status).toBe(204)
-  expect(first.cookies).toEqual([expect.stringMatching(/^dsh-remote-.*; Secure$/u)])
+  expect(first.cookies).toEqual([expect.stringMatching(/^orbit-remote-.*; Secure$/u)])
   const [auth] = first.cookies
   const host = 'login.example'
   const firstAdmitted = ctx.connection.admit({ headers: { host, cookie: auth!.split(';', 1)[0]! }, socket: carrier() })
@@ -601,7 +601,7 @@ it('keeps a QR Peer, original login time, and later expiry when another tab uses
     await vi.advanceTimersByTimeAsync(day)
     const response = await exchange(route, credential(service.create()), headers)
     expect(response.status).toBe(204)
-    expect(response.cookies).toEqual([expect.stringMatching(/^dsh-remote-.*=v3\./u)])
+    expect(response.cookies).toEqual([expect.stringMatching(/^orbit-remote-.*=v3\./u)])
     const renewed = { ...headers, cookie: response.cookies[0]!.split(';', 1)[0]! }
     expect(ctx.connection.admit({ headers: renewed })).toEqual(admission)
     expect(ctx.connection.admit({ headers })).toEqual(admission)
@@ -630,7 +630,7 @@ it('creates a distinct login if a fresh invitation is redeemed with a revoked Co
 
   const response = await exchange(route, credential(service.create()), headers)
   expect(response.status).toBe(204)
-  expect(response.cookies).toEqual([expect.stringMatching(/^dsh-remote-.*=v2\./u)])
+  expect(response.cookies).toEqual([expect.stringMatching(/^orbit-remote-.*=v2\./u)])
   const fresh = ctx.connection.admit({ headers: { ...headers, cookie: response.cookies[0]!.split(';', 1)[0]! } })
   if ('rejection' in fresh) throw new Error('Fresh QR credential was rejected')
   expect(fresh.peer).not.toBe(admission.peer)

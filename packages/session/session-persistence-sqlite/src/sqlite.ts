@@ -1,30 +1,30 @@
 /** SQLite event rows keyed by Session id, projected through SessionPersistence handles. @module */
 import { LiveWriteBuffer } from './buffer.ts'
 import { createHash, randomUUID } from 'node:crypto'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { Branded } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
+import type { Branded } from '@orbit/brand'
 import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { mkdir, open, rename, stat, readdir, realpath, rm } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { setImmediate, setTimeout as delay } from 'node:timers/promises'
 import { isDeepStrictEqual } from 'node:util'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import { z } from 'zod'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionId as sessionIdentity } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { OrbitError } from '@orbit/llm'
+import { SESSION_FORMAT_VERSION, KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionId as sessionIdentity } from '@orbit/session'
+import type { SessionEvent, SessionHeader, SessionId } from '@orbit/session'
 import { assertContiguous, materializeAppendBatch, validateStoredEvents, SessionAlreadyExistsError,
   SessionAlreadyOwnedError, SessionFormatUnsupportedError, SessionHandleClosedError, SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError, SessionPersistenceRevision, SessionReadOnlyError,
-  sessionFormatVersionRefusal } from '@deepseek-ai/dsh-session-persistence'
+  sessionFormatVersionRefusal } from '@orbit/session-persistence'
 import type { SessionAccess, SessionHandle, SessionHandleAppendOptions, SessionHandleFlushOptions,
-  SessionHandleReadOptions, SessionPersistenceCreateOptions, SessionPersistenceSnapshot } from '@deepseek-ai/dsh-session-persistence'
+  SessionHandleReadOptions, SessionPersistenceCreateOptions, SessionPersistenceSnapshot } from '@orbit/session-persistence'
 import { decodeHeader, decodeEvent, materializeHeader } from './codec.ts'
 import { SessionWriteLease } from './lease.ts'
 import { ensureDurableDirectoryWin32 } from './win32.ts'
-import { SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatEvent } from '@deepseek-ai/dsh-session-format'
-import { restoreReleasedV4Artifact } from '@deepseek-ai/dsh-session-format-v3-to-v4'
+import { SessionFormatUnsupportedMigrationError } from '@orbit/session-format'
+import type { SessionFormatEvent } from '@orbit/session-format'
+import { restoreReleasedV4Artifact } from '@orbit/session-format-v3-to-v4'
 import { sessionDir } from './paths.ts'
 import { decodeRow, encodeRow, eventRow } from './row.ts'
 import type { EventCompression, EventRow } from './row.ts'
@@ -134,8 +134,8 @@ function asError(error: unknown): Error {
  * @param cause - the failed COMMIT or ROLLBACK, with the original operation failure when present.
  * @returns the error every later SQLite operation of this store rejects with.
  */
-function unknownOutcome(cause: unknown): HarnessError {
-  return new HarnessError('SQLite transaction outcome is unknown; Segment storage is unusable until the session persistence plugin restarts', 'SESSION_STORAGE_UNKNOWN', { cause })
+function unknownOutcome(cause: unknown): OrbitError {
+  return new OrbitError('SQLite transaction outcome is unknown; Segment storage is unusable until the session persistence plugin restarts', 'SESSION_STORAGE_UNKNOWN', { cause })
 }
 
 /** Resolved settings and provider callbacks for one SQLite Segment store. */
@@ -286,7 +286,7 @@ export class SqliteStore {
    * can still restore. Under `replace` the orphaned records are reported and then ignored, and a new empty database
    * takes their place.
    * @returns resolves when the database file exists or no routing record requires it.
-   * @throws {HarnessError} `SESSION_STORAGE_MISSING` under `report`, with the file left absent for a restore.
+   * @throws {OrbitError} `SESSION_STORAGE_MISSING` under `report`, with the file left absent for a restore.
    */
   async assertRoutingDatabase(): Promise<void> {
     if (this.ready !== undefined || await this.databaseFileExists()) return
@@ -308,7 +308,7 @@ export class SqliteStore {
         + 'records are kept and a restored database is read through them')
       return
     }
-    throw new HarnessError('The Segment database is missing but routing records remain; restore the database before using Sessions', 'SESSION_STORAGE_MISSING')
+    throw new OrbitError('The Segment database is missing but routing records remain; restore the database before using Sessions', 'SESSION_STORAGE_MISSING')
   }
 
   /**
@@ -320,7 +320,7 @@ export class SqliteStore {
    * Sessions, and a new empty database takes its place: the store keeps working and every stored byte stays available,
    * so nothing is deleted. `report` refuses instead, which leaves the storage root exactly as it was for an operator.
    * @returns the open database.
-   * @throws {HarnessError} `SESSION_STORAGE_LOCKED` or `SESSION_STORAGE_MISSING` under `report`. A refused schema and a
+   * @throws {OrbitError} `SESSION_STORAGE_LOCKED` or `SESSION_STORAGE_MISSING` under `report`. A refused schema and a
    * failed upgrade propagate under either mode, because their file is readable and must not be replaced.
    */
   private async initialize(): Promise<DatabaseSync> {
@@ -387,8 +387,8 @@ export class SqliteStore {
    * @returns the error to throw.
    */
   private lockOutcome(error: unknown): Error {
-    return new HarnessError(`SQLite Session database "${this.path}" is locked by another process, which may be writing it; `
-      + 'close every other DSH process that uses this storage root and open the Session again',
+    return new OrbitError(`SQLite Session database "${this.path}" is locked by another process, which may be writing it; `
+      + 'close every other ORBIT_HARNESS process that uses this storage root and open the Session again',
     'SESSION_STORAGE_LOCKED', { cause: asError(error) })
   }
 
@@ -438,7 +438,7 @@ export class SqliteStore {
       return opened
     } catch (error: unknown) {
       db?.close()
-      if (error instanceof HarnessError
+      if (error instanceof OrbitError
         || error instanceof SessionPersistenceCorruptionError
         || error instanceof SessionFormatUnsupportedError) throw error
       // A lock is never damage: another process may be writing these bytes, so the file is reported and kept.
@@ -503,7 +503,7 @@ export class SqliteStore {
   }
 
   private check(): void {
-    if (this.closing !== undefined) throw new HarnessError('SQLite persistence is closing', 'SESSION_STORAGE_CLOSED')
+    if (this.closing !== undefined) throw new OrbitError('SQLite persistence is closing', 'SESSION_STORAGE_CLOSED')
     this.assertHealthy()
   }
 
@@ -594,7 +594,7 @@ export class SqliteStore {
           id, candidate.head_segment_id, candidate.event_count, candidate.last_opened_at)
         if (result.changes === 0) return false
         if (this.statement(db, 'cold/evict').run(candidate.head_segment_id).changes !== candidate.event_count) {
-          throw new HarnessError('Cold Segment changed during eviction', 'SESSION_STORAGE_CORRUPT')
+          throw new OrbitError('Cold Segment changed during eviction', 'SESSION_STORAGE_CORRUPT')
         }
         return true
       })
@@ -723,7 +723,7 @@ export class SqliteStore {
         try { lease = await this.acquireWriteLease(header, false); break }
         catch (error: unknown) {
           if (!(error instanceof SessionAlreadyOwnedError)) throw error
-          if (Date.now() >= until) throw new HarnessError('Cold Session is locked by another opener', 'SESSION_STORAGE_LOCKED', { cause: error })
+          if (Date.now() >= until) throw new OrbitError('Cold Session is locked by another opener', 'SESSION_STORAGE_LOCKED', { cause: error })
         }
         await delay(50, undefined, { signal })
       }
@@ -736,7 +736,7 @@ export class SqliteStore {
           const { row: restored, derived } = event
           if (restore.run(restored.codec, restored.data, locator.segment_id, restored.seq,
             restored.type, restored.time, restored.surface_op, restored.source_seqs, restored.ignorable).changes !== 1) {
-            throw new HarnessError('Cold Segment is incomplete', 'SESSION_STORAGE_CORRUPT')
+            throw new OrbitError('Cold Segment is incomplete', 'SESSION_STORAGE_CORRUPT')
           }
           this.derived.insert(db, locator.segment_id, restored.seq, derived)
         }
@@ -760,7 +760,7 @@ export class SqliteStore {
 
   private segment(db: DatabaseSync, id: number): Segment {
     const row = this.statement(db, 'store/segment-by-id').get(id)
-    if (row === undefined) throw new HarnessError('Session references a missing segment', 'SESSION_STORAGE_CORRUPT')
+    if (row === undefined) throw new OrbitError('Session references a missing segment', 'SESSION_STORAGE_CORRUPT')
     try { return segmentRow.parse(row) }
     catch (error: unknown) { throw this.corruption(`stored SQLite segment ${id} metadata is invalid`, error) }
   }
@@ -843,14 +843,14 @@ export class SqliteStore {
     if (end >= tail.base_seq) return { parent: tail, end: end - tail.base_seq }
     // Among ancestors starting at or before the cut, the deepest one holds it; an empty-prefix tie is logically equivalent.
     const raw = this.statement(db, 'store/fork-attachment').get(tail.segment_id, end)
-    if (raw === undefined) throw new HarnessError('Invalid Session segment chain', 'SESSION_STORAGE_CORRUPT')
+    if (raw === undefined) throw new OrbitError('Invalid Session segment chain', 'SESSION_STORAGE_CORRUPT')
     let parent: Segment, visible: number
     try {
       parent = segmentRow.parse(raw)
       visible = z.object({ visible_end: z.number().int().nonnegative() }).parse(raw).visible_end
     } catch (error: unknown) { throw this.corruption('Stored SQLite predecessor metadata is invalid', error) }
     const within = end - parent.base_seq
-    if (within > visible || within > parent.event_count) throw new HarnessError('Invalid segment offset', 'SESSION_STORAGE_CORRUPT')
+    if (within > visible || within > parent.event_count) throw new OrbitError('Invalid segment offset', 'SESSION_STORAGE_CORRUPT')
     return { parent, end: within }
   }
 
@@ -920,7 +920,7 @@ export class SqliteStore {
           const parent = this.row(db, source.sessionId)
           if (parent === undefined) throw new SessionPersistenceNotFoundError(source.sessionId)
           if (source.endSeq > parent.event_count) {
-            throw new HarnessError(`Parent Session "${source.sessionId}" is not persisted through ${source.endSeq} events`, 'SESSION_FORK_PREFIX_NOT_PERSISTED')
+            throw new OrbitError(`Parent Session "${source.sessionId}" is not persisted through ${source.endSeq} events`, 'SESSION_FORK_PREFIX_NOT_PERSISTED')
           }
           if (source.endSeq > 0 && this.coldRow(db, source.sessionId) !== undefined) return false
           const cut = this.cut(db, parent, source.endSeq)
@@ -960,7 +960,7 @@ export class SqliteStore {
     const row = this.row(db, id)
     if (row === undefined) throw new SessionPersistenceNotFoundError(id)
     const header = this.parseHeader(id, row.header)
-    if (header.id !== id) throw new HarnessError('SQLite Session identity mismatch', 'SESSION_STORAGE_CORRUPT')
+    if (header.id !== id) throw new OrbitError('SQLite Session identity mismatch', 'SESSION_STORAGE_CORRUPT')
     let retriedLease = false
     for (;;) {
       this.check(); signal?.throwIfAborted()
@@ -1036,7 +1036,7 @@ export class SqliteStore {
   private async route(id: SessionId): Promise<void> {
     try { await this.published(id) }
     catch (error: unknown) {
-      throw new HarnessError('Session history committed, but routing publication failed; close and reopen the Session',
+      throw new OrbitError('Session history committed, but routing publication failed; close and reopen the Session',
         'SESSION_STORAGE_PUBLICATION', { cause: error })
     }
   }
@@ -1132,7 +1132,7 @@ export class SqliteStore {
       cached.nodes.set(current.segment_id, current)
       for (;;) {
         if (visited.has(current.segment_id) || end < 0 || end > current.event_count) {
-          throw new HarnessError('Invalid Session segment chain', 'SESSION_STORAGE_CORRUPT')
+          throw new OrbitError('Invalid Session segment chain', 'SESSION_STORAGE_CORRUPT')
         }
         visited.add(current.segment_id)
         ranges.push({ segment: current, end })
@@ -1158,13 +1158,13 @@ export class SqliteStore {
           if (row.data.seq !== expected) break
           if (row.data.codec === EVENT_CODEC_COLD) {
             const archive = this.coldRow(db, header.id)
-            if (archive === undefined) throw new HarnessError('Cold event has no archive record', 'SESSION_STORAGE_CORRUPT')
+            if (archive === undefined) throw new OrbitError('Cold event has no archive record', 'SESSION_STORAGE_CORRUPT')
             return { archive, meta }
           }
           rows.push(row.data)
           expected++
         }
-        if (expected !== finish) throw new HarnessError('SQLite segment is incomplete', 'SESSION_STORAGE_CORRUPT')
+        if (expected !== finish) throw new OrbitError('SQLite segment is incomplete', 'SESSION_STORAGE_CORRUPT')
       }
       return { rows, inheritedCount: meta.inherited_count, complete: offset === 0 && stop === meta.event_count }
     }, 'DEFERRED')
@@ -1292,7 +1292,7 @@ export class SqliteStore {
     const head = this.newSegment(db, pending.head, undefined, 0)
     this.insertSession(db, materializeHeader(header, SessionLogOffset(pending.inheritedCount)), head, pending.inheritedCount, [])
     row = this.row(db, header.id)
-    if (row === undefined) throw new HarnessError('Committed Session metadata is unavailable', 'SESSION_STORAGE_CORRUPT')
+    if (row === undefined) throw new OrbitError('Committed Session metadata is unavailable', 'SESSION_STORAGE_CORRUPT')
     return row
   }
 
@@ -1329,7 +1329,7 @@ export class SqliteStore {
   }
 
   private snapshot(id: SessionId, row: Metadata, header: SessionHeader): SessionPersistenceSnapshot {
-    if (header.id !== id) throw new HarnessError('SQLite Session identity mismatch', 'SESSION_STORAGE_CORRUPT')
+    if (header.id !== id) throw new OrbitError('SQLite Session identity mismatch', 'SESSION_STORAGE_CORRUPT')
     // SQLite rows always hold the current Session format.
     return { header, formatStatus: 'current', eventCount: row.event_count,
       revision: SessionPersistenceRevision(`${row.head_segment_uuid}:${row.event_count}`) }
@@ -1365,7 +1365,7 @@ export class SqliteStore {
   async compactStorage(): Promise<SessionStorageCompaction> {
     this.check()
     if (this.compacting !== undefined) return this.compacting
-    if (this.ready === undefined) throw new HarnessError('Open the SQLite Session store before compacting it', 'SESSION_STORAGE_NOT_READY')
+    if (this.ready === undefined) throw new OrbitError('Open the SQLite Session store before compacting it', 'SESSION_STORAGE_NOT_READY')
     const ready = this.ready
     this.compacting = (async () => {
       await ready
@@ -1459,7 +1459,7 @@ export class SqliteStore {
   /** Drain admitted handles before closing the database connection. */
   close(): Promise<void> {
     return this.closing ??= (async () => {
-      this.archiveStop.abort(new HarnessError('SQLite persistence is closing', 'SESSION_STORAGE_CLOSED'))
+      this.archiveStop.abort(new OrbitError('SQLite persistence is closing', 'SESSION_STORAGE_CLOSED'))
       await this.compacting?.catch((_error: unknown) => { /* The requesting caller receives the failure. */ })
       await Promise.allSettled(this.inflightWarms)
       const results = await Promise.allSettled([...this.handles].map(handle => handle.close()))
@@ -1503,7 +1503,7 @@ export class SqliteSessionHandle implements SessionHandle {
       enqueue: operation => this.enqueue(operation),
       persist: batch => this.store.append(this.header, batch),
       retry: (error) => {
-        if (error instanceof HarnessError && error.code === 'SESSION_STORAGE_PUBLICATION') {
+        if (error instanceof OrbitError && error.code === 'SESSION_STORAGE_PUBLICATION') {
           this.failure = error
           return false
         }
@@ -1558,7 +1558,7 @@ export class SqliteSessionHandle implements SessionHandle {
       this.buffer.append(batch, (error) => { this.store.reportFailure(this.id, error) })
       return Promise.resolve()
     } catch (error: unknown) {
-      this.failure = new HarnessError('Session event admission failed', 'SESSION_STORAGE_FAILED', { cause: error })
+      this.failure = new OrbitError('Session event admission failed', 'SESSION_STORAGE_FAILED', { cause: error })
       return Promise.reject(this.failure)
     }
   }
@@ -1587,7 +1587,7 @@ export class SqliteSessionHandle implements SessionHandle {
       try {
         await this.store.append(this.header, batch)
       } catch (error: unknown) {
-        if (error instanceof HarnessError && error.code === 'SESSION_STORAGE_PUBLICATION') this.failure = error
+        if (error instanceof OrbitError && error.code === 'SESSION_STORAGE_PUBLICATION') this.failure = error
         throw error
       }
     }, options?.signal)
@@ -1602,7 +1602,7 @@ export class SqliteSessionHandle implements SessionHandle {
       options?.signal?.throwIfAborted()
       try { await this.store.materialize(this.header) }
       catch (error: unknown) {
-        if (error instanceof HarnessError && error.code === 'SESSION_STORAGE_PUBLICATION') this.failure = error
+        if (error instanceof OrbitError && error.code === 'SESSION_STORAGE_PUBLICATION') this.failure = error
         throw error
       }
     }, options?.signal)

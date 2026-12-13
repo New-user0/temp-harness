@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Duplex, PassThrough } from 'node:stream'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { createProgramEvaluator } from '../src/evaluators/index.ts'
 import { decodePtcJsonWire, encodePtcJsonWire } from '../src/json-wire.ts'
@@ -103,7 +103,7 @@ describe('disableNodeApi', () => {
   })
 
   it.each(MODES)('blocks module imports (Node built-ins, data URLs, and local files) in $label', async ({ config }) => {
-    const directory = await mkdtemp(join(tmpdir(), 'dsh-ptc-no-node-'))
+    const directory = await mkdtemp(join(tmpdir(), 'orbit-ptc-no-node-'))
     onTestFinished(async () => { await rm(directory, { recursive: true, force: true }) })
     const helperPath = join(directory, 'helper.mjs')
     await writeFile(helperPath, 'export const env = process.env;\n')

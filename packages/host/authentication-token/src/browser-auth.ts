@@ -1,14 +1,14 @@
 /** Browser-session authentication for the Host Connection carrier. */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { BROWSER_DEVICE_HINTS, readBrowserDeviceDetails } from '@deepseek-ai/dsh-device-hub/identity'
-import type { BrowserDeviceKind, DeviceId, DeviceLogin } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
-import { CONNECT_PATH } from '@deepseek-ai/dsh-client-connection'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { BROWSER_DEVICE_HINTS, readBrowserDeviceDetails } from '@orbit/device-hub/identity'
+import type { BrowserDeviceKind, DeviceId, DeviceLogin } from '@orbit/device-hub/types'
+import type { PeerId } from '@orbit/typert-protocol'
+import { CONNECT_PATH } from '@orbit/client-connection'
+import { OrbitError } from '@orbit/error'
 import type { ConnectionInteractions } from './types.ts'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { CredentialProvider, CredentialRecord } from '@deepseek-ai/dsh-credentials'
+import { credentialKey } from '@orbit/credentials'
+import type { CredentialProvider, CredentialRecord } from '@orbit/credentials'
 import type {
   ConnectionIndexRequest,
   ConnectionIndexResponse,
@@ -19,7 +19,7 @@ const AUTH_RECORD_KEY = credentialKey('client-connection', 'browser-session')
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
 const SECRET_BYTES = 32
 const TOKEN_QUERY = 'token'
-const COOKIE_PREFIX = 'dsh-auth-'
+const COOKIE_PREFIX = 'orbit-auth-'
 /** Exactly the names `cookieName` generates: the prefix and an unpadded base64url SHA-256 digest. */
 const GENERATED_COOKIE_NAME = new RegExp(`^${COOKIE_PREFIX}[A-Za-z0-9_-]{43}$`, 'u')
 /**
@@ -297,7 +297,7 @@ function decodeCookie(value: string, secret: Buffer): CookiePayload | undefined 
     const loginAt = decoded.loginAt
     if (loginAt !== undefined && (typeof loginAt !== 'number' || !Number.isSafeInteger(loginAt) || loginAt < 0)) return undefined
     // Renewals of the same legacy cookie must agree even when several tabs exchange it at once.
-    const nonce = decoded.nonce ?? encodeBase64Url(createHash('sha256').update('dsh-host-authentication-token/legacy-nonce\0')
+    const nonce = decoded.nonce ?? encodeBase64Url(createHash('sha256').update('orbit-host-authentication-token/legacy-nonce\0')
       .update(actualSignature).digest().subarray(0, BROWSER_NONCE_BYTES))
     return { version: COOKIE_PAYLOAD_VERSION, ...payload, deviceKind, nonce, ...loginAt === undefined ? {} : { loginAt } }
   }
@@ -370,7 +370,7 @@ export class BrowserAuth {
    * @returns the active ledger for this Token instance.
    */
   async manageLogins<T extends BrowserLoginLedger>(open: (realm: string) => Promise<T>): Promise<T> {
-    const ledger = await open(encodeBase64Url(signature(this.secret, 'dsh-host-authentication-token/login-realm')))
+    const ledger = await open(encodeBase64Url(signature(this.secret, 'orbit-host-authentication-token/login-realm')))
     this.ledger = ledger
     return ledger
   }
@@ -407,7 +407,7 @@ export class BrowserAuth {
     req: ConnectionIndexRequest, res: ConnectionIndexResponse, secure = false,
   ): boolean | Promise<boolean> {
     /* v8 ignore next -- node:http always supplies url on server requests. */
-    const url = new URL(req.url ?? '/', 'http://dsh.invalid')
+    const url = new URL(req.url ?? '/', 'http://orbit.invalid')
     const tokens = url.searchParams.getAll(TOKEN_QUERY)
     if (tokens.length && (req.method !== 'GET' || url.pathname !== '/')) {
       this.writeUnauthorized(req, res)
@@ -487,7 +487,7 @@ export class BrowserAuth {
     secure: boolean,
     publish: (interactions: ConnectionInteractions) => PeerId,
   ): void {
-    const url = new URL(req.url ?? '/', 'http://dsh.invalid')
+    const url = new URL(req.url ?? '/', 'http://orbit.invalid')
     const declarations = url.searchParams.getAll('interactions')
     const interactions = declarations[0] ?? 'none'
     if (declarations.length > 1 || (interactions !== 'answer' && interactions !== 'none')) {
@@ -522,11 +522,11 @@ export class BrowserAuth {
    * @param request - incoming authority and Cookie headers.
    * @param secure - whether the receiving listener uses TLS.
    * @returns the admitted login or undefined for an invalid, revoked or API credential.
-   * @throws HarnessError while this login's state cannot be confirmed.
+   * @throws OrbitError while this login's state cannot be confirmed.
    */
   authenticateBrowser(request: ConnectionTrustRequest, secure: boolean): AdmittedBrowserCredential | undefined {
     const browser = this.verifiedBrowser(request, secure)
-    if (browser?.state === 'unavailable') throw new HarnessError('Browser login temporarily unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
+    if (browser?.state === 'unavailable') throw new OrbitError('Browser login temporarily unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
     return browser?.state === 'allowed' ? browser.credential : undefined
   }
 
@@ -545,9 +545,9 @@ export class BrowserAuth {
 
   private credential(payload: BrowserCookiePayload): BrowserSessionCredential {
     const { nonce, ...browser } = payload
-    const fingerprint = encodeBase64Url(signature(this.secret, `dsh-host-authentication-token/browser-login\0${browser.authority}\0${nonce}`))
+    const fingerprint = encodeBase64Url(signature(this.secret, `orbit-host-authentication-token/browser-login\0${browser.authority}\0${nonce}`))
     // A separate digest gives the directory a stable public ID without exposing Token's private login key.
-    const digest = createHash('sha256').update('dsh-device-hub/legacy-device-id\0').update(fingerprint).digest()
+    const digest = createHash('sha256').update('orbit-device-hub/legacy-device-id\0').update(fingerprint).digest()
     digest[6] = (digest.readUInt8(6) & 0x0f) | 0x80
     digest[8] = (digest.readUInt8(8) & 0x3f) | 0x80
     const hex = digest.toString('hex', 0, 16)
@@ -587,7 +587,7 @@ export class BrowserAuth {
     })
     res.end(req.method === 'HEAD'
       ? undefined
-      : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+      : 'orbit-harness web authentication required; reopen the URL printed by orbit-harness web.\n')
   }
 
   private writeUnavailable(req: ConnectionIndexRequest, res: ConnectionIndexResponse): false {

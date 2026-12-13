@@ -6,11 +6,11 @@
  * stage resolved (`ResolvedResource.key`), callback buttons carry their encoded `callback_data`, and `callbacks`
  * lists the hashed keys the send stage persists before the request.
  *
- * @module @deepseek-ai/cordis-plugin-im-adapter-telegram/modes/shared
+ * @module @orbit/cordis-plugin-im-adapter-telegram/modes/shared
  */
 
-import type { Element } from '@deepseek-ai/satori-element'
-import type { RenderContext, ResourceKind, ResourceRef } from '@deepseek-ai/cordis-plugin-im-core'
+import type { Element } from '@orbit/satori-element'
+import type { RenderContext, ResourceKind, ResourceRef } from '@orbit/cordis-plugin-im-core'
 import type { tl } from '@mtcute/core'
 import { encodeCallback } from '../callback.ts'
 

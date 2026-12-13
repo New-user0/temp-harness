@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 using Microsoft.Win32.SafeHandles;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class ShellLaunch
 {

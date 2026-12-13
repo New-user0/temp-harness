@@ -1,15 +1,15 @@
 /** Application decisions are checked at dispatch and revocation cancels owned work. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import Storage from '@deepseek-ai/dsh-storage'
-import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
-import * as Domains from '@deepseek-ai/dsh-storage-domain'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionRequest } from '@deepseek-ai/dsh-user-questions'
+import Storage from '@orbit/storage'
+import * as JsonStorage from '@orbit/storage-json'
+import * as Domains from '@orbit/storage-domain'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import type { SessionId } from '@orbit/session'
+import SubagentRuntime from '@orbit/subagent'
+import UserQuestions, { UserQuestionError, type AskUserQuestionAnswer, type AskUserQuestionRequest } from '@orbit/user-questions'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import { ApplicationAuthorizationResult, ApplicationAccess } from '../src/application-access.ts'
@@ -18,7 +18,7 @@ import type { CuaAppHandle } from '../src/types.ts'
 import { NativeClient, NativeError } from '../src/native-client.ts'
 import { permissionFixture } from './permission-fixture.ts'
 import { CuaPermissionStore } from '../src/permission-store.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const native = vi.hoisted(() => ({ instances: [] as Array<{
   disposed: boolean
@@ -1062,7 +1062,7 @@ it('awaits helper disposal and active operation settlement on Always deny and lo
   await Promise.all([denied, rejected])
   expect(invalidate).not.toHaveBeenCalled()
   expect(dispose).toHaveBeenCalledOnce()
-  expect(logged).toHaveBeenCalledWith('dsh-cua helper cleanup failed after persistent denial: %s', expect.any(Error))
+  expect(logged).toHaveBeenCalledWith('orbit-cua helper cleanup failed after persistent denial: %s', expect.any(Error))
 })
 
 it('merges observed attributes and revokes newly bridged aliases when hitting an existing Always deny', async () => {

@@ -5,9 +5,9 @@ import {
 import {
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
   isBehindModal, observeComposition, useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@orbit/client-ui-primitives/client'
 // Type-only: the `useMediaQuery` standard prop merge.
-import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
+import type {} from '@orbit/client-ui-responsive/client'
 import type { SessionPanelActivityItem } from './activities.ts'
 import { ActivitySection, selectAutoCollapsedSections } from './ActivitySection.tsx'
 import { panelElementId, toggleElementId } from './element-ids.ts'
@@ -208,7 +208,7 @@ function useSectionReorder(moveSection: (id: string, target: string, placement: 
           return
         }
         event.dataTransfer.effectAllowed = 'move'
-        event.dataTransfer.setData('application/x-dsh-session-panel-section', id)
+        event.dataTransfer.setData('application/x-orbit-session-panel-section', id)
         setDragged(id)
         preview.start(event, event.currentTarget.parentElement as HTMLElement)
       },

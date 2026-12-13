@@ -1,12 +1,12 @@
 /** Resolve unqualified CLI references in the shell execution world and persist only confirmed URLs. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-shell'
-import type {} from '@deepseek-ai/dsh-shell-env'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
+import type { Context } from '@orbit/cordis'
+import { extractTextContent } from '@orbit/llm/message'
+import type { Session } from '@orbit/session'
+import type { ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@orbit/tools'
+import type {} from '@orbit/shell'
+import type {} from '@orbit/shell-env'
+import type {} from '@orbit/sandbox-policy'
 import { z } from 'zod'
 import type { CommandRules } from './commands.ts'
 
@@ -121,7 +121,7 @@ export function observeReferences(
         workdir: lookup.cwd,
         timeoutMs,
         signal,
-        dshEnv: scope.shellEnv.collect(lookup.exec),
+        orbitEnv: scope.shellEnv.collect(lookup.exec),
         sandboxPolicy: scope.get('sandboxPolicy')?.resolve({ session: lookup.session }),
       })
       const process = await scope.shell.execute(spec)

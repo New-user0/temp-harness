@@ -7,14 +7,15 @@ import { isAbsolute, join, relative, sep } from 'node:path'
 /**
  * Require the declared native engine for the target. Linux distributions are glibc builds, so a Linux target selects
  * the kit's glibc engine for its CPU.
- * @param {{ optionalDependencies?: Record<string, string> }} manifest - Installed kit manifest.
+ * @param {{ optionalDependencies?: Record<string, string>, orbitExternalEngine?: boolean }} manifest - Installed kit manifest.
  * @param {{ platform: string, arch: string }} target - Distribution platform and CPU.
- * @returns {string} Engine package suffix.
+ * @returns {string | undefined} Engine suffix, or undefined when users provide their own engine.
  * @throws {Error} When the kit manifest does not declare a native engine for the target.
  */
 export function selectOfficeEngine(manifest, target) {
+  if (manifest.orbitExternalEngine === true) return undefined
   const native = target.platform === 'linux' ? `linux-${target.arch}-glibc` : `${target.platform}-${target.arch}`
-  const name = `@deepseek-ai/libreoffice-kit-${native}`
+  const name = `@orbit/libreoffice-kit-${native}`
   if (!Object.hasOwn(manifest.optionalDependencies ?? {}, name)) {
     throw new Error(`Office engine ${name} is not declared for ${target.platform}/${target.arch}.`)
   }
@@ -28,9 +29,9 @@ export function selectOfficeEngine(manifest, target) {
  * @returns {Promise<string[]>} Absolute package directories; rejects missing dependencies and paths outside staging.
  */
 export async function officePackageDirectories(staging, target) {
-  const entry = join(staging, 'node_modules', '@deepseek-ai', 'libreoffice-kit')
+  const entry = join(staging, 'node_modules', '@orbit', 'libreoffice-kit')
   const manifest = JSON.parse(await readFile(join(entry, 'package.json'), 'utf8'))
-  const engineName = `@deepseek-ai/libreoffice-kit-${selectOfficeEngine(manifest, target)}`
+  const engine = selectOfficeEngine(manifest, target)
   const packages = new Set()
 
   /** @param {string} packageDirectory - Installed package directory. */
@@ -50,7 +51,7 @@ export async function officePackageDirectories(staging, target) {
       ...Object.keys(manifest.peerDependencies ?? {}),
     ])
     for (const name of dependencies) {
-      if (name.startsWith('@deepseek-ai/libreoffice-kit-')) continue
+      if (name.startsWith('@orbit/libreoffice-kit-')) continue
       const optional = manifest.optionalDependencies?.[name] !== undefined
         || manifest.peerDependenciesMeta?.[name]?.optional === true
       const dependencyDirectory = (require.resolve.paths(name) ?? [])
@@ -69,6 +70,8 @@ export async function officePackageDirectories(staging, target) {
   }
 
   await visit(entry)
+  if (engine === undefined) return [...packages].sort()
+  const engineName = '@orbit/libreoffice-kit-' + engine
   const engineDirectory = join(staging, 'node_modules', engineName)
   if (!existsSync(engineDirectory)) throw new Error(`Office engine ${engineName} required for ${target.platform}/${target.arch} is missing.`)
   await visit(engineDirectory)

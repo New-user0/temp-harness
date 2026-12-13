@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Point = System.Windows.Point;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 /// <summary>Pointer input in the target window's physical pixels: a move when <c>Count</c> is 0, otherwise
 /// <c>Count</c> presses held for <c>Hold</c> ms, or a press dragged to <c>Destination</c> over <c>Duration</c> ms.</summary>

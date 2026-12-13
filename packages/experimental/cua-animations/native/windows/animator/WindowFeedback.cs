@@ -7,7 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Point = System.Windows.Point;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 /// Per-target non-activating, click-through feedback: DirectComposition border plus lazy WPF virtual pointer.
 internal sealed class WindowFeedback
@@ -46,7 +46,7 @@ internal sealed class WindowFeedback
             Pointer = new FeedbackPointer();
             PointerRoot.Children.Add(Pointer);
             PointerSource = new HwndSource(
-                new HwndSourceParameters("DSH window pointer")
+                new HwndSourceParameters("ORBIT_HARNESS window pointer")
                 {
                     WindowStyle = unchecked((int)0x80000000),
                     ExtendedWindowStyle = 0x08000000 | 0x80 | 0x20,

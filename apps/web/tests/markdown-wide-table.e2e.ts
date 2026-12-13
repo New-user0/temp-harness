@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium, webkit } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
-import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createMessage, createUserMessage } from '@orbit/llm'
 import {
   SESSION_FORMAT_VERSION,
-} from '@deepseek-ai/dsh-session'
+} from '@orbit/session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@orbit/session-title'
 import {
   assertFixtureInventory,
   compareOrRefreshGolden,
@@ -52,7 +52,7 @@ const PROSE = 'Markdown tables exercise the wide-table layout rules.'
 /** A sentence long enough that three of them cannot sit unwrapped in the 748px column. */
 const SENTENCE = 'This cell carries one full sentence so the unwrapped table is far wider than the message column.'
 /** Unbroken path-like token (no scheme, so GFM does not autolink it and no anchor joins the tab order). */
-const LONG_TOKEN = 'workspace/deepseek-harness/packages/client/ui-primitives/src/client/markdown/render.tsx/'.repeat(3)
+const LONG_TOKEN = 'workspace/orbit-harness/packages/client/ui-primitives/src/client/markdown/render.tsx/'.repeat(3)
 const CJK_SENTENCE = '这个单元格包含一段较长的中文说明，用来验证长内容在窄列宽下按最小可读宽度换行而不是把列压缩到无法阅读。'
 
 /** The assistant markdown includes fitting and overflowing wide tables. */
@@ -221,7 +221,7 @@ async function awaitTableLayout(target: Page): Promise<void> {
       && element.getAnimations().every(animation =>
         animation.playState === 'finished' || animation.playState === 'idle')
       && body !== null
-      && body.style.getPropertyValue('--dsh-conversation-column-width') === `${String(body.offsetWidth)}px`
+      && body.style.getPropertyValue('--orbit-conversation-column-width') === `${String(body.offsetWidth)}px`
   }, undefined, { timeout: 10_000 })
 }
 
@@ -456,7 +456,7 @@ describe('web e2e: Markdown tables wrap before scrolling inside the message colu
     const before = await readStop(page, 1680)
     // Restore this page's width preference before the later viewport checks.
     onTestFinished(async () => {
-      await page.evaluate(() => { localStorage.removeItem('dsh.conversation.contentWidth') })
+      await page.evaluate(() => { localStorage.removeItem('orbit.conversation.contentWidth') })
       await settleAt(1679)
       await settleAt(1680)
     })

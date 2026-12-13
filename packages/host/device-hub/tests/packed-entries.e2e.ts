@@ -13,7 +13,7 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const run = promisify(execFile)
 
 it.skipIf(!existsSync(join(packageRoot, 'lib/index.js')))('loads the packed Host and identity entries and resolves their source maps', { retry: 0 }, async (test) => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-device-hub-pack-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-device-hub-pack-'))
   test.onTestFinished(() => rm(root, { recursive: true, force: true }))
   const options = { signal: test.signal, timeout: test.task.timeout }
   const pack = pnpmInvocation(['pack', '--pack-destination', root])
@@ -26,8 +26,8 @@ it.skipIf(!existsSync(join(packageRoot, 'lib/index.js')))('loads the packed Host
   await symlink(join(packageRoot, 'node_modules'), join(root, 'node_modules'), 'junction')
   await run(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict'
-    import DeviceHub from '@deepseek-ai/dsh-device-hub'
-    import { browserProfileId } from '@deepseek-ai/dsh-device-hub/identity'
+    import DeviceHub from '@orbit/device-hub'
+    import { browserProfileId } from '@orbit/device-hub/identity'
     assert.equal(typeof DeviceHub, 'function')
     assert.equal(browserProfileId('f97ff18e-3076-4629-8768-7972bf420123'), '53a9955f-6589-8fcc-ad09-52beb86f4c40')
   `], { ...options, cwd: consumer })

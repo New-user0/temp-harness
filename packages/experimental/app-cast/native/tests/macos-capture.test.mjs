@@ -32,7 +32,7 @@ function launch(executable, onMessage, args = [], onDiagnostic) {
 test('the window-sharing indicator presents the window it marks and a window too small for a preview opens none', {
   skip: process.platform !== 'darwin',
 }, async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-cast-resolve-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-cast-resolve-'))
   const fixture = join(dir, 'source')
   let source, helper
   try {
@@ -52,7 +52,7 @@ test('the window-sharing indicator presents the window it marks and a window too
     source.child.stdin.write('n\n')
     await until(() => nested, 'document with a nested button opened')
     const messages = []
-    helper = launch(path(`../bin/darwin-${process.arch}/dsh-app-cast-helper`), message => messages.push(message))
+    helper = launch(path(`../bin/darwin-${process.arch}/orbit-app-cast-helper`), message => messages.push(message))
     let skipped = false
     const resolve = async (id, windowId, minWindowSize) => {
       helper.child.stdin.write(JSON.stringify({ op: 'resolveWindow', id, windowId, lookupTimeoutMs: 5000,
@@ -87,7 +87,7 @@ test('the window-sharing indicator presents the window it marks and a window too
 test('a visible cast arrives at the preview size, pauses while the preview resizes, redraws a static window at the settled size and reports closure', {
   skip: process.platform !== 'darwin',
 }, async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-cast-window-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-cast-window-'))
   const fixture = join(dir, 'source')
   let source, helper, receiver, addon
   try {
@@ -115,7 +115,7 @@ test('a visible cast arrives at the preview size, pauses while the preview resiz
       }
     }, addon.createBudget(bytes), '', 3000)
     const diagnostics = []
-    helper = launch(path(`../bin/darwin-${process.arch}/dsh-app-cast-helper`), message => messages.push(message), [],
+    helper = launch(path(`../bin/darwin-${process.arch}/orbit-app-cast-helper`), message => messages.push(message), [],
       line => diagnostics.push(line))
     const captured = (width, height) => diagnostics.some(line => line.includes(`capture ${width}x${height}`))
     helper.child.stdin.write(JSON.stringify({ op: 'start', id: 'start', cast: 'test', tx: receiver.tx, windowId: identity.windowId,
@@ -123,7 +123,7 @@ test('a visible cast arrives at the preview size, pauses while the preview resiz
     await until(() => messages.some(message => message.id === 'start'), 'capture start answered')
     const started = messages.find(message => message.id === 'start')
     if (started.error?.code === 'permission-denied') { t.skip('screen recording is not permitted for this process'); return }
-    assert.deepEqual(started, { id: 'start', ok: true, result: { title: 'DSH capture test', width: 320, height: 240 } })
+    assert.deepEqual(started, { id: 'start', ok: true, result: { title: 'ORBIT_HARNESS capture test', width: 320, height: 240 } })
     // The window is 320x240 points; a 160x160 viewport bounds the frame to 160x120 whatever the display scale.
     await until(() => frames.some(frame => frame.version === 1), 'first frame arrived')
     assert.deepEqual(frames.find(frame => frame.version === 1), { version: 1, width: 160, height: 120 })

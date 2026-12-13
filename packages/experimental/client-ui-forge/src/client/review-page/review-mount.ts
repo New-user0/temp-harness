@@ -3,22 +3,22 @@
  * through the forge panel Remote's review methods, which name a change request by URL and need no Session.
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import type {} from '@deepseek-ai/dsh-experimental-client-ui-forge/remote'
-import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/api-remote-access/client'
+import type {} from '@orbit/api-session-controller/client'
+import type {} from '@orbit/api-workspace-controller/client'
+import { createSnapshotStore } from '@orbit/client-store'
+import type {} from '@orbit/client-ui-conversation/client'
+import type {} from '@orbit/client-ui-plugin-manager/client'
+import type {} from '@orbit/client-ui-workspace/client'
+import type { MainPanelId } from '@orbit/client-ui-layout/client'
+import type { HostObservable } from '@orbit/client-ui-slots/client'
+import type {} from '@orbit/client-ui-sidebar/client'
+import type {} from '@orbit/experimental-client-ui-forge/remote'
+import type { RemoteResult } from '@orbit/typert-protocol'
 import type { ChangeRequestActions } from '../ChangeRequestCard.tsx'
 import type { ForgePanelKey } from '../locales.ts'
-import type { ChangeRequestStateChange } from '@deepseek-ai/dsh-experimental-forge/types'
+import type { ChangeRequestStateChange } from '@orbit/experimental-forge/types'
 import { actionReporter, type ActionNoticeKeys } from '../action-notices.ts'
 import { NS } from '../locales.ts'
 import { ReviewQueue } from '../review-queue.ts'
@@ -34,7 +34,7 @@ import type { ChangeRequestEntry } from '../status.ts'
 import { ViewedFiles } from '../viewed-files.ts'
 import type { ForgeReviewCountFrame } from '../../types.ts'
 
-declare module '@deepseek-ai/dsh-api-session-controller/client' {
+declare module '@orbit/api-session-controller/client' {
   interface SessionReferenceSourceMap {
     /** The review page's conversation about a change request. */
     forgeReview: unknown
@@ -158,7 +158,7 @@ export function registerReviewPage(ctx: Context, deps: ReviewPageDeps): void {
     reviewQueue: ({ id, signal }) => {
       let queue = queues.get(signal)
       if (queue === undefined) {
-        const records = new ReviewQueue(`dsh.forge-review.page.v1.${JSON.stringify(id)}`)
+        const records = new ReviewQueue(`orbit.forge-review.page.v1.${JSON.stringify(id)}`)
         queue = records
         queues.set(signal, records)
         const clear = (): void => { if (!records.close()) notices.report('review.saveFailed') }

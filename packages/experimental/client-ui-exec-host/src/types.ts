@@ -62,7 +62,7 @@ export type ExecHostOptionUnavailableReason = 'unreachable' | 'nodeNotFound' | '
 /** Reasons the tool-exec-host service refuses a selection, each with its own recovery instructions. */
 export type ExecHostOptionRefusedReason = 'sessionLocked' | 'invalidSelection' | 'aliasConflict'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The handle names no execution host the Host has registered. */
     'execHostOption/unknown-host': { readonly handle: string }

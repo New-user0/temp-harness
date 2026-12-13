@@ -18,7 +18,7 @@ export class ConversionError extends Error {
  * @returns A rejected promise consumed by the Host office-kit provider.
  */
 export function createConverter(): Promise<never> {
-  return Promise.reject(Object.assign(notAvailableError('@deepseek-ai/libreoffice-kit', 'createConverter'), {
+  return Promise.reject(Object.assign(notAvailableError('@orbit/libreoffice-kit', 'createConverter'), {
     code: 'unavailable',
   }))
 }
@@ -28,5 +28,5 @@ export function createConverter(): Promise<never> {
  * @returns A rejection with an `unavailable` {@link ConversionError}.
  */
 export function discoverRuntime(): Promise<never> {
-  return Promise.reject(new ConversionError('unavailable', notAvailableError('@deepseek-ai/libreoffice-kit', 'discoverRuntime').message))
+  return Promise.reject(new ConversionError('unavailable', notAvailableError('@orbit/libreoffice-kit', 'discoverRuntime').message))
 }

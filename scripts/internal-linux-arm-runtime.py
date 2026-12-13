@@ -13,12 +13,12 @@ def main() -> None:
     identity = os.environ["BUILD_ID"]
     if not re.fullmatch(r"[0-9a-f]{32}", identity):
         raise ValueError("Invalid internal build ID")
-    base = os.environ["DSH_INTERNAL_API_URL"].rstrip("/")
+    base = os.environ["ORBIT_HARNESS_INTERNAL_API_URL"].rstrip("/")
     request = urllib.request.Request(
         base + "/v1/builds/" + identity + "/linux-arm64/input",
-        headers={"Authorization": "Bearer " + os.environ["DSH_PACKAGE_API_TOKEN"]},
+        headers={"Authorization": "Bearer " + os.environ["ORBIT_HARNESS_PACKAGE_API_TOKEN"]},
     )
-    directory = Path(os.environ["RUNNER_TEMP"]) / ("dsh-native-" + identity)
+    directory = Path(os.environ["RUNNER_TEMP"]) / ("orbit-native-" + identity)
     directory.mkdir(parents=True, exist_ok=True)
     archive = directory / "input.tar.gz"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

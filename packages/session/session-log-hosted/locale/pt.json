@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted Upload do registro da sessão",
+    "description": "Quando ativado, os logs de sessão são enviados para Hosted com solicitações de modelo oficial API."
+  }
+}

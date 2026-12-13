@@ -1,17 +1,17 @@
 /**
- * Command dispatch of session-commands: one class over the IM session host, the dsh command registry, the agent
+ * Command dispatch of session-commands: one class over the IM session host, the orbit command registry, the agent
  * registry, and durable command receipts (`im_session_commands`). Each handled command persists its first reply and
  * session list before calling `event.reply`, so a redelivery after a transient `store.settle` failure or restart
  * replays the original reply instead of recomputing against mutated session state.
  */
 import { z } from 'zod'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Fragment } from '@deepseek-ai/cordis-plugin-im-core'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-commands'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { ImChatKey, ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@deepseek-ai/dsh-im'
+import type { Context } from '@orbit/cordis'
+import type { Fragment } from '@orbit/cordis-plugin-im-core'
+import type { Agent } from '@orbit/agent'
+import type {} from '@orbit/commands'
+import type { SessionId } from '@orbit/session'
+import { defineDomain, domainTable, type Domain } from '@orbit/storage-domain'
+import type { ImChatKey, ImMessage, ImMessageEvent, ImMessageKey, ImOutcome, ImSessionRecord } from '@orbit/im'
 import type { SessionCommandsConfig } from './config.ts'
 import {
   describeAge, fill, stringsOf, type BuiltinCommandName, type SessionCommandStrings,
@@ -72,7 +72,7 @@ function inThread(record: ImSessionRecord, thread: string): boolean {
 
 /**
  * Answers the commands the plugin owns (`/stop`, `/clear`, `/new`, `/status`, `/help`) and forwards configured names
- * to the dsh command registry, persisting and replaying each handled message's first reply and outcome.
+ * to the orbit command registry, persisting and replaying each handled message's first reply and outcome.
  *
  * One instance per plugin row; `handle` is its `im/message` waterfall listener.
  */
@@ -302,7 +302,7 @@ export class SessionCommands {
     return { reply: lines.join('\n'), sessions: [home.sessionId] }
   }
 
-  /** A passthrough name: run the registered dsh command against the chat's home session. */
+  /** A passthrough name: run the registered orbit command against the chat's home session. */
   private async forward(
     message: ImMessage,
     records: ImSessionRecord[],

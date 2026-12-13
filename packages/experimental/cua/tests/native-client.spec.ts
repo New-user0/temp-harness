@@ -1,18 +1,18 @@
 /** Controlled connection streams exercise the platform-independent native protocol client. */
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { PassThrough, Writable } from 'node:stream'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { Context } from '@deepseek-ai/cordis'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import Tools, { defineTool } from '@deepseek-ai/dsh-tools'
+import { OrbitError } from '@orbit/error'
+import type { ToolCallId } from '@orbit/llm'
+import { Context } from '@orbit/cordis'
+import SystemPrompt from '@orbit/system-prompt'
+import { NativeToolRegistry } from '@orbit/tool-registry-native'
+import Tools, { defineTool } from '@orbit/tools'
 import type { NativeChannel, NativePrepare, NativePrepareObserver } from '../src/native-client.ts'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { NativeClient, NativeError } from '../src/native-client.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const shared = vi.hoisted(() => ({ create: vi.fn() }))
 
@@ -559,7 +559,7 @@ describe('native helper transport', () => {
   it('rejects a pre-cancelled operation without writing or invalidating acquired handles', async () => {
     const f = fixture()
     const rejected = f.client.request('click', {}, AbortSignal.abort())
-    await expect(rejected).rejects.toBeInstanceOf(HarnessError)
+    await expect(rejected).rejects.toBeInstanceOf(OrbitError)
     await expect(rejected).rejects.toMatchObject({ name: 'NativeError', code: 'NATIVE_CANCELLED' })
     expect(f.requests).toEqual([])
     expect(f.client.disposed).toBe(false)
@@ -742,7 +742,7 @@ describe('native helper transport', () => {
 
   it('keeps native codes available to callers and in the model-visible diagnostic', () => {
     const error = new NativeError('PERMISSION_DENIED', 'Enable Accessibility')
-    expect(error).toBeInstanceOf(HarnessError)
+    expect(error).toBeInstanceOf(OrbitError)
     expect(error.name).toBe('NativeError')
     expect(error.code).toBe('PERMISSION_DENIED')
     expect(error.message).toBe('PERMISSION_DENIED: Enable Accessibility')

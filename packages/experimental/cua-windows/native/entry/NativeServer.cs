@@ -4,9 +4,9 @@ using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows.Automation;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal static class NativeServer
 {
@@ -25,7 +25,7 @@ internal static class NativeServer
         await sta.Invoke(() => { }, lifetime.Token);
         await mta.Invoke(() => true, lifetime.Token);
         // Observation owns a message pump independent of blocking clipboard and UIA work.
-        await using var inputThread = new StaDispatcher("dsh-cua-input");
+        await using var inputThread = new StaDispatcher("orbit-cua-input");
         var activity = new WindowActivity(DesktopActivity.GetTickCount64);
         var observation = await inputThread.Invoke(_ => new DesktopActivity(activity), lifetime.Token);
         await using var executor = new DesktopExecutor(mta, sta, observation, inputThread, activity);

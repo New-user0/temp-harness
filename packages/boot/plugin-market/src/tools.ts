@@ -1,8 +1,8 @@
 /** Agent-facing read-only listing of configured plugin market indexes. */
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { Context } from '@deepseek-ai/cordis'
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
+import { assertNever } from '@orbit/util-values'
+import type { Context } from '@orbit/cordis'
+import type { LocalizedText } from '@orbit/package-manifest'
+import { defineTool, ToolArgsError } from '@orbit/tools'
 import type { MarketListingVersion } from './index.ts'
 import { PluginMarketError, pluginMarketToolError } from './error.ts'
 import { normalizeIndexUrl } from './index-url.ts'
@@ -21,7 +21,7 @@ function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 
 /**
  * Await one market read for a tool call: cancellation rethrows the signal's reason, and any other
- * rejection becomes a coded {@link PluginMarketError} or keeps its `HarnessError` identity.
+ * rejection becomes a coded {@link PluginMarketError} or keeps its `OrbitError` identity.
  */
 async function marketRead<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   try {

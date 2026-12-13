@@ -3,7 +3,7 @@ description: "Discover Windows applications, manage application consent, and obs
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-cua-windows
+# @orbit/cua-windows
 
 English | [中文](README.zh.md)
 
@@ -67,7 +67,7 @@ Selection supplies the existing authorization digest and optional AUMIDs and exe
 
 The optional [Shell resolver](native/entry/ApplicationResolver.cs) queries a selected executable path's registered shortcut and selected windows on the STA thread. Its undocumented Windows 8+ interface can be unavailable; failed queries contribute no value and leave the other attributes usable. Application enumeration and window ownership never call it. There is no product-specific list.
 
-These attributes group permissions, not authenticated publishers. An application declaring an already authorized AUMID can share that grant. Missing shared attributes still require separate consent. See the [permission matching decision](../../../.agents/notes/implemented/architecture/2026-11-26-cua-permission-attributes.md) and [upgrade guide](../../../docs/upgrade-guide/v0.2.3-alpha.2/windows-cua-identities/guide.md).
+These attributes group permissions, not authenticated publishers. An application declaring an already authorized AUMID can share that grant. Missing shared attributes still require separate consent. See the [permission matching decision](../../../.agents/notes/implemented/architecture/2026-11-26-cua-permission-attributes.md) and upgrade guide.
 
 <a id="interaction-rules"></a>
 ## Interaction rules

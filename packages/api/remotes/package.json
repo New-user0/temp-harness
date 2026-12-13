@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-remotes",
+  "name": "@orbit/api-remotes",
   "description": "Remote BFF assembly for application-selected Host capabilities",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/api/remotes"
   },
   "type": "module",
@@ -30,10 +30,10 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway"
+        "@orbit/api-gateway"
       ],
       "platform": "web",
       "immediately": true
@@ -55,60 +55,60 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-deque": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@orbit/deque": "workspace:*",
+    "@orbit/util-values": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/scope": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-api-job-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-settings-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
-    "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-file-upload": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-file-reference": "workspace:*",
-    "@deepseek-ai/dsh-goal": "workspace:*",
-    "@deepseek-ai/dsh-host-plugin-inventory": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-message-feedback": "workspace:*",
-    "@deepseek-ai/dsh-permission-presets": "workspace:*",
-    "@deepseek-ai/dsh-schedule": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-session-reference": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/dsh-subagent": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-user-approval": "workspace:*",
-    "@deepseek-ai/dsh-user-questions": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/api-job-controller": "workspace:*",
+    "@orbit/api-session-controller": "workspace:*",
+    "@orbit/api-settings-controller": "workspace:*",
+    "@orbit/api-workspace-controller": "workspace:*",
+    "@orbit/api-workspace-files": "workspace:*",
+    "@orbit/client-connection": "workspace:*",
+    "@orbit/client-file-upload": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/cordis-host-runner": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/file-reference": "workspace:*",
+    "@orbit/goal": "workspace:*",
+    "@orbit/host-plugin-inventory": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/message-feedback": "workspace:*",
+    "@orbit/permission-presets": "workspace:*",
+    "@orbit/schedule": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-reference": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/user-approval": "workspace:*",
+    "@orbit/user-questions": "workspace:*",
+    "@orbit/cordis": "workspace:~",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-api-terminal-controller": "workspace:*",
-    "@deepseek-ai/dsh-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
-    "@deepseek-ai/dsh-plugin-market": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-    "@deepseek-ai/dsh-office-kit": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-client-product-analytics": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session-status": "workspace:*",
-    "@deepseek-ai/dsh-agent-team": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-trajectory": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*",
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-plugin-recommendations": "workspace:*"
+    "@orbit/command-feedback": "workspace:*",
+    "@orbit/api-terminal-controller": "workspace:*",
+    "@orbit/plugin-manager": "workspace:*",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/plugin-market": "workspace:*",
+    "@orbit/client-ui-connector-account": "workspace:*",
+    "@orbit/client-ui-plugin-manager": "workspace:*",
+    "@orbit/office-kit": "workspace:*",
+    "@orbit/hosted-account": "workspace:*",
+    "@orbit/client-product-analytics": "workspace:*",
+    "@orbit/client-ui-session-status": "workspace:*",
+    "@orbit/agent-team": "workspace:*",
+    "@orbit/client-ui-trajectory": "workspace:*",
+    "@orbit/web": "workspace:*",
+    "@orbit/action-cards": "workspace:*",
+    "@orbit/plugin-recommendations": "workspace:*"
   }
 }

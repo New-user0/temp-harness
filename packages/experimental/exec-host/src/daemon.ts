@@ -22,7 +22,7 @@ import {
 import {
   confinedExec, daemonCapability, execFacts, runSandbox, runnerFailure, spawnFailure, type RunSandbox,
 } from './sandbox.ts'
-import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxExecutionPolicy } from '@orbit/sandbox'
 import type { ExecHostAuthMechanism, ExecHostExecResult, ExecHostSandboxCapability } from './types.ts'
 import type { FromWorker, ToWorker, WorkerError } from './worker-loop.ts'
 import { serveCopy } from './copy.ts'
@@ -96,7 +96,7 @@ function spawnWorker(): Worker {
 }
 /* v8 ignore stop */
 
-const bannerPrefix = '// dsh-exec-host-daemon '
+const bannerPrefix = '// orbit-exec-host-daemon '
 
 /**
  * Read this daemon's own identity. The version comes from the artifact banner this process runs, which is the only

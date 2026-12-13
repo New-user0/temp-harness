@@ -10,13 +10,13 @@ import { matchingArchitecture, nativeBuildEnvironment } from './native-package-b
  * @param target - Packaging platform and CPU.
  */
 export function buildCuaAnimator(root: string, target: { platform: string; arch: string }): void {
-  const plugin = join(root, 'node_modules/@deepseek-ai/dsh-cua-animations')
+  const plugin = join(root, 'node_modules/@orbit/cua-animations')
   if (!existsSync(join(plugin, 'package.json'))) return
   const native = join(plugin, 'native')
   execFileSync(process.execPath, [join(native, 'build.mjs'), '--arch', target.arch],
     { cwd: plugin, env: nativeBuildEnvironment(target.arch), stdio: 'inherit' })
   const platform = `${target.platform}-${target.arch}`
-  const prefix = join(native, 'bin', platform, 'dsh-cua-animator')
+  const prefix = join(native, 'bin', platform, 'orbit-cua-animator')
   const bytes = readFileSync(target.platform === 'win32' ? prefix + '.exe' : prefix)
   const record = JSON.parse(readFileSync(prefix + '.json', 'utf8')) as { platform?: unknown; sha256?: unknown }
   if (record.platform !== platform || record.sha256 !== createHash('sha256').update(bytes).digest('hex')) {

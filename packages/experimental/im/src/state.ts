@@ -3,8 +3,8 @@
  * domains.
  */
 import { z } from 'zod'
-import { defineDomain, domainTable, type Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { defineDomain, domainTable, type Domain } from '@orbit/storage-domain'
+import type { SessionId } from '@orbit/session'
 import type { ImChatKey, ImMessage, ImMessageKey, ImOutcome } from './api.ts'
 
 /** Platform event dedupe record, keyed `${botId}|${eventId}`. */

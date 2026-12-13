@@ -1,9 +1,9 @@
 /** Token's durable browser credential bindings and committed revocations. */
 import { createHash } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialKey, type CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { Context } from '@orbit/cordis'
+import { credentialKey, type CredentialRecord } from '@orbit/credentials'
+import type { DeviceId } from '@orbit/device-hub/types'
+import { OrbitError } from '@orbit/error'
 import { z } from 'zod'
 
 const fingerprintSchema = z.hash('sha256', { enc: 'base64url' })
@@ -41,7 +41,7 @@ export interface LoginStore {
  * @param directory - local listener's management scope.
  * @param onRestricted - close transports restricted by another writer.
  * @returns synchronous admission data and serialized durable writes.
- * @throws HarnessError when the persisted journal is malformed or its version is unsupported.
+ * @throws OrbitError when the persisted journal is malformed or its version is unsupported.
  */
 export async function openLoginStore(
   ctx: Context, realm: string, directory: () => string, onRestricted: (fingerprint: string) => Promise<void>,
@@ -55,7 +55,7 @@ export async function openLoginStore(
   function decode(record: CredentialRecord | undefined): Journal {
     if (!record) return { version: 1, maxLifetimeMs: 0, credentials: {} }
     const parsed = record.kind === 'grant' && journal.safeParse(record.payload)
-    if (!parsed || !parsed.success) throw new HarnessError(
+    if (!parsed || !parsed.success) throw new OrbitError(
       `Token device credential record ${key} has an unsupported format. Restore a compatible record before reloading Token.`,
       'TOKEN_LOGIN_INVALID_RECORD',
     )
@@ -72,7 +72,7 @@ export async function openLoginStore(
     return trusted
   }
   function confirmed(): Journal {
-    if (!available()) throw new HarnessError('Browser logout decisions are unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
+    if (!available()) throw new OrbitError('Browser logout decisions are unavailable.', 'TOKEN_LOGIN_UNAVAILABLE')
     return rows
   }
   function invalidate(error: unknown): void {
@@ -96,7 +96,7 @@ export async function openLoginStore(
     } catch (error) { invalidate(error); throw error }
   }
   function reopen(): Promise<void> {
-    if (closed) return Promise.reject(new HarnessError('Browser logout store is closed.', 'TOKEN_LOGIN_UNAVAILABLE'))
+    if (closed) return Promise.reject(new OrbitError('Browser logout store is closed.', 'TOKEN_LOGIN_UNAVAILABLE'))
     return recovery ??= run(refresh).finally(() => { recovery = undefined })
   }
   const release = ctx.on('credentials/record-updated', (changed) => {
@@ -112,7 +112,7 @@ export async function openLoginStore(
   }
   try { await reopen() }
   catch (cause) {
-    if (cause instanceof HarnessError && cause.code === 'TOKEN_LOGIN_INVALID_RECORD') {
+    if (cause instanceof OrbitError && cause.code === 'TOKEN_LOGIN_INVALID_RECORD') {
       await close()
       throw cause
     }
@@ -134,7 +134,7 @@ export async function openLoginStore(
           return Promise.resolve({ kind: 'grant', payload: latest })
         })
         const latest = decode(saved)
-        if (!saved || !restricted || !verify(latest, restricted)) throw new HarnessError('Token credential write was not confirmed.', 'TOKEN_LOGIN_WRITE_FAILED')
+        if (!saved || !restricted || !verify(latest, restricted)) throw new OrbitError('Token credential write was not confirmed.', 'TOKEN_LOGIN_WRITE_FAILED')
         accept(latest, restricted)
         return restricted
       } catch (error) {

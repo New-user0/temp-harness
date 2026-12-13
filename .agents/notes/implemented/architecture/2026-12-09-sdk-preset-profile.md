@@ -10,8 +10,8 @@ An SDK embedder that wants its Agents to behave like the Web app's had no shippe
 
 ## Decision
 
-- A shipped profile `sdk-preset` stacks `dsh-base`, `dsh-sdk-app` and a patch-only bundle `dsh-sdk-preset`. The bundle switches off every Host row a preset declares as a child, enables `agent-preset-registry` with the default `standard`, and applies the preset declarations of `dsh-web-app`.
-- The bundle also makes each Host row that can run without a browser the one Desktop runs: it restores live configuration reload, which `dsh-sdk-app` switches off, and inserts the `subagent-model-selection-settings` row. Each remaining Host difference is recorded with its reason in `apps/cli/tests/profiles/sdk/parity-exceptions.ts`.
+- A shipped profile `sdk-preset` stacks `orbit-base`, `orbit-sdk-app` and a patch-only bundle `orbit-sdk-preset`. The bundle switches off every Host row a preset declares as a child, enables `agent-preset-registry` with the default `standard`, and applies the preset declarations of `orbit-web-app`.
+- The bundle also makes each Host row that can run without a browser the one Desktop runs: it restores live configuration reload, which `orbit-sdk-app` switches off, and inserts the `subagent-model-selection-settings` row. Each remaining Host difference is recorded with its reason in `apps/cli/tests/profiles/sdk/parity-exceptions.ts`.
 - The declarations are generated copies. `pnpm run gen-sdk-preset-patches` writes them from the Web bundle's patch list, and `verify-sdk-preset-patches` rejects a stale copy.
 - The SDK server mounts a preset before it publishes an Agent when the composition provides `agentPresets`: the registry default for a created Session, the recorded preset for a resumed one, and the default when the log records none. A missing declaration rejects the request.
 - A caller selects the preset by restating the registry row's `config.default` in a launch patch. The SDK protocol is unchanged.
@@ -33,7 +33,7 @@ An SDK embedder that wants its Agents to behave like the Web app's had no shippe
 
 ## Consequences
 
-Two SDK compositions ship. The `sdk` profile keeps its recorded differences from `standard`; the first model request of an `sdk-preset` Agent differs from the Desktop Agent of the same preset by the graphical context a Web Host adds and by the primary runtime, which the SDK application takes from `DSH_PRIMARY_RUNTIME`. Live reload runs, so a `plugin_manager` change or a profile patch edit applies to the running process; a reload that restarts the agent loop ends the connection's earlier Sessions until the runtime restarts. A launch patch cannot name a preset child by id: it restates the `config` of the declaration row, and a patch on the Host row of the same id changes a row that stays off. A Session created here records its preset. The `sdk` profile has no registry and resumes such a Session from its Host rows, and the headless one-shot runner refuses it.
+Two SDK compositions ship. The `sdk` profile keeps its recorded differences from `standard`; the first model request of an `sdk-preset` Agent differs from the Desktop Agent of the same preset by the graphical context a Web Host adds and by the primary runtime, which the SDK application takes from `ORBIT_HARNESS_PRIMARY_RUNTIME`. Live reload runs, so a `plugin_manager` change or a profile patch edit applies to the running process; a reload that restarts the agent loop ends the connection's earlier Sessions until the runtime restarts. A launch patch cannot name a preset child by id: it restates the `config` of the declaration row, and a patch on the Host row of the same id changes a row that stays off. A Session created here records its preset. The `sdk` profile has no registry and resumes such a Session from its Host rows, and the headless one-shot runner refuses it.
 
 ## Testing
 

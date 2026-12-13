@@ -3,13 +3,13 @@
  *
  * Registers prefix and suffix as ordinary scoped system sections. Disposing
  * the plugin reveals any inherited or earlier same-scope persona definitions.
- * @module @deepseek-ai/dsh-persona
+ * @module @orbit/persona
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import { PERSONA_PREFIX_SECTION, PERSONA_SUFFIX_SECTION } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@orbit/cordis'
+import z from '@orbit/schemastery'
+import type {} from '@orbit/system-prompt'
+import { PERSONA_PREFIX_SECTION, PERSONA_SUFFIX_SECTION } from '@orbit/system-prompt'
 
 export { PERSONA_PREFIX_SECTION, PERSONA_SUFFIX_SECTION }
 

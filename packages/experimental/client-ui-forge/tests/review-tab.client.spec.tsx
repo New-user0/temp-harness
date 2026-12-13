@@ -2,7 +2,7 @@
 /** The review tab body and title under their resource seats. */
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate } from '@orbit/client-test-runtime'
 import { en } from '../src/client/locales.ts'
 import { reviewAddress } from '../src/client/review-address.ts'
 import { ReviewTabBody, ReviewTabTitle, type ReviewTabBodyProps, type ReviewTabTitleProps } from '../src/client/ReviewTab.tsx'
@@ -24,7 +24,7 @@ describe('ReviewTabBody', () => {
 
   it('refuses an address the type did not claim', () => {
     const props = {
-      useTabInfo: () => ({ tab: { contentId: 'dsh-resource://forge-review/bad', title: 'bad' } }),
+      useTabInfo: () => ({ tab: { contentId: 'orbit-resource://forge-review/bad', title: 'bad' } }),
       renderFactorySlot: vi.fn(),
     } as never as ReviewTabBodyProps
     expect(() => render(<ReviewTabBody {...props} />)).toThrow('not a review address')
@@ -44,7 +44,7 @@ describe('ReviewTabTitle', () => {
 
   it('keeps the captured title for an address the type did not claim', () => {
     const props = {
-      useTabInfo: () => ({ tab: { contentId: 'dsh-resource://forge-review/bad', title: 'captured' } }),
+      useTabInfo: () => ({ tab: { contentId: 'orbit-resource://forge-review/bad', title: 'captured' } }),
       t: makeTranslate(en),
     } as never as ReviewTabTitleProps
     const view = render(<ReviewTabTitle {...props} />)

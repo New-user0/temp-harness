@@ -1,15 +1,15 @@
 ---
-description: "dsh Web 客户端的 slot 注册表纯核心：普通扩展 slots、可复用 Component Factory、推导 props 类型、store 席位与渲染器安装约定。"
+description: "orbit Web 客户端的 slot 注册表纯核心：普通扩展 slots、可复用 Component Factory、推导 props 类型、store 席位与渲染器安装约定。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-slots
+# @orbit/client-ui-slots
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-client-ui-slots` 让 Web 客户端插件定义并组合带类型检查的 UI 区域。普通 Slots 提供 parent-owned 扩展位置；Component Factory 提供带调用方所选局部 Component 的可复用装配。两套 API 都从声明合并类型推导 scoped state、injection、locale 与 child-render props，并在插件加载期间报告冲突 definition。客户端需要渲染时，将这个不依赖 React 的包与 `ui-renderer` 配合使用。
+`orbit-client-ui-slots` 让 Web 客户端插件定义并组合带类型检查的 UI 区域。普通 Slots 提供 parent-owned 扩展位置；Component Factory 提供带调用方所选局部 Component 的可复用装配。两套 API 都从声明合并类型推导 scoped state、injection、locale 与 child-render props，并在插件加载期间报告冲突 definition。客户端需要渲染时，将这个不依赖 React 的包与 `ui-renderer` 配合使用。
 
 ## 目录
 
@@ -33,7 +33,7 @@ kind: "package-reference"
 
 Factory `children` 仍是普通全局 Slots 且必须与 `SlotMap` 匹配，而局部 `slots` 为每个 occurrence 选择一个 Component。occurrence 继承其渲染位置的 scope；`renderFactorySlot()` 不接受 Session identity。共享 Store handle 使用普通 scope 解析。Store factory 保持 lazy，直到 occurrence 首次物化时才为该渲染位置创建一个 handle；若持久化 Store spec 会让 persistence key 在 occurrences 之间冲突，renderer 会拒绝它。
 
-在 DOM 查询中，`[data-slot-factory]` 标记已渲染的 Factory，`[data-slot-factory-children]` 标记调用方显式选中且已挂载的局部组件。选择器示例与行内根元素的声明方式见 [Factory DOM 迁移指南](../../../docs/upgrade-guide/v0.2.3-alpha.2/factory-content-roots/guide.zh.md)。
+在 DOM 查询中，`[data-slot-factory]` 标记已渲染的 Factory，`[data-slot-factory-children]` 标记调用方显式选中且已挂载的局部组件。选择器示例与行内根元素的声明方式见 Factory DOM 迁移指南。
 
 ### 五个框架 props share
 

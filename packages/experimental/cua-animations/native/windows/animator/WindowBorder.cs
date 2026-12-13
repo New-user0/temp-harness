@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 internal sealed class WindowBorder : Forms.NativeWindow, IDisposable
 {
@@ -50,7 +50,7 @@ internal sealed class WindowBorder : Forms.NativeWindow, IDisposable
         dispatcher = Dispatcher.CurrentDispatcher;
         CreateHandle(new Forms.CreateParams
         {
-            Caption = "DSH window border",
+            Caption = "ORBIT_HARNESS window border",
             Style = unchecked((int)0x80000000),
             ExStyle = 0x08000000 | 0x80 | 0x20 | 0x80000 | 0x00200000,
             Width = 1,

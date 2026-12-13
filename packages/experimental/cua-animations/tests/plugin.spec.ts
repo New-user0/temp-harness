@@ -1,14 +1,14 @@
 /** The plugin between Computer Use events and a scripted animator process, hand-mounted and through the Loader. */
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@deepseek-ai/dsh-cua'
-import type { CuaApplicationId } from '@deepseek-ai/dsh-cua/types'
-import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@orbit/cordis'
+import Include from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import type { Agent } from '@orbit/agent'
+import { brandString } from '@orbit/brand'
+import type { CuaOperationPrepareEvent, CuaOperationSubmitEvent } from '@orbit/cua'
+import type { CuaApplicationId } from '@orbit/cua/types'
+import { SessionSeq, type Session, type SessionId, type TurnEndReason } from '@orbit/session'
+import type { SubprocessRuntime } from '@orbit/subprocess'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as Animations from '../src/index.ts'
 import { animatorExecutable } from '../src/animator.ts'
@@ -18,7 +18,7 @@ import { processes } from './process.ts'
 const built = vi.hoisted(() => ({ animator: true }))
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<typeof import('node:fs')>()
-  return { ...fs, existsSync: (path: string) => /dsh-cua-animator(?:\.exe)?$/u.test(path) ? built.animator : fs.existsSync(path) }
+  return { ...fs, existsSync: (path: string) => /orbit-cua-animator(?:\.exe)?$/u.test(path) ? built.animator : fs.existsSync(path) }
 })
 
 const cleanup: (() => void | Promise<void>)[] = []

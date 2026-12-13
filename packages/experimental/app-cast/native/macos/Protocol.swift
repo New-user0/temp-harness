@@ -7,7 +7,7 @@ struct HelperFailure: Error {
     let message: String
 
     static let cancelled = HelperFailure(code: "cancelled", message: "Window sharing was cancelled.")
-    static let permission = HelperFailure(code: "permission-denied", message: "Allow Screen Recording for DSH Computer Use in System Settings.")
+    static let permission = HelperFailure(code: "permission-denied", message: "Allow Screen Recording for ORBIT_HARNESS Computer Use in System Settings.")
 }
 
 struct Request: Decodable {

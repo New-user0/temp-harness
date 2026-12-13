@@ -1,6 +1,6 @@
 /** Failures of execution host runs. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED, EXEC_HOST_PROTOCOL_UNSUPPORTED } from './protocol.ts'
 import { SANDBOX_DENIED, SANDBOX_UNAVAILABLE } from './sandbox.ts'
 import type { ExecHostRemoteFailure } from './types.ts'
@@ -39,8 +39,8 @@ export type ExecHostErrorCode =
   | typeof EXEC_HOST_DAEMON_UPGRADE_REQUIRED
   | typeof SANDBOX_UNAVAILABLE
 
-/** A run failed for the reason its `code` names; transports' own `HarnessError` failures pass through unwrapped. */
-export class ExecHostError extends HarnessError {
+/** A run failed for the reason its `code` names; transports' own `OrbitError` failures pass through unwrapped. */
+export class ExecHostError extends OrbitError {
   declare readonly code: ExecHostErrorCode
   /**
    * For `EXEC_HOST_RUN_FAILED`, the name, message and string code of the error the remote function threw, or of the

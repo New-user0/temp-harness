@@ -1,6 +1,6 @@
 /**
  * The escalation vocabulary and choreography shared by every sandbox-enforcing
- * tool family (`@deepseek-ai/dsh-tool-bash`, `@deepseek-ai/dsh-tool-fs`): the
+ * tool family (`@orbit/tool-bash`, `@orbit/tool-fs`): the
  * widening ladder, the argument-pairing validation, the model-facing
  * denial/hint markers, and {@link approveEscalation} — the ordered fail-closed
  * sequence that resolves a `sandbox_permissions` request through a
@@ -13,11 +13,11 @@
  * hands the closure down, so this package never depends on the approval or
  * agent packages.
  *
- * @module dsh-sandbox/escalation
+ * @module orbit-sandbox/escalation
  */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { OrbitError } from '@orbit/error'
+import { assertNever } from '@orbit/util-values'
 import { escalationDisplayReason } from './locales.ts'
 import type { SandboxMode } from './index.ts'
 
@@ -41,7 +41,7 @@ export const SANDBOX_ESCALATION_ERROR_CODES = [
 export type SandboxEscalationErrorCode = typeof SANDBOX_ESCALATION_ERROR_CODES[number]
 
 /** A `sandbox_permissions` request that did not produce a grant; nothing executed. */
-export class SandboxEscalationError extends HarnessError {
+export class SandboxEscalationError extends OrbitError {
   override readonly code: SandboxEscalationErrorCode
 
   /**

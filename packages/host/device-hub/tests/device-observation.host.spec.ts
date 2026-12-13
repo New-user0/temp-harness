@@ -1,18 +1,18 @@
 /** Scoped subscriptions to individual device rows in the Host directory. */
 import { once } from 'node:events'
-import type { DeviceInfo, DeviceObservation, DevicePresenceState } from '@deepseek-ai/dsh-device-hub/types'
+import type { DeviceInfo, DeviceObservation, DevicePresenceState } from '@orbit/device-hub/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { fixture, gateway, reportProfile } from './host-fixture.ts'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceAttributeMap {
     'observation/labels': string[]
   }
 }
 
-const admission = (status: 'pending' | 'preparing' | 'unknown'): DevicePresenceState[] => [{ source: 'dsh/admission', status }]
-const gatewayState = (status: 'live' | 'disconnected'): DevicePresenceState[] => [{ source: 'dsh/gateway', status }]
+const admission = (status: 'pending' | 'preparing' | 'unknown'): DevicePresenceState[] => [{ source: 'orbit/admission', status }]
+const gatewayState = (status: 'live' | 'disconnected'): DevicePresenceState[] => [{ source: 'orbit/gateway', status }]
 const snapshot = (device: DeviceInfo | null): DeviceObservation => ({ type: 'snapshot', device })
 const updated = (device: DeviceInfo): DeviceObservation => ({ type: 'updated', device })
 

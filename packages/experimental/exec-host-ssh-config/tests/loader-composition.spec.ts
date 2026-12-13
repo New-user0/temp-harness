@@ -7,23 +7,23 @@ import { format } from 'node:util'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import ExecHostRegistry, { type ExecHostHandle } from '@deepseek-ai/dsh-exec-host'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import * as SshExecHost from '@deepseek-ai/dsh-exec-host-ssh'
-import * as Bootstrap from '@deepseek-ai/dsh-exec-host-ssh/src/bootstrap/daemon.ts'
-import {  } from '@deepseek-ai/dsh-exec-host'
-import { daemonSourceHook } from '@deepseek-ai/dsh-exec-host-local/src/launch.ts'
+import { Context, type Fiber } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import Include from '@orbit/cordis-plugin-include'
+import ExecHostRegistry, { type ExecHostHandle } from '@orbit/exec-host'
+import LocalSubprocess from '@orbit/subprocess-local'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import * as SshExecHost from '@orbit/exec-host-ssh'
+import * as Bootstrap from '@orbit/exec-host-ssh/src/bootstrap/daemon.ts'
+import {  } from '@orbit/exec-host'
+import { daemonSourceHook } from '@orbit/exec-host-local/src/launch.ts'
 import * as SshConfigExecHost from '../src/index.ts'
 import { DirectoryWatch } from '../src/watch.ts'
 
 // No pinned ripgrep build matches this host, so a connection never downloads one.
-vi.mock('@deepseek-ai/dsh-exec-host/bootstrap-releases', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-exec-host/bootstrap-releases')>()
+vi.mock('@orbit/exec-host/bootstrap-releases', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@orbit/exec-host/bootstrap-releases')>()
   return { ...actual, BOOTSTRAP_RELEASES: [actual.BOOTSTRAP_RELEASES[0], { name: 'ripgrep', version: '0.0.0-test', builds: [] }] }
 })
 
@@ -54,7 +54,7 @@ afterEach(async () => {
 })
 
 async function boot(): Promise<{ ctx: Context; file: string; directory: string }> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-ssh-config-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-ssh-config-')))
   const file = join(directory, 'ssh_config')
   await writeFile(file, 'Host build test\n  HostName box.example\nHost *\n  User nobody\n')
   const config = join(directory, 'cordis.yml')
@@ -156,7 +156,7 @@ async function remote(directory: string): Promise<Record<string, unknown>> {
   const metadata = { version: '1.0.0-test-source', protocol: { major: 1, minor: 0 }, capabilities: [], node: '^24.22.3 || >=26.13.1' }
   // A source daemon imports the tsx hook first, so its workspace imports resolve to `src/` without a built `lib/`.
   const hook = daemonSourceHook(entry)
-  const source = `// dsh-exec-host-daemon ${JSON.stringify(metadata)}\n`
+  const source = `// orbit-exec-host-daemon ${JSON.stringify(metadata)}\n`
     + `${hook === undefined ? '' : `await import(${JSON.stringify(hook)})\n`}await import(${JSON.stringify(pathToFileURL(entry).href)})\n`
   vi.spyOn(Bootstrap, 'loadDaemon').mockResolvedValue({ source, ...metadata, digest: createHash('sha256').update(source).digest('hex') })
   const keyBase64 = randomBytes(32).toString('base64')

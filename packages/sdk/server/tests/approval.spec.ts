@@ -1,20 +1,20 @@
 /** SDK approvals use the real bidirectional wire and the internal audit service. */
 import { PassThrough } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SubagentRuntime, { NO_START_CAPABILITIES, SubagentError } from '@deepseek-ai/dsh-subagent'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import { JsonRpcLineTransport } from '@deepseek-ai/dsh-sdk-protocol'
+import type { Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import SubagentRuntime, { NO_START_CAPABILITIES, SubagentError } from '@orbit/subagent'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import type { SessionId } from '@orbit/session'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import ApprovalService from '@orbit/user-approval'
+import { JsonRpcLineTransport } from '@orbit/sdk-protocol'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { bindSubagentActivation } from '../../../subagent/subagent/tests/manager-internals.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
 
 async function setup(enabled?: boolean, subagents = false) {
   const ctx = new Context()
@@ -29,7 +29,7 @@ async function setup(enabled?: boolean, subagents = false) {
   const output = new PassThrough()
   const serverWire = new JsonRpcLineTransport(input, output)
   const client = new JsonRpcLineTransport(output, input)
-  const server = new HarnessSdkJsonRpcServer(ctx, serverWire)
+  const server = new OrbitSdkJsonRpcServer(ctx, serverWire)
   onTestFinished(async () => {
     await server.shutdown()
     serverWire.close()

@@ -1,13 +1,13 @@
 /** Input waiting owned by the subagent control plugin. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@orbit/cordis'
+import type { Agent } from '@orbit/agent'
+import type { MessageId, ToolCallId } from '@orbit/llm'
+import { OrbitError } from '@orbit/llm'
+import { defineTool } from '@orbit/tools'
 
 /** Wait failures retain a stable machine-readable reason through tool execution. */
-class AgentWaitError extends HarnessError {
+class AgentWaitError extends OrbitError {
   constructor(message: string, code: 'WAIT_INVALID_TIMEOUT' | 'WAIT_UNAVAILABLE') {
     super(message, code)
     this.name = 'AgentWaitError'

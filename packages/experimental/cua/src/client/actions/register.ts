@@ -1,16 +1,16 @@
 /** Registration of the `cua` action row and its dictionaries. */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/client-locale/client'
+import type {} from '@orbit/client-ui-renderer/client'
+import type {} from '@orbit/client-ui-tool/client'
+import type {} from '@orbit/api-remotes/client'
+import type {} from '@orbit/client-ui-plugin-manager/client'
+import { createSnapshotStore } from '@orbit/client-store'
 import { CuaActionRow, type CuaActionRowFace, type CuaHostView } from './ActionRow.tsx'
 import { de, en, es, fr, ja, NS, pt, ru, zh, type CuaActionLocaleKey } from './locales.ts'
 import { readNativePlatforms } from '../native-provider.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Action labels of `cua` calls in the conversation. */
     cuaActions: CuaActionLocaleKey

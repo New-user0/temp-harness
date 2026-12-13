@@ -1,4 +1,4 @@
-/** Required budget for the time a large projection cache adds to `dsh --profile web` startup. */
+/** Required budget for the time a large projection cache adds to `orbit-harness --profile web` startup. */
 
 import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { availableParallelism, cpus, tmpdir } from 'node:os'
@@ -10,7 +10,7 @@ import { recordPeakMemory, recordTimings, type BenchmarkCase } from '../support/
 import { MEASURED_RECORDS } from './projection-cache-shape.ts'
 import type { LaunchReport, SeedReport, WebStartupReport } from './web-startup.worker.ts'
 
-const WORKER = join(import.meta.dirname, '..', '.dsh-build', 'web-startup', 'web-startup.worker.js')
+const WORKER = join(import.meta.dirname, '..', '.orbit-harness-build', 'web-startup', 'web-startup.worker.js')
 /** Launches per home; the budget applies to the difference of the two medians. */
 const SAMPLES = 5
 const WORKER_TIMEOUT_MS = 180_000
@@ -31,7 +31,7 @@ const IO_SHARE = 0.05
 
 const CASE: BenchmarkCase = {
   id: 'web-startup/projection-cache',
-  measures: `Built dsh --profile web launch until it prints its URL, with an empty home and with ${MEASURED_RECORDS.toLocaleString('en-US')} `
+  measures: `Built orbit-harness --profile web launch until it prints its URL, with an empty home and with ${MEASURED_RECORDS.toLocaleString('en-US')} `
     + 'projection-cache records of the measured size distribution.',
   affects: 'Starting the Web GUI, desktop app, or headless run for a user with thousands of Sessions.',
 }
@@ -60,7 +60,7 @@ let seeded: SeedReport | undefined
 const homes = { empty: '', cache: '' }
 
 beforeAll(async () => {
-  scratch = await mkdtemp(join(tmpdir(), 'dsh-web-startup-bench-'))
+  scratch = await mkdtemp(join(tmpdir(), 'orbit-web-startup-bench-'))
   homes.empty = join(scratch, 'empty')
   homes.cache = join(scratch, 'cache')
   await Promise.all([mkdir(homes.empty), mkdir(homes.cache)])

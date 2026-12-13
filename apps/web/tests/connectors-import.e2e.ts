@@ -9,13 +9,13 @@ import { join } from 'node:path'
 import yaml from 'js-yaml'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createLaunchEnvironmentSnapshot } from '@orbit/launch-environment'
 import { startHttpMcpFixture } from '../../../packages/mcp/mcp-client/tests/http-fixture.ts'
 import { launchWebScaffold } from './scaffold.ts'
 import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
 
-const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
-const SERVER_ROW = '@deepseek-ai/dsh-mcp-manager/server'
+const BUNDLE = '@orbit/client-ui-connectors'
+const SERVER_ROW = '@orbit/mcp-manager/server'
 
 /** One item of a profile patch: an override that names a row, or the rows the patch adds. */
 interface PatchItem {
@@ -91,7 +91,7 @@ it('lists the servers of the Codex and Claude Code files by name, one tool at a 
 
   await tool('Claude Code').click()
   expect(await server('tracker').isChecked()).toBe(true)
-  // A server whose connection DSH does not support takes no pick, and its tag gives the reason.
+  // A server whose connection ORBIT_HARNESS does not support takes no pick, and its tag gives the reason.
   expect(await server('events').isDisabled()).toBe(true)
   await list.getByRole('button', { name: '无法导入', exact: true }).hover()
   await page.getByRole('tooltip').getByText('不支持 sse 连接方式', { exact: true }).waitFor()
@@ -104,7 +104,7 @@ it('lists the servers of the Codex and Claude Code files by name, one tool at a 
   await files.check()
   await confirm(4).click()
   const question = page.getByRole('dialog', { name: '运行本地命令？', exact: true })
-  await question.getByText('导入后，DSH 会以你的用户权限在本机运行“node server.js”，不经过沙箱。只导入你信任的命令。', { exact: true }).waitFor()
+  await question.getByText('导入后，ORBIT_HARNESS 会以你的用户权限在本机运行“node server.js”，不经过沙箱。只导入你信任的命令。', { exact: true }).waitFor()
   const acknowledged = question.getByRole('button', { name: '导入 4 个', exact: true })
   expect(await acknowledged.isDisabled()).toBe(true)
   await question.getByRole('checkbox', { name: '我了解这个命令会以我的权限运行', exact: true }).check()

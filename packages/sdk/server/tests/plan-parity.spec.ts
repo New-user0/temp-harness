@@ -2,26 +2,26 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PlanMode from '@deepseek-ai/dsh-plan-mode'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import UserQuestions, { UserQuestionError } from '@deepseek-ai/dsh-user-questions'
-import type { AskUserQuestionRequest } from '@deepseek-ai/dsh-user-questions'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import CommandRuntime from '@orbit/commands'
+import PlanMode from '@orbit/plan-mode'
+import type { SessionId } from '@orbit/session'
+import UserQuestions, { UserQuestionError } from '@orbit/user-questions'
+import type { AskUserQuestionRequest } from '@orbit/user-questions'
 import { expect, it } from 'vitest'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
 import { modelInput } from './command-model-input.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const PLAN = '# Native plan\n\n- Inspect.\n- Implement after approval.'
 const GUIDANCE = 'You are in plan mode. Do not edit or write files. Present the plan through exit_plan_mode.'
 
 async function scenario(path: 'sdk' | 'native', outcome: 'approve' | 'dismiss', cwd: string) {
   const ctx = new Context()
-  let server: HarnessSdkJsonRpcServer | undefined
+  let server: OrbitSdkJsonRpcServer | undefined
   try {
     await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
     await ctx.plugin(AgentLoop, {})
@@ -41,7 +41,7 @@ async function scenario(path: 'sdk' | 'native', outcome: 'approve' | 'dismiss', 
       if (outcome === 'dismiss') throw new UserQuestionError('User dismissed the review', 'ASK_CANCELLED')
       return { answers: request.questions.map(question => ({ id: question.id, selected: ['Approve'] })) }
     })
-    server = new HarnessSdkJsonRpcServer(ctx, {
+    server = new OrbitSdkJsonRpcServer(ctx, {
       request: async (method, params) => {
         expect(method).toBe('user-question/ask')
         const request = params as { questions: AskUserQuestionRequest['questions'] }

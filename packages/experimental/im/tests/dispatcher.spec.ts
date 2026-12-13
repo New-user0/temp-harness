@@ -4,10 +4,10 @@
  * run-time admission rules of `ctx.im.sources`.
  */
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { Satori, h } from '@deepseek-ai/cordis-plugin-im-core'
-import type { InboundMessage } from '@deepseek-ai/cordis-plugin-im-core'
-import { createTextMode, FakeAdapter } from '@deepseek-ai/cordis-plugin-im-core/src/testing.ts'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
+import { Satori, h } from '@orbit/cordis-plugin-im-core'
+import type { InboundMessage } from '@orbit/cordis-plugin-im-core'
+import { createTextMode, FakeAdapter } from '@orbit/cordis-plugin-im-core/src/testing.ts'
+import { renderPrompt } from '@orbit/system-prompt'
 import {
   ImChatKey, ImMessageKey, ImSourceId, type ImMessage, type ImMessageEvent, type ImOutcome, type ImSessionRecord, type ImSourceConfig,
   type ImSourceDispatchInput, type ImSourceInput,

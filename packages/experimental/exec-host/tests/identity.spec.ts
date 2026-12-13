@@ -21,25 +21,25 @@ describe('daemon identity', () => {
   })
 
   it('reads the package version out of the artifact banner it runs', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-identity-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-identity-'))
     const artifact = join(directory, 'daemon.js')
-    await writeFile(artifact, `// dsh-exec-host-daemon ${JSON.stringify({ version: '9.9.9', protocol: { major: 1, minor: 0 } })}\nrest\n`)
+    await writeFile(artifact, `// orbit-exec-host-daemon ${JSON.stringify({ version: '9.9.9', protocol: { major: 1, minor: 0 } })}\nrest\n`)
     expect(daemonIdentity(artifact)).toEqual({
       version: '9.9.9', node: process.versions.node, platform: process.platform, path: artifact,
     })
     // A banner that ends the file states the version just the same.
     const unterminated = join(directory, 'unterminated.js')
-    await writeFile(unterminated, `// dsh-exec-host-daemon ${JSON.stringify({ version: '8.0.0' })}`)
+    await writeFile(unterminated, `// orbit-exec-host-daemon ${JSON.stringify({ version: '8.0.0' })}`)
     expect(daemonIdentity(unterminated).version).toBe('8.0.0')
   })
 
   it('names no version for an artifact without a usable banner, or a path it cannot read', async () => {
-    directory = await mkdtemp(join(tmpdir(), 'dsh-identity-'))
+    directory = await mkdtemp(join(tmpdir(), 'orbit-identity-'))
     for (const [name, contents] of [
       ['plain.js', 'process.exit(0)\n'],
-      ['invalid.js', '// dsh-exec-host-daemon {\n'],
-      ['versionless.js', `// dsh-exec-host-daemon ${JSON.stringify({ protocol: { major: 1, minor: 0 } })}\n`],
-      ['empty.js', `// dsh-exec-host-daemon ${JSON.stringify({ version: '' })}\n`],
+      ['invalid.js', '// orbit-exec-host-daemon {\n'],
+      ['versionless.js', `// orbit-exec-host-daemon ${JSON.stringify({ protocol: { major: 1, minor: 0 } })}\n`],
+      ['empty.js', `// orbit-exec-host-daemon ${JSON.stringify({ version: '' })}\n`],
     ] as const) {
       const artifact = join(directory, name)
       await writeFile(artifact, contents)

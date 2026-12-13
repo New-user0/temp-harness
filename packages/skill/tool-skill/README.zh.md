@@ -3,7 +3,7 @@ description: "面向模型的 skill（技能）目录与加载工具，供希望
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-skill
+# @orbit/tool-skill
 
 [English](README.md) | 中文
 
@@ -38,9 +38,9 @@ skill 发现、目录更新与显式 skill 调用均使用 Session 的当前工�
 与 skill 注册表和至少一个提供方一起加载该插件。唯一配置项限制目录中渲染的规范化描述长度。
 
 ```yaml
-- name: '@deepseek-ai/dsh-skill'
-- name: '@deepseek-ai/dsh-skill-filesystem'
-- name: '@deepseek-ai/dsh-tool-skill'
+- name: '@orbit/skill'
+- name: '@orbit/skill-filesystem'
+- name: '@orbit/tool-skill'
 ```
 
 | 字段 | 默认值 | 含义 |
@@ -48,7 +48,7 @@ skill 发现、目录更新与显式 skill 调用均使用 Session 的当前工�
 | `catalogDescriptionMaxLength` | `500` | 会话目录中渲染的规范化描述最大长度；最小为 3 |
 | `excludedSkills` | `[]` | 此工具按确切名称排除的 Skill，对会话目录、按名加载和用户的 `/name` 调用均生效 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-skill)是每个受支持字段的穷尽式真源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#orbittool-skill)是每个受支持字段的穷尽式真源。
 
 ### 模型得到什么
 
@@ -73,7 +73,7 @@ skill 发现、目录更新与显式 skill 调用均使用 Session 的当前工�
 
 ### 设计理念
 
-本包建立在两个想法之上。第一，目录是一种持久投影，按已发布条目与完整性的 digest 而非渲染后的正文做差异比较，因此 `<system-reminder>` 包装永远不会强制重新发布，消费方也不需要重新解析 `<available_skills>` 块。第二，一条规范渲染服务两条加载路径——工具结果与用户显式注入——经由共享自 `dsh-skill` 的 `renderSkillContent`，因此无论加载由谁发起，模型看到的都是同一种 `<skill_content>` 形态。
+本包建立在两个想法之上。第一，目录是一种持久投影，按已发布条目与完整性的 digest 而非渲染后的正文做差异比较，因此 `<system-reminder>` 包装永远不会强制重新发布，消费方也不需要重新解析 `<available_skills>` 块。第二，一条规范渲染服务两条加载路径——工具结果与用户显式注入——经由共享自 `orbit-skill` 的 `renderSkillContent`，因此无论加载由谁发起，模型看到的都是同一种 `<skill_content>` 形态。
 
 ### 源码地图
 
@@ -100,8 +100,8 @@ skill 发现、目录更新与显式 skill 调用均使用 Session 的当前工�
 
 - [skill 子系统参考](../../../docs/subsystems/skills.zh.md)——目录背后的注册表与提供方词汇。
 - [skill 包](../skill/README.zh.md)——注册表与共享的 `renderSkillContent` 渲染。
-- [生成工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-skill)——模型接收的精确 `skill` schema。
-- [用户显式 skill 调用 Agent Note](../../../.agents/notes/archived/feature/2026-08-08-user-explicit-skill-invocation.md)——`/name` 手势设计。
+- [生成工具目录](../../../docs/tool-catalog.zh.md#orbittool-skill)——模型接收的精确 `skill` schema。
+- 用户显式 skill 调用 Agent Note——`/name` 手势设计。
 
 -----
 
@@ -112,7 +112,7 @@ skill 发现、目录更新与显式 skill 调用均使用 Session 的当前工�
 
 #### 模型看到什么
 
-对于每个继承本插件 `skill` 注册的 Agent（包括限制或遮蔽该工具的 Agent），只要存在模型可调用 skill 或发现不完整，该 agent 就会在第一个请求之前收到下方目录模板，其中包含每个已排序 skill 的一条随数据而定的条目。该目录是一条持久的用户角色消息。后续成员关系、描述、模型可调用性或完整性的变化会使用同一个 `<available_skills>` 信封追加替换；删除所有 skill 时，会追加一个空信封，并明确指示不得使用旧名称。模板的结尾一句是防止双重加载的规则：用户显式的手势边界（下文的 pre-step 监听器）会把同一份 `renderSkillContent` 输出（共享自 `@deepseek-ai/dsh-skill`）内联注入，目录则告诉模型遵循该块，而不是再经工具重新加载该 skill；替换目录模板的两个分支——包括清空后的目录——都携带同一条防双重加载规则。
+对于每个继承本插件 `skill` 注册的 Agent（包括限制或遮蔽该工具的 Agent），只要存在模型可调用 skill 或发现不完整，该 agent 就会在第一个请求之前收到下方目录模板，其中包含每个已排序 skill 的一条随数据而定的条目。该目录是一条持久的用户角色消息。后续成员关系、描述、模型可调用性或完整性的变化会使用同一个 `<available_skills>` 信封追加替换；删除所有 skill 时，会追加一个空信封，并明确指示不得使用旧名称。模板的结尾一句是防止双重加载的规则：用户显式的手势边界（下文的 pre-step 监听器）会把同一份 `renderSkillContent` 输出（共享自 `@orbit/skill`）内联注入，目录则告诉模型遵循该块，而不是再经工具重新加载该 skill；替换目录模板的两个分支——包括清空后的目录——都携带同一条防双重加载规则。
 
 ##### 发现不完整提示
 
@@ -160,7 +160,7 @@ A user may also invoke a skill directly; its <skill_content> block then appears 
 
 #### 模型看到什么
 
-模型会看到生成的 [`skill` schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-skill)。
+模型会看到生成的 [`skill` schema](../../../docs/tool-catalog.zh.md#orbittool-skill)。
 
 #### Token 影响
 

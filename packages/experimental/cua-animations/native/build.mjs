@@ -52,9 +52,9 @@ mkdirSync(bin, { recursive: true })
 /** Build the Swift package and copy its Metal source, and return the executable's path. */
 function buildMacOS(scratch) {
   run('/usr/bin/xcrun', ['swift', 'build', '--package-path', root, '--scratch-path', scratch, '--configuration', 'release',
-    '--product', 'dsh-cua-animator', '--arch', arch === 'x64' ? 'x86_64' : 'arm64'])
-  const output = resolve(bin, 'dsh-cua-animator')
-  copyFileSync(resolve(scratch, 'release/dsh-cua-animator'), output)
+    '--product', 'orbit-cua-animator', '--arch', arch === 'x64' ? 'x86_64' : 'arm64'])
+  const output = resolve(bin, 'orbit-cua-animator')
+  copyFileSync(resolve(scratch, 'release/orbit-cua-animator'), output)
   const shader = resolve(root, 'window-border')
   const kernel = readFileSync(resolve(shader, 'Border.metal'), 'utf8')
   const color = readFileSync(resolve(shader, 'BorderColor.h'), 'utf8')
@@ -69,10 +69,10 @@ function buildWindows(scratch) {
   run('dotnet', ['publish', resolve(root, 'windows/animator/CuaAnimator.csproj'), '--configuration', 'Release',
     '-p:PlatformTarget=' + arch, '-p:RuntimeIdentifier=', '--output', bin, '-p:EnableWindowsTargeting=true', '-p:RestoreLockedMode=true',
     '-p:AnimatorBuildRoot=' + scratch + '\\'])
-  return resolve(bin, 'dsh-cua-animator.exe')
+  return resolve(bin, 'orbit-cua-animator.exe')
 }
 
-const scratch = mkdtempSync(resolve(tmpdir(), 'dsh-cua-animator-'))
+const scratch = mkdtempSync(resolve(tmpdir(), 'orbit-cua-animator-'))
 let output
 try {
   output = process.platform === 'win32' ? buildWindows(scratch) : buildMacOS(scratch)
@@ -81,5 +81,5 @@ try {
 }
 // Desktop packaging compares this record with the executable before it signs it.
 const sha256 = createHash('sha256').update(readFileSync(output)).digest('hex')
-writeFileSync(resolve(bin, 'dsh-cua-animator.json'), JSON.stringify({ platform: target, sha256 }) + '\n')
+writeFileSync(resolve(bin, 'orbit-cua-animator.json'), JSON.stringify({ platform: target, sha256 }) + '\n')
 console.log('cua-animations: built ' + output)

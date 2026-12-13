@@ -1,10 +1,10 @@
 /** Page-store join: directory × namespaces × credentials, with last-good rows on failure. */
 import { describe, expect, it } from 'vitest'
-import type { RpcResponse, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
-import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import Schema from '@deepseek-ai/schemastery'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
+import type { RpcResponse, SettingsNamespaceView } from '@orbit/api-remotes/client'
+import { RemoteError } from '@orbit/client-test-runtime'
+import type { JsonValue } from '@orbit/util-values'
+import Schema from '@orbit/schemastery'
+import { SettingsDescribeMirror } from '@orbit/client-ui-settings/src/client/settings-mirror.ts'
 import { settingsSchema } from './settings-schema.client.ts'
 import { adapterNsOf, deriveKeyRef, joinProviderDirectory, ModelsSettingsStore, providerUsable } from '../src/client/store.ts'
 
@@ -39,13 +39,13 @@ it.each([false, true])('retains configuration diagnostics when the route is acti
   }])
 })
 
-it('places account and official before third-party providers', () => {
-  const providers = ['custom', 'deepseek-official', 'deepseek-account', 'openai']
+it('preserves provider order without favoring account providers', () => {
+  const providers = ['custom', 'hosted-official', 'hosted-account', 'openai']
   const directory = providers.map(provider => ({
     provider, displayName: provider, settingsNs: 'fixture', settingsPath: [],
   }))
   expect(joinProviderDirectory([], directory).map(row => row.provider))
-    .toEqual(['deepseek-account', 'deepseek-official', 'custom', 'openai'])
+    .toEqual(providers)
   expect(directory.map(row => row.provider)).toEqual(providers)
 })
 
@@ -69,7 +69,7 @@ function remoteFail<T>(message: string): RemoteAnswer<T> {
 }
 
 const DIRECTORY = [
-  { provider: 'deepseek-official', displayName: 'DeepSeek', settingsNs: 'llm-deepseek', settingsPath: [], active: true },
+  { provider: 'hosted-official', displayName: 'Hosted', settingsNs: 'llm-hosted', settingsPath: [], active: true },
   { provider: 'openai', displayName: 'openai', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'openai'], active: true },
   { provider: 'anthropic', displayName: 'anthropic', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'anthropic'], active: false },
   { provider: 'ghost', displayName: 'Ghost', settingsNs: '', settingsPath: [], active: true },
@@ -77,16 +77,16 @@ const DIRECTORY = [
 
 const NAMESPACES = [
   {
-    ns: 'llm-deepseek',
+    ns: 'llm-hosted',
     schema: {},
-    value: { apiKeyEnv: 'DEEPSEEK_API_KEY', baseURL: 'https://base' },
+    value: { apiKeyEnv: 'HOSTED_API_KEY', baseURL: 'https://base' },
     base: { baseURL: 'https://base' },
     autoGenerate: true, applies: 'live' as const,
     secrets: [],
     revision: 0,
   },
   {
-    ns: 'llm-deepseek-account',
+    ns: 'llm-hosted-account',
     schema: {},
     value: { baseURL: 'https://base' },
     base: { baseURL: 'https://base' },
@@ -132,7 +132,7 @@ function api(overrides: {
   }
   const face = {
     models: { catalog: async () => remoteOk({ groups: overrides.accountAvailable
-      ? [{ id: 'deepseek-account', models: [{ id: 'deepseek-flash' }] }] : [] }) },
+      ? [{ id: 'hosted-account', models: [{ id: 'hosted-flash' }] }] : [] }) },
     llm: {
       listProviders: () => mapProviderBatch(rows => rows
         .filter(row => row.active)
@@ -188,13 +188,13 @@ describe('ModelsSettingsStore', () => {
     expect(state.credentialError).toBeNull()
     // Named references first (rows order), then the derived <ROUTE>_API_KEY
     // of every row whose profile names none — one batched describe.
-    expect(seenRefs).toEqual([['DEEPSEEK_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GHOST_API_KEY']])
+    expect(seenRefs).toEqual([['HOSTED_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GHOST_API_KEY']])
     const byProvider = new Map(state.rows.map(row => [row.entry.provider, row]))
-    expect(byProvider.get('deepseek-official')).toMatchObject({
+    expect(byProvider.get('hosted-official')).toMatchObject({
       configured: true,
       removable: false,
-      adapterNs: 'llm-deepseek',
-      apiKeyEnv: 'DEEPSEEK_API_KEY',
+      adapterNs: 'llm-hosted',
+      apiKeyEnv: 'HOSTED_API_KEY',
       credential: { configured: false, writable: true },
     })
     expect(byProvider.get('openai')).toMatchObject({
@@ -578,35 +578,34 @@ describe('edge joins', () => {
 })
 
 
-it.each([false, true])('uses account availability without asking for an API key: %s', async (accountAvailable) => {
+it.each([false, true])('keeps active providers independent of legacy account availability: %s', async (accountAvailable) => {
   const { ctx, mirror, seenRefs } = api({ accountAvailable, providers: async () => ok({ providers: [{
-    provider: 'deepseek-account', displayName: 'DeepSeek Account', settingsNs: 'llm-deepseek-account', settingsPath: [], active: true,
+    provider: 'hosted-account', displayName: 'Hosted Account', settingsNs: 'llm-hosted-account', settingsPath: [], active: true,
   }] }) })
   const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
   await store.load()
   const rows = store.store.getSnapshot().rows
-  expect(rows).toHaveLength(accountAvailable ? 1 : 0)
-  if (accountAvailable) {
-    expect(rows[0]).toMatchObject({ accountAvailable: true, apiKeyEnv: undefined, credential: undefined })
-    expect(providerUsable(rows[0]!)).toBe(true)
-  }
-  expect(store.store.getSnapshot().namespaces.get('llm-deepseek-account')?.ns).toBe('llm-deepseek-account')
-  expect(seenRefs).toEqual([])
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.accountAvailable).toBeUndefined()
+  expect(rows[0]?.apiKeyEnv).toBeUndefined()
+  expect(providerUsable(rows[0]!)).toBe(true)
+  expect(store.store.getSnapshot().namespaces.get('llm-hosted-account')?.ns).toBe('llm-hosted-account')
+  expect(seenRefs).toEqual([['HOSTED_ACCOUNT_API_KEY']])
 })
 
-it('removes the account row after sign-out and restores it after sign-in', async () => {
+it('tracks the provider directory across legacy account state changes', async () => {
   const overrides = { accountAvailable: true, providers: async () => ok({ providers: [{
-    provider: 'deepseek-account', displayName: 'DeepSeek Account', settingsNs: 'llm-deepseek-account', settingsPath: [], active: true,
+    provider: 'hosted-account', displayName: 'Hosted Account', settingsNs: 'llm-hosted-account', settingsPath: [], active: true,
   }, ...DIRECTORY] }) }
   const { ctx, mirror } = api(overrides)
   const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
   await store.load()
-  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('deepseek-account')
+  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('hosted-account')
   overrides.accountAvailable = false
   await store.load()
-  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).not.toContain('deepseek-account')
-  expect(store.store.getSnapshot().rows).toHaveLength(DIRECTORY.length)
+  expect(store.store.getSnapshot().rows.map(row => row.entry.provider)).toContain('hosted-account')
+  expect(store.store.getSnapshot().rows).toHaveLength(DIRECTORY.length + 1)
   overrides.accountAvailable = true
   await store.load()
-  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('deepseek-account')
+  expect(store.store.getSnapshot().rows[0]?.entry.provider).toBe('hosted-account')
 })

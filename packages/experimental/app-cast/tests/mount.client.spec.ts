@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 /** Mounting app casting registers the preview layer and follows the on-screen Session. */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@orbit/cordis'
 import { afterEach, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ConnectionGeneration, ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { FrameRx } from '@deepseek-ai/dsh-frame-forwarding/client'
-import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
-import { RemoteMock, ok, openStream } from '@deepseek-ai/dsh-remote-mock'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
+import { brandString } from '@orbit/brand'
+import type { ConnectionGeneration, ConnectionHandle } from '@orbit/client-connection/client'
+import { LocaleRuntime } from '@orbit/client-locale/client'
+import { createSnapshotStore } from '@orbit/client-store'
+import { SlotRegistry } from '@orbit/client-ui-renderer/client'
+import type { FrameRx } from '@orbit/frame-forwarding/client'
+import type { FrameRxId } from '@orbit/frame-forwarding/types'
+import { RemoteMock, ok, openStream } from '@orbit/remote-mock'
+import type { SessionId } from '@orbit/session/types'
+import type { TypertRemoteContribution } from '@orbit/typert-protocol'
 import { FloatLayer } from '../src/client/FloatLayer.tsx'
 import { inject, mountAppCast, type CastLayerInjected } from '../src/client/mount.ts'
 import type { AppCastId, AppCastState } from '../src/types.ts'
 
-const contribution: TypertRemoteContribution = { package: '@deepseek-ai/dsh-app-cast', descriptors: [] }
+const contribution: TypertRemoteContribution = { package: '@orbit/app-cast', descriptors: [] }
 const first = brandString<SessionId>('first')
 const second = brandString<SessionId>('second')
 const generationOf = (id: number): ConnectionGeneration => ({ id, host: { home: '/home/user' } })
@@ -27,7 +27,7 @@ afterEach(() => {
   localStorage.clear()
   root.removeAttribute('data-windows-titlebar')
   root.removeAttribute('data-fullscreen')
-  root.style.removeProperty('--dsh-windows-titlebar-height')
+  root.style.removeProperty('--orbit-windows-titlebar-height')
   Object.assign(window, { innerWidth: viewport.width, innerHeight: viewport.height })
 })
 
@@ -99,7 +99,7 @@ it('opens the Computer Use plugin details and retries a failed capture from the 
     const [state] = layer.hooks.windows.getSnapshot()
     if (state === undefined) throw new Error('missing capture')
     layer.openPermissions()
-    expect(f.openBundle).toHaveBeenCalledWith('@deepseek-ai/dsh-cua-bundle')
+    expect(f.openBundle).toHaveBeenCalledWith('@orbit/cua-bundle')
     layer.retry(state)
     expect(f.remote.remote.appCast.retry).toHaveBeenCalledWith('a')
   } finally { await f.ctx.fiber.dispose() }
@@ -130,7 +130,7 @@ it('places a panel for each window accessed in the on-screen Session and closes 
 
 it('reads the viewport below the Windows caption and follows window resizes', async () => {
   root.setAttribute('data-windows-titlebar', '')
-  root.style.setProperty('--dsh-windows-titlebar-height', '32px')
+  root.style.setProperty('--orbit-windows-titlebar-height', '32px')
   const f = await fixture()
   try {
     await f.mount()
@@ -140,7 +140,7 @@ it('reads the viewport below the Windows caption and follows window resizes', as
     window.dispatchEvent(new Event('resize'))
     expect(bounds().top).toBe(20)
     root.removeAttribute('data-fullscreen')
-    root.style.removeProperty('--dsh-windows-titlebar-height')
+    root.style.removeProperty('--orbit-windows-titlebar-height')
     Object.assign(window, { innerWidth: 900, innerHeight: 700 })
     window.dispatchEvent(new Event('resize'))
     expect(bounds()).toEqual({ top: 20, width: 900, height: 700 })

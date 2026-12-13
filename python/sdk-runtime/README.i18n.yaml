@@ -2,18 +2,18 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk-runtime/README.md
-/deepseek-harness-runtime-bin:
-  en: 1ea1d8e6d2c14b02
-  zh: 8e0b9903158667a1
-/deepseek-harness-runtime-bin/installed-commands-and-artifacts:
-  en: 563f5f522d3b6240
-  zh: fbaf5fab6dfb68ac
-/deepseek-harness-runtime-bin/python-module-api:
-  en: 78a200e328d96637
-  zh: f3b7a0b69b7a39e0
-/deepseek-harness-runtime-bin/packaged-profile-resolution:
-  en: d7acc2c43da2cff4
-  zh: 38bdc89484c2b41c
-/deepseek-harness-runtime-bin/build-and-distribution:
-  en: 2512cd7c3624ef6e
-  zh: 455f6a528e5f9d61
+/orbit-harness-runtime-bin:
+  en: cea71239387e27f7
+  zh: f9111c0c7750eea8
+/orbit-harness-runtime-bin/installed-commands-and-artifacts:
+  en: 11de959f827c2491
+  zh: 32129299fb73e1f4
+/orbit-harness-runtime-bin/python-module-api:
+  en: bda8da7014ac3249
+  zh: e46160003b943eb7
+/orbit-harness-runtime-bin/packaged-profile-resolution:
+  en: f0ec8d7c3ec13550
+  zh: a36074cf972bdbdf
+/orbit-harness-runtime-bin/build-and-distribution:
+  en: ba28cc227bd5488a
+  zh: 4f25eb6d5d463936

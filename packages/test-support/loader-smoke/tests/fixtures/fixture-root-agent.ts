@@ -1,9 +1,9 @@
 /** Test-only Loader plugin that creates one root fixture Agent through `ctx.agents`. */
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import type {} from '@orbit/agent'
+import type { SessionId } from '@orbit/session'
 
 /** Fixture plugin name. */
 export const name = 'fixture-root-agent'

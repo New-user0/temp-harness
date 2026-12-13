@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
-from deepseek_harness import DeepSeekHarness, HarnessClient, ResumeSessionOptions
-from deepseek_harness.errors import JsonRpcError
+from orbit_harness import Orbit, OrbitClient, ResumeSessionOptions
+from orbit_harness.errors import JsonRpcError
 
 
 @pytest.mark.parametrize(("outcome", "options", "expected_params"), [
@@ -50,7 +50,7 @@ for line in sys.stdin:
 """,
         encoding="utf-8",
     )
-    with DeepSeekHarness(
+    with Orbit(
         _launch_args=(sys.executable, str(script)),
         env={"OUTCOME": outcome, "REQUESTS": str(requests)},
     ) as harness:
@@ -72,7 +72,7 @@ for line in sys.stdin:
     ("read-only", "dict"),
 ])
 def test_invalid_resume_options_do_not_send_a_request(options: object, error: str) -> None:
-    client = HarnessClient()
+    client = OrbitClient()
     with patch.object(client, "request") as request:
         with pytest.raises(TypeError, match=error):
             client.resume_session("saved", options)

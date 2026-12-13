@@ -2,8 +2,8 @@
 /** The composer preset notice's dismissal is one browser-local fact shared by every Session. */
 
 import { afterEach, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { brandString } from '@orbit/brand'
+import type { SessionId } from '@orbit/session/types'
 import { createComposerNoticeStore, createComposerNoticeYieldStore } from '../src/client/composer-notice-store.ts'
 
 afterEach(() => { localStorage.clear() })
@@ -14,7 +14,7 @@ it('reports the notice as not dismissed until it is, and remembers the dismissal
 
   first.set(true)
 
-  expect(localStorage.getItem('dsh.agent-preset.composer-notice-dismissed')).toBe('true')
+  expect(localStorage.getItem('orbit.agent-preset.composer-notice-dismissed')).toBe('true')
   expect(createComposerNoticeStore().getSnapshot()).toBe(true)
 })
 

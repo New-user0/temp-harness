@@ -1,14 +1,14 @@
 /**
  * Persisted Session data: every event stays in memory; writable data stores
  * them through its persistence write handle when it owns one.
- * @module @deepseek-ai/dsh-session-data-persisted/data
+ * @module @orbit/session-data-persisted/data
  */
 
-import { SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionId } from '@deepseek-ai/dsh-session'
-import { buildForkCreation, ReadonlyArraySessionData } from '@deepseek-ai/dsh-session-data'
-import type { SessionData, SessionDataService, SessionForkOptions } from '@deepseek-ai/dsh-session-data'
-import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import { SessionLogOffset } from '@orbit/session'
+import type { CheckSessionLogResult, SessionId } from '@orbit/session'
+import { buildForkCreation, ReadonlyArraySessionData } from '@orbit/session-data'
+import type { SessionData, SessionDataService, SessionForkOptions } from '@orbit/session-data'
+import type { SessionHandle } from '@orbit/session-persistence'
 
 /**
  * Persisted data holding all persisted-data behavior: the bound creating
@@ -16,7 +16,7 @@ import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
  * `flush` and `close` serialized in call order (both do nothing without a
  * handle). The inherited `writable` flag alone separates read-only from
  * writable instances: this class is read-only and its `append` throws
- * `HarnessError` with code `SESSION_DATA_READONLY`; the writable
+ * `OrbitError` with code `SESSION_DATA_READONLY`; the writable
  * {@link PersistedSessionData} only overrides the flag. Capabilities that go
  * through the bound service (fork) attach here.
  * Opened for reading, it is a snapshot taken at open with `persistedEventCount`.
@@ -79,7 +79,7 @@ export class ReadonlyPersistedSessionData extends ReadonlyArraySessionData {
 
   /**
    * Create the fork child through the bound `sessionData` service's `create`; the child binds that same service.
-   * @throws `HarnessError` with code `SESSION_DATA_SERVICE_UNAVAILABLE` when the bound service has expired; nothing is stored then.
+   * @throws `OrbitError` with code `SESSION_DATA_SERVICE_UNAVAILABLE` when the bound service has expired; nothing is stored then.
    */
   override async fork(childId: SessionId, options: SessionForkOptions): Promise<SessionData> {
     const { header, options: creation } = buildForkCreation(this, childId, options)

@@ -1,6 +1,6 @@
 /** Machine-routable Ralph loop failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link RalphError} code:
@@ -23,7 +23,7 @@ export const RALPH_ERROR_CODES = [
 export type RalphErrorCode = typeof RALPH_ERROR_CODES[number]
 
 /** Ralph loop failure carrying a stable {@link RalphErrorCode}. */
-export class RalphError extends HarnessError {
+export class RalphError extends OrbitError {
   override readonly code: RalphErrorCode
 
   /**

@@ -1,9 +1,9 @@
 /** Deterministic in-memory PTY backend for transcript snapshots. */
 
 class SnapshotSession {
-  motd = 'dsh> '
+  motd = 'orbit> '
   statusValue = { kind: 'running' }
-  scrollback = 'dsh> '
+  scrollback = 'orbit> '
 
   startSend(request) {
     const viewport = `${request.text}\nPTY_OK\ndsh> `

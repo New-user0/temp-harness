@@ -1,9 +1,9 @@
 /** Desktop welcome presentation; account and credential operations stay in the preload. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.tsx'
-import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/src/client/StateDot.tsx'
-import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
+import { Toast } from '@orbit/client-ui-primitives/src/client/Toast.tsx'
+import { StateDot } from '@orbit/client-ui-primitives/src/client/StateDot.tsx'
+import type { AccountView } from '@orbit/hosted-account/types'
 import type { WelcomeApi } from '../welcome-api.ts'
 
 type Page = 'entry' | 'key' | 'account'

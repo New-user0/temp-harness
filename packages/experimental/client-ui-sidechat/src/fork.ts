@@ -5,25 +5,25 @@
  * goal, or stays in its plan mode.
  */
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentSetup } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-default-model'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type {} from '@deepseek-ai/dsh-goal'
+import type { Context } from '@orbit/cordis'
+import { installModelSelection } from '@orbit/agent'
+import type { Agent, AgentSetup } from '@orbit/agent'
+import type {} from '@orbit/agent-default-model'
+import type {} from '@orbit/agent-preset-registry'
+import type {} from '@orbit/api-session-controller'
+import { brandString } from '@orbit/brand'
+import type {} from '@orbit/goal'
 // Type-only: the `plan/mode` member of SessionEventMap.
-import type {} from '@deepseek-ai/dsh-plan-mode'
-import { buildForkSeed, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@orbit/plan-mode'
+import { buildForkSeed, SessionLogOffset } from '@orbit/session'
+import type { SessionEvent, SessionHeader, SessionId, SessionSeq } from '@orbit/session'
+import { SessionQueryError, type SessionObservation } from '@orbit/session-query'
+import type {} from '@orbit/session-title'
 // Type-only: the `todo/write` member of SessionEventMap.
-import type {} from '@deepseek-ai/dsh-tool-todo'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-workspace'
-import type { Workspace } from '@deepseek-ai/dsh-workspace'
+import type {} from '@orbit/tool-todo'
+import { RemoteError } from '@orbit/typert-protocol'
+import type {} from '@orbit/workspace'
+import type { Workspace } from '@orbit/workspace'
 
 /**
  * Resolve the initial title for this source's next side conversation: the bare `titlePrefix` for the first

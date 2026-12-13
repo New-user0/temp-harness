@@ -369,7 +369,7 @@ export const pt: Record<keyof typeof zh, string> = {
   'archive.confirm.pending': 'Parando e arquivando…',
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     [NS]: keyof typeof zh
   }

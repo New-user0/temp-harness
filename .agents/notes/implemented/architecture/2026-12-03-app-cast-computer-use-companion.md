@@ -6,13 +6,13 @@ English | [中文](2026-12-03-app-cast-computer-use-companion.zh.md)
 
 ## Problem
 
-[Application casting](../../../../packages/experimental/app-cast/README.md) captures each preview with its own native helper. macOS attributes screen capture to the responsible process of the capturing process: a helper started by DSH Desktop captures under Desktop's grant, or under the terminal's in a source checkout. Desktop never asks for Screen Recording, a locally packaged build is ad-hoc signed and loses the grant on every repackage, and a person who uses Computer Use already granted Screen Recording to `DSH Computer Use.app` for screenshots. Previews would have asked the same person for the same permission a second time, on an application that cannot keep it.
+[Application casting](../../../../packages/experimental/app-cast/README.md) captures each preview with its own native helper. macOS attributes screen capture to the responsible process of the capturing process: a helper started by ORBIT_HARNESS Desktop captures under Desktop's grant, or under the terminal's in a source checkout. Desktop never asks for Screen Recording, a locally packaged build is ad-hoc signed and loses the grant on every repackage, and a person who uses Computer Use already granted Screen Recording to `ORBIT_HARNESS Computer Use.app` for screenshots. Previews would have asked the same person for the same permission a second time, on an application that cannot keep it.
 
 ## Decision
 
 The private `startCompanion` request accepts the kind `app-cast` and a listening Unix socket. The Computer Use helper application connects the socket, starts its bundled capture companion with the connection as standard input and output, and acknowledges readiness. macOS attributes capture to the helper application, whose permission page owns the Screen Recording grant.
 
-- **Capture belongs to app-cast.** Both platforms use the app-cast executable and its JSON-lines protocol. Windows starts it directly. On macOS, app-cast uses the optional `cuaCompanionLauncher` service declared by `@deepseek-ai/dsh-cua` and provided by `@deepseek-ai/dsh-cua-macos`.
+- **Capture belongs to app-cast.** Both platforms use the app-cast executable and its JSON-lines protocol. Windows starts it directly. On macOS, app-cast uses the optional `cuaCompanionLauncher` service declared by `@orbit/cua` and provided by `@orbit/cua-macos`.
 - **A separate process, not the control process.** A capture fault cannot take down the process that releases held input and serves consent.
 - **The application selects the executable.** Its signed bundle contains the companion at a fixed path, including in development builds. The helper checks its signature and, when team-signed, requires the same team.
 - **The connection owns the child.** The Host holds its control connection while the companion streams. Closing that connection stops and reaps the child.

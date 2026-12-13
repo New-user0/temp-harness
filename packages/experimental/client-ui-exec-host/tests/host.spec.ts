@@ -7,20 +7,20 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, parse, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ExecHostHandle } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session-store'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolExecHostPlugin from '@deepseek-ai/dsh-tool-exec-host'
-import type { ToolExecHost, ToolExecHostSelection } from '@deepseek-ai/dsh-tool-exec-host'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import { createUnpublishedSession, MemorySessionDataService } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import type { ExecHostHandle } from '@orbit/exec-host'
+import { OrbitError } from '@orbit/error'
+import LocalFileSystem from '@orbit/fs-local'
+import type { SessionId } from '@orbit/session'
+import type { Session } from '@orbit/session-store'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolExecHostPlugin from '@orbit/tool-exec-host'
+import type { ToolExecHost, ToolExecHostSelection } from '@orbit/tool-exec-host'
+import ToolRuntime from '@orbit/tools'
+import WorkingDirectory from '@orbit/working-directory'
 import { ExecHostOptionService } from '../src/index.ts'
 import { inProcessRegistry, runFailure } from './fixtures/in-process-registry.ts'
 
@@ -149,7 +149,7 @@ describe('listDirectories', () => {
   async function bench(
     capabilities: { readonly cwd?: string; readonly home?: string | ((root: string) => string) } = {},
   ): Promise<{ remote: ExecHostOptionService; root: string }> {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-client-ui-exec-host-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-client-ui-exec-host-')))
     await mkdir(join(directory, 'alpha'))
     await mkdir(join(directory, 'beta'))
     await writeFile(join(directory, 'notes.txt'), 'readme\n')
@@ -269,8 +269,8 @@ describe('listDirectories', () => {
         limits: { maxMessageBytes: 1024 },
         list: () => [execHostInfo('build')],
         handle: (value: string) => value,
-        capabilities: async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
-        define: () => async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        capabilities: async () => { throw new OrbitError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        define: () => async () => { throw new OrbitError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
       },
     })
     await expect(connectFailed.listDirectories('build', undefined, AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -285,7 +285,7 @@ describe('listDirectories', () => {
         capabilities: async () => await Promise.resolve({
           platform: process.platform, cwd: '/remote/cwd', home: '/remote/home', sandbox: { runners: [], enforcement: 'none' },
         }),
-        define: () => async () => { throw new HarnessError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
+        define: () => async () => { throw new OrbitError('the connection closed', 'EXEC_HOST_UNREACHABLE') },
       },
     })
     await expect(readFailed.listDirectories('build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -297,7 +297,7 @@ describe('listDirectories', () => {
   })
 
   it('recognizes a setup failure behind a plain error from the provider', async () => {
-    const cause = new HarnessError('Node executable was not found', 'EXEC_HOST_SSH_NODE_NOT_FOUND')
+    const cause = new OrbitError('Node executable was not found', 'EXEC_HOST_SSH_NODE_NOT_FOUND')
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure: new Error('connection failed', { cause }) })
     const remote = await boot({ toolExecHosts: service })
     await expect(remote.setSelection(await newSession(), 'build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -369,7 +369,7 @@ describe('setSelection', () => {
     ['TOOL_EXEC_HOST_SELECTION_INVALID', 'invalidSelection'],
     ['EXEC_HOST_ALIAS_CONFLICT', 'aliasConflict'],
   ] as const)('reports a %s refusal as %s', async (code, reason) => {
-    const failure = new HarnessError('the Host refused the selection', code)
+    const failure = new OrbitError('the Host refused the selection', code)
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure })
     const remote = await boot({ toolExecHosts: service })
     await expect(remote.setSelection(await newSession(), 'build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -391,7 +391,7 @@ describe('setSelection', () => {
     ['EXEC_HOST_PROTOCOL_UNSUPPORTED', 'daemonIncompatible'],
     ['EXEC_HOST_SSH_BOOTSTRAP_FAILED', 'bootstrapFailed'],
   ] as const)('reports %s as unavailable for %s', async (code, reason) => {
-    const failure = new HarnessError('the execution host is unavailable', code)
+    const failure = new OrbitError('the execution host is unavailable', code)
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure })
     const remote = await boot({ toolExecHosts: service })
     await expect(remote.setSelection(await newSession(), 'build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -401,7 +401,7 @@ describe('setSelection', () => {
   })
 
   it('reports an unavailable failure whose cause cycle names no known reason', async () => {
-    const failure = new HarnessError('cyclic failure', 'UNKNOWN_FAILURE')
+    const failure = new OrbitError('cyclic failure', 'UNKNOWN_FAILURE')
     failure.cause = failure
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure })
     const remote = await boot({ toolExecHosts: service })
@@ -412,7 +412,7 @@ describe('setSelection', () => {
   })
 
   it('reports an unrecognized Host failure as unavailable without a reason', async () => {
-    const failure = new HarnessError('the host cannot check the directory', 'EXEC_HOST_RUN_FAILED')
+    const failure = new OrbitError('the host cannot check the directory', 'EXEC_HOST_RUN_FAILED')
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure })
     const remote = await boot({ toolExecHosts: service })
     await expect(remote.setSelection(await newSession(), 'build', '/srv/app', AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -476,7 +476,7 @@ describe('clearSelection', () => {
   })
 
   it('reports a refusal with the reason the Host service gave', async () => {
-    const failure = new HarnessError('This Session has used the worktree plugin', 'HOST_SWITCH_AFTER_WORKTREE')
+    const failure = new OrbitError('This Session has used the worktree plugin', 'HOST_SWITCH_AFTER_WORKTREE')
     const { service } = hostService([LOCAL_HOST, BUILD_HOST], { failure })
     const remote = await boot({ toolExecHosts: service })
     await expect(remote.clearSelection(await newSession(), AbortSignal.timeout(5_000))).rejects.toMatchObject({
@@ -496,7 +496,7 @@ describe('clearSelection', () => {
 
 describe('a Session\'s recorded selection', () => {
   it('keeps the local directory and records the host and directory the tool-exec-host service validated', async () => {
-    directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-selection-')))
+    directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-exec-host-selection-')))
     await mkdir(join(directory, 'project'))
     const ctx = new Context()
     contexts.push(ctx)

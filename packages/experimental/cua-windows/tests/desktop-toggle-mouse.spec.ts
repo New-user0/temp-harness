@@ -2,17 +2,17 @@
 import { randomUUID } from 'node:crypto'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { Context } from '@deepseek-ai/cordis'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import { NativeClient } from '@deepseek-ai/dsh-cua/native-client'
-import { AppsResult } from '@deepseek-ai/dsh-cua/protocol'
+import { Context } from '@orbit/cordis'
+import LocalSubprocessRuntime from '@orbit/subprocess-local'
+import { NativeClient } from '@orbit/cua/native-client'
+import { AppsResult } from '@orbit/cua/protocol'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { Config } from '../src/index.ts'
 import { WindowsNativeRuntime } from '../src/native-runtime.ts'
 
-const helperPath = process.env.DSH_CUA_DESKTOP_TEST_HELPER
-const fixturePath = process.env.DSH_CUA_DESKTOP_TEST_FIXTURE
+const helperPath = process.env.ORBIT_HARNESS_CUA_DESKTOP_TEST_HELPER
+const fixturePath = process.env.ORBIT_HARNESS_CUA_DESKTOP_TEST_FIXTURE
 const Counts = z.object({ left: z.number().int(), right: z.number().int(), middle: z.number().int() })
 const FixtureState = z.object({
   window: z.string(), foreground: z.string(),

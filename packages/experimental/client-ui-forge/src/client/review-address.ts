@@ -1,11 +1,11 @@
 /**
  * The single change request review resource: its right-Sidebar tab type and
- * `dsh-resource://forge-review/<url>` address, which names only the change
+ * `orbit-resource://forge-review/<url>` address, which names only the change
  * request URL and no Session.
  */
 
-import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { SidebarRightTabDefinition } from '@orbit/client-ui-sidebar-right/client'
+import type { TranslateNS } from '@orbit/client-ui-slots/client'
 import type { NS } from './locales.ts'
 import { numberOf } from './status.ts'
 
@@ -13,14 +13,14 @@ import { numberOf } from './status.ts'
 export const REVIEW_KIND = 'forge-review'
 
 /** Registry id of the review tab type, also the key its body and title register under. */
-export const REVIEW_ID = '@deepseek-ai/dsh-experimental-client-ui-forge/review'
+export const REVIEW_ID = '@orbit/experimental-client-ui-forge/review'
 
-const PREFIX = 'dsh-resource://forge-review/'
+const PREFIX = 'orbit-resource://forge-review/'
 
 /**
  * Mint the address of one change request's review detail.
  * @param url - web URL of the change request.
- * @returns the `dsh-resource://forge-review/…` address.
+ * @returns the `orbit-resource://forge-review/…` address.
  */
 export function reviewAddress(url: string): string {
   return `${PREFIX}${encodeURIComponent(url)}`

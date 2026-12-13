@@ -1,6 +1,6 @@
 # Translation prompt (pipeline asset)
 
-本文件是自动翻译流水线的 prompt 模板；从 `# Translation Prompt` 开始的正文会逐字进入模型请求，因此本文件不参与双语配对（见 [README.md](README.md) 排除清单）。模板正文与内嵌 few-shot 正误例由 jingtingxiang 基于对存量译文的质量评审撰写，是流水线行为的拍板基线。渲染时把 [terminology.md](terminology.md) 整表填入 `{{terminology}}`；除此之外不注入任何其他仓库文件（translation-rules.md 约束人和 agent 的翻译工作，不注入本模板）。[style-samples.md](style-samples.md) 定义文体，模板中的 Examples 只用于说明典型问题，两者冲突时以文体样例为准。本模板遵循 [提示词 v4 约定 Agent Note](../../.agents/notes/archived/process/2026-07-23-translation-prompt-v4-contract.md) 记录的兼容协议。修改本文件会改变翻译行为，需正常经过 PR 评审。
+本文件是自动翻译流水线的 prompt 模板；从 `# Translation Prompt` 开始的正文会逐字进入模型请求，因此本文件不参与双语配对（见 [README.md](README.md) 排除清单）。模板正文与内嵌 few-shot 正误例由 jingtingxiang 基于对存量译文的质量评审撰写，是流水线行为的拍板基线。渲染时把 [terminology.md](terminology.md) 整表填入 `{{terminology}}`；除此之外不注入任何其他仓库文件（translation-rules.md 约束人和 agent 的翻译工作，不注入本模板）。[style-samples.md](style-samples.md) 定义文体，模板中的 Examples 只用于说明典型问题，两者冲突时以文体样例为准。本模板遵循 提示词 v4 约定 Agent Note 记录的兼容协议。修改本文件会改变翻译行为，需正常经过 PR 评审。
 
 ## 占位符约定
 
@@ -238,9 +238,9 @@ Below are representative examples of common problems and their corrections. Foll
 - Good: `类型化的服务 seam 与显式扩展点`
 
 ### Slang/jargon → Professional phrasing
-- Source: `The committed agent workflow lives in .agents/skills/dsh-translate-docs`
-- Bad: `进仓的 agent 工作流见 .agents/skills/dsh-translate-docs`
-- Good: `仓库内置的 agent 工作流见 .agents/skills/dsh-translate-docs`
+- Source: `The committed agent workflow lives in .agents/skills/orbit-translate-docs`
+- Bad: `进仓的 agent 工作流见 .agents/skills/orbit-translate-docs`
+- Good: `仓库内置的 agent 工作流见 .agents/skills/orbit-translate-docs`
 
 ### "For humans" — translate the intent, not the word
 - Source: `For humans, start with the development guide`
@@ -248,9 +248,9 @@ Below are representative examples of common problems and their corrections. Foll
 - Good: `面向开发者：请先阅读开发指南`（"开发者"自然，且中文里冒号在此处更自然）
 
 ### Code block comments — NEVER translate
-- Source code block contains: `# full-screen TUI coding agent (needs DEEPSEEK_API_KEY)`
-- Bad: `# 全屏 TUI coding agent（需要 DEEPSEEK_API_KEY）`
-- Good: `# full-screen TUI coding agent (needs DEEPSEEK_API_KEY)` (keep exactly as-is, byte-for-byte)
+- Source code block contains: `# full-screen TUI coding agent (needs HOSTED_API_KEY)`
+- Bad: `# 全屏 TUI coding agent（需要 HOSTED_API_KEY）`
+- Good: `# full-screen TUI coding agent (needs HOSTED_API_KEY)` (keep exactly as-is, byte-for-byte)
 
 ### Language switcher — flip direction
 - Source file (English) has: `English | [中文](README.zh.md)`

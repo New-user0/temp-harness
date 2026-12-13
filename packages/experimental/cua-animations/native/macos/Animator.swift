@@ -48,7 +48,7 @@ struct Instruction: Decodable {
             if let id = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["id"] as? Int {
                 reply(["id": id, "error": "The instruction has a missing or invalid field."])
             } else {
-                fputs("dsh-cua-animator: ignored a line without a numeric id.\n", stderr)
+                fputs("orbit-cua-animator: ignored a line without a numeric id.\n", stderr)
             }
             return
         }

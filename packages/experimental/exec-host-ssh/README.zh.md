@@ -3,7 +3,7 @@ description: "通过严格检查主机密钥的 OpenSSH 连接贡献一个执行
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-exec-host-ssh
+# @orbit/exec-host-ssh
 
 [English](README.md) | 中文
 
@@ -25,11 +25,11 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-在本地安装 `ssh` 和 `ssh-keygen`，将本提供方与注册表一起挂载。目标机器需要 SSH 服务端，无需预装 Node。Linux 和 macOS 使用 POSIX shell；原生 Windows 通过 OpenSSH 使用 Windows PowerShell。提供方在首次使用时准备守护进程，默认路径为 SSH 用户主目录下的 `~/.cache/dsh/daemon/daemon-1.js`。可将 `daemonPath` 设为目标系统原生格式的绝对路径来覆盖默认值。
+在本地安装 `ssh` 和 `ssh-keygen`，将本提供方与注册表一起挂载。目标机器需要 SSH 服务端，无需预装 Node。Linux 和 macOS 使用 POSIX shell；原生 Windows 通过 OpenSSH 使用 Windows PowerShell。提供方在首次使用时准备守护进程，默认路径为 SSH 用户主目录下的 `~/.cache/orbit/daemon/daemon-1.js`。可将 `daemonPath` 设为目标系统原生格式的绝对路径来覆盖默认值。
 
 ```yaml
-- name: '@deepseek-ai/dsh-exec-host'
-- name: '@deepseek-ai/dsh-exec-host-ssh'
+- name: '@orbit/exec-host'
+- name: '@orbit/exec-host-ssh'
   config:
     handle: ssh-build
     displayName: Build machine
@@ -41,7 +41,7 @@ kind: "package-reference"
 | `handle` | `ssh-` 后接 `host` | 注册表中不透明且稳定的标识符 |
 | `displayName` | `host` | 面向用户的展示名称，允许重复 |
 | `host` | 必填 | OpenSSH 目标或别名 |
-| `daemonPath` | 远程 `~/.cache/dsh/daemon/daemon-<协议 major>.js` | 可选的绝对目标路径；守护进程缺失或早于所需能力时自动安装 |
+| `daemonPath` | 远程 `~/.cache/orbit/daemon/daemon-<协议 major>.js` | 可选的绝对目标路径；守护进程缺失或早于所需能力时自动安装 |
 | `node` | 未设置 | 指定目标机器上已安装的 Node 可执行文件，不使用受管理的 Node |
 | `bootstrap.node.version` | `24.22.3` | 受管理的 Node 的确切版本，也适用于本地提供的可执行文件 |
 | `bootstrap.node.sources` | `https://nodejs.org/dist`, `https://npmmirror.com/mirrors/node` | HTTPS 分发源的基础 URL；第一个源提供非默认版本的校验值 |
@@ -49,7 +49,7 @@ kind: "package-reference"
 | `bootstrap.node.downloadTimeoutMs` | 12000 | 目标机器与本宿主分别使用此下载时限 |
 | `configFile` | OpenSSH 搜索规则 | 通过 `-F` 传给每次 SSH 操作的配置文件 |
 | `hostKeys` | `[]` | 对未知主机接受的已核实 `SHA256:` 指纹 |
-| `knownHostsFile` | `$DSH_HOME/state/exec-host-ssh/known_hosts` | 写入显式信任密钥的文件 |
+| `knownHostsFile` | `$ORBIT_HARNESS_HOME/state/exec-host-ssh/known_hosts` | 写入显式信任密钥的文件 |
 | `ssh`, `sshKeygen` | `ssh`, `ssh-keygen` | 不含选项的可执行文件 argv 前缀 |
 | `scp` | `[]` | 不含选项的 `scp` argv 前缀，例如 `['scp']`，此时用 OpenSSH `scp` 复制文件；为空时通过守护进程复制 |
 | `killGraceMs` | 2000 | 强制终止 SSH 进程前的宽限时间 |
@@ -60,7 +60,7 @@ kind: "package-reference"
 | `bootstrap.ripgrep.setupTimeoutMs` | 20000 | 整个 ripgrep 准备过程允许的时长，涵盖每次下载尝试、校验、上传和安装；须小于注册表的 `connectTimeoutMs` |
 | `bootstrap.downloadStallTimeoutMs` | 5000 | 探测 Node 分发源或校验文件的时限，以及下载 ripgrep 时连续未收到数据的时限 |
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-exec-host-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择执行主机。
+[配置目录](../../../docs/config-catalog.zh.md#orbitexec-host-ssh)提供完整字段参考。不同注册项可能冲突时，应设置不同的 handle。展示名称不用于选择执行主机。
 
 ### 主机密钥
 
@@ -82,7 +82,7 @@ kind: "package-reference"
 <a id="node-runtime"></a>
 ### Node 运行时
 
-验证 SSH 主机密钥后，提供方检测目标机器的操作系统和架构，并复用 SSH 用户的 `~/.cache/dsh/daemon/node/` 中已校验的可执行文件。如果没有可用的缓存，提供方先在目标机器上探测配置的分发源并下载。若这个过程失败，本宿主会探测分发源并下载同一目标平台的构建，校验其 SHA-256 摘要，再通过 SSH 的标准输入发送文件内容。下载停滞时，只要该阶段还有剩余时间，提供方就会尝试下一个分发源。目标机器通过 curl 的低速检查判断是否停滞，本宿主则根据距上次收到响应体数据的时间判断。持续收到数据的下载可以使用该阶段的全部剩余时间。此过程无需已安装的守护进程或 SFTP。两种方式都在运行前校验下载内容，且只发布完整的可执行文件。
+验证 SSH 主机密钥后，提供方检测目标机器的操作系统和架构，并复用 SSH 用户的 `~/.cache/orbit/daemon/node/` 中已校验的可执行文件。如果没有可用的缓存，提供方先在目标机器上探测配置的分发源并下载。若这个过程失败，本宿主会探测分发源并下载同一目标平台的构建，校验其 SHA-256 摘要，再通过 SSH 的标准输入发送文件内容。下载停滞时，只要该阶段还有剩余时间，提供方就会尝试下一个分发源。目标机器通过 curl 的低速检查判断是否停滞，本宿主则根据距上次收到响应体数据的时间判断。持续收到数据的下载可以使用该阶段的全部剩余时间。此过程无需已安装的守护进程或 SFTP。两种方式都在运行前校验下载内容，且只发布完整的可执行文件。
 
 提供方为默认 Node 版本的以下构建固定 SHA-256 校验值：macOS x64 和 ARM64、Windows x64 和 ARM64，以及 Linux x64（glibc 或 musl）、ARM64（glibc）、ppc64le 和 s390x。对于非默认版本，请指定与守护进程兼容的确切版本（`^24.22.3 || >=26.13.1`）。提供方信任配置中第一个 HTTPS 分发源提供的 `SHASUMS256.txt`；其他分发源只提供与校验值相符的文件。如果提供方能识别目标平台，但没有发布兼容的归档，请将 `bootstrap.node.file` 设为适用于该平台和所选版本的可信、已解包的本地 Node 可执行文件路径。如果无法识别目标平台，但目标机器能运行 POSIX shell 命令或 Windows PowerShell，请用 `node` 指定目标机器上已安装的 Node 可执行文件。不要同时配置 `bootstrap.node.file` 和 `node`。
 
@@ -90,7 +90,7 @@ kind: "package-reference"
 
 ### 守护进程准备
 
-提供方检查所选的 Node 可执行文件是否符合守护进程要求的 Node 版本范围，以及是否提供所需的内置模块。它从已安装的 `@deepseek-ai/dsh-exec-host/daemon.js` 导出读取独立打包文件。守护进程文件的首行写明包版本、协议 `{ major, minor }`、能力名称和 Node 版本范围。提供方在复用前读取首行并校验文件的 SHA-256 摘要，不执行该文件。
+提供方检查所选的 Node 可执行文件是否符合守护进程要求的 Node 版本范围，以及是否提供所需的内置模块。它从已安装的 `@orbit/exec-host/daemon.js` 导出读取独立打包文件。守护进程文件的首行写明包版本、协议 `{ major, minor }`、能力名称和 Node 版本范围。提供方在复用前读取首行并校验文件的 SHA-256 摘要，不执行该文件。
 
 当已有守护进程的协议 major 与打包文件相同，且其能力覆盖打包文件要求的全部能力时，提供方直接复用该文件而不重写，无论它来自哪个发布版本。patch 版本不同、minor 更新以及版本完全相同的文件都保持原样，因此同一目标机器可服务同一 major 的多个 Harness 发布，回退后的 Harness 也能继续工作。版本相同但字节不同的文件会被替换，因为本地构建不同。缺少所需能力的守护进程只有在来自更早的发布版本时才会被替换。
 
@@ -98,7 +98,7 @@ kind: "package-reference"
 
 如果远程安装进程被强制终止，可能遗留私有的随机 `<daemonPath>.upload-*` 文件或 `<daemonPath>.install-lock` 目录。安装进程绝不会在最终路径发布尚未写完的守护进程。检查遗留文件和目录，并且只在没有安装进程使用它们时手动移除。
 
-提供方绝不会替换其他协议 major 的守护进程，也不会替换缺少所需能力的较新守护进程。它会报告 `EXEC_HOST_DAEMON_UPGRADE_REQUIRED`，写明双方的版本与协议、缺失的能力、守护进程的绝对路径以及应升级哪一侧；此后在该提供方重新加载之前，不再为该执行主机打开连接，后续运行直接以同一报告失败，不再重复 SSH 往返。这两种情况都不会降级文件，也不会有连接混用协议。首行写明单一整数协议的守护进程，例如 0.2.3-alpha.3 发布安装在 `~/.cache/dsh/environment/daemon.js` 的协议 3 守护进程，也以同样方式被拒绝，并写明其版本与协议；默认路径从不指向这样的文件，因此只有与该发布共用的 `daemonPath` 才会遇到它。非普通文件、符号链接、无法读取或无法识别的首行，以及无法与打包文件排序的版本，都会触发 `EXEC_HOST_SSH_DAEMON_INCOMPATIBLE`，文件保持不变。`SshExecHostError` 还会报告 `EXEC_HOST_SSH_NODE_NOT_FOUND`、`EXEC_HOST_SSH_NODE_UNSUPPORTED`、`EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED`、`EXEC_HOST_SSH_DEPENDENCY_MISSING` 或 `EXEC_HOST_SSH_BOOTSTRAP_FAILED`，并说明缺少的前置条件或修正方法。
+提供方绝不会替换其他协议 major 的守护进程，也不会替换缺少所需能力的较新守护进程。它会报告 `EXEC_HOST_DAEMON_UPGRADE_REQUIRED`，写明双方的版本与协议、缺失的能力、守护进程的绝对路径以及应升级哪一侧；此后在该提供方重新加载之前，不再为该执行主机打开连接，后续运行直接以同一报告失败，不再重复 SSH 往返。这两种情况都不会降级文件，也不会有连接混用协议。首行写明单一整数协议的守护进程，例如 0.2.3-alpha.3 发布安装在 `~/.cache/orbit/environment/daemon.js` 的协议 3 守护进程，也以同样方式被拒绝，并写明其版本与协议；默认路径从不指向这样的文件，因此只有与该发布共用的 `daemonPath` 才会遇到它。非普通文件、符号链接、无法读取或无法识别的首行，以及无法与打包文件排序的版本，都会触发 `EXEC_HOST_SSH_DAEMON_INCOMPATIBLE`，文件保持不变。`SshExecHostError` 还会报告 `EXEC_HOST_SSH_NODE_NOT_FOUND`、`EXEC_HOST_SSH_NODE_UNSUPPORTED`、`EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED`、`EXEC_HOST_SSH_DEPENDENCY_MISSING` 或 `EXEC_HOST_SSH_BOOTSTRAP_FAILED`，并说明缺少的前置条件或修正方法。
 
 ### ripgrep
 

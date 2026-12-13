@@ -1,6 +1,6 @@
 /** Typed `load_workspace_dependencies` payload preparation failures. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link WorkspaceDependencyError} code:
@@ -22,7 +22,7 @@ export const WORKSPACE_DEPENDENCY_ERROR_CODES = [
 export type WorkspaceDependencyErrorCode = typeof WORKSPACE_DEPENDENCY_ERROR_CODES[number]
 
 /** Typed payload preparation failure; `code` is one of {@link WORKSPACE_DEPENDENCY_ERROR_CODES}. */
-export class WorkspaceDependencyError extends HarnessError {
+export class WorkspaceDependencyError extends OrbitError {
   override readonly code: WorkspaceDependencyErrorCode
 
   constructor(message: string, code: WorkspaceDependencyErrorCode, options?: ErrorOptions) {

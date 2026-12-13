@@ -3,13 +3,13 @@ description: "面向包作者的会话数据层：单个 Session 的头部、继
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-session-data
+# @orbit/session-data
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-session-data` 定义构建一个 Session 所需的材料：`ReadonlySessionData` 与 `SessionData` 承载单个 Session 的头部、继承切点与事件日志，以及存储已追加事件的写句柄。任何数据都能读取注册在其服务上、在自己的日志上增量折叠的状态，并在包含端点的事件处 fork 子数据。`SessionDataService` 是抽象的 `ctx.sessionData` 服务，由 provider 创建和打开数据。本包是库，没有插件行；它还通过模块增强为 `Session` 接口贡献 `readonlyView`、为 `SessionStore` 接口贡献 `prepare`。
+`orbit-session-data` 定义构建一个 Session 所需的材料：`ReadonlySessionData` 与 `SessionData` 承载单个 Session 的头部、继承切点与事件日志，以及存储已追加事件的写句柄。任何数据都能读取注册在其服务上、在自己的日志上增量折叠的状态，并在包含端点的事件处 fork 子数据。`SessionDataService` 是抽象的 `ctx.sessionData` 服务，由 provider 创建和打开数据。本包是库，没有插件行；它还通过模块增强为 `Session` 接口贡献 `readonlyView`、为 `SessionStore` 接口贡献 `prepare`。
 
 ## 目录
 
@@ -26,20 +26,20 @@ kind: "package-library"
 
 ### 何时使用
 
-实现 Session 存储或直接读取 Session 数据的代码使用本包。[Session Store](../session-store/README.zh.md) 在它之上构建 `Session` 与 `SessionStore`，AgentLoop 经 `ctx.sessionData` 创建与恢复 Session，Session Query 经只读数据观察冷会话，Session Controller 经 `SessionData.fork` 执行 fork。应用挂载 [`dsh-session-data-persisted`](../../session/session-data-persisted/README.zh.md) 这类 provider 插件；本包自身不登记任何东西。
+实现 Session 存储或直接读取 Session 数据的代码使用本包。[Session Store](../session-store/README.zh.md) 在它之上构建 `Session` 与 `SessionStore`，AgentLoop 经 `ctx.sessionData` 创建与恢复 Session，Session Query 经只读数据观察冷会话，Session Controller 经 `SessionData.fork` 执行 fork。应用挂载 [`orbit-session-data-persisted`](../../session/session-data-persisted/README.zh.md) 这类 provider 插件；本包自身不登记任何东西。
 
 ### 入口
 
 ```ts
-import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@orbit/session-data'
+import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@orbit/session-data'
 ```
 
 `ctx.sessionData.create(id, meta?, options?)` 从 id 与 metadata 构建并校验新 Session 的头部与 seed；`create(header, options?)` 接受完整头部，返回尚未构建任何 Session 的可写 `SessionData`。`ctx.sessionData.open(id, { mode: 'write' })` 对以写入方式恢复的已存储 Session 返回可写数据；`open(id, { mode: 'read' })` 返回 `ReadonlySessionData` 快照，其 `persistedEventCount` 只统计已存储事件。
 
 ### 只读数据与可写数据
 
-`ReadonlySessionData` 暴露 `header`、`inheritedEventCount`、`seq`、`isEmpty`、可选的 `persistedEventCount`、`readEvents(from?, to?)`、`eventAt(seq)`、`snapshotEvents(from?, to?)`、`getState(key)`、`getStates(keys?)` 与 `fork(childId, options)`。`eventAt` 与 `snapshotEvents` 是同步过渡读法，新代码使用 `readEvents`。`SessionData` 增加 `append(events)`、`flush()`、`close()` 与 `readonlyView()`，并持有写句柄直到 `close()`；只读实例以 `HarnessError` 错误码 `SESSION_DATA_READONLY` 拒绝 `append`。可写实例从 `readonlyView()` 返回一个缓存的转发只读视图，只读实例返回自身，数据关闭后视图仍可读取；经模块增强的 `Session.readonlyView()` 返回同一个视图。
+`ReadonlySessionData` 暴露 `header`、`inheritedEventCount`、`seq`、`isEmpty`、可选的 `persistedEventCount`、`readEvents(from?, to?)`、`eventAt(seq)`、`snapshotEvents(from?, to?)`、`getState(key)`、`getStates(keys?)` 与 `fork(childId, options)`。`eventAt` 与 `snapshotEvents` 是同步过渡读法，新代码使用 `readEvents`。`SessionData` 增加 `append(events)`、`flush()`、`close()` 与 `readonlyView()`，并持有写句柄直到 `close()`；只读实例以 `OrbitError` 错误码 `SESSION_DATA_READONLY` 拒绝 `append`。可写实例从 `readonlyView()` 返回一个缓存的转发只读视图，只读实例返回自身，数据关闭后视图仍可读取；经模块增强的 `Session.readonlyView()` 返回同一个视图。
 
 <a id="register-and-read-state"></a>
 
@@ -48,9 +48,9 @@ import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@
 `SessionStateDefinition` 由一个 key、空日志的状态与一个纯转移函数组成。`ctx.sessionData.register(registration)` 把它安装到调用方上下文的 fiber 上，返回该注册的 effect disposer，它同时可 await 得到 `SessionStateHandle`（`stateOf(subject)`、`readerFor(subject)`、`dispose()`）；`SessionStateRegistration` 可以附带 `stateVersion` 与 `stateSchema`，即投影缓存存储、读打开时恢复的持久形态；两者必须同时给出，且 `stateVersion` 须为非负整数，否则 `register` 同步抛错。服务持有 State Map：每个已注册 key 在每个数据视图上一个 cell，由前置的 `session/event` 监听与读取推进。`data.getState(key)` 返回日志末尾处的 `{ value, meta, error? }`；`getStates(keys?)` 把多个 key 作为一份带 `asOfSeq` 的 `SessionStateSnapshot` 读出。`meta` 携带 `seq`、`stateVersion`、`registered` 与 `error`：转移函数抛错时，该 key 在这份数据上停在已接受的前缀，把抛出的值报告为 `error`，不再折叠，其它 key 照常推进。共享同一 key 的注册方共享第一个定义；最后一次释放后，该代的 cell 仍以 `registered: false` 可读，直到该 key 再次从 `init` 注册。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import type { Context } from '@orbit/cordis'
+import type { Session } from '@orbit/session'
+import type { SessionStateDefinition } from '@orbit/session-data'
 
 declare const ctx: Context
 declare const session: Session
@@ -80,11 +80,11 @@ const entry = session.readonlyView().getState('turnCount')
 | `SESSION_DATA_READONLY` | 对只读数据调用 `append` |
 | `SESSION_DATA_SERVICE_UNAVAILABLE` | 在已随插件过期的 `sessionData` 服务实例上调用 `create` 或 `open`，或核心数组数据拒绝它未实现的 `fork` |
 
-已存储 Session 不存在或没有挂载持久化后端时，provider 原样传出 `dsh-session-persistence` 的 `SessionPersistenceNotFoundError`。在数据中不存在的事件处 fork 会从 `dsh-session` 抛出错误码为 `INVALID_BOUNDARY` 的 `SessionForkError`。
+已存储 Session 不存在或没有挂载持久化后端时，provider 原样传出 `orbit-session-persistence` 的 `SessionPersistenceNotFoundError`。在数据中不存在的事件处 fork 会从 `orbit-session` 抛出错误码为 `INVALID_BOUNDARY` 的 `SessionForkError`。
 
 ### 模块增强
 
-加载包根入口会增强 `dsh-session` 声明的定义：`Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。`prepare` 只做同步构造，不接管数据、不刷新、不进入也不公告；调用方负责刷新数据并运行生命周期。它接收共享的 `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`。`Session.fromData(data, options)` 是作用于相同数据与 mode 的类静态构造入口。调用这些成员的程序必须导入本包并声明该依赖；只从 `dsh-session` 导入类型不会暴露它们。
+加载包根入口会增强 `orbit-session` 声明的定义：`Session.readonlyView(): ReadonlySessionData` 与 `SessionStore.prepare(data, options): Session`。`prepare` 只做同步构造，不接管数据、不刷新、不进入也不公告；调用方负责刷新数据并运行生命周期。它接收共享的 `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`。`Session.fromData(data, options)` 是作用于相同数据与 mode 的类静态构造入口。调用这些成员的程序必须导入本包并声明该依赖；只从 `orbit-session` 导入类型不会暴露它们。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现
@@ -109,9 +109,9 @@ const entry = session.readonlyView().getState('turnCount')
 <a id="further-exploration"></a>
 ## 进一步探索
 
-- [`dsh-session`](../session/README.zh.md) — 数据所承载的事件、头部与接口定义。
-- [`dsh-session-store`](../session-store/README.zh.md) — 构建在这些数据之上的 `Session` 与 `ctx.sessions`，以及它注册的三个内核状态定义。
-- [`dsh-session-data-persisted`](../../session/session-data-persisted/README.zh.md) — 通过已挂载的持久化后端存储事件的 provider。
+- [`orbit-session`](../session/README.zh.md) — 数据所承载的事件、头部与接口定义。
+- [`orbit-session-store`](../session-store/README.zh.md) — 构建在这些数据之上的 `Session` 与 `ctx.sessions`，以及它注册的三个内核状态定义。
+- [`orbit-session-data-persisted`](../../session/session-data-persisted/README.zh.md) — 通过已挂载的持久化后端存储事件的 provider。
 - [Sessions 子系统](../../../docs/subsystems/session.zh.md#session-data) — Session 参考页中的数据一节。
 
 -----

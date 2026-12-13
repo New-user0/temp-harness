@@ -19,10 +19,10 @@ import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import {
   SESSION_FORMAT_VERSION, type SessionId as sessionId, type SessionEvent, type SessionHeader, type SessionId,
-} from '@deepseek-ai/dsh-session'
-import { SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
-import { createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ReplayOverrideDoc } from '@deepseek-ai/dsh-llm-replay'
+} from '@orbit/session'
+import { SUBAGENT_DESCRIPTOR_VERSION } from '@orbit/subagent'
+import { createSystemMessage, createUserMessage } from '@orbit/llm'
+import type { ReplayOverrideDoc } from '@orbit/llm-replay'
 import {
   captureStableAria, compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole,
   webSnapshotMode, type WebScaffold,
@@ -30,7 +30,7 @@ import {
 import { openSettings,
   COMPOSER_PRESET_NOTICE_DISMISSED_KEY, connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDraft,
 } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/agent-preset-selection', import.meta.url))
 const HERO_EXPECTED = join(SNAPSHOT_DIR, 'hero.expected.md')
@@ -234,7 +234,7 @@ describe('web e2e: agent-preset selection', () => {
 
   beforeAll(async () => {
     // The failed declaration remains in the registry, outside the selectable options.
-    fixtureRoot = await realpath(await mkdtemp(join(tmpdir(), 'dsh-web-e2e-refusing-')))
+    fixtureRoot = await realpath(await mkdtemp(join(tmpdir(), 'orbit-web-e2e-refusing-')))
     await seedRefusingPreset(fixtureRoot)
     scaffold = await launchWebScaffold({
       agentPresets: { default: 'standard', definitions: [{ id: REFUSING_ID, name: 'Refusing mode', description: 'Refuses to start.', plugins: [{ name: pathToFileURL(join(fixtureRoot, REFUSING_ID, 'refuses.mjs')).href }] }] },
@@ -391,7 +391,7 @@ describe('web e2e: agent-preset selection', () => {
     // The current Session is still the Workspace's only blank, so New Session names it for
     // reuse and the Host runs it under the reset default instead of its kept Minimal mode.
     const currentSessionId = await page.evaluate(() =>
-      (JSON.parse(localStorage.getItem('dsh.sessions.current') ?? '{}') as { sessionId?: string }).sessionId)
+      (JSON.parse(localStorage.getItem('orbit.sessions.current') ?? '{}') as { sessionId?: string }).sessionId)
     expect(currentSessionId).toBeDefined()
     const creation = page.waitForResponse('**/api/session/create')
     await page.getByRole('button', { name: 'New session', exact: true }).last().click()
@@ -590,7 +590,7 @@ it('offers a started Session that records no preset its choice in the composer u
 }, 120_000)
 
 it.skipIf(MODE === 'record')('keeps the composer chip and its notice out while a new Session sends its first prompt', async () => {
-  const replayDir = await mkdtemp(join(tmpdir(), 'dsh-web-e2e-preset-first-prompt-'))
+  const replayDir = await mkdtemp(join(tmpdir(), 'orbit-web-e2e-preset-first-prompt-'))
   const replayOverride = join(replayDir, 'replay.override.json')
   const doc: ReplayOverrideDoc = [{
     kind: 'chunks',

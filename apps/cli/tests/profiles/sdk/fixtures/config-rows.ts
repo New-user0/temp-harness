@@ -1,16 +1,16 @@
-/** Plugin rows of the shipped profiles, read from `dsh --dump-config` without booting, for the configuration comparisons. */
+/** Plugin rows of the shipped profiles, read from `orbit-harness --dump-config` without booting, for the configuration comparisons. */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execa } from 'execa'
 import type { TestContext } from 'vitest'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml, stringifyEntryYaml } from '@orbit/cordis-plugin-include'
 import { profileEnvironment } from './profile-environment.ts'
 
 const repo = fileURLToPath(new URL('../../../../../../', import.meta.url))
 /** Plugin name of an agent preset declaration row. */
-export const PRESET = '@deepseek-ai/dsh-agent-preset'
+export const PRESET = '@orbit/agent-preset'
 const GROUP = 'cordis:group'
 
 /** One plugin row of a composition dump. */
@@ -74,7 +74,7 @@ export async function configDumper(test: TestContext): Promise<(profile: string,
     await writeFile(patch, stringifyEntryYaml(patches))
     const result = await execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', profile, '--dump-config',
       '--patch', patch], {
-      cwd: home, env: { ...env, DSH_HOME: home }, extendEnv: false, cancelSignal: test.signal,
+      cwd: home, env: { ...env, ORBIT_HARNESS_HOME: home }, extendEnv: false, cancelSignal: test.signal,
     })
     return parseEntryYaml(result.stdout) as Row[]
   }

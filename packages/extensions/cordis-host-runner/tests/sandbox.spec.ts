@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import { sandboxDefineTool } from '../src/guard.ts'
 import { syntaxErrorContext } from '../src/sandbox.ts'
 import { AGENT_A, call, CONTENT_OUTPUT_CODE, mount, setup, text, running } from './helpers.ts'
@@ -71,8 +71,8 @@ describe('dynamic tool execution failures', () => {
     })
   })
 
-  it('keeps a HarnessError and a failure after cancellation unchanged', async () => {
-    const coded = new HarnessError('service failed', 'SERVICE_FAILED')
+  it('keeps a OrbitError and a failure after cancellation unchanged', async () => {
+    const coded = new OrbitError('service failed', 'SERVICE_FAILED')
     await expect(run(() => Promise.reject(coded))).rejects.toBe(coded)
     const controller = new AbortController()
     const reason = new Error('cancelled')

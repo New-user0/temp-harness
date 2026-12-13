@@ -1,5 +1,5 @@
-import { SessionFormatError, isSessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
-import type { SessionFormatJsonValue } from '@deepseek-ai/dsh-session-format'
+import { SessionFormatError, isSessionFormatJsonObject } from '@orbit/session-format'
+import type { SessionFormatJsonValue } from '@orbit/session-format'
 
 /**
  * Require one plain JSON object.

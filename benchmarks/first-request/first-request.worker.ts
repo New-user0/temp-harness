@@ -1,9 +1,9 @@
-/** Prompt-to-first-model-request latency of new conversations through the built dsh sdk profile. */
+/** Prompt-to-first-model-request latency of new conversations through the built orbit-harness sdk profile. */
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
+import { Orbit } from '@orbit/sdk-client'
 import { assertBuiltBenchmarkRuntime } from '../support/built-worker.ts'
 import { CONVERSATIONS, WORKER_DEADLINE_MS } from './first-request.constants.ts'
 
@@ -23,16 +23,16 @@ async function run(root: string): Promise<FirstRequestReport> {
   await mkdir(home, { recursive: true })
   const patch = join(root, 'profile.patch.yml')
   await writeFile(patch, [
-    '- id: llm-deepseek', '  disabled: true',
+    '- id: llm-hosted', '  disabled: true',
     '- insert:',
     '    - id: benchmark-model', '      name: ' + JSON.stringify(join(import.meta.dirname, 'request-clock.js')),
     '',
   ].join('\n'))
-  const harness = new DeepSeekHarness({
-    dshBin: join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js'),
-    profile: 'sdk', dshHome: home, processCwd: cwd, cwd,
+  const harness = new Orbit({
+    orbitBin: join(import.meta.dirname, '..', '..', '..', 'apps', 'cli', 'lib', 'bin.js'),
+    profile: 'sdk', orbitHome: home, processCwd: cwd, cwd,
     provider: 'bench', model: 'bench', patches: [patch],
-    env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, DSH_AGENTS_HOME: join(home, 'agents') },
+    env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, ORBIT_HARNESS_AGENTS_HOME: join(home, 'agents') },
     initializeTimeoutMs: 30_000, requestTimeoutMs: 30_000,
   })
   let closing: Promise<void> | undefined
@@ -65,7 +65,7 @@ async function run(root: string): Promise<FirstRequestReport> {
   }
 }
 
-assertBuiltBenchmarkRuntime(import.meta.url, { '@deepseek-ai/dsh-sdk-client': import.meta.resolve('@deepseek-ai/dsh-sdk-client') })
+assertBuiltBenchmarkRuntime(import.meta.url, { '@orbit/sdk-client': import.meta.resolve('@orbit/sdk-client') })
 const [root] = process.argv.slice(2)
 if (root === undefined) throw new Error('usage: first-request.worker.js <root>')
 process.stdout.write(JSON.stringify(await run(root)) + '\n')

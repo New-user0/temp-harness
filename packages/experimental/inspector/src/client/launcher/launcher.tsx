@@ -1,14 +1,14 @@
 /** Floating launcher that lists retained Host CPU captures and counts the unviewed ones. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { IconGaugeOutlineRegular, IconInspectOutlineRegular, IconRefreshOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type {} from '@deepseek-ai/dsh-client-locale/client'
+import { createSnapshotStore } from '@orbit/client-store'
+import { IconGaugeOutlineRegular, IconInspectOutlineRegular, IconRefreshOutlineRegular, Menu, Tooltip } from '@orbit/client-ui-primitives/client'
+import type { MenuEntry } from '@orbit/client-ui-primitives/client'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
+import type {} from '@orbit/client-ui-layout/client'
+import type {} from '@orbit/client-ui-renderer/client'
+import type {} from '@orbit/client-locale/client'
 import type { StallProfileSummary } from '../../shared/stalls.ts'
 import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
 import css from './launcher.module.css'
@@ -21,7 +21,7 @@ const OPEN_PANEL_ID = 'open-inspector'
 /** Badge above this value reads as `99+`. */
 const BADGE_CAP = 99
 /** Viewed capture keys survive reloads of this tab; keys carry the capture time, so a Worker restart reusing ids starts unviewed. */
-const VIEWED_STORAGE_KEY = 'dsh.experimental-inspector.viewed-captures.v0'
+const VIEWED_STORAGE_KEY = 'orbit.experimental-inspector.viewed-captures.v0'
 
 /** Read the viewed capture keys of this tab; unavailable or malformed storage reads as none viewed. */
 function readViewed(): Set<string> {

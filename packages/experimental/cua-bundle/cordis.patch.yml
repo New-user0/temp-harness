@@ -1,25 +1,25 @@
 - insert:
     - id: cua-provider-registry
-      name: '@deepseek-ai/dsh-computer-use'
+      name: '@orbit/computer-use'
     - id: cua-macos
-      name: '@deepseek-ai/dsh-cua-macos'
+      name: '@orbit/cua-macos'
       inject: [cuaInputPreference]
       disabled: !!js process.platform !== 'darwin'
       config:
         agentPreset: ptc
     - id: cua-windows
-      name: '@deepseek-ai/dsh-cua-windows'
+      name: '@orbit/cua-windows'
       inject: [cuaInputPreference]
       disabled: !!js process.platform !== 'win32'
       config:
         agentPreset: ptc
     - id: ui-cua
-      name: '@deepseek-ai/dsh-cua'
+      name: '@orbit/cua'
     - id: frame-forwarding
-      name: '@deepseek-ai/dsh-frame-forwarding'
+      name: '@orbit/frame-forwarding'
     - id: app-cast
-      name: '@deepseek-ai/dsh-app-cast'
+      name: '@orbit/app-cast'
       inject: [cuaPreviewPreference]
     - id: cua-animations
-      name: '@deepseek-ai/dsh-cua-animations'
+      name: '@orbit/cua-animations'
       inject: [cuaAnimationPreference]

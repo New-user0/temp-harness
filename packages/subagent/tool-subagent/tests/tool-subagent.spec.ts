@@ -1,36 +1,36 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@orbit/tools/pipeline'
+import { executeToolFixture } from '@orbit/tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId, ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { createDetachedSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId, ReasoningEffortId } from '@orbit/llm/types'
+import { TOOL_ABORTED_BEFORE_DISPATCH } from '@orbit/tools'
+import { assembleContextFor } from '@orbit/agent'
+import type { Agent } from '@orbit/agent'
+import AgentLoop from '@orbit/agent-loop'
+import { createDetachedSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SubagentRuntime from '@orbit/subagent'
+import type { SubagentStartRequest } from '@orbit/subagent'
+import * as SubagentSpawn from '@orbit/subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { loadStoredSession } from '../../subagent/tests/persistence-helpers.ts'
 import * as mock from './scripted-provider.ts'
 import type { Config as toolConfig } from '../src/index.ts'
 import * as tool from '../src/index.ts'
 import SubagentModelSelectionConfig from '../src/model-selection-settings.ts'
-import * as Cordis from '@deepseek-ai/cordis'
-import * as Brand from '@deepseek-ai/dsh-brand'
-import * as Subagent from '@deepseek-ai/dsh-subagent'
-import * as Tools from '@deepseek-ai/dsh-tools'
-import * as Schemastery from '@deepseek-ai/schemastery'
-import { type SessionId } from '@deepseek-ai/dsh-session'
+import * as Cordis from '@orbit/cordis'
+import * as Brand from '@orbit/brand'
+import * as Subagent from '@orbit/subagent'
+import * as Tools from '@orbit/tools'
+import * as Schemastery from '@orbit/schemastery'
+import { type SessionId } from '@orbit/session'
 import {
   callSubagent,
   disposeSetupProvider,
@@ -56,14 +56,14 @@ async function delegationGuidance(ctx: Context, agent?: Agent): Promise<string[]
 }
 
 /**
- * Drives the REAL plugin body: mounts `dsh-tool-subagent` on a real
+ * Drives the REAL plugin body: mounts `orbit-tool-subagent` on a real
  * `ToolRuntime` + `SubagentRuntime`, with a package-local scripted child
  * boundary, and invokes the registered `subagent` tool through
  * `ctx.tools.execute`. Everything downstream of the child boundary is the
  * shipping code path.
  */
 
-describe('dsh-tool-subagent', () => {
+describe('orbit-tool-subagent', () => {
 
   it('rejects configured child agent options at mount when the provider cannot apply them', async () => {
     await expect(setup(
@@ -820,7 +820,7 @@ describe('dsh-tool-subagent', () => {
 
 })
 
-describe('dsh-tool-subagent local activation', () => {
+describe('orbit-tool-subagent local activation', () => {
   const fixtures: { ctx: Context; root: string }[] = []
   afterEach(async () => {
     for (const { ctx, root } of fixtures.splice(0)) {
@@ -832,7 +832,7 @@ describe('dsh-tool-subagent local activation', () => {
   /** Boot the real continuable stack without any model-facing follow-up adapter. */
   async function continuableSetup(modelSelection = false) {
     const ctx = new Context()
-    const root = mkdtempSync(path.join(tmpdir(), 'dsh-tool-subagent-continuable-'))
+    const root = mkdtempSync(path.join(tmpdir(), 'orbit-tool-subagent-continuable-'))
     fixtures.push({ ctx, root })
     await mountAgentLoopTestDependencies(ctx)
     await ctx.plugin(JsonlSessionPersistence, { root })
@@ -1082,7 +1082,7 @@ describe('depth budget configuration', () => {
   })
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@orbit/system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }
 
@@ -1093,8 +1093,8 @@ function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').Pro
  */
 async function secondToolCopy(): Promise<typeof tool> {
   const shared = new Map<string, object>([
-    ['@deepseek-ai/cordis', Cordis], ['@deepseek-ai/dsh-brand', Brand],
-    ['@deepseek-ai/dsh-subagent', Subagent], ['@deepseek-ai/dsh-tools', Tools], ['@deepseek-ai/schemastery', Schemastery],
+    ['@orbit/cordis', Cordis], ['@orbit/brand', Brand],
+    ['@orbit/subagent', Subagent], ['@orbit/tools', Tools], ['@orbit/schemastery', Schemastery],
   ])
   for (const [id, namespace] of shared) vi.doMock(id, () => namespace)
   vi.resetModules()

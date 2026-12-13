@@ -8,7 +8,7 @@
     ".": "./index.js",
     "./client": "./client.js"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "platform": "web"
     }

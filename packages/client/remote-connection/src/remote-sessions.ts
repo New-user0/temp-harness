@@ -2,10 +2,10 @@
 import { Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
 import { isDeepStrictEqual } from 'node:util'
-import { FiberState, type Context } from '@deepseek-ai/cordis'
-import type { ConnectionTrustRequest, PeerScope } from '@deepseek-ai/dsh-client-connection'
-import type { DeviceLogin, LogoutMode } from '@deepseek-ai/dsh-device-hub/types'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { FiberState, type Context } from '@orbit/cordis'
+import type { ConnectionTrustRequest, PeerScope } from '@orbit/client-connection'
+import type { DeviceLogin, LogoutMode } from '@orbit/device-hub/types'
+import { OrbitError } from '@orbit/error'
 import { REMOTE_LOGIN_ISSUER, type RemoteBrowserAuth, type RemoteBrowserIdentity } from './remote-auth.ts'
 import { openRemoteCredentials } from './remote-credentials.ts'
 
@@ -87,7 +87,7 @@ export async function registerRemoteSessions(
       let deadline: NodeJS.Timeout | undefined
       const timeout = new Promise<never>((_, reject) => {
         deadline = setTimeout(() => {
-          reject(new HarnessError('Remote login did not close before its deadline.', 'REMOTE_LOGIN_CLOSE_TIMEOUT'))
+          reject(new OrbitError('Remote login did not close before its deadline.', 'REMOTE_LOGIN_CLOSE_TIMEOUT'))
         }, config.logoutCloseTimeoutMs)
       })
       try {

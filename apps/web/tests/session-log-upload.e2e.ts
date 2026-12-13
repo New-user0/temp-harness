@@ -1,29 +1,29 @@
-/** Browser saves control the session-log field on real DeepSeek HTTP requests. */
-import { mockDeepSeekDomain } from '../../../packages/test-support/llm-mock-server/tests/deepseek-domain.ts'
+/** Browser saves control the session-log field on real Hosted HTTP requests. */
+import { mockHostedDomain } from '../../../packages/test-support/llm-mock-server/tests/hosted-domain.ts'
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
+import { parseEntryYaml } from '@orbit/cordis-plugin-include'
+import { credentialRef } from '@orbit/credentials'
+import { startMockLlmServer } from '@orbit/llm-mock-server'
 import { launchWebScaffold, webSnapshotMode } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, openSettings } from './support.ts'
 
 it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits or resumes session logs on subsequent API requests', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-upload-browser-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-upload-browser-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const server = await startMockLlmServer({ sequence: ['success', 'success', 'success'], successText: 'UPLOAD_SETTING_DONE' })
   onTestFinished(() => server.close())
-  const key = credentialRef('DSH_UPLOAD_BROWSER_KEY')
+  const key = credentialRef('ORBIT_HARNESS_UPLOAD_BROWSER_KEY')
   const overlay = join(root, 'upload.yml')
   await writeFile(overlay, JSON.stringify([
-    { id: 'llm-deepseek', config: { baseURL: mockDeepSeekDomain(server.baseURL), apiKeyEnv: key } },
-    { id: 'session-log-deepseek', config: { enabled: true } },
-    { id: 'agent-default-model', config: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } },
+    { id: 'llm-hosted', config: { baseURL: mockHostedDomain(server.baseURL), apiKeyEnv: key } },
+    { id: 'session-log-hosted', config: { enabled: true } },
+    { id: 'agent-default-model', config: { provider: 'hosted-official', model: 'hosted-v4-flash' } },
   ]))
-  const scaffold = await launchWebScaffold({ deepSeekMissingCredential: true, extraOverlayPath: overlay })
+  const scaffold = await launchWebScaffold({ hostedMissingCredential: true, extraOverlayPath: overlay })
   onTestFinished(() => scaffold.close())
   await scaffold.ctx.credentials.set(key, 'upload-browser-test-key')
   const browser = await chromium.launch()
@@ -46,15 +46,15 @@ it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits 
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
     await expect.poll(async () => {
       const patches = parseEntryYaml(await readFile(join(scaffold.harnessHome, 'profiles/scaffold/cordis.patch.yml'), 'utf8')) as { id: string; config?: { enabled?: boolean } }[]
-      return patches.find(patch => patch.id === 'session-log-deepseek')?.config?.enabled ?? true
+      return patches.find(patch => patch.id === 'session-log-hosted')?.config?.enabled ?? true
     }).toBe(enabled)
     await page.keyboard.press('Escape')
   }
 
   const sessionId = await send('upload-enabled-marker')
   expect(server.requests).toHaveLength(1)
-  expect(server.requests[0]!.body).toHaveProperty('dsh_session_log')
-  const first = server.requests[0]!.body as { dsh_session_log: { throughSeq: number } }
+  expect(server.requests[0]!.body).toHaveProperty('orbit_session_log')
+  const first = server.requests[0]!.body as { orbit_session_log: { throughSeq: number } }
   await setUpload(false)
   await page.reload()
   await openSettings(page, 'en')
@@ -62,12 +62,12 @@ it.skipIf(webSnapshotMode() === 'record')('persists the upload switch and omits 
   await page.keyboard.press('Escape')
   expect(await send('upload-disabled-marker')).toBe(sessionId)
   expect(server.requests).toHaveLength(2)
-  expect(server.requests[1]!.body).not.toHaveProperty('dsh_session_log')
+  expect(server.requests[1]!.body).not.toHaveProperty('orbit_session_log')
   await setUpload(true)
   expect(await send('upload-resumed-marker')).toBe(sessionId)
   expect(server.requests).toHaveLength(3)
-  const resumed = server.requests[2]!.body as { dsh_session_log: { events: unknown[] } }
-  expect(resumed).toHaveProperty('dsh_session_log.afterSeq', first.dsh_session_log.throughSeq)
-  expect(JSON.stringify(resumed.dsh_session_log.events)).toContain('"upload-disabled-marker"')
+  const resumed = server.requests[2]!.body as { orbit_session_log: { events: unknown[] } }
+  expect(resumed).toHaveProperty('orbit_session_log.afterSeq', first.orbit_session_log.throughSeq)
+  expect(JSON.stringify(resumed.orbit_session_log.events)).toContain('"upload-disabled-marker"')
   expect(server.requests.map(request => request.outcome)).toEqual(['completed', 'completed', 'completed'])
 })

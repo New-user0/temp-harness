@@ -10,12 +10,12 @@ import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@orbit/brand'
+import type { ReasoningEffortId } from '@orbit/llm'
 import {
-  DeepSeekHarness,
-  HarnessClient,
-  HarnessSession,
+  Orbit,
+  OrbitClient,
+  OrbitSession,
   JsonRpcResponseError,
   RequestTimeoutError,
   SdkProtocolError,
@@ -23,8 +23,8 @@ import {
   type HarnessNotification,
   type SdkPromptContentBlock,
 } from '../src/index.ts'
-import { createProcessDeepSeekHarness, finalResponse } from '../src/api.ts'
-import { createProcessHarnessClient, normalizeInput } from '../src/client.ts'
+import { createProcessOrbit, finalResponse } from '../src/api.ts'
+import { createProcessOrbitClient, normalizeInput } from '../src/client.ts'
 import type { RuntimeProcessOptions } from '../src/launch.ts'
 
 const fakeRuntime = fileURLToPath(new URL('./fake-runtime.ts', import.meta.url))
@@ -48,12 +48,12 @@ function fakeLaunch(env: Record<string, string> = {}, extra: LaunchOverrides = {
   }
 }
 
-function processClient(options: RuntimeProcessOptions): HarnessClient {
-  return createProcessHarnessClient(options)
+function processClient(options: RuntimeProcessOptions): OrbitClient {
+  return createProcessOrbitClient(options)
 }
 
-function harnessWith(env: Record<string, string> = {}, extra: LaunchOverrides = {}): DeepSeekHarness {
-  const harness = createProcessDeepSeekHarness(fakeLaunch(env, extra))
+function harnessWith(env: Record<string, string> = {}, extra: LaunchOverrides = {}): Orbit {
+  const harness = createProcessOrbit(fakeLaunch(env, extra))
   cleanups.push(() => harness.close())
   return harness
 }
@@ -64,7 +64,7 @@ async function tempDir(prefix: string): Promise<string> {
   return dir
 }
 
-describe('DeepSeekHarness', () => {
+describe('Orbit', () => {
   it('queues literal slash text and images through the low-level prompt method', async () => {
     const harness = harnessWith()
     await harness.start()
@@ -178,7 +178,7 @@ describe('DeepSeekHarness', () => {
       async * [Symbol.asyncIterator]() {},
     }))
 
-    const result = await new HarnessSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
+    const result = await new OrbitSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
 
     expect(result.notifications.map(notification => notification.method))
       .toEqual(['session.event', 'session.status'])
@@ -267,7 +267,7 @@ describe('DeepSeekHarness', () => {
       async * [Symbol.asyncIterator]() {},
     }))
 
-    const result = await new HarnessSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
+    const result = await new OrbitSession(harness, 'owned').run([{ type: 'text', text: 'go' }])
 
     expect(result.events).toEqual([receipt, nativeResult, ptcStart, ptcResult])
     expect(result.events.find(event => event.type === 'tool/ptc-dispatch')?.data.meta)
@@ -328,7 +328,7 @@ describe('DeepSeekHarness', () => {
   it('sends the configured cwd/provider/model/reasoningEffort/maxTokens in the handshake exactly once', async () => {
     const dir = await tempDir('sdk-client-init-')
     const recordFile = join(dir, 'init.jsonl')
-    const harness = createProcessDeepSeekHarness(fakeLaunch({ FAKE_RECORD_INIT: recordFile }), {
+    const harness = createProcessOrbit(fakeLaunch({ FAKE_RECORD_INIT: recordFile }), {
       cwd: dir,
       provider: 'custom-provider',
       model: 'custom-model',
@@ -354,14 +354,14 @@ describe('DeepSeekHarness', () => {
   it('resolves a relative launch cwd to an absolute workspace before the handshake', async () => {
     // vitest workers forbid chdir, so derive a RELATIVE path from the real
     // process cwd to a temp worker dir; resolution is lexical either way.
-    const dir = await mkdtemp(join(process.cwd(), '.dsh-sdk-client-relcwd-'))
+    const dir = await mkdtemp(join(process.cwd(), '.orbit-harness-sdk-client-relcwd-'))
     cleanups.push(() => rm(dir, { recursive: true, force: true }))
     const recordFile = join(dir, 'init.jsonl')
     const inner = join(dir, 'worker')
     await mkdir(inner)
     const relativeCwd = relative(process.cwd(), inner)
     expect(isAbsolute(relativeCwd)).toBe(false)
-    const harness = createProcessDeepSeekHarness(
+    const harness = createProcessOrbit(
       fakeLaunch({ FAKE_RECORD_INIT: recordFile, FAKE_ECHO_CWD_IN_INIT: '1' }, { cwd: relativeCwd }),
     )
     cleanups.push(() => harness.close())
@@ -392,16 +392,16 @@ describe('DeepSeekHarness', () => {
   it('preserves both initialize and SDK-owned cleanup failures', async () => {
     const initializeError = new SdkProtocolError('malformed initialize')
     const cleanupError = new Error('cleanup failed')
-    const start = vi.spyOn(HarnessClient.prototype, 'start').mockImplementation(() => {})
-    const initialize = vi.spyOn(HarnessClient.prototype, 'initialize').mockRejectedValue(initializeError)
-    const close = vi.spyOn(HarnessClient.prototype, 'close').mockRejectedValue(cleanupError)
+    const start = vi.spyOn(OrbitClient.prototype, 'start').mockImplementation(() => {})
+    const initialize = vi.spyOn(OrbitClient.prototype, 'initialize').mockRejectedValue(initializeError)
+    const close = vi.spyOn(OrbitClient.prototype, 'close').mockRejectedValue(cleanupError)
     try {
-      const harness = createProcessDeepSeekHarness(fakeLaunch())
+      const harness = createProcessOrbit(fakeLaunch())
       const failedClient = harness.client
       const failure = await harness.start().catch((error: unknown) => error)
       expect(failure).toBeInstanceOf(AggregateError)
       expect((failure as AggregateError).errors).toEqual([initializeError, cleanupError])
-      expect((failure as Error).message).toBe('DeepSeek Harness initialization and cleanup failed')
+      expect((failure as Error).message).toBe('Orbit initialization and cleanup failed')
       expect(harness.client).toBe(failedClient)
     } finally {
       start.mockRestore()
@@ -413,11 +413,11 @@ describe('DeepSeekHarness', () => {
   it('does not replace the client after terminal close wins a failed handshake', async () => {
     let rejectInitialize!: (error: Error) => void
     const initializeResult = new Promise<never>((_resolve, reject) => { rejectInitialize = reject })
-    const start = vi.spyOn(HarnessClient.prototype, 'start').mockImplementation(() => {})
-    const initialize = vi.spyOn(HarnessClient.prototype, 'initialize').mockReturnValue(initializeResult)
-    const close = vi.spyOn(HarnessClient.prototype, 'close').mockResolvedValue()
+    const start = vi.spyOn(OrbitClient.prototype, 'start').mockImplementation(() => {})
+    const initialize = vi.spyOn(OrbitClient.prototype, 'initialize').mockReturnValue(initializeResult)
+    const close = vi.spyOn(OrbitClient.prototype, 'close').mockResolvedValue()
     try {
-      const harness = createProcessDeepSeekHarness(fakeLaunch())
+      const harness = createProcessOrbit(fakeLaunch())
       const original = harness.client
       const pending = harness.start()
       await harness.close()
@@ -453,9 +453,9 @@ describe('DeepSeekHarness', () => {
   })
 
   it('supports await using disposal', async () => {
-    let captured: DeepSeekHarness
+    let captured: Orbit
     {
-      await using harness = createProcessDeepSeekHarness(fakeLaunch())
+      await using harness = createProcessOrbit(fakeLaunch())
       captured = harness
       const result = await harness.run([{ type: 'text', text: 'scoped' }])
       expect(result.finalResponse).toBe('hello from fake runtime')
@@ -464,19 +464,19 @@ describe('DeepSeekHarness', () => {
     await expect(captured.run([{ type: 'text', text: 'after' }])).rejects.toThrow(TransportClosedError)
   })
 
-  it('constructs the public dsh-backed client lazily', async () => {
-    const harness = new DeepSeekHarness()
-    expect(harness.client).toBeInstanceOf(HarnessClient)
+  it('constructs the public orbit-backed client lazily', async () => {
+    const harness = new Orbit()
+    expect(harness.client).toBeInstanceOf(OrbitClient)
     await harness.close()
   })
 })
 
-describe('HarnessClient', () => {
+describe('OrbitClient', () => {
   it('bounds profile initialization and names the selected profile in its diagnostic', async () => {
     const client = processClient(fakeLaunch(
       { FAKE_HANG_INIT: '1' },
       {
-        description: 'dsh profile "profile-without-sdk-server"',
+        description: 'orbit profile "profile-without-sdk-server"',
         initializeTimeoutMs: 50,
         disposeEofGraceMs: 100,
         // Wide SIGKILL confirmation: the hang-init child may still be
@@ -487,7 +487,7 @@ describe('HarnessClient', () => {
     ))
     cleanups.push(() => client.close())
     await expect(client.initialize({ cwd: process.cwd(), provider: 'p', model: 'm' }))
-      .rejects.toThrow(/initialize timed out after 50ms waiting for dsh profile "profile-without-sdk-server"/)
+      .rejects.toThrow(/initialize timed out after 50ms waiting for orbit profile "profile-without-sdk-server"/)
     await client.close()
   })
 
@@ -558,15 +558,15 @@ describe('HarnessClient', () => {
     expect(String(failure)).toContain('no trailing newline')
   })
 
-  it('fails when the configured dsh CLI module does not exist', async () => {
-    const client = new HarnessClient({ dshBin: join(tmpdir(), 'dsh-no-such-runtime-bin') })
+  it('fails when the configured orbit CLI module does not exist', async () => {
+    const client = new OrbitClient({ orbitBin: join(tmpdir(), 'orbit-no-such-runtime-bin') })
     cleanups.push(() => client.close())
     await expect(client.request('initialize', {}, 1_000)).rejects.toThrow(TransportClosedError)
   })
 
   it('reports a generic process spawn failure to internal transports', async () => {
     const client = processClient(fakeLaunch({}, {
-      command: join(tmpdir(), 'dsh-no-such-process-command'),
+      command: join(tmpdir(), 'orbit-no-such-process-command'),
       args: [],
     }))
     cleanups.push(() => client.close())
@@ -629,7 +629,7 @@ describe('HarnessClient', () => {
 
     // A bare unbounded request with omitted params sends `{}` on the wire.
     const identity = await client.request('initialize') as { serverInfo: { name: string } }
-    expect(identity.serverInfo.name).toBe('deepseek-harness-sdk-runtime')
+    expect(identity.serverInfo.name).toBe('orbit-harness-sdk-runtime')
 
     // Async iteration consumes queued items and then parks.
     const collected: string[] = []

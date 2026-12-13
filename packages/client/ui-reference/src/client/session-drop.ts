@@ -1,11 +1,11 @@
 /** Session rows dragged from the Session list onto a composer become Session references in its draft. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { ReferenceInsert } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { SessionDragType } from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { formatSessionReferenceMention } from '@deepseek-ai/dsh-session-reference/grammar'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@orbit/cordis'
+import type { SessionSummary } from '@orbit/api-session-controller/client'
+import { createSnapshotStore, type ObservableSnapshot } from '@orbit/client-store'
+import type { ReferenceInsert } from '@orbit/client-ui-conversation/client'
+import type { SessionDragType } from '@orbit/client-ui-workspace/client'
+import { formatSessionReferenceMention } from '@orbit/session-reference/grammar'
+import type { SessionId } from '@orbit/session/types'
 import { NS, type ReferenceKey } from './locales.ts'
 import {
   ComposerDrop, SessionDropZone,
@@ -13,7 +13,7 @@ import {
 } from './SessionDrop.tsx'
 
 /** Drag data type the Session list sets to a dragged row's Session id. */
-const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
+const SESSION_DRAG_TYPE: SessionDragType = 'application/x-orbit-session'
 
 /**
  * Whether a composer card shows the draft editor in an editable state. The card of a blank Session whose

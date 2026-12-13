@@ -1,7 +1,7 @@
 /* Assistant flow body: full-width narration (figma 16/28 scaled 0.875 → 14/24
    with the markdown token ladder), block gap 16. The Settings font-size
    preference rides the body-published axis: size follows
-   --dsh-content-font-size and the line height keeps the 10px leading via the
+   --orbit-content-font-size and the line height keeps the 10px leading via the
    shared px delta. IconActions sit below the body with an explicit 16px top
    margin (figma 43:32997) — separate from the body's internal gap so the
    footer spacing stays fixed when the body is a single block. */
@@ -9,23 +9,23 @@
 .root {
   display: flex;
   flex-direction: column;
-  font-size: var(--dsh-content-font-size, 14px);
-  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  font-size: var(--orbit-content-font-size, 14px);
+  line-height: calc(24px + var(--orbit-content-font-delta, 0px));
   color: var(--dsw-alias-label-primary);
 }
 
 .body {
-  --dsh-assistant-block-gap: 16px;
+  --orbit-assistant-block-gap: 16px;
   display: flex;
   flex-direction: column;
-  gap: var(--dsh-assistant-block-gap);
+  gap: var(--orbit-assistant-block-gap);
 }
 
 /* A step-group reasoning part (its Chat seat carries data-chat-group-part)
    holds only reasoning rows, which are process rows: they sit 4px apart, like
    rows of different steps. */
 :global([data-chat-group-part="reasoning"]) .body {
-  --dsh-assistant-block-gap: 4px;
+  --orbit-assistant-block-gap: 4px;
 }
 
 /* Replies override MarkdownText's hover reveal and its resting padding so
@@ -57,7 +57,7 @@
    into a long history. */
 .body > [data-turn-process-inline][hidden],
 .body > .reasoning:empty {
-  margin-bottom: calc(-1 * var(--dsh-assistant-block-gap));
+  margin-bottom: calc(-1 * var(--orbit-assistant-block-gap));
 }
 
 /* Interrupted-turn terminal marker: quiet inline tag, no animation. Fixed

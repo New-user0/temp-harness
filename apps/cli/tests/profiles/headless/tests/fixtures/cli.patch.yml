@@ -5,19 +5,19 @@
 - id: headless-runner
   disabled: true
 
-- id: llm-deepseek
+- id: llm-hosted
   disabled: true
 
 - id: shell-env
   config:
-    dshHome: './.dsh-home'
+    orbitHome: './.orbit-harness-home'
 
 - id: agent-instructions
   disabled: true
 
 - id: skill-filesystem
   config:
-    dshHome: './.dsh-home'
+    orbitHome: './.orbit-harness-home'
     agentsHome: './.agents-home'
 
 - id: session-persistence-jsonl
@@ -38,17 +38,17 @@
 - id: sandbox-policy
   inject: []
   config:
-    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    mode: !!js process.env.ORBIT_HARNESS_PERMISSION_MODE ?? 'workspace-write'
     workspaceRoot: !!js process.cwd()
 
-# Own key references no runner sets on the DeepSeek Search and Fetch APIs: the
+# Own key references no runner sets on the Hosted Search and Fetch APIs: the
 # turn runs as a deployment without web search credentials, whatever
-# DEEPSEEK_API_KEY the launching environment exports.
-- id: web-deepseek-api
+# HOSTED_API_KEY the launching environment exports.
+- id: web-hosted-api
   config:
-    searchApiKeyEnv: DSH_KEYLESS_SMOKE_SEARCH_KEY
-    fetchApiKeyEnv: DSH_KEYLESS_SMOKE_FETCH_KEY
+    searchApiKeyEnv: ORBIT_HARNESS_KEYLESS_SMOKE_SEARCH_KEY
+    fetchApiKeyEnv: ORBIT_HARNESS_KEYLESS_SMOKE_FETCH_KEY
 
-- id: web-search-deepseek
+- id: web-search-hosted
   config:
-    apiKeyEnv: DSH_KEYLESS_SMOKE_SEARCH_KEY
+    apiKeyEnv: ORBIT_HARNESS_KEYLESS_SMOKE_SEARCH_KEY

@@ -1,11 +1,11 @@
 /** Checkpoint-row helpers: rows of a Session, a checkpoint replay, and the Memory provider's seeded replay. */
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import { Session } from '@deepseek-ai/dsh-session-store'
+import { Context } from '@orbit/cordis'
+import { brandString } from '@orbit/brand'
+import { buildSessionHeader, SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { SessionEvent, SessionId } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { ProjectionDefinition } from '@orbit/session-projection'
+import { Session } from '@orbit/session-store'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { z } from 'zod'
 import {
@@ -17,7 +17,7 @@ import {
 } from '../src/index.ts'
 import type { CheckpointRows, DecodedSessionLog } from '../src/index.ts'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@orbit/session-projection/types' {
   interface SessionProjectionMap {
     'testkit/turns': number
   }

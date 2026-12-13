@@ -1,14 +1,14 @@
 /** Device lifecycle through real Cordis scopes and invocation-bound service receivers. */
-import { Context } from '@deepseek-ai/cordis'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import type { DeviceIdentity, DeviceInfo } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerScope, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@orbit/cordis'
+import * as Connection from '@orbit/client-connection'
+import type { DeviceIdentity, DeviceInfo } from '@orbit/device-hub/types'
+import type { PeerScope, RemoteInvocation } from '@orbit/typert-protocol'
 import { afterEach, expect, expectTypeOf, it, vi } from 'vitest'
 import DeviceHub from '../src/index.ts'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { reportProfile } from './host-fixture.ts'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceKindMap {
     ssh: true
   }
@@ -23,15 +23,15 @@ declare module '@deepseek-ai/dsh-device-hub/types' {
   }
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface PrincipalMap {
     /** Restricted principal used to verify directory access. */
     'device-hub-guest': { readonly kind: 'device-hub-guest' }
   }
 }
 
-const admission = (status: 'pending' | 'preparing' | 'unknown') => [{ source: 'dsh/admission', status }]
-const gateway = (status: 'live' | 'disconnected') => [{ source: 'dsh/gateway', status }]
+const admission = (status: 'pending' | 'preparing' | 'unknown') => [{ source: 'orbit/admission', status }]
+const gateway = (status: 'live' | 'disconnected') => [{ source: 'orbit/gateway', status }]
 
 const cleanups: Context[] = []
 afterEach(async () => {

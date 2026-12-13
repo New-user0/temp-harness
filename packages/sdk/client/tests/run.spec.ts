@@ -1,14 +1,14 @@
 /** Unified input receipt and observation over an independently running protocol peer. */
 import { fileURLToPath } from 'node:url'
 import { expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { createProcessDeepSeekHarness } from '../src/api.ts'
+import { createProcessOrbit } from '../src/api.ts'
 import * as sdk from '../src/index.ts'
 import { JsonRpcResponseError, RequestTimeoutError, SdkProtocolError, TransportClosedError } from '../src/index.ts'
 import type { SdkEncodedImageBlock, SdkPromptContentBlock } from '../src/index.ts'
 import type { HarnessNotification, RunResult } from '../src/types.ts'
 
 function harnessWith(environment: Record<string, string> = {}, requestTimeoutMs?: number) {
-  const harness = createProcessDeepSeekHarness({
+  const harness = createProcessOrbit({
     command: process.execPath,
     args: [fileURLToPath(new URL('./fixtures/query.ts', import.meta.url))],
     environment: () => ({ ...process.env, ...environment }),
@@ -26,11 +26,11 @@ const images: [SdkEncodedImageBlock, SdkEncodedImageBlock] = [
 ]
 
 it('exposes run while keeping its routing request helper internal', () => {
-  expect(sdk.HarnessClient.prototype).not.toHaveProperty('query')
+  expect(sdk.OrbitClient.prototype).not.toHaveProperty('query')
   expect(sdk).not.toHaveProperty('queryInput')
-  expectTypeOf<sdk.HarnessClient>().not.toHaveProperty('query')
+  expectTypeOf<sdk.OrbitClient>().not.toHaveProperty('query')
   expect(sdk).not.toHaveProperty('RunCommandResult')
-  expectTypeOf<Awaited<ReturnType<sdk.HarnessSession['run']>>>().toEqualTypeOf<RunResult>()
+  expectTypeOf<Awaited<ReturnType<sdk.OrbitSession['run']>>>().toEqualTypeOf<RunResult>()
 })
 
 it('returns generated Session identities that can receive subsequent input', async () => {

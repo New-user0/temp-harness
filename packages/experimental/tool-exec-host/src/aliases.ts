@@ -1,8 +1,8 @@
 /** Model-visible names of the local and registered execution hosts. @module */
-import type { ExecHostRegistry } from '@deepseek-ai/dsh-exec-host'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { ToolArgsError, type ToolHostId } from '@deepseek-ai/dsh-tools'
+import type { ExecHostRegistry } from '@orbit/exec-host'
+import { OrbitError } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
+import { ToolArgsError, type ToolHostId } from '@orbit/tools'
 
 /** One execution host as the model names it. */
 export interface ExecHostAlias {
@@ -18,7 +18,7 @@ export interface ExecHostAlias {
 const LOCAL_DISPLAY_NAME = 'Local machine'
 
 /** A registered execution host handle equals the configured local alias. */
-export class ExecHostAliasConflictError extends HarnessError {
+export class ExecHostAliasConflictError extends OrbitError {
   /** @param alias - the conflicting name. */
   constructor(alias: string) {
     super(`execution host "${alias}" has the name of the local host; change the tool-exec-host localAlias or the execution host's handle`, 'EXEC_HOST_ALIAS_CONFLICT')

@@ -6,20 +6,20 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node
 import { tmpdir } from 'node:os'
 import * as path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { FileSystem } from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+import { Context } from '@orbit/cordis'
+import ExecHostRegistry from '@orbit/exec-host'
+import { FileSystem } from '@orbit/fs'
+import * as FsPolicy from '@orbit/fs-observation-policy'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { SandboxMode } from '@orbit/sandbox'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import SystemPrompt from '@orbit/system-prompt'
+import ToolRuntime from '@orbit/tools'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import ApprovalService, { type ApprovalOutcome } from '@orbit/user-approval'
+import { provideWorkingDirectoryFixture } from '@orbit/agent-loop-testkit'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import * as ToolFs from '@orbit/tool-fs'
 import { buildHost, callIn, mountExecHost } from './exec-host-daemon.ts'
 import { sessionAgent } from './session-fixture.ts'
 
@@ -78,7 +78,7 @@ let dir: string
 
 beforeEach(async (context) => {
   // Only the directory this test created is removed.
-  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-tool-fs-exec-host-')))
+  dir = await realpath(await mkdtemp(path.join(tmpdir(), 'orbit-tool-fs-exec-host-')))
   context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
 })
 

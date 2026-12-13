@@ -557,16 +557,16 @@
   "apps/web/src/node-module-stub.ts": {
     "7ba5a3c6306d778663a58b78a52dcd7f2cef485e0e421bbc5fa1b6453ad39967": 1
   },
-  "packages/account/deepseek-account/src/index.ts": {
+  "packages/account/hosted-account/src/index.ts": {
     "fb505ac081f8563fcf67efb3a1eeeb59fa83c1b4d65ae45d966a52e456a2427d": 1
   },
-  "packages/account/deepseek-account/src/protocol.ts": {
+  "packages/account/hosted-account/src/protocol.ts": {
     "2d84f4e99d946e4ebb2e3a1509829289b2c4f2f22b453dbf9c45e919e6e18103": 1,
     "93713d7e22af7422b769a744e86e1b72ab1d19fb60212f7c9dc0e45fba675226": 1,
     "a90e492f8cd0af57e5c70229875262f138e562b4691a8752872ad9dc45ea007d": 1,
     "e7044474b22cff49781eee61da38b47dcc239b1057d8180857840bb57e1e414a": 1
   },
-  "packages/account/deepseek-auth/src/index.ts": {
+  "packages/account/hosted-auth/src/index.ts": {
     "30d56c9ade9ca603855b94c9aba0264e1cdaa203c27eaf89dd04035d09dde2ac": 1,
     "8e5270c05a88b1406e2011c0d408d741107bf08a1e3a0f7f42ed06f9bf2988c4": 1
   },
@@ -1804,7 +1804,7 @@
     "25848e610dc800bf4e40c072c92d9ca3ce0ffe18d1e227d44d3f91842370bb2e": 1,
     "7ca69c4f4b46854c69359e3a5648f439d57ef5340c2a866c0df56183a29e8bf3": 1
   },
-  "packages/client/ui-settings-models/src/client/DeepSeekOnboardingDialog.tsx": {
+  "packages/client/ui-settings-models/src/client/HostedOnboardingDialog.tsx": {
     "44a78074e9c266984786c37cd7e6b1b3784ae22f4ee9bf49fb91421cf6bba981": 1
   },
   "packages/client/ui-settings-models/src/client/store.ts": {
@@ -3889,7 +3889,7 @@
     "60c2d06cab47ae4408b6991bf2bc8b14a3b7f6ab53e35324a52bd36dee39fa44": 1,
     "e25ab6753b7696ec2e6ef535b0b583f53cc3f124c5439aef2c3407c9780080b1": 1
   },
-  "packages/experimental/speech-to-text-deepseek/src/request.ts": {
+  "packages/experimental/speech-to-text-hosted/src/request.ts": {
     "7899d74507d60e4e66c521c9c6a2cc144e715c2c59055743360fd9de2095787b": 1
   },
   "packages/experimental/speech-to-text-sensevoice/src/download-error.ts": {
@@ -4675,7 +4675,7 @@
     "92917959c3b562ca6755bd48cd35aced421b9ae2a43ccccc597675b72ee14024": 1,
     "accb39cede21cebbccb4a9b5dfbe2246ddc1e5f24a9aa604738d25cc6fb027fb": 1
   },
-  "packages/llm/deepseek-llm-api-extensions/src/index.ts": {
+  "packages/llm/hosted-llm-api-extensions/src/index.ts": {
     "3fdf825b61ab94cf47e8642ba325b20fa59790cbccec786cb1229a09d1ac7b01": 1,
     "5e647a6743f84b87bd638c6bda00aebbbebad51545204dfe20e366f7bddb8363": 1,
     "695db6cab557c85e78e3e4c7d6fa8fa8fb2ec3e9eede05d52c486e663712673f": 1,
@@ -4683,16 +4683,16 @@
     "a5eb7ad5edb168ef7ac27b28a81865c575f303ea665b3ae15f7433f76b5d64b2": 1,
     "f1759658045a0a1a860babc17196483c9f6c8d76ca2365005cc55fb5ea4e8f9f": 1
   },
-  "packages/llm/llm-deepseek-account/src/config.ts": {
+  "packages/llm/llm-hosted-account/src/config.ts": {
     "32ecd006c5551d0e3148142dea7132f7e1c2a8b2e9cdffa17437e7ea59b41a36": 1,
     "35a60b0063825c5045ff93b4c9a0d67c082e0de1bb0aa2355d8288a6533981b5": 1,
     "a1992cc9563d8f69a7c5804c61caa5c5f5a16e0806779895d6fc126630862dc8": 1,
     "aadf2e48c79306ab0fb60fed0179b1fb5808b749a1e35305d9ebc8f5c92b3f17": 1
   },
-  "packages/llm/llm-deepseek/src/adapter.ts": {
+  "packages/llm/llm-hosted/src/adapter.ts": {
     "400e99e283396d002f7ff1f173b11f72a525f012d503a63e1a93a6e5e505ca0c": 1
   },
-  "packages/llm/llm-deepseek/src/config.ts": {
+  "packages/llm/llm-hosted/src/config.ts": {
     "02c472a83f2f049c1e7c46050d2446ed4b05e705c994495df95fa83b18aed0f6": 1,
     "0d8899b45e13495fb1e2753bf4226f19e41b3c350f7acaedeacd732d1c333bd0": 1,
     "0e9089bd798d6c2142376cd2faef7271312a05aad6ab8c7a12a20894ac8eb050": 1,
@@ -4731,22 +4731,22 @@
     "fba9cac5a6697d0e029ed6c6736f700aeb437978aa081517451efdf1dadb7268": 1,
     "feea5587bca540bef77378aa912715a2d1bb658b83af6fe7dabea5b1e3bcdf0e": 1
   },
-  "packages/llm/llm-deepseek/src/file-store.ts": {
+  "packages/llm/llm-hosted/src/file-store.ts": {
     "2cdb0c870ed846d14eeb2f0b272572dcab74c30da61de69de603b139f26e775c": 1,
     "e4a2d4392cda4811175e105bad9a1dd8b92014b6782eb957bd2639f2b348fbbc": 1
   },
-  "packages/llm/llm-deepseek/src/image-tokens.ts": {
+  "packages/llm/llm-hosted/src/image-tokens.ts": {
     "a05a26c1a45640fbfd617a4077a761b3fe99e71f1cba7df741bbd9805612944f": 1,
     "ce9ad924d18c25a689a9b80aadf2bc3b99640f32388037f252c440e8de83069f": 1
   },
-  "packages/llm/llm-deepseek/src/listing-config.ts": {
+  "packages/llm/llm-hosted/src/listing-config.ts": {
     "40162831c8b7dc9712ab0b2cd8bb411ef03e073075aacd5cf7539091876380b8": 1,
     "6944ddc0d1187a641988305435f122319760b848ffe81a15eea62648c1733fad": 1
   },
-  "packages/llm/llm-deepseek/src/request-files.ts": {
+  "packages/llm/llm-hosted/src/request-files.ts": {
     "bbccf9017b9ae8a2831617d5969a23da620ff34a54c39af80770e555fba5eb3f": 1
   },
-  "packages/llm/llm-deepseek/src/upload-index.ts": {
+  "packages/llm/llm-hosted/src/upload-index.ts": {
     "87daa4886aee9d4bcf6a0cd62a9f73021edbf315e25d525df58c17e30ca09ee1": 1
   },
   "packages/llm/llm-pi-ai/src/catalog.ts": {
@@ -4828,7 +4828,7 @@
     "b47a232ccc60115a9eb42441d8f75762a1a27784ee10cb6f8b259ac226eb2db4": 1,
     "c250a0d557133b41b15061664518d95c587ecbad9f6e47cccda1c3a01fc5af9b": 1
   },
-  "packages/llm/plugin-package-inventory-deepseek/src/index.ts": {
+  "packages/llm/plugin-package-inventory-hosted/src/index.ts": {
     "b819fa1e1a274f73ee3f0fe9b3faaae18e5d85a227ef0f10daa440428a04c459": 1
   },
   "packages/llm/token-meter/src/breakdown-projection.ts": {
@@ -5234,10 +5234,10 @@
   "packages/session/session-format/src/error.ts": {
     "0ef09f1cb4c3d1b17c126088d200ae135da2a0e253f5113807b1e7df051c2b83": 1
   },
-  "packages/session/session-log-deepseek/src/custom-endpoints.ts": {
+  "packages/session/session-log-hosted/src/custom-endpoints.ts": {
     "c10ed65870cb159d8e6e052c9ef28f99c71bf7007092cec6075ebe97f6dbae7f": 1
   },
-  "packages/session/session-log-deepseek/src/index.ts": {
+  "packages/session/session-log-hosted/src/index.ts": {
     "266b1ed3bf9779fed514de7dccb2d97782c7c1ac471e6c52e7788f3719505260": 1,
     "524c8863b5d0f67dca14550f5b83da840b2dc495c965c6b8cb68c71d636cbd2b": 2,
     "87ef001367e9b16ed6e1ff30f638d5ee38ddb0db37d55349bafa59169e18f16e": 1
@@ -5808,13 +5808,13 @@
     "d932f4388b5ac05b9a6ffbafa988559512e3b5779d6af9265df5bb5db339878b": 2,
     "f8c57a265030f9dbd8898ccd503a67aca8dc41c9c754d0b568965f2ba60d46ac": 1
   },
-  "packages/subagent/subagent-dsh-sdk/src/index.ts": {
+  "packages/subagent/subagent-orbit-sdk/src/index.ts": {
     "096dfb1fefcda02683fa5c46f9c2f4f6a59880850296dce8ac2a87bd36e61044": 1,
     "646f4cc9e49d0c783814dddf1649038e76104e22f2280c94022493da5f0a404a": 1,
     "d0f7ac240de343c41e2abcd4aaef0b1b8d1bfc1c116723bc8d6d062f096eddc5": 1,
     "dbb3ba3500e75babefbc0a8733df833e425c40d2f3bec4097049c7d53a9fbae3": 1
   },
-  "packages/subagent/subagent-dsh-sdk/src/run.ts": {
+  "packages/subagent/subagent-orbit-sdk/src/run.ts": {
     "076910dc0dfd44aea3e205022322b5eca48b253fa57a4064d77266bf8002a624": 1,
     "0df54d2404c439cd3b06f4f7ff597608b933a61cf82d1c2fe9e49bc416d90f20": 1,
     "10c719ca39e766bce26c1feda2d430be43d8c4af39de8bed654b73bdfe80eee4": 1,
@@ -6205,10 +6205,10 @@
   "packages/web/tool-web/src/index.ts": {
     "da2efcc03355283f2410e2dbb6e973346346adb7e7bdfab6095ba334d905f12a": 1
   },
-  "packages/web/web-deepseek-api/src/index.ts": {
+  "packages/web/web-hosted-api/src/index.ts": {
     "d315f2318f4ccdb5a3d3106754d814fce9785c12d16ff1a61a4b998291d5c09d": 1
   },
-  "packages/web/web-deepseek-api/src/transport.ts": {
+  "packages/web/web-hosted-api/src/transport.ts": {
     "4f8d93df0b273d9b7fcd351688f098c8ef08f805dceabdd47201fb858dab6b92": 1
   },
   "packages/web/web-fetch-http/src/index.ts": {
@@ -6216,7 +6216,7 @@
     "aef5b89e6cb5f2ca33d469fa1611f162ea024695d8db907a3c445426ff27f0ba": 1,
     "eda1b561c5d9444785bda219eb76de879a6d3a259df8a70ae16d75587a97f538": 1
   },
-  "packages/web/web-search-deepseek/src/provider.ts": {
+  "packages/web/web-search-hosted/src/provider.ts": {
     "a65bbe5c876cde0b8b872d46dac94572c5b7acbad38715be2db9250763262e34": 1
   },
   "packages/workflow/workflow-ptc/src/host.ts": {

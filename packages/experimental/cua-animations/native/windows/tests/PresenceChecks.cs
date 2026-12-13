@@ -1,5 +1,5 @@
 // Presence phases; PresenceTests.swift in the macOS animator asserts the same sequences.
-using DeepSeek.Cua.Animations;
+using Hosted.Cua.Animations;
 
 internal static class PresenceChecks
 {

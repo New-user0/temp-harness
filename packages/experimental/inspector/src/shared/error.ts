@@ -1,6 +1,6 @@
 /** Typed failures of Host stall capture. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /** Every machine-routable Inspector failure. */
 export const INSPECTOR_ERROR_CODES = [
@@ -22,7 +22,7 @@ export type InspectorErrorCode = typeof INSPECTOR_ERROR_CODES[number]
  * - `INSPECTOR_PROFILING_FAILED`: the Host main thread rejected a profiler command; stall capture stops until the
  *   Inspector restarts.
  */
-export class InspectorError extends HarnessError {
+export class InspectorError extends OrbitError {
   override readonly code: InspectorErrorCode
 
   constructor(message: string, code: InspectorErrorCode, options?: ErrorOptions) {

@@ -5,15 +5,15 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, onTestFinished, vi } from 'vitest'
-import { Context, Logger, LoggerLevel, type Exporter } from '@deepseek-ai/cordis'
-import Authorization from '@deepseek-ai/dsh-authorization'
-import { LocalCredentialProvider } from '@deepseek-ai/dsh-credentials-local'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import Tools from '@deepseek-ai/dsh-tools'
+import { Context, Logger, LoggerLevel, type Exporter } from '@orbit/cordis'
+import Authorization from '@orbit/authorization'
+import { LocalCredentialProvider } from '@orbit/credentials-local'
+import WebServer from '@orbit/host-webserver'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
+import * as NativeToolRegistry from '@orbit/tool-registry-native'
+import Tools from '@orbit/tools'
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { toNodeHandler, type NodeIncomingMessageLike } from '@modelcontextprotocol/node'
 import { z } from 'zod'
@@ -57,7 +57,7 @@ export async function oauthWorld(interactive = true, webHost = '127.0.0.1') {
   const server = createServer((request, response) => {
     void handle(request, response).catch(() => { response.writeHead(500).end() })
   })
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-mcp-oauth-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-mcp-oauth-'))
   onTestFinished(async () => {
     for (const release of releases) release()
     try {

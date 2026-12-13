@@ -35,7 +35,7 @@ describe('direct built-in error uses', () => {
 
   it.each([
     "throw new ToolArgsError('Unknown tool')",
-    "class ArgsError extends HarnessError { readonly code = 'INVALID_ARGS' }",
+    "class ArgsError extends OrbitError { readonly code = 'INVALID_ARGS' }",
     "class Mock implements Error { name = 'Mock'; message = 'Unavailable' }",
     'interface WireFailure extends Error { code: number }',
     'throw error',

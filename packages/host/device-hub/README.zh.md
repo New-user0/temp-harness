@@ -3,7 +3,7 @@ description: "已认证浏览器的在线状态与 Host 设备目录。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-device-hub
+# @orbit/device-hub
 
 [English](README.md) | 中文
 
@@ -57,11 +57,11 @@ Host 插件可以注册设备、为已有设备添加属性并查询连接状态
 Host 插件可以在 `DeviceKindMap` 中声明自己的设备类型。例如，SSH 提供方可以把通过认证的 Peer 绑定到自己签发或验证过的设备 ID。将 `ctx.deviceHub` 传给下面的函数，绑定结束时调用返回的解绑函数。
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
+import type { PeerScope } from '@orbit/typert-protocol'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceKindMap {
     ssh: true
   }
@@ -80,12 +80,12 @@ function bindSshDevice(hub: DeviceHub, peer: PeerScope, id: DeviceId, observedTl
 Host 插件可以给其他插件已登记的设备补充信息。在 `DeviceAttributeMap` 中声明字段名和对应的 JSON 值类型，再从提供该字段的插件作用域调用一次 `registerAttribute(key)`。建议用插件名前缀区分字段。重复注册同一个字段时，Hub 会报错。目录的 JSON 解码器会丢弃名称恰为 `__proto__` 的键，因此 Hub 在登记属性和写入任意层级的 JSON 对象时都会拒绝这个键名。
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
 
 type Author = 'custom' | 'my' | 'remote'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceAttributeMap {
     'inventory/author': Author
     'audit/lastAccessAt': string
@@ -131,9 +131,9 @@ Host 插件可以调用 `ctx.deviceHub.observeLifecycle(listener)`，获知其�
 例如，插件可以持续跟踪每个已绑定的 Peer 当前属于哪台设备。将插件作用域里的 `ctx.deviceHub` 传给下面的函数即可。
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerId } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId } from '@orbit/device-hub/types'
+import type { PeerId } from '@orbit/typert-protocol'
 
 function trackBindings(hub: DeviceHub) {
   const deviceByPeer = new Map<PeerId, DeviceId>()
@@ -171,8 +171,8 @@ Hub 同步调用各类订阅的监听器。如果同一次变更同时产生生�
 例如，Host 插件可以维护一份正在重连的 SSH 设备清单。只要有一条 SSH 通道正在重连，就将设备列入清单。最后一条重连中的通道恢复时，插件根据 `updated` 事件把该设备移出清单，设备记录仍保留在目录里。
 
 ```ts
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId, DeviceInfo } from '@deepseek-ai/dsh-device-hub/types'
+import type DeviceHub from '@orbit/device-hub'
+import type { DeviceId, DeviceInfo } from '@orbit/device-hub/types'
 
 function trackReconnectingSsh(hub: DeviceHub) {
   const ids = new Set<DeviceId>()
@@ -205,8 +205,8 @@ function trackReconnectingSsh(hub: DeviceHub) {
 
 ```ts
 import { on, type EventEmitter } from 'node:events'
-import type DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type DeviceHub from '@orbit/device-hub'
+import type { PeerScope } from '@orbit/typert-protocol'
 
 type SshChannel = EventEmitter & {
   readonly closed: boolean
@@ -228,19 +228,19 @@ function publishSshPresence(hub: DeviceHub, peer: PeerScope, channel: SshChannel
 <a id="read-presence"></a>
 ## 查询在线状态
 
-所有者可读取 `deviceHub/list`，也可订阅客户端资源 `dsh-resource://device-hub/devices`。响应包含 `hostId`、`currentDeviceId`、`devices` 和 `pollIntervalMs`。`currentDeviceId` 指向调用方 Peer 已确认的设备；尚未绑定设备或登录身份有待识别时，该字段为 null。每个交互式浏览器标签页在已认证的 Gateway 连接上打开独立的 `deviceHub/presence` 流。提供方绑定该 Peer 后，标签页才收到第一帧，其中包含 Host UUID 和请求客户端证据的来源名称。绑定前，标签页不会产生设备记录或上报浏览器信息。Gateway 心跳可发现未正常关闭的传输连接。如果状态流意外结束，标签页会记录故障，等连接重建后再打开状态流。Host 插件可调用 `hasPresence(peer)` 查询该 Peer 上是否还有标签页开着浏览器 presence 流。同一设备绑定的其他 Peer 单独计数。
+所有者可读取 `deviceHub/list`，也可订阅客户端资源 `orbit-resource://device-hub/devices`。响应包含 `hostId`、`currentDeviceId`、`devices` 和 `pollIntervalMs`。`currentDeviceId` 指向调用方 Peer 已确认的设备；尚未绑定设备或登录身份有待识别时，该字段为 null。每个交互式浏览器标签页在已认证的 Gateway 连接上打开独立的 `deviceHub/presence` 流。提供方绑定该 Peer 后，标签页才收到第一帧，其中包含 Host UUID 和请求客户端证据的来源名称。绑定前，标签页不会产生设备记录或上报浏览器信息。Gateway 心跳可发现未正常关闭的传输连接。如果状态流意外结束，标签页会记录故障，等连接重建后再打开状态流。Host 插件可调用 `hasPresence(peer)` 查询该 Peer 上是否还有标签页开着浏览器 presence 流。同一设备绑定的其他 Peer 单独计数。
 
-每台设备的 `states` 数组按条目列出来源 `source` 和最新状态 `status`。Hub 会为插件登记的每条流分配独立的 `streamId`，同一条流更新时沿用该 ID。因此，同一来源的两条 SSH 通道可以分别上报状态。同一台设备可以同时有 `dsh/gateway` 的 `live` 和 `example/ssh` 的 `reconnecting`，即使客户端构建时未引入 SSH 插件也能读取两者。
+每台设备的 `states` 数组按条目列出来源 `source` 和最新状态 `status`。Hub 会为插件登记的每条流分配独立的 `streamId`，同一条流更新时沿用该 ID。因此，同一来源的两条 SSH 通道可以分别上报状态。同一台设备可以同时有 `orbit/gateway` 的 `live` 和 `example/ssh` 的 `reconnecting`，即使客户端构建时未引入 SSH 插件也能读取两者。
 
-Hub 保留以下两个来源名称。设备没有可显示的 Gateway 或插件状态时，目录才返回 `dsh/admission`。
+Hub 保留以下两个来源名称。设备没有可显示的 Gateway 或插件状态时，目录才返回 `orbit/admission`。
 
 | 来源 | 状态 | 含义 |
 |---|---|---|
-| `dsh/gateway` | `live` | 至少有一条 Gateway 在线状态流保持打开。 |
-| `dsh/gateway` | `disconnected` | 最后一条 Gateway 在线状态流已结束。 |
-| `dsh/admission` | `pending` | 申请者正在等待批准。 |
-| `dsh/admission` | `preparing` | 已认证的 Peer 已绑定到设备。 |
-| `dsh/admission` | `unknown` | 绑定结束后，目录仍保留这条设备记录。 |
+| `orbit/gateway` | `live` | 至少有一条 Gateway 在线状态流保持打开。 |
+| `orbit/gateway` | `disconnected` | 最后一条 Gateway 在线状态流已结束。 |
+| `orbit/admission` | `pending` | 申请者正在等待批准。 |
+| `orbit/admission` | `preparing` | 已认证的 Peer 已绑定到设备。 |
+| `orbit/admission` | `unknown` | 绑定结束后，目录仍保留这条设备记录。 |
 
 `pollIntervalMs` 默认为 2000，控制目录订阅的读取间隔，以及 Hub 重载时浏览器重新上报在线状态的重试间隔。`maxDevices` 默认为 256，限制保留的断开和待批设备行。持有已认证 Peer 的设备会保留在目录中。解绑导致无 Peer 行超过上限时，目录会移除其中最早登记的行。
 

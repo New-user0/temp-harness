@@ -3,13 +3,13 @@ description: "Session data layer for package authors: the read-only and writable
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-session-data
+# @orbit/session-data
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-session-data` defines what a Session is built from: `ReadonlySessionData` and `SessionData` carry one Session's header, inherited cut, and event log, plus the write handle that stores appended events. Any data reads the states registered on its service, folded incrementally over its own log, and forks child data at an inclusive event. `SessionDataService` is the abstract `ctx.sessionData` service whose provider creates and opens data. The package is a library with no plugin row; it also augments the `Session` interface with `readonlyView` and the `SessionStore` interface with `prepare`.
+`orbit-session-data` defines what a Session is built from: `ReadonlySessionData` and `SessionData` carry one Session's header, inherited cut, and event log, plus the write handle that stores appended events. Any data reads the states registered on its service, folded incrementally over its own log, and forks child data at an inclusive event. `SessionDataService` is the abstract `ctx.sessionData` service whose provider creates and opens data. The package is a library with no plugin row; it also augments the `Session` interface with `readonlyView` and the `SessionStore` interface with `prepare`.
 
 ## Table of Contents
 
@@ -26,20 +26,20 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Reach for this package when code implements Session storage or reads Session data directly. The [Session Store](../session-store/README.md) builds its `Session` and `SessionStore` on it, AgentLoop creates and resumes Sessions through `ctx.sessionData`, Session Query observes cold sessions through read-only data, and the Session Controller forks through `SessionData.fork`. Applications mount a provider plugin such as [`dsh-session-data-persisted`](../../session/session-data-persisted/README.md); this package itself registers nothing.
+Reach for this package when code implements Session storage or reads Session data directly. The [Session Store](../session-store/README.md) builds its `Session` and `SessionStore` on it, AgentLoop creates and resumes Sessions through `ctx.sessionData`, Session Query observes cold sessions through read-only data, and the Session Controller forks through `SessionData.fork`. Applications mount a provider plugin such as [`orbit-session-data-persisted`](../../session/session-data-persisted/README.md); this package itself registers nothing.
 
 ### Entry point
 
 ```ts
-import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@deepseek-ai/dsh-session-data'
-import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import { ArraySessionData, SessionDataService, SESSION_DATA_READONLY } from '@orbit/session-data'
+import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@orbit/session-data'
 ```
 
 `ctx.sessionData.create(id, meta?, options?)` builds and validates a new Session's header and seed; `create(header, options?)` accepts a complete header instead and returns writable `SessionData` that no Session has been built from yet. `ctx.sessionData.open(id, { mode: 'write' })` returns writable data for a stored Session resumed for writing; `open(id, { mode: 'read' })` returns a `ReadonlySessionData` snapshot whose `persistedEventCount` counts only stored events.
 
 ### Read-only and writable data
 
-`ReadonlySessionData` exposes `header`, `inheritedEventCount`, `seq`, `isEmpty`, the optional `persistedEventCount`, `readEvents(from?, to?)`, `eventAt(seq)`, `snapshotEvents(from?, to?)`, `getState(key)`, `getStates(keys?)`, and `fork(childId, options)`. `eventAt` and `snapshotEvents` are synchronous transitional reads; new code uses `readEvents`. `SessionData` adds `append(events)`, `flush()`, `close()`, and `readonlyView()`, and owns its write handle until `close()`; a read-only instance rejects `append` with `HarnessError` code `SESSION_DATA_READONLY`. A writable instance returns one cached forwarding read-only view from `readonlyView()`, a read-only instance returns itself, and views stay readable after the data closes; `Session.readonlyView()`, added by module augmentation, returns that same view.
+`ReadonlySessionData` exposes `header`, `inheritedEventCount`, `seq`, `isEmpty`, the optional `persistedEventCount`, `readEvents(from?, to?)`, `eventAt(seq)`, `snapshotEvents(from?, to?)`, `getState(key)`, `getStates(keys?)`, and `fork(childId, options)`. `eventAt` and `snapshotEvents` are synchronous transitional reads; new code uses `readEvents`. `SessionData` adds `append(events)`, `flush()`, `close()`, and `readonlyView()`, and owns its write handle until `close()`; a read-only instance rejects `append` with `OrbitError` code `SESSION_DATA_READONLY`. A writable instance returns one cached forwarding read-only view from `readonlyView()`, a read-only instance returns itself, and views stay readable after the data closes; `Session.readonlyView()`, added by module augmentation, returns that same view.
 
 <a id="register-and-read-state"></a>
 
@@ -48,9 +48,9 @@ import type { ReadonlySessionData, SessionData, SessionStateDefinition } from '@
 A `SessionStateDefinition` is a key, the state of the empty log, and a pure transition. `ctx.sessionData.register(registration)` installs it on the calling context's fiber and returns the registration's effect disposer, which also awaits to a `SessionStateHandle` (`stateOf(subject)`, `readerFor(subject)`, `dispose()`); a `SessionStateRegistration` may add `stateVersion` and `stateSchema`, the persisted form the projection cache stores and a read open restores; the two come together, and `stateVersion` is a non-negative integer, or `register` throws synchronously. The service holds the State Map: one cell per registered key and data view, advanced by a prepended `session/event` listener and by reads. `data.getState(key)` returns `{ value, meta, error? }` at the log end; `getStates(keys?)` reads several keys as one `SessionStateSnapshot` with `asOfSeq`. `meta` carries `seq`, `stateVersion`, `registered`, and `error`: a transition that throws stops its key at the accepted prefix for that data, reports the thrown value as `error`, and folds nothing more, while other keys keep advancing. Registrants sharing a key share the first definition; the last release keeps the generation's cells readable with `registered: false` until the key registers again from `init`.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
+import type { Context } from '@orbit/cordis'
+import type { Session } from '@orbit/session'
+import type { SessionStateDefinition } from '@orbit/session-data'
 
 declare const ctx: Context
 declare const session: Session
@@ -80,11 +80,11 @@ const entry = session.readonlyView().getState('turnCount')
 | `SESSION_DATA_READONLY` | `append` is called on read-only data |
 | `SESSION_DATA_SERVICE_UNAVAILABLE` | `create` or `open` is called on a `sessionData` service instance that has expired with its plugin, or the core array data rejects `fork`, which it does not implement |
 
-A stored Session that is absent, or a missing persistence backend, surfaces `SessionPersistenceNotFoundError` from `dsh-session-persistence` through the provider. Forking at an event the data does not contain raises `SessionForkError` with code `INVALID_BOUNDARY` from `dsh-session`.
+A stored Session that is absent, or a missing persistence backend, surfaces `SessionPersistenceNotFoundError` from `orbit-session-persistence` through the provider. Forking at an event the data does not contain raises `SessionForkError` with code `INVALID_BOUNDARY` from `orbit-session`.
 
 ### Module augmentation
 
-Loading the package root augments the definitions that `dsh-session` declares: `Session.readonlyView(): ReadonlySessionData` and `SessionStore.prepare(data, options): Session`. `prepare` constructs synchronously without taking ownership, flushing, entering, or announcing; its caller flushes the data and runs the lifecycle. It takes the shared `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`. `Session.fromData(data, options)` is the static class constructor over the same data and mode. A program that calls these members must import this package and declare the dependency; importing only types from `dsh-session` does not expose them.
+Loading the package root augments the definitions that `orbit-session` declares: `Session.readonlyView(): ReadonlySessionData` and `SessionStore.prepare(data, options): Session`. `prepare` constructs synchronously without taking ownership, flushing, entering, or announcing; its caller flushes the data and runs the lifecycle. It takes the shared `SessionConstructionOptions` `{ mode: 'create' | 'restore' }`. `Session.fromData(data, options)` is the static class constructor over the same data and mode. A program that calls these members must import this package and declare the dependency; importing only types from `orbit-session` does not expose them.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -109,9 +109,9 @@ Loading the package root augments the definitions that `dsh-session` declares: `
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [`dsh-session`](../session/README.md) — the event, header, and interface definitions the data carries.
-- [`dsh-session-store`](../session-store/README.md) — `Session` and `ctx.sessions`, built on this data, and the three kernel state definitions it registers.
-- [`dsh-session-data-persisted`](../../session/session-data-persisted/README.md) — the provider that stores events through the mounted persistence backend.
+- [`orbit-session`](../session/README.md) — the event, header, and interface definitions the data carries.
+- [`orbit-session-store`](../session-store/README.md) — `Session` and `ctx.sessions`, built on this data, and the three kernel state definitions it registers.
+- [`orbit-session-data-persisted`](../../session/session-data-persisted/README.md) — the provider that stores events through the mounted persistence backend.
 - [Sessions subsystem](../../../docs/subsystems/session.md#session-data) — the data section of the Session reference.
 
 -----

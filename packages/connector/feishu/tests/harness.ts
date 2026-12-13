@@ -4,11 +4,11 @@ import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
-import CliAccounts from '@deepseek-ai/dsh-cli-account'
-import type { ConnectorAccountRegistration } from '@deepseek-ai/dsh-client-ui-connector-account/types'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@orbit/cordis'
+import CliAccounts from '@orbit/cli-account'
+import type { ConnectorAccountRegistration } from '@orbit/client-ui-connector-account/types'
+import SkillRegistry from '@orbit/skill'
+import { SubprocessRuntime } from '@orbit/subprocess'
 import type {
   SubprocessCollectedOutputs,
   SubprocessHandle,
@@ -16,10 +16,10 @@ import type {
   SubprocessOutputReader,
   SubprocessSpawnSpec,
   SubprocessTerminalEnvironment,
-} from '@deepseek-ai/dsh-subprocess'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+} from '@orbit/subprocess'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SystemPrompt from '@orbit/system-prompt'
 import { executableFileName } from '../src/cli.ts'
 import type { FeishuState } from '../src/types.ts'
 
@@ -129,7 +129,7 @@ export class ScriptedSubprocess extends SubprocessRuntime {
  * @returns the absolute bin directory.
  */
 export async function createBinDir(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-feishu-bin-'))
+  const directory = await mkdtemp(join(tmpdir(), 'orbit-feishu-bin-'))
   await writeFile(join(directory, executableFileName(process.platform)), '')
   await chmod(join(directory, executableFileName(process.platform)), 0o755)
   return directory

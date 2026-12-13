@@ -1,20 +1,20 @@
 /**
- * OpenTelemetry Service Provider for the DeepSeek Harness telemetry capability.
+ * OpenTelemetry Service Provider for the Orbit telemetry capability.
  *
  * Authorizes feedback-bounded capture and assembles contiguous delivery
  * batches for the Session-log reporter. This plugin owns resource identity,
  * batch assembly, and an outer shutdown deadline; the reporter owns
  * byte-bounded SDK delivery.
  *
- * @module @deepseek-ai/dsh-session-telemetry-otel
+ * @module @orbit/session-telemetry-otel
  */
 
 import { createRequire } from 'node:module'
-import z from '@deepseek-ai/schemastery'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-command-feedback'
-import type {} from '@deepseek-ai/dsh-message-feedback'
-import type { Session as SessionInterface, SessionEvent, SessionOrigin } from '@deepseek-ai/dsh-session'
+import z from '@orbit/schemastery'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/command-feedback'
+import type {} from '@orbit/message-feedback'
+import type { Session as SessionInterface, SessionEvent, SessionOrigin } from '@orbit/session'
 import {
   SessionTelemetryBackend,
   SessionTelemetryCoordinator,
@@ -22,13 +22,13 @@ import {
   type SessionTelemetryRecord,
   type SessionTelemetrySeverity,
   type SessionTelemetrySharingStatus,
-} from '@deepseek-ai/dsh-session-telemetry'
-import { APP_IDENTITY } from '@deepseek-ai/dsh-llm'
-import { collectEnvironment, environmentTelemetryFields } from '@deepseek-ai/dsh-host-environment'
+} from '@orbit/session-telemetry'
+import { APP_IDENTITY } from '@orbit/llm'
+import { collectEnvironment, environmentTelemetryFields } from '@orbit/host-environment'
 
 import { shellEnvironmentAttributes } from './environment.ts'
-import { getOrCreateAnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
-import type { LogExporterOptions, SessionLogProcessorOptions, SessionLogReporter } from '@deepseek-ai/dsh-otel'
+import { getOrCreateAnonymousUserId } from '@orbit/anonymous-user-id'
+import type { LogExporterOptions, SessionLogProcessorOptions, SessionLogReporter } from '@orbit/otel'
 import { SeverityNumber } from '@opentelemetry/api-logs'
 import {
   DEFAULT_BATCH_DELAY_MILLIS,
@@ -342,7 +342,7 @@ export class OpenTelemetrySessionBackend extends SessionTelemetryBackend {
     const batchOptions = resolveBatchOptions(config)
     const { version } = createRequire(import.meta.url)('../package.json') as { version: string }
     const reporter = ctx.otel.createSessionLogReporter({
-      scope: { name: '@deepseek-ai/dsh-session-telemetry-otel', version },
+      scope: { name: '@orbit/session-telemetry-otel', version },
       exporter: { ...config.exporter, url },
       ...(config.processor === undefined ? {} : { processor: config.processor }),
       ...(config.maxRequestBytes === undefined ? {} : { maxRequestBytes: config.maxRequestBytes }),

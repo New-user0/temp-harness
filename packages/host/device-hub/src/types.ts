@@ -1,7 +1,7 @@
 /** Device identity and status shared by Host providers and directory consumers. */
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { PeerId, PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Branded } from '@orbit/brand'
+import type { PeerId, PeerScope } from '@orbit/typert-protocol'
+import type { JsonValue } from '@orbit/util-values'
 
 export type * from './login-types.ts'
 
@@ -88,8 +88,8 @@ export type DevicePresenceId = Branded<'device-presence-id'>
 
 /** A directory observation. Each plugin stream retains its source, latest status and identity. */
 export type DevicePresenceState =
-  | { readonly source: 'dsh/admission'; readonly status: 'pending' | 'preparing' | 'unknown' }
-  | { readonly source: 'dsh/gateway'; readonly status: 'live' | 'disconnected' }
+  | { readonly source: 'orbit/admission'; readonly status: 'pending' | 'preparing' | 'unknown' }
+  | { readonly source: 'orbit/gateway'; readonly status: 'live' | 'disconnected' }
   | { readonly source: string; readonly status: string; readonly streamId: DevicePresenceId }
 
 /** Browser name and version used in the device directory. */
@@ -191,7 +191,7 @@ export interface DeviceList {
   readonly pollIntervalMs: number
 }
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@orbit/typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** The authenticated Peer has not established a directory device identity. */
     'device-hub/device-required': Record<string, never>

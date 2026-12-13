@@ -2,7 +2,7 @@
 
 English | [中文](working-directory.zh.md)
 
-A Session's active directory is owned by [`dsh-working-directory`](../../packages/session/working-directory/README.md). The immutable header identifies the original project; `workspace-root/change` records each move of the directory used by later directory-based operations. The generated [persistence catalog](../persistence-catalog.md) owns the event declaration.
+A Session's active directory is owned by [`orbit-working-directory`](../../packages/session/working-directory/README.md). The immutable header identifies the original project; `workspace-root/change` records each move of the directory used by later directory-based operations. The generated [persistence catalog](../persistence-catalog.md) owns the event declaration.
 
 ## Directory selection
 
@@ -16,7 +16,7 @@ Changes are local to one Session. Relative filesystem operations, newly started 
 
 ## Model context
 
-[`dsh-working-directory-context`](../../packages/context/working-directory-context/README.md) gives the initial value and subsequent current values to the model as required user-context snapshots, even when optional runtime context is disabled, and validates the directory through `ensure` before each prompt assembly. While `ctx.toolExecHosts` reports that the model cannot switch hosts and the Session selected an execution host, the snapshot names that host's directory instead. Each committed change attempts to queue a notice through the ordinary Agent inbox; cancellation or disposal can discard notices before request admission. The directory event survives, and the next admitted request receives the current value. Directory context never enters the system prompt.
+[`orbit-working-directory-context`](../../packages/context/working-directory-context/README.md) gives the initial value and subsequent current values to the model as required user-context snapshots, even when optional runtime context is disabled, and validates the directory through `ensure` before each prompt assembly. While `ctx.toolExecHosts` reports that the model cannot switch hosts and the Session selected an execution host, the snapshot names that host's directory instead. Each committed change attempts to queue a notice through the ordinary Agent inbox; cancellation or disposal can discard notices before request admission. The directory event survives, and the next admitted request receives the current value. Directory context never enters the system prompt.
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
@@ -72,7 +72,7 @@ ensure(agent: Agent, signal?: AbortSignal): Promise<string>
  * @param path - absolute path or a path relative to its current directory.
  * @param signal - cancellation before the durable change.
  * @returns the canonical absolute directory, committed before fulfillment.
- * A notice failure is warned and leaves the committed directory, which `dsh-working-directory-context` names in
+ * A notice failure is warned and leaves the committed directory, which `orbit-working-directory-context` names in
  * the next request.
  * @throws {@link WorkingDirectoryError} `WORKING_DIRECTORY_INVALID` for an empty path and
  *   `WORKING_DIRECTORY_NOT_FOUND` when the path is not an existing directory, or the rejection of a

@@ -8,12 +8,12 @@
 import { appendFile, mkdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname, isAbsolute, posix } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import type { ExecHostChannel, ExecHostConfirmation, ExecHostCopyRequest, ExecHostOpenContext, ExecHostTransport } from '@deepseek-ai/dsh-exec-host'
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
-import { dshPath, expandHomePath } from '@deepseek-ai/dsh-home-paths'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import schema from '@deepseek-ai/schemastery'
+import type { Context } from '@orbit/cordis'
+import type { ExecHostChannel, ExecHostConfirmation, ExecHostCopyRequest, ExecHostOpenContext, ExecHostTransport } from '@orbit/exec-host'
+import { SubprocessExecutableNotFoundError } from '@orbit/subprocess'
+import { orbitPath, expandHomePath } from '@orbit/home-paths'
+import { OrbitError } from '@orbit/llm'
+import schema from '@orbit/schemastery'
 import { z } from 'zod'
 import {
   commandRunner, describeEnd, fetchHostKeys, isKnownHost, remoteCommand, resolveDestination, sshOptionQuote,
@@ -23,8 +23,8 @@ import { bootstrapDaemon, loadDaemon, type Installation } from './bootstrap/daem
 import { SshExecHostError } from './errors.ts'
 import { provisionNode } from './bootstrap/node-runtime.ts'
 import { probeRuntimeTarget, type RuntimeCommandRunner } from './bootstrap/runtime-platform.ts'
-import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@deepseek-ai/dsh-exec-host'
-import { BOOTSTRAP_RELEASES } from '@deepseek-ai/dsh-exec-host/bootstrap-releases'
+import { EXEC_HOST_DAEMON_UPGRADE_REQUIRED } from '@orbit/exec-host'
+import { BOOTSTRAP_RELEASES } from '@orbit/exec-host/bootstrap-releases'
 
 export { SshExecHostError } from './errors.ts'
 
@@ -54,7 +54,7 @@ export interface Config {
   /** OpenSSH destination or `ssh_config` alias; user, key and proxy settings come from the user's OpenSSH configuration. */
   host: string
   /**
-   * Absolute daemon destination. Omission uses `~/.cache/dsh/daemon/daemon-<protocol major>.js` on the remote
+   * Absolute daemon destination. Omission uses `~/.cache/orbit/daemon/daemon-<protocol major>.js` on the remote
    * machine, so releases of different protocol majors share one destination.
    */
   daemonPath?: string
@@ -80,7 +80,7 @@ export interface Config {
   }
   /** `SHA256:` host-key fingerprints trusted without confirmation when the host is not yet in known_hosts. */
   hostKeys: string[]
-  /** Absolute known_hosts file where trusted keys are recorded; read before the user's own files. Omission uses the DSH state directory. */
+  /** Absolute known_hosts file for trusted keys. Read before the user's own files. Omission uses the Orbit state directory. */
   knownHostsFile?: string
   /** `ssh` argv prefix; it cannot contain options, so the transport's host-key options always apply. Use ssh_config for options. */
   ssh: string[]
@@ -210,7 +210,7 @@ function resolveBootstrap(config: z.infer<typeof configSchema>) {
 }
 
 /** No trusted host key was available and no person confirmed one; code `EXEC_HOST_SSH_HOST_KEY_UNTRUSTED`. */
-export class SshHostKeyUntrustedError extends HarnessError {
+export class SshHostKeyUntrustedError extends OrbitError {
   /** @param message - the host and the fingerprints to verify and pin. */
   constructor(message: string) {
     super(message, 'EXEC_HOST_SSH_HOST_KEY_UNTRUSTED')
@@ -229,7 +229,7 @@ export function apply(ctx: Context, config: Config): void {
   const ssh: [string, ...string[]] = [parsed.ssh[0], ...parsed.ssh.slice(1), ...configArgs]
   const info = { handle: ctx.execHosts.handle(parsed.handle ?? `ssh-${parsed.host}`), displayName: parsed.displayName ?? parsed.host }
   const resolved = { ...parsed, ssh }
-  const knownHostsFile = resolved.knownHostsFile ?? dshPath('state', 'exec-host-ssh', 'known_hosts')
+  const knownHostsFile = resolved.knownHostsFile ?? orbitPath('state', 'exec-host-ssh', 'known_hosts')
   const cwd = dirname(knownHostsFile)
   const run = commandRunner(ctx.subprocess, cwd, resolved.killGraceMs, resolved.maxOutputBytes)
   const prepareConnection = async (context: Pick<ExecHostOpenContext, 'signal' | 'confirm'>): Promise<readonly string[]> => {

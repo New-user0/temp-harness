@@ -12,15 +12,15 @@ afterEach(() => {
 })
 
 function fixture(packages: Readonly<Record<string, readonly string[]>>): string {
-  const root = mkdtempSync(join(tmpdir(), 'dsh-package-graph-'))
+  const root = mkdtempSync(join(tmpdir(), 'orbit-package-graph-'))
   roots.push(root)
   for (const [name, dependencies] of Object.entries(packages)) {
     const directory = join(root, 'packages', 'client', name)
     mkdirSync(directory, { recursive: true })
     writeFileSync(join(directory, 'package.json'), `${JSON.stringify({
-      name: `@deepseek-ai/dsh-${name}`,
+      name: `@orbit/${name}`,
       peerDependencies: Object.fromEntries(dependencies.map(dependency => [
-        `@deepseek-ai/dsh-${dependency}`,
+        `@orbit/${dependency}`,
         'workspace:^',
       ])),
     }, null, 2)}\n`)
@@ -43,19 +43,29 @@ describe('collectPackageGraph', () => {
       .toEqual(['foundation', 'left', 'right', 'consumer'])
   })
 
+  it('omits vendored peers that share the Orbit scope', () => {
+    const root = fixture({ consumer: ['cordis', 'provider'], provider: [] })
+    const vendor = join(root, 'vendor', 'cordis')
+    mkdirSync(vendor, { recursive: true })
+    writeFileSync(join(vendor, 'package.json'), JSON.stringify({ name: '@orbit/cordis' }))
+
+    expect(collectPackageGraph(root, ['client'], 'fixture').find(pkg => pkg.short === 'consumer')?.deps)
+      .toEqual(['provider'])
+  })
+
   it('rejects a missing in-repo peer', () => {
     const root = fixture({ consumer: ['missing'] })
 
     expect(() => collectPackageGraph(root, ['client'], 'fixture'))
-      .toThrow('fixture: @deepseek-ai/dsh-consumer references missing in-repo peer @deepseek-ai/dsh-missing')
+      .toThrow('fixture: @orbit/consumer references missing in-repo peer @orbit/missing')
   })
 })
 
 describe('renderModuleGraph', () => {
   it('renders the same peer edge in both generated languages', () => {
     const packages = [
-      { short: 'provider', name: '@deepseek-ai/dsh-provider', group: 'core', rel: 'packages/core/provider', deps: [] },
-      { short: 'consumer', name: '@deepseek-ai/dsh-consumer', group: 'core', rel: 'packages/core/consumer', deps: ['provider'] },
+      { short: 'provider', name: '@orbit/provider', group: 'core', rel: 'packages/core/provider', deps: [] },
+      { short: 'consumer', name: '@orbit/consumer', group: 'core', rel: 'packages/core/consumer', deps: ['provider'] },
     ]
 
     const english = renderModuleGraph(packages, 'en')

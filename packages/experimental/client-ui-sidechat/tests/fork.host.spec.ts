@@ -6,30 +6,30 @@
  * mounted, a cold read's repairs stay out of the inherited prefix, and a
  * subagent, a side conversation, or a source without a started turn is refused.
  */
-import { Context, Service } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentHandle, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
+import { Context, Service } from '@orbit/cordis'
+import AgentRegistry from '@orbit/agent'
+import type { Agent, AgentHandle, CreateAgentOptions } from '@orbit/agent'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { agentPresetProjectionDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { GoalId, goalProjectionDefinition } from '@deepseek-ai/dsh-goal'
-import { type ToolCallId, createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import PlanModeController, { planProjectionDefinition } from '@deepseek-ai/dsh-plan-mode'
-import { buildForkSeed, SESSION_FORMAT_VERSION, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionQueryEngine from '@deepseek-ai/dsh-session-query'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import type { TodoItem } from '@deepseek-ai/dsh-tool-todo'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
-import type { Workspace, WorkspaceId } from '@deepseek-ai/dsh-workspace'
+import { createLiveSession, mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
+import { agentPresetProjectionDefinition } from '@orbit/agent-preset-registry'
+import { brandString } from '@orbit/brand'
+import { GoalId, goalProjectionDefinition } from '@orbit/goal'
+import { type ToolCallId, createMessage, createUserMessage } from '@orbit/llm'
+import PlanModeController, { planProjectionDefinition } from '@orbit/plan-mode'
+import { buildForkSeed, SESSION_FORMAT_VERSION, SessionLogOffset } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@orbit/session'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import SessionQueryEngine from '@orbit/session-query'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolTodo from '@orbit/tool-todo'
+import type { TodoItem } from '@orbit/tool-todo'
+import { remoteErrorOf } from '@orbit/typert-protocol'
+import type { Workspace, WorkspaceId } from '@orbit/workspace'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import SidechatController from '../src/index.ts'
@@ -81,7 +81,7 @@ async function composed(workspaces: readonly ForkWorkspace[] = []): Promise<Cont
   await ctx.plugin(SessionStore)
   await ctx.plugin(PersistedSessionDataService)
   // Sources and the fake factory's children are stored through the JSONL backend on a root the context's disposal removes.
-  const root = await mkdtemp(join(tmpdir(), 'dsh-sidechat-fork-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-sidechat-fork-'))
   ctx.effect(() => () => rm(root, { recursive: true, force: true }), 'fork.host.spec composed()')
   await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
   await ctx.plugin(SessionProjectionRegistry)

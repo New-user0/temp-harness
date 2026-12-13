@@ -3,14 +3,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
-import { Context } from '@deepseek-ai/cordis'
-import type { Converter, RenderImagesRequest } from '@deepseek-ai/libreoffice-kit'
+import { Context } from '@orbit/cordis'
+import type { Converter, RenderImagesRequest } from '@orbit/libreoffice-kit'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 import {
   SubprocessError, SubprocessExecutableNotFoundError, SubprocessRuntime, type SubprocessCollectedOutputs,
   type SubprocessHandle, type SubprocessOutcome, type SubprocessSpawnSpec,
-} from '@deepseek-ai/dsh-subprocess'
+} from '@orbit/subprocess'
 import OfficeKit, { Config, type OfficeImagesRequest, type OfficeKitSource, type OfficeSourceKey } from '../src/index.ts'
 import { resolveKitModule } from '../src/locate.ts'
 
@@ -19,7 +19,7 @@ vi.mock('../src/locate.ts', async (original) => {
   return { ...actual, resolveKitModule: vi.fn(actual.resolveKitModule) }
 })
 const kit = vi.hoisted(() => ({ create: vi.fn<() => Promise<Converter>>() }))
-vi.mock('@deepseek-ai/libreoffice-kit', () => ({ createConverter: kit.create }))
+vi.mock('@orbit/libreoffice-kit', () => ({ createConverter: kit.create }))
 
 function chunk(type: string, data: Buffer): Buffer {
   const header = Buffer.alloc(8)
@@ -224,7 +224,7 @@ afterEach(async () => {
 
 async function mount(options: { config?: Partial<Config>; subprocess?: boolean } = {}): Promise<OfficeKit> {
   if (options.subprocess !== false) await ctx.plugin(FakeSubprocess)
-  const outputDirectory = await mkdtemp(join(tmpdir(), 'dsh-office-kit-outputs-'))
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'orbit-office-kit-outputs-'))
   onTestFinished(() => rm(outputDirectory, { recursive: true, force: true }))
   await ctx.plugin(OfficeKit, { outputDirectory, ...options.config })
   return ctx.officeKit

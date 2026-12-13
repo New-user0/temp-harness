@@ -1,12 +1,12 @@
-import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, unsupportedModel } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { checkpointRowsOf, createUnpublishedSession, MemorySessionDataService, unsupportedModel } from '@orbit/agent-loop-testkit'
+import SessionProjectionRegistry from '@orbit/session-projection'
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
-import { Context, Service, symbols } from '@deepseek-ai/cordis'
-import { buildSessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionData } from '@deepseek-ai/dsh-session-data'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context, Service, symbols } from '@orbit/cordis'
+import { buildSessionHeader } from '@orbit/session'
+import type { SessionId } from '@orbit/session'
+import type { SessionData } from '@orbit/session-data'
+import AgentRegistry, { agentEvents } from '@orbit/agent'
+import TypertRegistry from '@orbit/typert-registry'
 
 import type {
   Agent,
@@ -16,8 +16,8 @@ import type {
   CreateAgentFromDataOptions,
   CreateAgentOptions,
   ResumeAgentOptions,
-} from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
+} from '@orbit/agent'
+import { brandString } from '@orbit/brand'
 
 /**
  * Create writable full-function Session data through the mounted `sessionData`
@@ -106,8 +106,8 @@ describe('AgentRegistry', () => {
       parameter: 'agent',
       wire: 'agentId',
       resource: 'session',
-      hostTypeSymbol: '@deepseek-ai/dsh-agent#Agent',
-      wireTypeSymbol: '@deepseek-ai/dsh-session/types#SessionId',
+      hostTypeSymbol: '@orbit/agent#Agent',
+      wireTypeSymbol: '@orbit/session/types#SessionId',
     })
     expect(lookup?.resolve(agent.id)).toBe(agent)
     const context = ctx.typert.contexts.getHost('agent')

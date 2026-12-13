@@ -6,17 +6,17 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join, relative, sep } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import type { Converter, ConverterOptions, RuntimeInfo } from '@deepseek-ai/libreoffice-kit'
-import type { EditorDocument, OpenDocumentOptions } from '@deepseek-ai/libreoffice-kit/editor'
-import z from '@deepseek-ai/schemastery'
-import type { WorkspaceFileScope, WorkspaceFileStat } from '@deepseek-ai/dsh-api-workspace-files'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-session'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import type { Converter, ConverterOptions, RuntimeInfo } from '@orbit/libreoffice-kit'
+import type { EditorDocument, OpenDocumentOptions } from '@orbit/libreoffice-kit/editor'
+import z from '@orbit/schemastery'
+import type { WorkspaceFileScope, WorkspaceFileStat } from '@orbit/api-workspace-files'
+import type {} from '@orbit/fs'
+import type {} from '@orbit/session'
+import { orbitHomePath } from '@orbit/home-paths'
+import { brandString } from '@orbit/brand'
 import { resolveKitModule } from './locate.ts'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { Remote, RemoteError, TypertRemoteService } from '@orbit/typert-protocol'
 import { OfficeKitError } from './errors.ts'
 import type { OfficeKitGeneration, OfficeSourceKey } from './identity.ts'
 import type {
@@ -32,10 +32,10 @@ import { ConversionQueue, type OfficeOperation, type OfficeOperationOutput, type
 export * from './errors.ts'
 export * from './identity.ts'
 export * from './types.ts'
-export type { RuntimeInfo } from '@deepseek-ai/libreoffice-kit'
+export type { RuntimeInfo } from '@orbit/libreoffice-kit'
 export type {
   EditorDocument, EditorEvent, EditorInfo, EditorViewport, OpenDocumentOptions, PresentationControl,
-} from '@deepseek-ai/libreoffice-kit/editor'
+} from '@orbit/libreoffice-kit/editor'
 
 /** Caller-owned options for opening an interactive native document through the provider's Kit installation. */
 export interface OfficeEditorRequest extends Omit<OpenDocumentOptions, 'options'> {
@@ -43,7 +43,7 @@ export interface OfficeEditorRequest extends Omit<OpenDocumentOptions, 'options'
   readonly options?: Omit<ConverterOptions, 'resolveEnginePackage'>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Shared Office rendering, conversion, recalculation, and authorized workspace-file previews. */
     officeKit: OfficeKit
@@ -74,7 +74,7 @@ export interface Config {
   outputRetentionMs: number
   /** Maximum bytes across retained converted and recalculated files; the oldest leave first. */
   maxOutputStoreBytes: number
-  /** Deadline in milliseconds of one conversion, or of all Poppler processes of one rendering; excludes the DSH queue. */
+  /** Deadline in milliseconds of one conversion, or of all Poppler processes of one rendering; excludes the ORBIT_HARNESS queue. */
   timeoutMs: number
   /** Maximum authorized source bytes. */
   maxInputBytes: number
@@ -127,7 +127,7 @@ export const Config: z<Partial<Config>, Config> = z.object({
   maxCachedEntries: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(8),
   maxCachedBytes: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(134217728),
   maxSourceEntries: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(64),
-  outputDirectory: z.string().min(1).default(dshHomePath('office-kit', 'outputs')),
+  outputDirectory: z.string().min(1).default(orbitHomePath('office-kit', 'outputs')),
   outputRetentionMs: z.natural().min(1).max(2_147_483_647).default(24 * 60 * 60 * 1000),
   maxOutputStoreBytes: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(512 * 1024 * 1024),
   timeoutMs: z.natural().min(1).max(2_147_483_647).default(60_000),
@@ -152,10 +152,10 @@ export const Config: z<Partial<Config>, Config> = z.object({
 })
 
 /** Kit operations loaded from the provider's Kit entry. */
-type KitModule = Pick<typeof import('@deepseek-ai/libreoffice-kit'), 'ConversionError' | 'createConverter' | 'discoverRuntime'>
+type KitModule = Pick<typeof import('@orbit/libreoffice-kit'), 'ConversionError' | 'createConverter' | 'discoverRuntime'>
 
 /** Interactive editor operations loaded lazily from the provider's Kit installation. */
-type KitEditorModule = Pick<typeof import('@deepseek-ai/libreoffice-kit/editor'), 'openDocument'>
+type KitEditorModule = Pick<typeof import('@orbit/libreoffice-kit/editor'), 'openDocument'>
 
 /** Imported Kit operations with the engine resolver anchored at the same Kit entry. */
 interface LoadedKit {
@@ -503,7 +503,7 @@ export class OfficeKit extends TypertRemoteService {
 
   private async importKit(): Promise<LoadedKit> {
     const { module, resolveEnginePackage } = await this.importEntry(
-      () => import.meta.resolve('@deepseek-ai/libreoffice-kit'), 'LibreOffice Kit',
+      () => import.meta.resolve('@orbit/libreoffice-kit'), 'LibreOffice Kit',
     )
     return { module: module as KitModule, resolveEnginePackage }
   }
@@ -522,7 +522,7 @@ export class OfficeKit extends TypertRemoteService {
 
   private async importEditor(): Promise<KitEditorModule> {
     const { module } = await this.importEntry(
-      () => import.meta.resolve('@deepseek-ai/libreoffice-kit/editor'), 'LibreOffice Kit editor',
+      () => import.meta.resolve('@orbit/libreoffice-kit/editor'), 'LibreOffice Kit editor',
     )
     return { openDocument: (module as KitEditorModule).openDocument }
   }
@@ -558,7 +558,7 @@ export class OfficeKit extends TypertRemoteService {
       }
       const converter = await slot.converter
       signal.throwIfAborted()
-      directory = await mkdtemp(join(tmpdir(), 'dsh-office-kit-'))
+      directory = await mkdtemp(join(tmpdir(), 'orbit-office-kit-'))
       const inputPath = join(directory, `source.${request.extension}`)
       await writeFile(inputPath, bytes, { flag: 'wx', mode: 0o600, signal })
       signal.throwIfAborted()

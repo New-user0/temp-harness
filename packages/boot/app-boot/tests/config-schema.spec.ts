@@ -6,13 +6,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Schema from '@deepseek-ai/schemastery'
+import Schema from '@orbit/schemastery'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { buildConfigSchemaDocument } from '../src/config-schema/document.ts'
 import type { CollectedConfigEntry, ConfigJsonSchemaObject, ConfigSchemaDump } from '../src/config-schema/types.ts'
-import { EntryGroup, ModuleLoader, type EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
-import Group from '@deepseek-ai/cordis-plugin-group'
-import Include, { type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+import { EntryGroup, ModuleLoader, type EntryOptions } from '@orbit/cordis-plugin-loader'
+import Group from '@orbit/cordis-plugin-group'
+import Include, { type PatchOptions } from '@orbit/cordis-plugin-include'
 import { collectConfigSchemas } from '../src/config-schema/collect.ts'
 import { generateConfigSchema } from '../src/config-schema/index.ts'
 import * as profileOperations from '../src/profile.ts'
@@ -35,7 +35,7 @@ const importModule = vi.fn(async (name: string): Promise<unknown> => {
 })
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'dsh-config-schema-'))
+  dir = mkdtempSync(join(tmpdir(), 'orbit-config-schema-'))
   profile = { skippedBundles: [], name: 'test', dir, patchPath: join(dir, 'cordis.patch.yml'), patches: [], layers: [] }
   resolution = { profilesDir: dir, profileDir: dir, localPackageNames: [], entries: [], linkedRoots: [] }
   const loader = ModuleLoader.fromInternal()
@@ -104,7 +104,7 @@ describe('generateConfigSchema', () => {
 
 describe('collectConfigSchemas', () => {
   it('serializes namespace and class Config exports, retaining descriptions, defaults, and shared refs', async () => {
-    const port = Schema.number().default(3080).description('Listening port')
+    const port = Schema.number().default(3180).description('Listening port')
     const config = Schema.object({ port, anotherPort: port })
     const apply = vi.fn(() => { throw new Error('must not activate') })
     class Server {
@@ -120,7 +120,7 @@ describe('collectConfigSchemas', () => {
     expect(result['x-cordis'].entries.map(entry => entry.status)).toEqual(['schema', 'schema', 'schema'])
     const restored = schemaOf(result)
     expect(restored.properties!.port).toEqual(restored.properties!.anotherPort)
-    expect(restored.properties!.port).toMatchObject({ default: 3080, description: 'Listening port' })
+    expect(restored.properties!.port).toMatchObject({ default: 3180, description: 'Listening port' })
     expect(new Set(result['x-cordis'].entries.map(entry => entry.configRef)).size).toBe(1)
     expect(apply).not.toHaveBeenCalled()
     expect(importModule).toHaveBeenCalledWith('namespace', pathToFileURL(join(dir, 'cordis.yml')).href, {})
@@ -203,7 +203,7 @@ describe('collectConfigSchemas', () => {
   })
 
   it('does not invoke native validation or UID serialization hooks', async () => {
-    const config = Schema.object({ port: Schema.number().default(3080) })
+    const config = Schema.object({ port: Schema.number().default(3180) })
     const serialize = vi.spyOn(config, 'toJSON').mockImplementation(() => { throw new Error('must not serialize') })
     const validate = vi.spyOn(Schema, 'resolve').mockImplementation(() => { throw new Error('must not validate') })
     modules.set('config', { Config: config })
@@ -235,7 +235,7 @@ describe('collectConfigSchemas', () => {
       static [EntryGroup.key] = true
       constructor() { throw new Error('must not activate Include') }
     }
-    modules.set('@deepseek-ai/cordis-plugin-include', { default: ExternalInclude })
+    modules.set('@orbit/cordis-plugin-include', { default: ExternalInclude })
     modules.set('include-alias', { default: ExternalInclude })
     const result = await collectConfigSchemas(profile, [
       row('include-alias', { path: './missing.yml', initial: [row('noop')] }),
@@ -243,8 +243,8 @@ describe('collectConfigSchemas', () => {
     ], resolution)
     expect(result['x-cordis'].complete).toBe(true)
     expect(result['x-cordis'].entries.filter(entry => entry.tree === 'include')).toHaveLength(2)
-    expect(importModule.mock.calls.filter(([name]) => name === '@deepseek-ai/cordis-plugin-include')).toHaveLength(1)
-    expect(importModule.mock.calls.filter(([name]) => name === '@deepseek-ai/cordis-plugin-group')).toHaveLength(1)
+    expect(importModule.mock.calls.filter(([name]) => name === '@orbit/cordis-plugin-include')).toHaveLength(1)
+    expect(importModule.mock.calls.filter(([name]) => name === '@orbit/cordis-plugin-group')).toHaveLength(1)
   })
 
   it('recognizes an external canonical Group even when Include cannot resolve', async () => {
@@ -252,17 +252,17 @@ describe('collectConfigSchemas', () => {
       static [EntryGroup.key] = true
       constructor() { throw new Error('must not activate Group') }
     }
-    modules.set('@deepseek-ai/cordis-plugin-group', { default: ExternalGroup })
+    modules.set('@orbit/cordis-plugin-group', { default: ExternalGroup })
     modules.set('group-alias', { default: ExternalGroup })
     const result = await collectConfigSchemas(profile, [row('group-alias', [row('group-alias', [row('noop')])])], resolution)
     expect(result['x-cordis'].complete).toBe(true)
     expect(result['x-cordis'].entries.map(entry => entry.path)).toEqual(['/0', '/0/config/0', '/0/config/0/config/0'])
-    expect(importModule.mock.calls.filter(([name]) => name === '@deepseek-ai/cordis-plugin-group')).toHaveLength(1)
+    expect(importModule.mock.calls.filter(([name]) => name === '@orbit/cordis-plugin-group')).toHaveLength(1)
   })
 
   it('reports unknown tree-carrier identities instead of silently omitting their children', async () => {
-    modules.set('@deepseek-ai/cordis-plugin-group', { default: Group })
-    modules.set('@deepseek-ai/cordis-plugin-include', { default: Include })
+    modules.set('@orbit/cordis-plugin-group', { default: Group })
+    modules.set('@orbit/cordis-plugin-include', { default: Include })
     modules.set('other-include', { default: class OtherInclude {
       static [EntryGroup.key] = true
       constructor() { throw new Error('must not activate a tree carrier') }
@@ -451,7 +451,7 @@ describe('collectConfigSchemas', () => {
     Object.defineProperty(process, 'platform', { ...platform, value: 'win32' })
     try {
       const result = await collectConfigSchemas(profile, [
-        row('cordis:include', { path: 'C:/dsh-missing/extra.yml', initial: [row('good')] }),
+        row('cordis:include', { path: 'C:/orbit-missing/extra.yml', initial: [row('good')] }),
       ], resolution)
       expect(result['x-cordis'].diagnostics).toEqual([])
       expect(result['x-cordis'].entries.map(entry => [entry.path, entry.status])).toEqual([['/0', 'absent'], ['/0/include/0', 'schema']])

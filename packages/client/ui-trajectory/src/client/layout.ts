@@ -12,8 +12,8 @@ import type {
   RequestView,
   ToolCallBlock,
   ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
+} from '@orbit/client-ui-conversation/client'
+import type { FileAttachmentRef, ImageAttachmentRef } from '@orbit/attachment'
 import type {
   TrajectoryCellProps,
   TrajectorySourceBlock,

@@ -51,7 +51,7 @@ case "$operation" in
   *) fail "Unknown Node runtime operation $operation" ;;
 esac
 case "$HOME" in /*) ;; *) fail 'Remote HOME is not absolute' ;; esac
-root="$HOME/.cache/dsh/daemon/node"
+root="$HOME/.cache/orbit/daemon/node"
 key=$1
 exe="$root/$key/node"
 receipt="$exe.sha256"

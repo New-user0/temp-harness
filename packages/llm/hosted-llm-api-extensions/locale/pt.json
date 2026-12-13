@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hosted API extensão",
+    "description": "Permitir que outros plug-ins adicionem campos de extensão a Hosted solicitações de modelo."
+  }
+}

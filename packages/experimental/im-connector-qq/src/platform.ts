@@ -1,8 +1,8 @@
 /** The `qq` platform registration the plugin hands to `ctx.imConnector`, its HTTP poster and its bind-poll wait. */
 import { setTimeout as sleep } from 'node:timers/promises'
-import type { Http } from '@deepseek-ai/cordis-plugin-http'
-import QQBot, { type QQConfig } from '@deepseek-ai/cordis-plugin-im-adapter-qq'
-import type { ImConnectorPlatform } from '@deepseek-ai/dsh-im-connector'
+import type { Http } from '@orbit/cordis-plugin-http'
+import QQBot, { type QQConfig } from '@orbit/cordis-plugin-im-adapter-qq'
+import type { ImConnectorPlatform } from '@orbit/im-connector'
 import { bindBot, type BindingPoster } from './binding.ts'
 import { QqBotOptions } from './options.ts'
 import { checkApp } from './readiness.ts'

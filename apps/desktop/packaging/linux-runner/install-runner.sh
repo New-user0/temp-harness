@@ -19,13 +19,13 @@ fail() {
 cloud-init status --wait || fail 'Inspect cloud-init status --long before installing the runner.'
 command -v cc >/dev/null || fail 'Install build-essential to provide cc.'
 [[ $(awk 'NR>1 {s+=$3} END {print s+0}' /proc/swaps) -ge 8388604 ]] || fail 'Enable the 8 GiB guest swap file before installing the runner.'
-config="$HOME/dsh-ci/packaging"
+config="$HOME/orbit-ci/packaging"
 [[ -s "$config/presets/test.env" ]] || { echo 'Restore the private test preset first.' >&2; exit 1; }
 dir="$HOME/actions-runner"
-mkdir -p "$dir" "$HOME/.config/systemd/user" "$HOME/.config/dsh-runner"
-chmod 700 "$dir" "$HOME/.config/dsh-runner"
+mkdir -p "$dir" "$HOME/.config/systemd/user" "$HOME/.config/orbit-runner"
+chmod 700 "$dir" "$HOME/.config/orbit-runner"
 chmod 600 "$config/presets/test.env"
-if [[ -f "$HOME/.config/dsh-runner/network.env" ]]; then chmod 600 "$HOME/.config/dsh-runner/network.env"; fi
+if [[ -f "$HOME/.config/orbit-runner/network.env" ]]; then chmod 600 "$HOME/.config/orbit-runner/network.env"; fi
 cd "$dir"
 if [[ -e .runner ]]; then
   python3 - "$RUNNER_REPOSITORY" "$RUNNER_NAME" <<'PYTHON'
@@ -47,7 +47,7 @@ else
   ./config.sh --unattended --url "$RUNNER_REPOSITORY" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work
   unset ACTIONS_RUNNER_INPUT_TOKEN
 fi
-cat > "$HOME/.config/systemd/user/dsh-actions-runner.service" <<'UNIT'
+cat > "$HOME/.config/systemd/user/orbit-actions-runner.service" <<'UNIT'
 [Unit]
 Description=GitHub Actions packaging runner
 
@@ -55,8 +55,8 @@ Description=GitHub Actions packaging runner
 WorkingDirectory=%h/actions-runner
 ExecStart=%h/actions-runner/run.sh
 Environment=NODE_OPTIONS=--max-old-space-size=4096
-Environment=DSH_PACKAGING_CONFIG_DIR=%h/dsh-ci/packaging
-EnvironmentFile=-%h/.config/dsh-runner/network.env
+Environment=ORBIT_HARNESS_PACKAGING_CONFIG_DIR=%h/orbit-ci/packaging
+EnvironmentFile=-%h/.config/orbit-runner/network.env
 Restart=always
 RestartSec=10
 
@@ -64,4 +64,4 @@ RestartSec=10
 WantedBy=default.target
 UNIT
 systemctl --user daemon-reload
-systemctl --user enable --now dsh-actions-runner.service
+systemctl --user enable --now orbit-actions-runner.service

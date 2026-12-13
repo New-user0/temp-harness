@@ -1,6 +1,6 @@
 /** The ripgrep tarball download that the destination and the host share. */
 
-import type { NpmPackageArtifact } from '@deepseek-ai/dsh-exec-host/bootstrap-releases'
+import type { NpmPackageArtifact } from '@orbit/exec-host/bootstrap-releases'
 
 /** Largest tarball a download accepts: the pinned tarballs hold under 3 MiB, so a larger response is never one of them. */
 export const RIPGREP_TARBALL_MAX_BYTES = 64 * 1024 * 1024
@@ -85,7 +85,7 @@ export async function downloadRipgrep(download: RipgrepDownload, signal?: AbortS
       const executable = archive.subarray(offset, offset + size)
       const digest = createHash('sha256').update(executable).digest('hex')
       if (digest !== executableSha256) {
-        throw /* plain-error: this source text runs on the destination, where HarnessError is unavailable. */ new Error(
+        throw /* plain-error: this source text runs on the destination, where OrbitError is unavailable. */ new Error(
           `${url} holds a ${member} with SHA-256 ${digest}, not the pinned ${executableSha256}`,
         )
       }
@@ -93,7 +93,7 @@ export async function downloadRipgrep(download: RipgrepDownload, signal?: AbortS
     }
     offset += Math.ceil(size / 512) * 512
   }
-  throw /* plain-error: this source text runs on the destination, where HarnessError is unavailable. */ new Error(
+  throw /* plain-error: this source text runs on the destination, where OrbitError is unavailable. */ new Error(
     `${url} holds no ${member}`,
   )
 }

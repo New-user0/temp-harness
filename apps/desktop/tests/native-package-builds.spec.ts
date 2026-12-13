@@ -39,24 +39,24 @@ describe('build environment', () => {
   })
   it('reads the environment set prints after the marker, ignoring the vcvarsall.bat banner', () => {
     const output = [
-      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- dsh native build environment --- ',
+      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- orbit native build environment --- ',
       'Path=C:\\VS\\bin;C:\\Windows', 'VSCMD_ARG_TGT_ARCH=arm64', 'EMPTY=', 'not a variable', '',
     ].join('\r\n')
     expect(parseDeveloperEnvironment(output)).toEqual({ Path: 'C:\\VS\\bin;C:\\Windows', VSCMD_ARG_TGT_ARCH: 'arm64', EMPTY: '' })
     expect(() => parseDeveloperEnvironment('[ERROR:vcvarsall.bat] Invalid argument found')).toThrow('printed no environment')
   })
   it.skipIf(process.platform === 'win32')('keeps the packaging environment outside Windows and names Desktop\'s Node-API headers', () => {
-    const { DSH_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: '/usr/bin' })
+    const { ORBIT_HARNESS_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: '/usr/bin' })
     expect(rest).toEqual({ PATH: '/usr/bin' })
-    if (headers === undefined) throw new Error('DSH_NODE_API_HEADERS is unset')
+    if (headers === undefined) throw new Error('ORBIT_HARNESS_NODE_API_HEADERS is unset')
     expect(headers).toMatch(/node-api-headers$/u)
     expect(existsSync(join(headers, 'include', 'node_api.h'))).toBe(true)
     expect(existsSync(join(headers, 'def', 'node_api.def'))).toBe(true)
   })
   it('keeps an environment already set up for the target and names Desktop\'s Node-API headers', () => {
-    const { DSH_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
+    const { ORBIT_HARNESS_NODE_API_HEADERS: headers, ...rest } = nativeBuildEnvironment('arm64', { PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
     expect(rest).toEqual({ PATH: 'fixture', VSCMD_ARG_TGT_ARCH: 'arm64' })
-    if (headers === undefined) throw new Error('DSH_NODE_API_HEADERS is unset')
+    if (headers === undefined) throw new Error('ORBIT_HARNESS_NODE_API_HEADERS is unset')
     expect(headers).toMatch(/node-api-headers$/u)
     expect(existsSync(join(headers, 'include', 'node_api.h'))).toBe(true)
     expect(existsSync(join(headers, 'def', 'node_api.def'))).toBe(true)

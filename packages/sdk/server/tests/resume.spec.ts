@@ -2,22 +2,22 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import GoalService, { GoalId } from '@deepseek-ai/dsh-goal'
-import * as GoalRoundDriver from '@deepseek-ai/dsh-goal-round-driver'
-import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@deepseek-ai/dsh-llm'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import ShellExecutor from '@deepseek-ai/dsh-shell'
-import { ApprovalService } from '@deepseek-ai/dsh-user-approval'
-import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import type { JsonRpcTransportPeer, SessionEventNotification } from '@deepseek-ai/dsh-sdk-protocol'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import GoalService, { GoalId } from '@orbit/goal'
+import * as GoalRoundDriver from '@orbit/goal-round-driver'
+import { createUserMessage, type ReasoningEffortId, type LlmModelReasoningInfo } from '@orbit/llm'
+import PermissionPresetService from '@orbit/permission-presets'
+import SandboxPolicyService from '@orbit/sandbox-policy'
+import ShellExecutor from '@orbit/shell'
+import { ApprovalService } from '@orbit/user-approval'
+import { type SessionId, SessionSeq } from '@orbit/session'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
+import type { JsonRpcTransportPeer, SessionEventNotification } from '@orbit/sdk-protocol'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
-import { HarnessSdkJsonRpcServer } from '../src/index.ts'
+import { OrbitSdkJsonRpcServer } from '../src/index.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -45,7 +45,7 @@ async function runtime(root: string, persistence = true, reasoning?: LlmModelRea
       if (method === 'session.event') events.push(params as SessionEventNotification)
     },
   }
-  const server = new HarnessSdkJsonRpcServer(ctx, transport)
+  const server = new OrbitSdkJsonRpcServer(ctx, transport)
   cleanups.push(() => server.shutdown().then(() => {}))
   return { ctx, server, adapter, events }
 }

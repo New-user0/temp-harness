@@ -1,6 +1,6 @@
 /** Machine-routable worktree creation, entry, exit, and restoration failures. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link WorktreeError} code:
@@ -32,7 +32,7 @@ export const WORKTREE_ERROR_CODES = [
 export type WorktreeErrorCode = typeof WORKTREE_ERROR_CODES[number]
 
 /** Worktree failure carrying a stable {@link WorktreeErrorCode}. */
-export class WorktreeError extends HarnessError {
+export class WorktreeError extends OrbitError {
   override readonly code: WorktreeErrorCode
 
   /**

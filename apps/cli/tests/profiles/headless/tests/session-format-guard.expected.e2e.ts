@@ -8,23 +8,23 @@
 import { join, dirname } from 'node:path'
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@deepseek-ai/dsh-loader-smoke'
+import { Context } from '@orbit/cordis'
+import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@orbit/loader-smoke'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
   SessionSeq,
   type SessionEvent,
   type SessionHeader,
-} from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+} from '@orbit/session'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
 import {
   generationLogFilename,
   generationLogPath,
   logPath,
 } from '../../../../../../packages/session/session-persistence-jsonl/src/format.ts'
 import { describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const fixtureDir = join(dirname(fileURLToPath(import.meta.url)), 'expected/workspace-context-resume/offline-edit')
 const replayFixture = join(fixtureDir, 'replay.jsonl')
@@ -34,8 +34,8 @@ const tsconfigPath = fileURLToPath(new URL('../../../../../../tsconfig.json', im
 // The resumed-agent fixture in the shared config resumes exactly this id.
 const sessionId = brandString<SessionId>('workspace-context-resume')
 const fixtureEnv = {
-  DSH_SNAPSHOT_FILE: replayFixture,
-  DSH_LOADER_SMOKE_REQUIRED_ENTRY_ID: 'resumed-agent',
+  ORBIT_HARNESS_SNAPSHOT_FILE: replayFixture,
+  ORBIT_HARNESS_LOADER_SMOKE_REQUIRED_ENTRY_ID: 'resumed-agent',
 }
 
 /** Persist one session with the given header version and events, returning its log path. */
@@ -83,7 +83,7 @@ describe('session format guard through the assembled app', () => {
     let sourceIdentity: { readonly dev: bigint; readonly ino: bigint } | undefined
     await runLoaderSmoke({
       label: 'v0 migration before resume',
-      tempDirPrefix: 'dsh-format-migrate-v0-',
+      tempDirPrefix: 'orbit-format-migrate-v0-',
       binScript,
       libBinScript: binScript,
       configPath,
@@ -114,7 +114,7 @@ describe('session format guard through the assembled app', () => {
         // `session.lock` is the write handle's kernel lock file, published
         // with the first materializing write and kept across release.
         expect((await readdir(dirname(sourcePath))).sort())
-          .toEqual(['session.jsonl', 'session.lock', generationLogFilename(SESSION_FORMAT_VERSION, 'none')])
+          .toEqual(['orbit-session.jsonl', 'session.lock', generationLogFilename(SESSION_FORMAT_VERSION, 'none')])
       },
     })
   }, LOADER_SMOKE_TEST_TIMEOUT_MS)
@@ -123,7 +123,7 @@ describe('session format guard through the assembled app', () => {
     let sessionPath = ''
     const result = await runLoaderSmoke({
       label: 'newer-format resume refusal',
-      tempDirPrefix: 'dsh-format-guard-version-',
+      tempDirPrefix: 'orbit-format-guard-version-',
       binScript,
       libBinScript: binScript,
       configPath,
@@ -150,7 +150,7 @@ describe('session format guard through the assembled app', () => {
     let sourceIdentity: { readonly dev: bigint; readonly ino: bigint } | undefined
     const result = await runLoaderSmoke({
       label: 'unaudited V2 content resume refusal',
-      tempDirPrefix: 'dsh-format-guard-content-',
+      tempDirPrefix: 'orbit-format-guard-content-',
       binScript,
       libBinScript: binScript,
       configPath,
@@ -182,7 +182,7 @@ describe('session format guard through the assembled app', () => {
         const identity = await stat(sourcePath, { bigint: true })
         expect({ dev: identity.dev, ino: identity.ino }).toEqual(sourceIdentity)
         expect((await readdir(dirname(sourcePath))).filter(name => name !== 'session.lock'))
-          .toEqual(['session.v2.jsonl'])
+          .toEqual(['orbit-session.v2.jsonl'])
       },
     })
     expect(result.stderr).toContain(
@@ -196,7 +196,7 @@ describe('session format guard through the assembled app', () => {
     let sessionPath = ''
     const result = await runLoaderSmoke({
       label: 'unknown-event resume refusal',
-      tempDirPrefix: 'dsh-format-guard-event-',
+      tempDirPrefix: 'orbit-format-guard-event-',
       binScript,
       libBinScript: binScript,
       configPath,

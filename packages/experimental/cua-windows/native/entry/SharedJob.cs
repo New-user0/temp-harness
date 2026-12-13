@@ -1,10 +1,10 @@
 // A named kill-on-close Job ends the shared desktop service with the last process holding a handle to it.
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 using Microsoft.Win32.SafeHandles;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal sealed class SharedJob : IDisposable
 {

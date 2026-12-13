@@ -6,13 +6,13 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import {
   IconChevronDownOutlineRegular, IconHubOutlineRegular, Menu, Tooltip, type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@orbit/client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRenderFactories } from '@orbit/client-ui-slots/client'
 // Type-only: the generic dialog Factory's input props and listing contract.
-import type { DirectoryBrowserListing } from '@deepseek-ai/dsh-client-ui-directory-picker-browse/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { RemoteFailure, RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
+import type { DirectoryBrowserListing } from '@orbit/client-ui-directory-picker-browse/client'
+import type {} from '@orbit/client-ui-conversation/client'
+import { OrbitError } from '@orbit/error'
+import type { RemoteFailure, RemoteResult } from '@orbit/typert-protocol'
 import type { ExecHostOptionHost, ExecHostOptionListing, ExecHostOptionRefusedReason, ExecHostOptionState } from '../types.ts'
 import type { ExecHostFace } from './controller.ts'
 import type { ExecHostLocaleKey, NS } from './locales.ts'
@@ -183,7 +183,7 @@ function ReadyOption({ state, listDirectories, select, clear, t, renderFactorySl
     const answer = await listDirectories(browsing.handle, path, call)
     if (!answer.ok) {
       const message = listingFailureText(answer.error, path, browsing.displayName, t)
-      throw new HarnessError(message, DIRECTORY_READ_FAILED, { cause: answer.error })
+      throw new OrbitError(message, DIRECTORY_READ_FAILED, { cause: answer.error })
     }
     return browserListing(answer.value)
   }, [browsing, listDirectories, t])

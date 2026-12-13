@@ -1,5 +1,5 @@
 /** Program execution failures reported by PTC. @module */
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { OrbitError } from '@orbit/llm'
 
 /**
  * Host-only abort reason for an exhausted tool-call allowance; the excess call is never dispatched.
@@ -35,13 +35,13 @@ export type CodeRunErrorCode = typeof CODE_RUN_ERROR_CODES[number]
  * Thrown by `run_code` when the program run itself failed — a program
  * exception, a budget expiry, a runtime-local abort, or substrate death — or
  * could not start. Caller cancellation uses the shared `AbortError` /
- * `ABORTED` tool outcome. Extends {@link HarnessError} with a code from
+ * `ABORTED` tool outcome. Extends {@link OrbitError} with a code from
  * {@link CODE_RUN_ERROR_CODES}; the registry's execution pipeline converts it
  * into a structured `isError` result with the failure kind. Captured text and
  * images accompany the original diagnostic; outer result replacements remain
  * authoritative.
  */
-export class CodeRunFailedError extends HarnessError {
+export class CodeRunFailedError extends OrbitError {
   override readonly code: CodeRunErrorCode
 
   constructor(message: string, code: CodeRunErrorCode = 'CODE_RUN_FAILED', options?: ErrorOptions) {
@@ -52,7 +52,7 @@ export class CodeRunFailedError extends HarnessError {
 }
 
 /** A host reset is unsupported or failed; cleanup failures require an explicit retry. */
-export class CodeResetFailedError extends HarnessError {
+export class CodeResetFailedError extends OrbitError {
   constructor(message: string) {
     super(message, 'CODE_RESET_FAILED')
     this.name = 'CodeResetFailedError'

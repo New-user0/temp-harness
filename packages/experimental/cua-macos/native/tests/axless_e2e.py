@@ -95,17 +95,17 @@ def main():
             raise RuntimeError('Unlock the macOS console session before running this interactive check')
         if capabilities['permissions'] != {'accessibility': True, 'screenRecording': True}:
             raise RuntimeError('Accessibility and Screen Recording grants are required')
-        with tempfile.TemporaryDirectory(prefix='dsh-cua-axless-') as directory:
+        with tempfile.TemporaryDirectory(prefix='orbit-cua-axless-') as directory:
             root = Path(directory)
             state_path = root / 'state.json'
             def app_binary(name, state_file, stage_participant=False, reopen_delay=0):
                 contents = root / (name + '.app') / 'Contents'
                 (contents / 'MacOS').mkdir(parents=True)
                 (contents / 'Info.plist').write_bytes(plistlib.dumps({
-                    'CFBundleIdentifier': 'org.deepseek-harness.cua.' + root.name + '.' + name,
+                    'CFBundleIdentifier': 'org.orbit-harness.cua.' + root.name + '.' + name,
                     'CFBundleExecutable': 'fixture', 'CFBundleName': name, 'CFBundlePackageType': 'APPL',
-                    'DSHFixtureStatePath': str(state_file), 'DSHStageParticipant': stage_participant,
-                    'DSHReopenDelay': reopen_delay,
+                    'ORBIT_HARNESSFixtureStatePath': str(state_file), 'ORBIT_HARNESSStageParticipant': stage_participant,
+                    'ORBIT_HARNESSReopenDelay': reopen_delay,
                 }))
                 return contents / 'MacOS/fixture'
 

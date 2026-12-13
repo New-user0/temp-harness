@@ -1,9 +1,9 @@
 /** The source Session's list of side conversations, folded from its own `plugin:client-ui-sidechat/forked` records. */
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session-store'
-import type { Session, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+import { brandString } from '@orbit/brand'
+import { appendPluginRecord, pluginRecordOf } from '@orbit/session-store'
+import type { Session, SessionEvent, SessionHeader, SessionId } from '@orbit/session'
+import type { ProjectionDefinition } from '@orbit/session-projection'
 import type { SidechatForkedRecord, SidechatForkedRecordType } from './types.ts'
 
 /** The record name; one constant so the writer and the fold agree. */

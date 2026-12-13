@@ -1,11 +1,11 @@
 /** Device lifecycle subscriptions through Host plugin scopes. */
 import { once } from 'node:events'
-import type { DeviceInfo, DeviceLifecycleEvent } from '@deepseek-ai/dsh-device-hub/types'
+import type { DeviceInfo, DeviceLifecycleEvent } from '@orbit/device-hub/types'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { fixture, gateway, reportProfile } from './host-fixture.ts'
 
-declare module '@deepseek-ai/dsh-device-hub/types' {
+declare module '@orbit/device-hub/types' {
   interface DeviceAttributeMap {
     'lifecycle/tags': string[]
   }
@@ -67,12 +67,12 @@ it('distinguishes creation, each Peer binding, final withdrawal and eviction', a
   releaseNext()
   expect(events).toEqual([
     empty,
-    { type: 'added', device: { ...device, states: [{ source: 'dsh/admission', status: 'pending' }] } },
+    { type: 'added', device: { ...device, states: [{ source: 'orbit/admission', status: 'pending' }] } },
     { type: 'bound', deviceId: device.id, peerId: peer.id },
     { type: 'bound', deviceId: device.id, peerId: second.id },
     { type: 'unbound', deviceId: device.id, peerId: peer.id },
     { type: 'unbound', deviceId: device.id, peerId: second.id },
-    { type: 'added', device: { ...backfill, states: [{ source: 'dsh/admission', status: 'preparing' }] } },
+    { type: 'added', device: { ...backfill, states: [{ source: 'orbit/admission', status: 'preparing' }] } },
     { type: 'bound', deviceId: backfill.id, peerId: peer.id },
     { type: 'unbound', deviceId: backfill.id, peerId: peer.id },
     { type: 'removed', deviceId: device.id },
@@ -92,8 +92,8 @@ it('delivers committed changes in order across reentrant updates and subscriptio
   })
   hub.observeLifecycle((event) => { second.push(event) })
   hub.bind(peer, device)
-  const preparing = { ...device, states: [{ source: 'dsh/admission', status: 'preparing' }] }
-  const nested = { type: 'added', device: { ...another, states: [{ source: 'dsh/admission', status: 'pending' }] } }
+  const preparing = { ...device, states: [{ source: 'orbit/admission', status: 'preparing' }] }
+  const nested = { type: 'added', device: { ...another, states: [{ source: 'orbit/admission', status: 'pending' }] } }
   expect(second).toEqual([empty, { type: 'added', device: preparing }, { type: 'bound', deviceId: device.id, peerId: peer.id }, nested])
   expect(late).toEqual([{ type: 'snapshot', devices: [preparing], bindings: [{ deviceId: device.id, peerId: peer.id }] }, nested])
 })
@@ -122,7 +122,7 @@ it.each([false, true])('identifies the same Peer under its profile with a shared
   await repeated.return?.()
   await browser.return?.()
   const identified = { type: 'identified', previousId: device.id, deviceId: id, peerId: peer.id }
-  if (!shared) expect(current).toMatchObject({ id, states: [{ source: 'dsh/gateway', status: 'live' }] })
+  if (!shared) expect(current).toMatchObject({ id, states: [{ source: 'orbit/gateway', status: 'live' }] })
   expect(seen.slice(1)).toEqual(shared ? [identified] : [
     { type: 'added', device: current },
     identified,

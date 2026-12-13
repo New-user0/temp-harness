@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import WebRuntime, {
   WebError,
   type WebFetchProvider,
@@ -7,7 +7,7 @@ import WebRuntime, {
   type WebSearchProvider,
   type WebSearchRequest,
   type WebSearchResult,
-} from '@deepseek-ai/dsh-web'
+} from '@orbit/web'
 
 /** A scripted search provider for contract tests. */
 function makeSearchProvider(
@@ -198,46 +198,46 @@ describe('WebRuntime execution resolution', () => {
     await expect(b.web.search({ query: 'q' })).resolves.toMatchObject({ content: 'perplexity' })
   })
 
-  describe('with both DeepSeek search providers and none configured', () => {
+  describe('with both Hosted search providers and none configured', () => {
     /** Mount the seam with Messages search and the Search API registered. */
-    async function mountDeepSeek(
+    async function mountHosted(
       usable: { messages?: boolean; api?: boolean } = {}, config: Parameters<typeof mountWeb>[0] = {},
     ): Promise<WebRuntime> {
       const { web } = await mountWeb(config)
-      web.registerSearchProvider(makeSearchProvider('deepseek-search-api', usable.api ?? available, () => Promise.resolve(searchResult('api'))))
-      web.registerSearchProvider(makeSearchProvider('deepseek-official', usable.messages ?? available, () => Promise.resolve(searchResult('messages'))))
+      web.registerSearchProvider(makeSearchProvider('hosted-search-api', usable.api ?? available, () => Promise.resolve(searchResult('api'))))
+      web.registerSearchProvider(makeSearchProvider('hosted-official', usable.messages ?? available, () => Promise.resolve(searchResult('messages'))))
       return web
     }
 
-    it.each(['deepseek-official', 'deepseek-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
-      const web = await mountDeepSeek()
+    it.each(['hosted-official', 'hosted-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
+      const web = await mountHosted()
       await expect(web.search({ query: 'q', llmProvider })).resolves.toMatchObject({ content: 'messages' })
     })
 
     it.each([['another route', 'openai'], ['a search that serves no model request', undefined]])(
       'runs the Search API for %s', async (_label, llmProvider) => {
-        const web = await mountDeepSeek()
+        const web = await mountHosted()
         await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } })).resolves.toMatchObject({ content: 'api' })
       },
     )
 
     it('runs the one usable provider when the preferred one is unavailable', async () => {
-      await expect((await mountDeepSeek({ messages: unavailable })).search({ query: 'q', llmProvider: 'deepseek-official' }))
+      await expect((await mountHosted({ messages: unavailable })).search({ query: 'q', llmProvider: 'hosted-official' }))
         .resolves.toMatchObject({ content: 'api' })
-      await expect((await mountDeepSeek({ api: unavailable })).search({ query: 'q', llmProvider: 'openai' }))
+      await expect((await mountHosted({ api: unavailable })).search({ query: 'q', llmProvider: 'openai' }))
         .resolves.toMatchObject({ content: 'messages' })
     })
 
     it('runs the configured provider on every route', async () => {
-      const web = await mountDeepSeek({}, { searchProvider: 'deepseek-search-api' })
-      await expect(web.search({ query: 'q', llmProvider: 'deepseek-official' })).resolves.toMatchObject({ content: 'api' })
+      const web = await mountHosted({}, { searchProvider: 'hosted-search-api' })
+      await expect(web.search({ query: 'q', llmProvider: 'hosted-official' })).resolves.toMatchObject({ content: 'api' })
     })
 
     it('still fails as ambiguous when the preferred provider is not registered', async () => {
       const { web } = await mountWeb()
-      web.registerSearchProvider(makeSearchProvider('deepseek-search-api', available, () => Promise.resolve(searchResult('api'))))
+      web.registerSearchProvider(makeSearchProvider('hosted-search-api', available, () => Promise.resolve(searchResult('api'))))
       web.registerSearchProvider(makeSearchProvider('exa', available, () => Promise.resolve(searchResult('exa'))))
-      await expect(web.search({ query: 'q', llmProvider: 'deepseek-official' })).rejects.toThrow(expect.objectContaining({ code: 'WEB_PROVIDER_AMBIGUOUS' }))
+      await expect(web.search({ query: 'q', llmProvider: 'hosted-official' })).rejects.toThrow(expect.objectContaining({ code: 'WEB_PROVIDER_AMBIGUOUS' }))
       await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'api' })
     })
   })
@@ -279,20 +279,20 @@ describe('WebRuntime search readiness', () => {
   }
 
   it('answers from the selected provider and passes it the request route', async () => {
-    const { web } = await mountWeb({ searchProvider: 'deepseek' })
+    const { web } = await mountWeb({ searchProvider: 'hosted' })
     const asked: (string | undefined)[] = []
-    web.registerSearchProvider(readyProvider('deepseek', available, false, asked))
-    await expect(web.searchReady('deepseek-official')).resolves.toBe(false)
-    expect(asked).toEqual(['deepseek-official'])
+    web.registerSearchProvider(readyProvider('hosted', available, false, asked))
+    await expect(web.searchReady('hosted-official')).resolves.toBe(false)
+    expect(asked).toEqual(['hosted-official'])
   })
 
   it('does not ask a provider that search() would not select', async () => {
     const { web } = await mountWeb({ searchProvider: 'exa' })
-    const deepseekAsked: (string | undefined)[] = []
+    const hostedAsked: (string | undefined)[] = []
     web.registerSearchProvider(readyProvider('exa', available, true))
-    web.registerSearchProvider(readyProvider('deepseek', available, false, deepseekAsked))
-    await expect(web.searchReady('deepseek-official')).resolves.toBe(true)
-    expect(deepseekAsked).toEqual([])
+    web.registerSearchProvider(readyProvider('hosted', available, false, hostedAsked))
+    await expect(web.searchReady('hosted-official')).resolves.toBe(true)
+    expect(hostedAsked).toEqual([])
   })
 
   it('asks the single usable provider when none is configured', async () => {
@@ -306,19 +306,19 @@ describe('WebRuntime search readiness', () => {
     const { web } = await mountWeb()
     const legacyAsked: (string | undefined)[] = []
     const apiAsked: (string | undefined)[] = []
-    web.registerSearchProvider(readyProvider('deepseek-official', available, false, legacyAsked))
-    web.registerSearchProvider(readyProvider('deepseek-search-api', available, true, apiAsked))
-    await expect(web.searchReady('deepseek-official')).resolves.toBe(false)
+    web.registerSearchProvider(readyProvider('hosted-official', available, false, legacyAsked))
+    web.registerSearchProvider(readyProvider('hosted-search-api', available, true, apiAsked))
+    await expect(web.searchReady('hosted-official')).resolves.toBe(false)
     await expect(web.searchReady('other')).resolves.toBe(true)
     await expect(web.searchReady(undefined)).resolves.toBe(true)
-    expect(legacyAsked).toEqual(['deepseek-official'])
+    expect(legacyAsked).toEqual(['hosted-official'])
     expect(apiAsked).toEqual(['other', undefined])
   })
 
   it('treats a selected provider without ready() as ready', async () => {
     const { web } = await mountWeb()
     web.registerSearchProvider(makeSearchProvider('plain', available, () => Promise.resolve(searchResult('plain'))))
-    await expect(web.searchReady('deepseek-official')).resolves.toBe(true)
+    await expect(web.searchReady('hosted-official')).resolves.toBe(true)
   })
 
   it.each([
@@ -329,7 +329,7 @@ describe('WebRuntime search readiness', () => {
   ] as const)('answers true when %s, leaving search() to report the failure', async (_label, config, providers) => {
     const { web } = await mountWeb(config)
     for (const provider of providers) web.registerSearchProvider(provider)
-    await expect(web.searchReady('deepseek-official')).resolves.toBe(true)
+    await expect(web.searchReady('hosted-official')).resolves.toBe(true)
     await expect(web.search({ query: 'q' })).rejects.toBeInstanceOf(WebError)
   })
 })
@@ -397,32 +397,32 @@ describe('WebRuntime fetch readiness', () => {
   }
 
   it('answers from the provider fetch() selects and passes it the request route', async () => {
-    const { web } = await mountWeb({ fetchProvider: 'deepseek' })
+    const { web } = await mountWeb({ fetchProvider: 'hosted' })
     const asked: (string | undefined)[] = []
     const httpAsked: (string | undefined)[] = []
-    web.registerFetchProvider(readyFetchProvider('deepseek', available, false, asked))
+    web.registerFetchProvider(readyFetchProvider('hosted', available, false, asked))
     web.registerFetchProvider(readyFetchProvider('http', available, true, httpAsked))
-    await expect(web.fetchReady('deepseek-official')).resolves.toBe(false)
-    expect(asked).toEqual(['deepseek-official'])
+    await expect(web.fetchReady('hosted-official')).resolves.toBe(false)
+    expect(asked).toEqual(['hosted-official'])
     expect(httpAsked).toEqual([])
   })
 
   it('treats a selected provider without ready() as ready', async () => {
     const { web } = await mountWeb()
     web.registerFetchProvider(makeFetchProvider('http', available, fetchResult('http')))
-    await expect(web.fetchReady('deepseek-official')).resolves.toBe(true)
+    await expect(web.fetchReady('hosted-official')).resolves.toBe(true)
   })
 
   it('answers true when no provider qualifies, leaving fetch() to report the failure', async () => {
     const { web } = await mountWeb({ fetchProvider: 'down' })
     web.registerFetchProvider(readyFetchProvider('down', unavailable, false))
-    await expect(web.fetchReady('deepseek-official')).resolves.toBe(true)
+    await expect(web.fetchReady('hosted-official')).resolves.toBe(true)
     await expect(web.fetch({ url: 'https://example.com' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_CONFIGURED_UNAVAILABLE' })
   })
 })
 
 describe('WebError', () => {
-  it('is a HarnessError carrying its code', () => {
+  it('is a OrbitError carrying its code', () => {
     const error = new WebError('boom', 'WEB_INVALID_URL')
     expect(error.code).toBe('WEB_INVALID_URL')
     expect(error.name).toBe('WebError')

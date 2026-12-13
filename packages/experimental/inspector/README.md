@@ -3,13 +3,13 @@ description: "Experimental Chrome DevTools inspection for Host and browser Clien
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-experimental-inspector
+# @orbit/experimental-inspector
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Inspect one running dsh Host and its browser Clients in Chrome DevTools: Host and Client Console contexts, Host Sources and debugging, captured Host fetches, and a shared Cordis tree, with all CDP state in a Worker. It also records Host main-thread stalls as CPU profiles that open in the DevTools Performance panel.
+Inspect one running orbit Host and its browser Clients in Chrome DevTools: Host and Client Console contexts, Host Sources and debugging, captured Host fetches, and a shared Cordis tree, with all CDP state in a Worker. It also records Host main-thread stalls as CPU profiles that open in the DevTools Performance panel.
 
 The optional [Developer tools bundle](../inspector-profile/README.md) enables both NodeJS inspector and Session log, including Host fetch capture. Web startup does not require or accept `--inspect`.
 
@@ -44,11 +44,11 @@ When this component is enabled, **Ctrl/Cmd+Shift+.** toggles **NodeJS inspector*
 The Inspector is the single root-scoped `shell.bottom` occupant. Its Client entry exports `DEVTOOLS_TAB_SLOT`, the `DevtoolsTabSlot` and `DevtoolsTabProps` types, and the `SlotMap` row for the Inspector-declared, root-scoped list slot `devtools.bottom.tab`. Import the Client declarations so the registration type-checks, then contribute through `ctx.slots.inject`:
 
 ```ts ignore-check
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-experimental-inspector/client'
-import type { DevtoolsTabProps } from '@deepseek-ai/dsh-experimental-inspector/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { DEVTOOLS_TAB_SLOT } from '@deepseek-ai/dsh-experimental-inspector/client'
+import type { Context } from '@orbit/cordis'
+import type {} from '@orbit/experimental-inspector/client'
+import type { DevtoolsTabProps } from '@orbit/experimental-inspector/client'
+import type { PropsLocale } from '@orbit/client-ui-slots/client'
+import { DEVTOOLS_TAB_SLOT } from '@orbit/experimental-inspector/client'
 import { NS, dictionaries } from './locales.ts'
 import { SlotsView } from './SlotsView.tsx'
 
@@ -77,7 +77,7 @@ The build compiles the official `chrome-devtools-frontend@1.0.1638082` TypeScrip
 
 The [distribution build](scripts/build-devtools.ts) emits ESM entries, shared chunks, explicit Workers, injected scripts, and runtime assets into `lib/devtools`. It preserves original module-relative resource URLs, including deployment prefixes. CSS text modules, image variables, and minimal English locale constants replace GN-generated inputs without modifying npm sources. The frontend uses English UIStrings directly from upstream modules, with no translation files or dictionary generator. Other language preferences resolve to English. All upstream panels, including Lighthouse, remain included. Memory retains its parser Worker; Performance records Host CPU. Published packages contain the built assets, integrity manifest, and Chromium license, not the build-time npm source or Vite dependencies.
 
-The frontend uses browser runtime adapters and excludes Node-only transports at build time, without an import map. Its same-origin connection bootstrap and capture loader precede the application entry; a page opened with `dshProfile` skips the live connection. The bottom panel adds `disableLocaleInfoBar=true`; the bootstrap sets DevTools' own `disable-locale-info-bar` preference without changing its language. Updating the frontend requires changing the npm pin and source configuration together, then rerunning the panel and Worker checks; incompatible source edits fail the build.
+The frontend uses browser runtime adapters and excludes Node-only transports at build time, without an import map. Its same-origin connection bootstrap and capture loader precede the application entry; a page opened with `orbitProfile` skips the live connection. The bottom panel adds `disableLocaleInfoBar=true`; the bootstrap sets DevTools' own `disable-locale-info-bar` preference without changing its language. Updating the frontend requires changing the npm pin and source configuration together, then rerunning the panel and Worker checks; incompatible source edits fail the build.
 
 <a id="runtime-layout"></a>
 ## Runtime layout
@@ -136,7 +136,7 @@ The Host plugin injects `webServer` and `connection` and accepts these fields:
 | `maxStallProfiles` | `20` | yes | Captures retained by the Worker, at most 20 |
 | `traceSkill` | `true` | yes | Register the `inspector-trace` skill while a skill registry exists |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-experimental-inspector) is the exhaustive source for accepted fields and their declarations.
+The generated [configuration catalog](../../../docs/config-catalog.md#orbitexperimental-inspector) is the exhaustive source for accepted fields and their declarations.
 
 Fields marked **Live** are declared `.volatile()`: a change, from the [Plugins page](#plugins-page-configuration) or a configuration file, applies to the running Inspector without restarting the Worker or remounting the plugin. Every other field is fixed in the Worker and in the Client bootstrap when the Worker starts, so changing one restarts the Inspector. `stallSamplingIntervalUs` is not live because V8 rejects a sampling interval change while a profile is recording, and the rolling profile is always recording.
 
@@ -147,7 +147,7 @@ The Host logs a `devtools://` URL after the Worker listens. The same Worker serv
 <a id="plugins-page-configuration"></a>
 ## Configuration on the Plugins page
 
-The Client half registers the configuration of the bundle row `experimental-inspector` in the Plugins page's `plugins.row.config` slot, under the key `@deepseek-ai/dsh-experimental-inspector-profile#experimental-inspector`, while the Host serves the form of the profile entry `experimental-inspector`. The row on the Developer tools bundle's page then has a **Configure** control that opens the page; Settings does not list it. The page needs the `slots`, `locale`, and `configForms` services and loads as its own chunk; it does not need a connected Worker. The Host plugin registers `configure({ auto: false })` with an available Settings service, because this page replaces a generated one.
+The Client half registers the configuration of the bundle row `experimental-inspector` in the Plugins page's `plugins.row.config` slot, under the key `@orbit/experimental-inspector-profile#experimental-inspector`, while the Host serves the form of the profile entry `experimental-inspector`. The row on the Developer tools bundle's page then has a **Configure** control that opens the page; Settings does not list it. The page needs the `slots`, `locale`, and `configForms` services and loads as its own chunk; it does not need a connected Worker. The Host plugin registers `configure({ auto: false })` with an available Settings service, because this page replaces a generated one.
 
 The page groups the eight live fields under **Network** (`captureFetch`) and **Stall capture** (`profileStalls`, the five whole-number limits, and `traceSkill`). Edits are staged: **Save** writes them in one revision-fenced mutation, and leaving the page drops unsaved edits. A number field shows whether a stored override exists and offers **Reset to default**; an empty field saves as that reset. The page marks a number below 1 and a `maxStallProfiles` above 20 as invalid, marks both the heartbeat interval and the stall threshold when the interval is not smaller than the threshold, and disables **Save** while any of them is staged.
 
@@ -157,8 +157,8 @@ The page groups the eight live fields under **Network** (`captureFetch`) and **S
 Both plugin faces provide the same service:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { InspectorJsonValue } from '@deepseek-ai/dsh-experimental-inspector'
+import type { Context } from '@orbit/cordis'
+import type { InspectorJsonValue } from '@orbit/experimental-inspector'
 
 declare const ctx: Context
 declare const topic: string
@@ -175,7 +175,7 @@ Publishing validates lossless JSON and schedules delivery without waiting for th
 
 The Elements document has fixed `<host>` and `<clients>` containers. `<host>` contains the Host root Context; `<clients>` contains one `<client>` per Client source, and each `<client>` contains that realm's root Context. The Cordis root Fiber is omitted. After removing Cordis service-call `shadow` wrappers, every other Fiber is a child of `fiber.parent`, owns exactly one Context child for `fiber.ctx`, and carries only `uid="<Cordis Fiber.uid>"`; Context elements have no attributes. Context-only `extend()`, `isolate()`, and `intercept()` layers remain direct Context descendants.
 
-Host and Client publish the same nested `CordisTreeSnapshot` type. Context and Fiber nodes carry opaque object handles for realm-local object lookup; Fiber nodes additionally carry Cordis `uid`. The Worker composes those realm snapshots into one `{ host, clients }` inspection tree. It assigns `BackendNodeId` values per source generation; each DevTools connection assigns its own `NodeId` values; `DOM.resolveNode` asks the owning Host or Client Runtime for a connection-local `RemoteObjectId`. `DOM.requestNode` maps that object id back to the same Elements node. `ctx.inspector.cordis.getTree()` and `DSHInspector.getCordisTree` read the detached consumer-neutral tree without routing handles or CDP ids.
+Host and Client publish the same nested `CordisTreeSnapshot` type. Context and Fiber nodes carry opaque object handles for realm-local object lookup; Fiber nodes additionally carry Cordis `uid`. The Worker composes those realm snapshots into one `{ host, clients }` inspection tree. It assigns `BackendNodeId` values per source generation; each DevTools connection assigns its own `NodeId` values; `DOM.resolveNode` asks the owning Host or Client Runtime for a connection-local `RemoteObjectId`. `DOM.requestNode` maps that object id back to the same Elements node. `ctx.inspector.cordis.getTree()` and `ORBIT_HARNESSInspector.getCordisTree` read the detached consumer-neutral tree without routing handles or CDP ids.
 
 Node delivery is depth-limited per DevTools connection: `DOM.getDocument` serves three document levels when the caller omits `depth`, withheld levels advertise `childNodeCount`, and expansion fetches them through `DOM.requestChildNodes` (`depth: -1` for a whole subtree). Repeated expansion requests deliver only missing child lists, preserving existing frontend node objects and deeper loaded descendants. NodeIds leaving through `DOM.performSearch`, `DOM.requestNode`, or `DOM.pushNodesByBackendIdsToFrontend` first push the not-yet-sent ancestor levels as `DOM.setChildNodes` events.
 
@@ -201,7 +201,7 @@ With `profileStalls` on, the Host main thread writes a `process.hrtime.bigint()`
 
 The stall fields other than `stallSamplingIntervalUs` apply to the running profiler. The Host sends the complete limits to the Worker and restarts its heartbeat timer when the interval changes. The Worker adopts the timing limits and the polling interval between two observations: an observation or profile restart in progress keeps the limits it started with, and later observations judge a heartbeat gap or profile window already in progress by the new ones. The retained captures stay. Lowering `maxStallProfiles` evicts the oldest captures beyond the new bound at once and publishes the remaining metadata. Switching `profileStalls` off stops the Host heartbeat and the Worker's profiler and drops the retained captures; switching it on starts a new profiler whose capture ids start at 1 again. DevTools Console connections and `ctx.inspector.stalls` subscribers stay attached while profiling is off and receive the captures of the next profiler.
 
-Each capture is announced in every DevTools Console that enabled the `Log` domain, including captures retained before it connected. The announcement links to the Host's `inspector/devtools/devtools_app.html?panel=timeline&dshProfile=<url>` entry, which loads the capture into the Performance panel without connecting to the live target; before any browser Client has connected, it links to the raw profile on the Worker origin. The Host serves each capture at `inspector/stall-profiles/<id>.cpuprofile`, requiring WebServer admission and an owner Peer, and streams it from the Worker without passing through fetch capture. Every generated link adds `?at=<capturedAt>`, so a link issued before an Inspector restart returns 404 instead of another capture with the same id. Unknown ids return 404, methods other than GET and HEAD return 405, and an unreachable Worker returns 502. The `dshProfile` loader accepts only same-origin capture URLs; an id that is no longer retained shows a notice instead of an empty timeline.
+Each capture is announced in every DevTools Console that enabled the `Log` domain, including captures retained before it connected. The announcement links to the Host's `inspector/devtools/devtools_app.html?panel=timeline&orbitProfile=<url>` entry, which loads the capture into the Performance panel without connecting to the live target; before any browser Client has connected, it links to the raw profile on the Worker origin. The Host serves each capture at `inspector/stall-profiles/<id>.cpuprofile`, requiring WebServer admission and an owner Peer, and streams it from the Worker without passing through fetch capture. Every generated link adds `?at=<capturedAt>`, so a link issued before an Inspector restart returns 404 instead of another capture with the same id. Unknown ids return 404, methods other than GET and HEAD return 405, and an unreachable Worker returns 502. The `orbitProfile` loader accepts only same-origin capture URLs; an id that is no longer retained shows a notice instead of an empty timeline.
 
 The Web Client adds a floating button at the window's lower right. Its badge counts retained captures this tab has not listed; the viewed set survives reloads of the same tab and treats a reused id with a new capture time as new. The menu lists captures newest first with their local time, preceded by the date for earlier days, and duration. Selecting one opens the bottom NodeJS inspector panel and loads the capture into its Performance panel; the menu's **Open NodeJS inspector** row opens the panel without a capture.
 
@@ -219,7 +219,7 @@ The CDP target grants arbitrary code execution in both Host and connected Client
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through `dsh-tool-skill`, which renders the `inspector-trace` catalog entry and its instruction body; the Inspector itself adds no model-facing input.
+Indirectly, through `orbit-tool-skill`, which renders the `inspector-trace` catalog entry and its instruction body; the Inspector itself adds no model-facing input.
 
 #### KV Cache effect
 

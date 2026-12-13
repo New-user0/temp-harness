@@ -1,8 +1,8 @@
 /** Device logout requests through an authenticated manager and independently registered issuers. */
 import { setImmediate } from 'node:timers/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@orbit/cordis'
+import type { PeerScope } from '@orbit/typert-protocol'
+import type { JsonValue } from '@orbit/util-values'
 import { expect, it, vi } from 'vitest'
 import { newDeviceId } from '../src/identity.ts'
 import type { DeviceId, DeviceLogoutProvider, DeviceRevokeResult } from '../src/types.ts'
@@ -70,7 +70,7 @@ it('lists an offline device until logout completes and lists the same ID again a
   const disconnected = await online()
   await disconnected.dispose()
   expect(list(viewer)).toContainEqual(expect.objectContaining({
-    id: target, states: [{ source: 'dsh/gateway', status: 'disconnected' }],
+    id: target, states: [{ source: 'orbit/gateway', status: 'disconnected' }],
   }))
 
   const issuer = provider(target)
@@ -86,7 +86,7 @@ it('lists an offline device until logout completes and lists the same ID again a
 
   await online()
   expect(list(viewer)).toContainEqual(expect.objectContaining({
-    id: target, states: [{ source: 'dsh/gateway', status: 'live' }],
+    id: target, states: [{ source: 'orbit/gateway', status: 'live' }],
   }))
 })
 
@@ -103,7 +103,7 @@ it('keeps an offline login established while the previous login’s revocation w
   hub.registerLogoutProvider('issuer', issuer)
   expect(await api.requestLogout(target, signal)).toMatchObject({ status: 'completed' })
   expect(list()).toContainEqual(expect.objectContaining({
-    id: target, states: [{ source: 'dsh/gateway', status: 'disconnected' }],
+    id: target, states: [{ source: 'orbit/gateway', status: 'disconnected' }],
   }))
 })
 
@@ -135,7 +135,7 @@ it('removes a login whose issuer closed all its Peers before any Gateway connect
   const { ctx, hub, api, list, device, target, signal } = await management()
   const peers = Array.from({ length: 2 }, () => ctx.connection.createPeer({ principal: { kind: 'owner' } }))
   for (const peer of peers) hub.bind(peer, { ...device, id: target })
-  expect(list()).toContainEqual(expect.objectContaining({ id: target, states: [{ source: 'dsh/admission', status: 'preparing' }] }))
+  expect(list()).toContainEqual(expect.objectContaining({ id: target, states: [{ source: 'orbit/admission', status: 'preparing' }] }))
   const issuer = provider(target)
   issuer.revokeDevice.mockImplementation(async () => {
     await Promise.all(peers.map(peer => peer.dispose()))
@@ -182,7 +182,7 @@ it.each(['partial', 'failed'] as const)('returns a reported %s outcome with each
   expect(cookie.onLogoutFailed).not.toHaveBeenCalled()
   expect(ssh.onLogoutFailed).not.toHaveBeenCalled()
   expect(list()).toContainEqual(expect.objectContaining({
-    id: target, states: [{ source: 'dsh/gateway', status: 'disconnected' }],
+    id: target, states: [{ source: 'orbit/gateway', status: 'disconnected' }],
   }))
 })
 

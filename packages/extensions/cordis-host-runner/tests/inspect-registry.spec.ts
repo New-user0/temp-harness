@@ -1,9 +1,9 @@
-import { Context } from '@deepseek-ai/cordis'
-import type { Fiber } from '@deepseek-ai/cordis'
-import TypertGateway from '@deepseek-ai/dsh-api-gateway'
-import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
-import type { PeerId, PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@orbit/cordis'
+import type { Fiber } from '@orbit/cordis'
+import TypertGateway from '@orbit/api-gateway'
+import RemoteAccessService from '@orbit/api-remote-access'
+import type { PeerId, PeerScope } from '@orbit/typert-protocol'
+import TypertRegistry from '@orbit/typert-registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DynamicCordisRunnerService from '../src/index.ts'
 import { CordisInspectRegistryService, InspectError } from '../src/inspect-registry.ts'
@@ -294,7 +294,7 @@ describe('Inspect query failure codes', () => {
     })
   })
 
-  it('keeps a Host provider HarnessError and its cancellation, and still classifies a distinct late failure', async () => {
+  it('keeps a Host provider OrbitError and its cancellation, and still classifies a distinct late failure', async () => {
     const coded = new InspectError('unknown entry id "x"', 'INSPECT_TARGET_NOT_FOUND')
     const reason = new Error('caller cancelled')
     const late = new Error('cleanup failed')

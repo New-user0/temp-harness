@@ -3,9 +3,9 @@
  * description, Install action, and feature preview.
  */
 import { useCallback, type ReactNode } from 'react'
-import { Button, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
+import { Button, Tag } from '@orbit/client-ui-primitives/client'
+import type { Translate } from '@orbit/client-ui-slots/client'
+import type { PluginTabProps } from '@orbit/client-ui-plugin-manager/client'
 import dingtalk from './assets/previews/dingtalk.svg'
 import dingtalkZh from './assets/previews/dingtalk.zh.svg'
 import feishu from './assets/previews/feishu.svg'
@@ -47,7 +47,7 @@ export function ConnectorPage({ connector, icon, status, version, language, t, i
   /** The connector's brand icon, as its row shows it. */
   readonly icon: string
   readonly status: ConnectorStatus | undefined
-  /** DSH release Install asks for; a build that carries none offers no Install. */
+  /** ORBIT_HARNESS release Install asks for; a build that carries none offers no Install. */
   readonly version: string | undefined
   /** Active interface language. */
   readonly language: string

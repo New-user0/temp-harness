@@ -1,12 +1,12 @@
 /** Initial module manifests; owned Client libraries are compiled before shell assembly. */
-import * as Cordis from '@deepseek-ai/cordis'
+import * as Cordis from '@orbit/cordis'
 import * as Zod from 'zod'
-import * as ClientStore from '@deepseek-ai/dsh-client-store'
-import type { DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
+import * as ClientStore from '@orbit/client-store'
+import type { OrbitClientModuleManifest } from '@orbit/package-manifest'
 import { STATIC_MODULE_MANIFEST_EXPORT, type PlatformModule } from './platform.ts'
 
 /** Read the manifest a `staticLinked` library exports beside its ordinary exports. */
-function compiledModule(id: string, namespace: object): DshClientModuleManifest {
+function compiledModule(id: string, namespace: object): OrbitClientModuleManifest {
   const manifest: unknown = Reflect.get(namespace, STATIC_MODULE_MANIFEST_EXPORT)
   if (typeof manifest !== 'object' || manifest === null
     || !('id' in manifest) || manifest.id !== id
@@ -14,10 +14,10 @@ function compiledModule(id: string, namespace: object): DshClientModuleManifest 
     || ('meta' in manifest && manifest.meta !== undefined && typeof manifest.meta !== 'function')) {
     throw new Error(`web boot: ${id} must be built with staticLinked before shell assembly`)
   }
-  return manifest as DshClientModuleManifest
+  return manifest as OrbitClientModuleManifest
 }
 
-function platform(id: string, exports: Record<string, unknown>): DshClientModuleManifest {
+function platform(id: string, exports: Record<string, unknown>): OrbitClientModuleManifest {
   return { id, factory: () => exports }
 }
 
@@ -27,10 +27,10 @@ function platform(id: string, exports: Record<string, unknown>): DshClientModule
  * and the shell imports no React.
  * @returns Initial module registrations; JavaScript and metadata factories are not evaluated here.
  */
-export function getStaticModules(): readonly DshClientModuleManifest[] {
+export function getStaticModules(): readonly OrbitClientModuleManifest[] {
   return Object.values({
-    '@deepseek-ai/cordis': platform('@deepseek-ai/cordis', Cordis),
+    '@orbit/cordis': platform('@orbit/cordis', Cordis),
     'zod': platform('zod', Zod),
-    '@deepseek-ai/dsh-client-store': compiledModule('@deepseek-ai/dsh-client-store', ClientStore),
-  } satisfies Partial<Record<PlatformModule, DshClientModuleManifest>>)
+    '@orbit/client-store': compiledModule('@orbit/client-store', ClientStore),
+  } satisfies Partial<Record<PlatformModule, OrbitClientModuleManifest>>)
 }

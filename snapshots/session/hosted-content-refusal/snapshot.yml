@@ -1,0 +1,7 @@
+version: 1
+scenario: hosted-content-refusal
+profile: headless
+composition: default
+recording: authored
+header:
+  class: default

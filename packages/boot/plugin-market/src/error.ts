@@ -1,7 +1,7 @@
 /** Typed `plugin_market` tool failures converted from the market service's Remote failures. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { RemoteErrorCode } from '@deepseek-ai/dsh-typert-protocol'
+import { OrbitError } from '@orbit/error'
+import type { RemoteErrorCode } from '@orbit/typert-protocol'
 
 /**
  * Every {@link PluginMarketError} code:
@@ -25,7 +25,7 @@ export const PLUGIN_MARKET_ERROR_CODES = [
 export type PluginMarketErrorCode = typeof PLUGIN_MARKET_ERROR_CODES[number]
 
 /** Typed `plugin_market` failure; `code` is one of {@link PLUGIN_MARKET_ERROR_CODES}. */
-export class PluginMarketError extends HarnessError {
+export class PluginMarketError extends OrbitError {
   override readonly code: PluginMarketErrorCode
 
   constructor(message: string, code: PluginMarketErrorCode, options?: ErrorOptions) {
@@ -54,12 +54,12 @@ const REMOTE_CODES: Readonly<Record<ToolRemoteCode, PluginMarketErrorCode>> = {
  * Convert a market failure for the tool registry. A market `RemoteError` with
  * one of the codes `search` and `entry` reject with keeps its message and
  * becomes the matching code with the Remote failure as `cause`; any other
- * `HarnessError` keeps its identity; anything else is `PLUGIN_MARKET_FAILED`.
+ * `OrbitError` keeps its identity; anything else is `PLUGIN_MARKET_FAILED`.
  * @param error - the rejection of a market service call.
  * @returns the failure to throw from the tool body.
  */
-export function pluginMarketToolError(error: unknown): HarnessError {
-  if (error instanceof HarnessError) {
+export function pluginMarketToolError(error: unknown): OrbitError {
+  if (error instanceof OrbitError) {
     if (!Object.hasOwn(REMOTE_CODES, error.code)) return error
     return new PluginMarketError(error.message, REMOTE_CODES[error.code as ToolRemoteCode], { cause: error })
   }

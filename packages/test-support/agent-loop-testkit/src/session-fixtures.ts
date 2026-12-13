@@ -2,11 +2,11 @@
  * Session fixtures for tests: an independent writable log, a Session
  * published through the real Store lifecycle, and an already-decoded stored
  * log replayed without I/O. These are test helpers, not product constructors.
- * @module @deepseek-ai/dsh-agent-loop-testkit/session-fixtures
+ * @module @orbit/agent-loop-testkit/session-fixtures
  */
 
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import { buildSessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { Context, FiberState } from '@orbit/cordis'
+import { buildSessionHeader, SessionId } from '@orbit/session'
 import type {
   Session as SessionInterface,
   SessionEvent,
@@ -15,9 +15,9 @@ import type {
   SessionLogOffset,
   SessionMessageProjection,
   SessionSeedEventState,
-} from '@deepseek-ai/dsh-session'
-import type { SessionData, SessionDataCreateOptions } from '@deepseek-ai/dsh-session-data'
-import { Session } from '@deepseek-ai/dsh-session-store'
+} from '@orbit/session'
+import type { SessionData, SessionDataCreateOptions } from '@orbit/session-data'
+import { Session } from '@orbit/session-store'
 import { MemorySessionDataService } from './session-data.ts'
 
 /** Inputs for {@link createUnpublishedSession}. */

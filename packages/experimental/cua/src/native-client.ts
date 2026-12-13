@@ -1,10 +1,10 @@
 /** Agent-scoped JSONL requests over a connection to the shared native helper. */
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import { OrbitError } from '@orbit/error'
+import type { SubprocessRuntime } from '@orbit/subprocess'
+import type { ToolExecution } from '@orbit/tools'
+import type { JsonValue } from '@orbit/util-values'
 import { z } from 'zod'
 import type { Readable, Writable } from 'node:stream'
 
@@ -49,7 +49,7 @@ export type NativePrepareObserver = (prepare: NativePrepare) => Promise<void>
  * tolerate unknown codes; the host adds `NATIVE_*` transport codes, application-access codes,
  * and `MODEL_DOES_NOT_SUPPORT_IMAGES` for a screenshot requested by a model without image input.
  */
-export class NativeError extends HarnessError {
+export class NativeError extends OrbitError {
   /**
    * @param code - Native error code or a host-owned code.
    * @param message - Actionable diagnostic, without its code prefix.

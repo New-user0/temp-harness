@@ -1,9 +1,9 @@
 /** Read-only historical /team failures and fallback output. */
 import { useCallback, useState } from 'react'
-import { DisclosureRow, IconAgentsOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { DisclosureRow, IconAgentsOutlineRegular, TextShimmer } from '@orbit/client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
+import type {} from '@orbit/client-ui-chat/client'
+import { assertNever } from '@orbit/util-values'
 import type { NS } from './locales.ts'
 import css from './TeamCommandRow.module.css'
 

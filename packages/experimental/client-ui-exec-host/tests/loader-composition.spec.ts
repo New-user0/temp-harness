@@ -8,42 +8,42 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Include, { parseEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { createDetachedSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import * as SshConfigExecHost from '@deepseek-ai/dsh-exec-host-ssh-config'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import LocalSandbox from '@deepseek-ai/dsh-sandbox-local'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LocalSubprocess from '@deepseek-ai/dsh-subprocess-local'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as ToolExecHost from '@deepseek-ai/dsh-tool-exec-host'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import { Context } from '@orbit/cordis'
+import Include, { parseEntryYaml, type PatchOptions } from '@orbit/cordis-plugin-include'
+import Loader from '@orbit/cordis-plugin-loader'
+import { createDetachedSession } from '@orbit/agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import ExecHostRegistry from '@orbit/exec-host'
+import * as SshConfigExecHost from '@orbit/exec-host-ssh-config'
+import LocalFileSystem from '@orbit/fs-local'
+import LocalSandbox from '@orbit/sandbox-local'
+import SandboxPolicy from '@orbit/sandbox-policy'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import type { SessionId } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import LocalSubprocess from '@orbit/subprocess-local'
+import SystemPrompt from '@orbit/system-prompt'
+import * as ToolExecHost from '@orbit/tool-exec-host'
+import * as NativeRoot from '@orbit/tool-registry-native'
+import ToolRuntime from '@orbit/tools'
+import WorkingDirectory from '@orbit/working-directory'
 import ExecHostOptionService from '../src/index.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
   name: string
   dependencies: Record<string, string>
-  dsh: { bundle: { patch: string } }
+  orbit: { bundle: { patch: string } }
 }
-const patches = parseEntryYaml(readFileSync(join(root, manifest.dsh.bundle.patch), 'utf8')) as PatchOptions[]
+const patches = parseEntryYaml(readFileSync(join(root, manifest.orbit.bundle.patch), 'utf8')) as PatchOptions[]
 const rows = patches.flatMap(patch => patch.insert ?? [])
 
 /** The plugin each row of the bundle patch names, as the Loader builtin that stands in for its installed package. */
 const PLUGINS: Record<string, unknown> = {
-  '@deepseek-ai/dsh-exec-host': ExecHostRegistry,
-  '@deepseek-ai/dsh-exec-host-ssh-config': SshConfigExecHost,
-  '@deepseek-ai/dsh-tool-exec-host': ToolExecHost,
-  '@deepseek-ai/dsh-client-ui-exec-host': ExecHostOptionService,
+  '@orbit/exec-host': ExecHostRegistry,
+  '@orbit/exec-host-ssh-config': SshConfigExecHost,
+  '@orbit/tool-exec-host': ToolExecHost,
+  '@orbit/client-ui-exec-host': ExecHostOptionService,
 }
 
 let context: Context | undefined
@@ -62,7 +62,7 @@ afterEach(async () => {
  * @returns the root context, the Include entry id of the profile, and the Session's local directory.
  */
 async function boot(): Promise<{ ctx: Context; profile: string; local: string }> {
-  directory = await realpath(await mkdtemp(join(tmpdir(), 'dsh-exec-host-bundle-')))
+  directory = await realpath(await mkdtemp(join(tmpdir(), 'orbit-exec-host-bundle-')))
   const local = join(directory, 'project')
   await mkdir(local)
   const sshConfig = join(directory, 'ssh_config')
@@ -110,10 +110,10 @@ describe('Execution Host bundle', () => {
   it('inserts the registry, SSH discovery, tool routing and the option, each a runtime dependency, with no configuration', () => {
     expect(patches.map(patch => Object.keys(patch))).toEqual([['insert']])
     expect(rows.map(row => [row.id, row.name])).toEqual([
-      ['exec-host', '@deepseek-ai/dsh-exec-host'],
-      ['exec-host-ssh-config', '@deepseek-ai/dsh-exec-host-ssh-config'],
-      ['tool-exec-host', '@deepseek-ai/dsh-tool-exec-host'],
-      ['client-ui-exec-host', '@deepseek-ai/dsh-client-ui-exec-host'],
+      ['exec-host', '@orbit/exec-host'],
+      ['exec-host-ssh-config', '@orbit/exec-host-ssh-config'],
+      ['tool-exec-host', '@orbit/tool-exec-host'],
+      ['client-ui-exec-host', '@orbit/client-ui-exec-host'],
     ])
     // tool-exec-host keeps allowHostSwitch at false, and discovery reads the user's own SSH configuration.
     expect(rows.filter(row => row.config !== undefined || row.disabled !== undefined)).toEqual([])
@@ -122,7 +122,7 @@ describe('Execution Host bundle', () => {
     }
     // Discovery starts each alias through the single-destination SSH provider as a child plugin, so the bundle
     // installs that package without a row of its own.
-    expect(manifest.dependencies).toHaveProperty('@deepseek-ai/dsh-exec-host-ssh')
+    expect(manifest.dependencies).toHaveProperty('@orbit/exec-host-ssh')
   })
 
   it('offers each concrete SSH Host alias in the option without change_host, and unloads with the profile', async () => {

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-frame-forwarding",
+  "name": "@orbit/frame-forwarding",
   "description": "Experimental native frame forwarding: transferable channels whose producer processes present frames through Desktop shared textures",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/experimental/frame-forwarding"
   },
   "license": "MIT",
@@ -55,30 +55,30 @@
   "scripts": {
     "bundle": "tsdown"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-shared-texture"
+        "@orbit/api-remotes",
+        "@orbit/shared-texture"
       ],
       "platform": "web"
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "@orbit/brand": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-values": "workspace:*",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-shared-texture": "workspace:*",
-    "@deepseek-ai/libreoffice-kit": "0.2.5",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-remotes": "workspace:*",
+    "@orbit/shared-texture": "workspace:*",
+    "@orbit/libreoffice-kit": "workspace:~",
     "node-api-headers": "1.9.0"
   }
 }

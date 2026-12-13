@@ -107,13 +107,13 @@ it('serves the built DevTools frontend under its own path without rebuilding Dev
     })
     page.on('websocket', (socket) => { sockets.push(socket.url()) })
     const missing = new URL('../stall-profiles/1.cpuprofile?at=1', root)
-    await page.goto(`${root}devtools_app.html?panel=timeline&dshProfile=${encodeURIComponent(missing.href)}`, { waitUntil: 'load' })
+    await page.goto(`${root}devtools_app.html?panel=timeline&orbitProfile=${encodeURIComponent(missing.href)}`, { waitUntil: 'load' })
     await page.getByRole('alert').filter({ hasText: '这个卡顿采样已不可用' }).waitFor({ state: 'visible' })
     expect(new URL(page.url()).searchParams.has('ws')).toBe(false)
     expect(sockets.filter(url => url.includes('/inspector/devtools/cdp'))).toEqual([])
     expect(captureRequests).toEqual([`HEAD ${missing.pathname}${missing.search}`])
     const foreign = 'http://elsewhere.invalid/inspector/stall-profiles/1.cpuprofile'
-    await page.goto(`${root}devtools_app.html?panel=timeline&dshProfile=${encodeURIComponent(foreign)}`, { waitUntil: 'load' })
+    await page.goto(`${root}devtools_app.html?panel=timeline&orbitProfile=${encodeURIComponent(foreign)}`, { waitUntil: 'load' })
     await page.getByRole('tab', { name: 'Performance', exact: true }).waitFor({ state: 'visible' })
     expect(captureRequests).toHaveLength(1)
   } catch (error) {

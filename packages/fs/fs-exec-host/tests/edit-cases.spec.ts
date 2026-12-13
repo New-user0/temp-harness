@@ -8,12 +8,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import ExecHostRegistry from '@deepseek-ai/dsh-exec-host'
-import { serveConnection } from '@deepseek-ai/dsh-exec-host/src/daemon.ts'
-import { FsVersion, type FsEditRequest, type FsErrorCode } from '@deepseek-ai/dsh-fs'
-import { parsePatch, type PatchHunk } from '@deepseek-ai/dsh-fs-patch'
-import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
+import { Context } from '@orbit/cordis'
+import ExecHostRegistry from '@orbit/exec-host'
+import { serveConnection } from '@orbit/exec-host/src/daemon.ts'
+import { FsVersion, type FsEditRequest, type FsErrorCode } from '@orbit/fs'
+import { parsePatch, type PatchHunk } from '@orbit/fs-patch'
+import { LocalFileSystem } from '@orbit/fs-local'
 import { ExecHostFiles, type ExecHostFileOperations } from '../src/index.ts'
 
 type Files = Pick<ExecHostFileOperations, 'resolve' | 'stat' | 'editText' | 'patchText' | 'moveFile'>
@@ -105,7 +105,7 @@ describe.each([
   afterAll(async () => { await dispose?.() })
   beforeEach(async (context) => {
     // Only the directory this test created is removed.
-    dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-fs-exec-host-edit-')))
+    dir = await realpath(await mkdtemp(join(tmpdir(), 'orbit-fs-exec-host-edit-')))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
   })
 
@@ -179,7 +179,7 @@ describe.each([
   })
   afterAll(async () => { await dispose?.() })
   beforeEach(async (context) => {
-    dir = await realpath(await mkdtemp(join(tmpdir(), 'dsh-fs-exec-host-change-')))
+    dir = await realpath(await mkdtemp(join(tmpdir(), 'orbit-fs-exec-host-change-')))
     context.onTestFinished(() => rm(dir, { recursive: true, force: true }))
   })
 

@@ -1,14 +1,14 @@
-import { Context } from '@deepseek-ai/cordis'
-import { type SessionId } from '@deepseek-ai/dsh-session'
-import Sessions from '@deepseek-ai/dsh-session-store'
-import SandboxPolicy, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@orbit/cordis'
+import { type SessionId } from '@orbit/session'
+import Sessions from '@orbit/session-store'
+import SandboxPolicy, { setSandboxMode } from '@orbit/sandbox-policy'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import SessionProjections from '@orbit/session-projection'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { PtcCalls } from '../src/ptc-calls.ts'
 import { CodeRunFailedError } from '../src/errors.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { brandString } from '@orbit/brand'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
 
 async function setup() {
   const ctx = new Context()

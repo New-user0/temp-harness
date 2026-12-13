@@ -1,17 +1,17 @@
 import { z } from 'zod'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@deepseek-ai/dsh-session'
-import type { SessionStateDefinition } from '@deepseek-ai/dsh-session-data'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { brandString } from '@orbit/brand'
+import { Context } from '@orbit/cordis'
+import { createUserMessage } from '@orbit/llm'
+import { SessionLogOffset, SessionSeq, SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
+import type { SessionEvent, SessionHeader, SessionId as SessionIdType } from '@orbit/session'
+import type { SessionStateDefinition } from '@orbit/session-data'
+import SessionStore from '@orbit/session-store'
 import SessionPersistence, {
   SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError,
   type SessionPersistenceRevision,
   SessionReadOnlyError,
-} from '@deepseek-ai/dsh-session-persistence'
+} from '@orbit/session-persistence'
 import type {
   SessionAccess,
   SessionHandle,
@@ -19,14 +19,14 @@ import type {
   SessionHandleReadResult,
   SessionPersistenceSnapshot,
   SessionPersistenceStatOptions,
-} from '@deepseek-ai/dsh-session-persistence'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import { createLiveSession, prepareStoredSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+} from '@orbit/session-persistence'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import { createLiveSession, prepareStoredSession } from '@orbit/agent-loop-testkit'
 import { describe, expect, it, vi } from 'vitest'
 import { SessionObservationReader } from '../src/observation.ts'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@orbit/session-projection/types' {
   interface SessionProjectionMap {
     testColdEarlyMessages: number
     testColdLateMessages: number

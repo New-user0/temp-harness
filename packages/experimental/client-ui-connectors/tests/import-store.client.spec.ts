@@ -2,9 +2,9 @@
  * The import controller scans the Codex and Claude Code configuration files when the dialog opens, imports the picked
  * servers as one call, closes the dialog when the Host imported every pick, and scans again when it skipped every pick.
  */
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { TestRemote } from '@deepseek-ai/dsh-client-test-runtime'
+import { Context } from '@orbit/cordis'
+import { createSnapshotStore } from '@orbit/client-store'
+import { TestRemote } from '@orbit/client-test-runtime'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { CustomServersState } from '../src/client/custom-servers-store.ts'
 import { ImportServersController } from '../src/client/import-store.ts'

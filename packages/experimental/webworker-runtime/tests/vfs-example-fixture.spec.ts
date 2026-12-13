@@ -1,17 +1,17 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import { MemorySessionDataService, replaySessionFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { scheduleDomain } from '@deepseek-ai/dsh-schedule'
-import { createSessionFormatCatalogWithChildren } from '@deepseek-ai/dsh-session-format-catalog'
+import { SESSION_FORMAT_VERSION, type SessionId, type SessionEvent } from '@orbit/session'
+import { MemorySessionDataService, replaySessionFixture } from '@orbit/agent-loop-testkit'
+import { scheduleDomain } from '@orbit/schedule'
+import { createSessionFormatCatalogWithChildren } from '@orbit/session-format-catalog'
 import {
   generationLogFilename,
   scanLog,
-} from '@deepseek-ai/dsh-session-persistence-jsonl/src/format.ts'
-import { foldSubagentDescriptor } from '@deepseek-ai/dsh-subagent'
-import { projectionCacheDomainSpec } from '@deepseek-ai/dsh-session-projection-cache'
+} from '@orbit/session-persistence-jsonl/src/format.ts'
+import { foldSubagentDescriptor } from '@orbit/subagent'
+import { projectionCacheDomainSpec } from '@orbit/session-projection-cache'
 import {
   buildVfsExampleFiles,
   VFS_EXAMPLE_OLDEST_MESSAGE,
@@ -28,7 +28,7 @@ import {
   VFS_EXAMPLE_TAIL_MESSAGE,
   VFS_EXAMPLE_TITLE,
 } from './vfs-example-fixture.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 function filesUnder(root: string): string[] {
   const files: string[] = []
@@ -44,7 +44,7 @@ function filesUnder(root: string): string[] {
 }
 
 function readSession(id: string): ReturnType<typeof scanLog> {
-  const path = `home/sessions/--dsh-workspace--/${id}/${generationLogFilename(SESSION_FORMAT_VERSION, 'none')}`
+  const path = `home/sessions/--orbit-workspace--/${id}/${generationLogFilename(SESSION_FORMAT_VERSION, 'none')}`
   const generated = buildVfsExampleFiles().get(path)
   if (generated === undefined) throw new Error(`missing generated VFS example Session ${path}`)
   return scanLog(Buffer.from(generated))
@@ -72,7 +72,7 @@ describe('WebWorker preview VFS example', () => {
   it('keeps current Sessions byte-identical and historical child inputs restorable beside their predecessors', () => {
     const expected = buildVfsExampleFiles()
     const currentName = generationLogFilename(SESSION_FORMAT_VERSION, 'none')
-    const main = `home/sessions/--dsh-workspace--/${VFS_EXAMPLE_SESSION_IDS.main}/`
+    const main = `home/sessions/--orbit-workspace--/${VFS_EXAMPLE_SESSION_IDS.main}/`
     // The showcase and the root samples ship their current generation; only the children keep a
     // released v3 predecessor that the packer upgrades at build time.
     const currentOnly = new Set<string>([
@@ -85,7 +85,7 @@ describe('WebWorker preview VFS example', () => {
       : path
     const predecessors = [
       VFS_EXAMPLE_SESSION_IDS.main, VFS_EXAMPLE_SESSION_IDS.oneShot, VFS_EXAMPLE_SESSION_IDS.continuable,
-    ].map(id => `home/sessions/--dsh-workspace--/${id}/session.v2.jsonl`)
+    ].map(id => `home/sessions/--orbit-workspace--/${id}/session.v2.jsonl`)
     predecessors.push(`${main}session.v3.jsonl`)
     expect(filesUnder(VFS_EXAMPLE_ROOT)).toEqual([...expected.keys()].map(committedPath).concat(predecessors).sort())
     for (const [path, content] of expected) {
@@ -134,7 +134,7 @@ describe('WebWorker preview VFS example', () => {
       identity: {
         formatVersion: SESSION_FORMAT_VERSION,
         createdAt: 1_787_472_000_000,
-        cwd: '/dsh/workspace',
+        cwd: '/orbit/workspace',
         isSeeded: false,
         inheritedEventCount: 0,
       },
@@ -173,7 +173,7 @@ describe('WebWorker preview VFS example', () => {
     const { meta, inheritedEventCount, events } = readSession(VFS_EXAMPLE_SESSION_IDS.main)
     expect(meta).toMatchObject({
       id: VFS_EXAMPLE_SESSION_IDS.main,
-      cwd: '/dsh/workspace',
+      cwd: '/orbit/workspace',
       delegationDepth: 0,
       agentPreset: 'standard',
     })
@@ -207,7 +207,7 @@ describe('WebWorker preview VFS example', () => {
     const { meta, events } = readSession(VFS_EXAMPLE_SESSION_IDS.spacing)
     expect(meta).toMatchObject({
       id: VFS_EXAMPLE_SESSION_IDS.spacing,
-      cwd: '/dsh/workspace',
+      cwd: '/orbit/workspace',
       delegationDepth: 0,
     })
     expect(events.map(event => event.seq)).toEqual(events.map((_, index) => index))
@@ -227,7 +227,7 @@ describe('WebWorker preview VFS example', () => {
 
   it('restores the long, list-nested, short, and two-column table samples', () => {
     const { meta, events } = readSession(VFS_EXAMPLE_SESSION_IDS.tables)
-    expect(meta).toMatchObject({ id: VFS_EXAMPLE_SESSION_IDS.tables, cwd: '/dsh/workspace', delegationDepth: 0 })
+    expect(meta).toMatchObject({ id: VFS_EXAMPLE_SESSION_IDS.tables, cwd: '/orbit/workspace', delegationDepth: 0 })
     expect(events.at(-1)).toMatchObject({ type: 'turn/end', data: { reason: { kind: 'completed' } } })
     expect(events.some(event => event.type === 'session/title'
       && event.data.title === VFS_EXAMPLE_TABLES_TITLE)).toBe(true)
@@ -241,7 +241,7 @@ describe('WebWorker preview VFS example', () => {
 
   it('restores the quote sample with typed line breaks between quote groups', () => {
     const { meta, events } = readSession(VFS_EXAMPLE_SESSION_IDS.quotes)
-    expect(meta).toMatchObject({ id: VFS_EXAMPLE_SESSION_IDS.quotes, cwd: '/dsh/workspace', delegationDepth: 0 })
+    expect(meta).toMatchObject({ id: VFS_EXAMPLE_SESSION_IDS.quotes, cwd: '/orbit/workspace', delegationDepth: 0 })
     expect(events.at(-1)).toMatchObject({ type: 'turn/end', data: { reason: { kind: 'completed' } } })
     expect(events.some(event => event.type === 'session/title'
       && event.data.title === VFS_EXAMPLE_QUOTES_TITLE)).toBe(true)
@@ -254,7 +254,7 @@ describe('WebWorker preview VFS example', () => {
     const main = readSession(VFS_EXAMPLE_SESSION_IDS.main)
     const child = readSession(VFS_EXAMPLE_SESSION_IDS.oneShot)
     const historical = restoreSession(readFileSync(join(VFS_EXAMPLE_ROOT,
-      `home/sessions/--dsh-workspace--/${VFS_EXAMPLE_SESSION_IDS.main}/session.v3.jsonl`), 'utf8'), 3)
+      `home/sessions/--orbit-workspace--/${VFS_EXAMPLE_SESSION_IDS.main}/session.v3.jsonl`), 'utf8'), 3)
     const prefix = main.events.slice(0, child.inheritedEventCount)
     expect(prefix.filter(event => event.type === 'turn/start')).toHaveLength(28)
     expect(prefix).toEqual(historical.events.slice(0, child.inheritedEventCount))
@@ -302,7 +302,7 @@ describe('WebWorker preview VFS example', () => {
       const { meta, inheritedEventCount, events } = readSession(id)
       expect(meta).toMatchObject({
         id,
-        cwd: '/dsh/workspace',
+        cwd: '/orbit/workspace',
         parentSession: VFS_EXAMPLE_SESSION_IDS.main,
         origin: 'subagent',
         delegationDepth: 1,

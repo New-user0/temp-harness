@@ -22,7 +22,7 @@ private struct ViewportMessage: Decodable {
 /// The worker owns every SDK call except poll. Frame callbacks use that same worker;
 /// close runs only after capture/configuration callbacks settle and the poll thread joins.
 final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    private let worker = DispatchQueue(label: "dsh.app-cast.capture")
+    private let worker = DispatchQueue(label: "orbit.app-cast.capture")
     private let pollDone = DispatchGroup()
     private let selected: SelectedWindow
     private let frameRate: Double
@@ -87,15 +87,15 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
                 self.startReply = continuation
                 do {
                     try cancellation.check()
-                    var options = dsh_frame_forwarding_connect_options()
+                    var options = orbit_frame_forwarding_connect_options()
                     options.timeout_ms = timeout
                     options.cancellation_context = Unmanaged.passUnretained(cancellation).toOpaque()
                     options.cancelled = { context in
                         guard let context else { return 1 }
                         return Unmanaged<CancellationFlag>.fromOpaque(context).takeUnretainedValue().cancelled ? 1 : 0
                     }
-                    var error = [CChar](repeating: 0, count: Int(DSH_FRAME_FORWARDING_TEXT_CAPACITY))
-                    self.client = tx.withCString { dsh_frame_forwarding_connect_with_options($0, &options, &error, error.count) }
+                    var error = [CChar](repeating: 0, count: Int(ORBIT_HARNESS_FRAME_FORWARDING_TEXT_CAPACITY))
+                    self.client = tx.withCString { orbit_frame_forwarding_connect_with_options($0, &options, &error, error.count) }
                     guard self.client != nil else {
                         try cancellation.check()
                         let detail = String(cString: error)
@@ -150,9 +150,9 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         Thread.detachNewThread {
             defer { self.pollDone.leave() }
             while true {
-                var event = dsh_frame_forwarding_event()
-                let kind = dsh_frame_forwarding_poll(client, 1000, &event)
-                let text = String(cString: dsh_app_cast_event_text(&event))
+                var event = orbit_frame_forwarding_event()
+                let kind = orbit_frame_forwarding_poll(client, 1000, &event)
+                let text = String(cString: orbit_app_cast_event_text(&event))
                 if kind < 0 {
                     self.worker.async { self.finish(reason: "channel-closed", message: text.isEmpty ? nil : text) }
                     return
@@ -220,7 +220,7 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         guard message.viewport.visible else {
             lastComplete = nil
             let trim = {
-                guard dsh_frame_forwarding_trim(client) == 1 else {
+                guard orbit_frame_forwarding_trim(client) == 1 else {
                     self.updating = false
                     self.finish(reason: "channel-closed")
                     return
@@ -308,7 +308,7 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         do {
             let data = try JSONSerialization.data(withJSONObject: value)
             let text = String(decoding: data, as: UTF8.self)
-            if text.withCString({ dsh_frame_forwarding_send(client, $0) }) != 1 { finish(reason: "channel-closed") }
+            if text.withCString({ orbit_frame_forwarding_send(client, $0) }) != 1 { finish(reason: "channel-closed") }
         } catch { finish(reason: "error", message: "Could not encode frame-forwarding acknowledgement.") }
     }
 
@@ -362,12 +362,12 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         let sourceWidth = CVPixelBufferGetWidth(buffer)
         let sourceHeight = CVPixelBufferGetHeight(buffer)
         guard sourceWidth > 0, sourceHeight > 0, let source = CVPixelBufferGetIOSurface(buffer)?.takeUnretainedValue() else { return }
-        guard let surface = dsh_frame_forwarding_acquire(client, UInt32(width), UInt32(height)) else {
+        guard let surface = orbit_frame_forwarding_acquire(client, UInt32(width), UInt32(height)) else {
             latest = sampleBuffer
             return
         }
-        guard let native = dsh_frame_forwarding_surface_native(surface) else {
-            dsh_frame_forwarding_discard(client, surface)
+        guard let native = orbit_frame_forwarding_surface_native(surface) else {
+            orbit_frame_forwarding_discard(client, surface)
             finish(reason: "error", message: "The frame-forwarding surface has no IOSurface.")
             return
         }
@@ -378,19 +378,19 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         }
         guard copied else {
             // The GPU command has settled before the surface can return to the pool.
-            dsh_frame_forwarding_discard(client, surface)
+            orbit_frame_forwarding_discard(client, surface)
             finish(reason: "error", message: "Metal could not copy the captured window frame.")
             return
         }
         revision += 1
         guard revision <= 9_007_199_254_740_991 else {
-            dsh_frame_forwarding_discard(client, surface)
+            orbit_frame_forwarding_discard(client, surface)
             finish(reason: "error", message: "Window capture reached its frame identifier limit.")
             return
         }
         let metadata = "{\"requestId\":\"stream\",\"generation\":\(applied.viewport.version),\"revision\":\(revision)}"
-        if metadata.withCString({ dsh_frame_forwarding_submit_latest(client, surface, revision, $0) }) != 1 {
-            dsh_frame_forwarding_discard(client, surface)
+        if metadata.withCString({ orbit_frame_forwarding_submit_latest(client, surface, revision, $0) }) != 1 {
+            orbit_frame_forwarding_discard(client, surface)
             finish(reason: "channel-closed")
         }
     }
@@ -480,9 +480,9 @@ final class CaptureSession: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
 
     private func closeProducer() {
         if let client {
-            dsh_frame_forwarding_interrupt(client)
+            orbit_frame_forwarding_interrupt(client)
             pollDone.notify(queue: worker) {
-                dsh_frame_forwarding_close(client)
+                orbit_frame_forwarding_close(client)
                 self.completeClose()
             }
             self.client = nil

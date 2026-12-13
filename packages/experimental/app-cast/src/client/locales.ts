@@ -1,5 +1,5 @@
 /** Locale-owned application casting controls. */
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+import { assertNever } from '@orbit/util-values'
 import type { AppCastFailureCode } from '../types.ts'
 
 /** en preview controls. */
@@ -9,7 +9,7 @@ export const en = {
   close: 'Close {name}',
   openPermissions: 'Open permissions',
   retry: 'Retry',
-  failureScreenRecordingRequired: 'Allow Screen Recording for DSH Computer Use to preview windows',
+  failureScreenRecordingRequired: 'Allow Screen Recording for ORBIT_HARNESS Computer Use to preview windows',
   failureUnavailable: 'Live previews are unavailable in this Desktop',
   failureCapture: 'The preview could not start',
   failureDisplay: 'The preview picture could not be shown',
@@ -23,7 +23,7 @@ export const zh: Record<AppCastKey, string> = {
   close: '关闭 {name}',
   openPermissions: '打开权限设置',
   retry: '重试',
-  failureScreenRecordingRequired: '需要允许「DSH Computer Use」录制屏幕才能显示预览',
+  failureScreenRecordingRequired: '需要允许「ORBIT_HARNESS Computer Use」录制屏幕才能显示预览',
   failureUnavailable: '当前 Desktop 不支持实时预览',
   failureCapture: '预览无法开始',
   failureDisplay: '无法显示预览画面',
@@ -35,7 +35,7 @@ export const de: Record<AppCastKey, string> = {
   close: '{name} schließen',
   openPermissions: 'Berechtigungen öffnen',
   retry: 'Erneut versuchen',
-  failureScreenRecordingRequired: 'Erlaube DSH Computer Use die Bildschirmaufzeichnung, um Fenster anzuzeigen',
+  failureScreenRecordingRequired: 'Erlaube ORBIT_HARNESS Computer Use die Bildschirmaufzeichnung, um Fenster anzuzeigen',
   failureUnavailable: 'Live-Vorschauen sind in diesem Desktop nicht verfügbar',
   failureCapture: 'Die Vorschau konnte nicht starten',
   failureDisplay: 'Das Vorschaubild konnte nicht angezeigt werden',
@@ -47,7 +47,7 @@ export const es: Record<AppCastKey, string> = {
   close: 'Cerrar {name}',
   openPermissions: 'Abrir permisos',
   retry: 'Reintentar',
-  failureScreenRecordingRequired: 'Permite la grabación de pantalla de DSH Computer Use para ver ventanas',
+  failureScreenRecordingRequired: 'Permite la grabación de pantalla de ORBIT_HARNESS Computer Use para ver ventanas',
   failureUnavailable: 'Las vistas previas en vivo no están disponibles en este Desktop',
   failureCapture: 'La vista previa no pudo iniciarse',
   failureDisplay: 'No se pudo mostrar la imagen de la vista previa',
@@ -59,7 +59,7 @@ export const fr: Record<AppCastKey, string> = {
   close: 'Fermer {name}',
   openPermissions: 'Ouvrir les autorisations',
   retry: 'Réessayer',
-  failureScreenRecordingRequired: 'Autorisez l’enregistrement d’écran de DSH Computer Use pour afficher des fenêtres',
+  failureScreenRecordingRequired: 'Autorisez l’enregistrement d’écran de ORBIT_HARNESS Computer Use pour afficher des fenêtres',
   failureUnavailable: 'Les aperçus en direct ne sont pas disponibles dans ce Desktop',
   failureCapture: 'L’aperçu n’a pas pu démarrer',
   failureDisplay: 'L’image de l’aperçu n’a pas pu être affichée',
@@ -71,7 +71,7 @@ export const ja: Record<AppCastKey, string> = {
   close: '{name} を閉じる',
   openPermissions: '権限を開く',
   retry: '再試行',
-  failureScreenRecordingRequired: 'ウィンドウを表示するには DSH Computer Use の画面収録を許可してください',
+  failureScreenRecordingRequired: 'ウィンドウを表示するには ORBIT_HARNESS Computer Use の画面収録を許可してください',
   failureUnavailable: 'この Desktop ではライブプレビューを利用できません',
   failureCapture: 'プレビューを開始できませんでした',
   failureDisplay: 'プレビュー画像を表示できませんでした',
@@ -83,7 +83,7 @@ export const pt: Record<AppCastKey, string> = {
   close: 'Fechar {name}',
   openPermissions: 'Abrir permissões',
   retry: 'Tentar novamente',
-  failureScreenRecordingRequired: 'Permita a gravação de tela do DSH Computer Use para mostrar janelas',
+  failureScreenRecordingRequired: 'Permita a gravação de tela do ORBIT_HARNESS Computer Use para mostrar janelas',
   failureUnavailable: 'As pré-visualizações ao vivo não estão disponíveis neste Desktop',
   failureCapture: 'Não foi possível iniciar a pré-visualização',
   failureDisplay: 'Não foi possível mostrar a imagem da pré-visualização',
@@ -95,7 +95,7 @@ export const ru: Record<AppCastKey, string> = {
   close: 'Закрыть {name}',
   openPermissions: 'Открыть разрешения',
   retry: 'Повторить',
-  failureScreenRecordingRequired: 'Разрешите DSH Computer Use запись экрана, чтобы показывать окна',
+  failureScreenRecordingRequired: 'Разрешите ORBIT_HARNESS Computer Use запись экрана, чтобы показывать окна',
   failureUnavailable: 'Живой просмотр недоступен в этом Desktop',
   failureCapture: 'Не удалось запустить просмотр',
   failureDisplay: 'Не удалось показать изображение просмотра',

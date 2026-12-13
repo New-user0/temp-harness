@@ -1,6 +1,6 @@
 /** Structured refusals of tool use by a forked or shared Session's viewer-driven turns. @module */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link LiveshareForkDeniedError} code:
@@ -29,7 +29,7 @@ export type LiveshareForkDeniedCode = typeof LIVESHARE_FORK_DENIED_CODES[number]
 export const LIVESHARE_FORK_DENIED_ERROR_NAME = 'LiveshareForkDeniedError'
 
 /** A tool use the fork's execution limit or the share's grant refused inside a tool body. */
-export class LiveshareForkDeniedError extends HarnessError {
+export class LiveshareForkDeniedError extends OrbitError {
   override readonly code: LiveshareForkDeniedCode
 
   /**

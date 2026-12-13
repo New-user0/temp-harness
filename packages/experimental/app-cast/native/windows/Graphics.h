@@ -11,7 +11,7 @@
 #include <winrt/Windows.Graphics.DirectX.Direct3D11.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Metadata.h>
-#include "dsh_frame_forwarding.h"
+#include "orbit_frame_forwarding.h"
 
 namespace capture = winrt::Windows::Graphics::Capture;
 namespace dx = winrt::Windows::Graphics::DirectX;
@@ -143,7 +143,7 @@ public:
     // shader resource view on it and through a copy of the window otherwise. A failed mutex operation leaves ownership
     // uncertain. The caller closes the producer.
     void render(capture::Direct3D11CaptureFrame const& frame, SizeInt32 size, SizeInt32 out,
-                dsh_frame_forwarding_surface* surface, UINT timeout) {
+                orbit_frame_forwarding_surface* surface, UINT timeout) {
         auto access = frame.Surface().as<Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         com_ptr<ID3D11Texture2D> input;
         check_hresult(access->GetInterface(IID_PPV_ARGS(input.put())));
@@ -155,8 +155,8 @@ public:
             sampleSource(input.get(), size);
             resource = sourceView.get();
         }
-        auto texture = static_cast<ID3D11Texture2D*>(dsh_frame_forwarding_surface_native(surface));
-        auto mutex = static_cast<IDXGIKeyedMutex*>(dsh_frame_forwarding_surface_keyed_mutex(surface));
+        auto texture = static_cast<ID3D11Texture2D*>(orbit_frame_forwarding_surface_native(surface));
+        auto mutex = static_cast<IDXGIKeyedMutex*>(orbit_frame_forwarding_surface_keyed_mutex(surface));
         if (!texture || !mutex) throw std::runtime_error("Shared capture texture is unavailable.");
         com_ptr<ID3D11RenderTargetView> view;
         check_hresult(device->CreateRenderTargetView(texture, nullptr, view.put()));

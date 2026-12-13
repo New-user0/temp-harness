@@ -1,6 +1,6 @@
-You are an AI agent powered by DeepSeek Harness.
+You are an AI agent powered by Orbit.
 
-You are a coding agent powered by the deepseek-flash model.
+You are a coding agent powered by the hosted-flash model.
 
 The following instructions apply only while plan mode is active.
 

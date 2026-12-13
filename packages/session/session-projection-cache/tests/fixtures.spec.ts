@@ -18,35 +18,35 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { z } from 'zod'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import Storage from '@deepseek-ai/dsh-storage'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import { createLiveSession } from '@orbit/agent-loop-testkit'
+import PersistedSessionDataService from '@orbit/session-data-persisted'
+import type { SessionHeader } from '@orbit/session'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { ProjectionDefinition } from '@orbit/session-projection'
+import Storage from '@orbit/storage'
 import {
   apply as storageJsonApply, Config as storageJsonConfig, inject as storageJsonInject, name as storageJsonName,
-} from '@deepseek-ai/dsh-storage-json'
+} from '@orbit/storage-json'
 import {
   apply as storageDomainApply, Config as storageDomainConfig, inject as storageDomainInject, name as storageDomainName,
-} from '@deepseek-ai/dsh-storage-domain'
+} from '@orbit/storage-domain'
 import SessionProjectionCache from '../src/index.ts'
 import { checkpointRecord, projectionCacheDomainSpec } from '../src/spec.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 // Declarations must match the shipped title unit's exactly (the repo-wide
 // compile face sees both).
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@orbit/session-projection/types' {
   interface SessionProjectionMap {
     title: string | null
   }
 }
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@orbit/session/types' {
   interface SessionEventMap {
     'fixtures-test/set-title': { title: string }
   }
@@ -156,7 +156,7 @@ afterEach(async () => {
 
 describe('checkpoint JSON preservation', () => {
   it('preserves opaque keys through StorageDomain read, put, and reopen', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-opaque-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-opaque-'))
     const id = brandString<SessionId>('opaque-fixture')
     const archived = await placeDoc(root, id, 'v7-opaque-session-doc.json')
     expect(archived.version).toBe(7)
@@ -207,7 +207,7 @@ describe('checkpoint JSON preservation', () => {
 
 describe('archived version recovery', () => {
   it('recovers the v3 whole-unit archive through the legacy bootstrap', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-fx-'))
     await cp(join(FIXTURES, 'v3-single-unit.json'), join(root, `${projectionCacheDomainSpec.name}.json`))
     type SingleUnit = {
       unit: { version: number }
@@ -247,7 +247,7 @@ describe('archived version recovery', () => {
     ['v5-lineageless-doc.json', 5],
   ] as const) {
     it(`opens ${fixture} without serving its unbound fold, then rewrites it current`, async () => {
-      const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+      const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-fx-'))
       const id = brandString<SessionId>('fixture-session')
       const doc = await placeDoc(root, id, fixture)
       expect(doc.version).toBe(storedVersion)
@@ -272,7 +272,7 @@ describe('archived version recovery', () => {
   }
 
   it('serves a lower or current format title but never a higher one with acceptLowerFormatVersion', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-fx-'))
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })
     const write = async (id: string, formatVersion: number, rowVersion = 1): Promise<void> => {
@@ -320,7 +320,7 @@ describe('archived version recovery', () => {
   })
 
   it('refuses a lineage-less archive for a seeded caller (lifecycle mismatch, cold rebuild)', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-fx-'))
     const id = brandString<SessionId>('fixture-seeded')
     const doc = await placeDoc(root, id, 'v5-lineageless-doc.json')
 
@@ -331,7 +331,7 @@ describe('archived version recovery', () => {
   })
 
   it('backs up and skips a record that fails schema validation instead of failing the boot', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-projcache-fx-'))
+    const root = await mkdtemp(join(tmpdir(), 'orbit-projcache-fx-'))
     roots.push(root)
     const sessionsDir = join(root, projectionCacheDomainSpec.name, 'sessions')
     await mkdir(sessionsDir, { recursive: true })

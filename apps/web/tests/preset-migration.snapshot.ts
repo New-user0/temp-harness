@@ -5,17 +5,17 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@orbit/session'
 import { generationLogPath } from '../../../packages/session/session-persistence-jsonl/src/format.ts'
 import { scanZstdFrames } from '../../../packages/session/session-persistence-jsonl/src/zstd.ts'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import { normalizeSessionSnapshots } from '@deepseek-ai/dsh-session-snapshot'
+import type {} from '@orbit/agent-preset-registry'
+import type {} from '@orbit/api-session-controller'
+import { normalizeSessionSnapshots } from '@orbit/session-snapshot'
 import { launchWebScaffold, webSnapshotMode } from './scaffold.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const childFixturePath = fileURLToPath(new URL('../../../snapshots/web/preset-migration/session.1.v2.jsonl', import.meta.url))
-const fixturePath = fileURLToPath(new URL('../../../snapshots/web/preset-migration/session.v2.jsonl', import.meta.url))
+const fixturePath = fileURLToPath(new URL('../../../snapshots/web/preset-migration/orbit-session.v2.jsonl', import.meta.url))
 
 describe.skipIf(webSnapshotMode() === 'record')('historical preset restoration through the Web Host', () => {
   it.each([false, true])('resumes code as PTC (selection events=%s)', async (withSelections) => {
@@ -136,7 +136,7 @@ describe.skipIf(webSnapshotMode() === 'record')('historical preset restoration t
       await expect(scaffold.ctx.sessionPersistence.open(corruptHeaderId, 'read')).rejects.toThrow(/invalid frame magic/)
       expect(await readFile(corruptHeaderPath)).toEqual(corruptHeaderSource)
       expect((await readdir(dirname(predecessor))).filter(name => name.endsWith('.jsonl.zstd')).sort())
-        .toEqual(['session.v2.jsonl.zstd', `session.v${SESSION_FORMAT_VERSION}.jsonl.zstd`])
+        .toEqual(['orbit-session.v2.jsonl.zstd', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl.zstd`])
     } finally {
       await scaffold.close()
     }

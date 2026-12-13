@@ -3,7 +3,7 @@ description: "Run a Session's tool calls on one registered execution host, in a 
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-client-ui-exec-host
+# @orbit/client-ui-exec-host
 
 English | [中文](README.zh.md)
 
@@ -25,15 +25,15 @@ Enable **Host** to add an option to the New Session row that runs the Session's 
 <a id="use-this-package"></a>
 ## Use this package
 
-Add `@deepseek-ai/dsh-client-ui-exec-host` to `dsh.profile.bundles` in the target [profile](../../boot/app-boot/README.md#profiles)'s `package.json`. **Plugins** has no card for it, also while it is enabled, so the configuration is the only switch.
+Add `@orbit/client-ui-exec-host` to `orbit.profile.bundles` in the target [profile](../../boot/app-boot/README.md#profiles)'s `package.json`. **Plugins** has no card for it, also while it is enabled, so the configuration is the only switch.
 
 The bundle inserts four plugin rows, each without configuration:
 
 | Row id | Package | Role |
 |---|---|---|
-| `exec-host` | [`@deepseek-ai/dsh-exec-host`](../exec-host/README.md) | Execution-host registry and remote execution |
-| `exec-host-ssh-config` | [`@deepseek-ai/dsh-exec-host-ssh-config`](../exec-host-ssh-config/README.md) | One execution host for each concrete `Host` alias in `~/.ssh/config`, named after the alias |
-| `tool-exec-host` | [`@deepseek-ai/dsh-tool-exec-host`](../tool-exec-host/README.md) | The Session's recorded selection, and routing of the tool calls that support execution hosts, in the default switch style |
+| `exec-host` | [`@orbit/exec-host`](../exec-host/README.md) | Execution-host registry and remote execution |
+| `exec-host-ssh-config` | [`@orbit/exec-host-ssh-config`](../exec-host-ssh-config/README.md) | One execution host for each concrete `Host` alias in `~/.ssh/config`, named after the alias |
+| `tool-exec-host` | [`@orbit/tool-exec-host`](../tool-exec-host/README.md) | The Session's recorded selection, and routing of the tool calls that support execution hosts, in the default switch style |
 | `client-ui-exec-host` | This package | The New Session option and the Session panel row |
 
 With `Host dev` in `~/.ssh/config`, adding the bundle is the whole setup: start a **New Session**, choose `dev`, choose a directory, and the Session's tool calls run there. The SSH connection starts at the first directory read. Each destination needs an SSH server and a login shell supported by the [SSH provider](../exec-host-ssh/README.md#node-runtime), which installs Node for recognized targets by default. The host key must already be in `known_hosts` or pinned in `ssh.hostKeys`; see the [SSH configuration provider](../exec-host-ssh-config/README.md#use-this-package). A profile patch changes discovery on the `exec-host-ssh-config` row, for example to name a Node executable outside the remote `PATH` or to list only some aliases:

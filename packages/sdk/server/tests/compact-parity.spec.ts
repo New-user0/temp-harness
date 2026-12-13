@@ -4,19 +4,19 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import * as CommandCompact from '@deepseek-ai/dsh-command-compact'
-import BasicCompactionEngine from '@deepseek-ai/dsh-compaction-basic'
-import { LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import { defineTool } from '@deepseek-ai/dsh-tools'
-import { HarnessSdkJsonRpcServer } from '../src/server.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@orbit/cordis'
+import AgentLoop from '@orbit/agent-loop'
+import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
+import CommandRuntime from '@orbit/commands'
+import * as CommandCompact from '@orbit/command-compact'
+import BasicCompactionEngine from '@orbit/compaction-basic'
+import { LlmAdapter } from '@orbit/llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@orbit/llm'
+import type { SessionId } from '@orbit/session'
+import TokenMeter from '@orbit/token-meter'
+import { defineTool } from '@orbit/tools'
+import { OrbitSdkJsonRpcServer } from '../src/server.ts'
+import { brandString } from '@orbit/brand'
 
 const HISTORY = 'Preserve the migration requirement: keep the existing public file format and validate the result. '.repeat(80)
 const SUMMARY = 'Keep the existing public file format and validate the migration.'
@@ -58,7 +58,7 @@ class ScriptedModel extends LlmAdapter {
 /** Both paths use the same real services and input delivery; only the command entry differs. */
 async function compactAndContinue(path: 'sdk' | 'native', cwd: string) {
   const ctx = new Context()
-  let server: HarnessSdkJsonRpcServer | undefined
+  let server: OrbitSdkJsonRpcServer | undefined
   try {
     await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
     await ctx.plugin(AgentLoop, {})
@@ -75,7 +75,7 @@ async function compactAndContinue(path: 'sdk' | 'native', cwd: string) {
     })))
     const model = new ScriptedModel()
     ctx.effect(() => ctx.llm.registerAdapter(['compact-parity'], model))
-    server = new HarnessSdkJsonRpcServer(ctx, {
+    server = new OrbitSdkJsonRpcServer(ctx, {
       request: async () => { throw new Error('The model script does not request user input') },
       notify: () => {},
     })
@@ -113,7 +113,7 @@ async function compactAndContinue(path: 'sdk' | 'native', cwd: string) {
 }
 
 it('preserves native compact model inputs and turn boundaries through the SDK command entry', async () => {
-  const cwd = await mkdtemp(join(tmpdir(), 'dsh-sdk-compact-parity-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'orbit-sdk-compact-parity-'))
   try {
     const native = await compactAndContinue('native', cwd)
     const sdk = await compactAndContinue('sdk', cwd)

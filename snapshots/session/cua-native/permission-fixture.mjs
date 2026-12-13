@@ -7,7 +7,7 @@ export const inject = ['userQuestions', 'cuaAccess', 'tools', 'agents', 'session
 
 /** Supply external human decisions while retaining the real permission policy and tool pipeline. */
 export async function apply(ctx) {
-  const entry = process.env.DSH_EXAMPLE_MODE === 'lib' ? 'lib/index.js' : 'src/index.ts'
+  const entry = process.env.ORBIT_HARNESS_EXAMPLE_MODE === 'lib' ? 'lib/index.js' : 'src/index.ts'
   const [{ buildSessionHeader }, { ArraySessionData }] = await Promise.all([
     import(new URL(`../../../packages/core/session/${entry}`, import.meta.url).href),
     import(new URL(`../../../packages/core/session-data/${entry}`, import.meta.url).href),

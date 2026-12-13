@@ -7,19 +7,19 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { z } from 'zod'
-import { buildSessionHeader, type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { CheckpointRows, DecodedSessionLog } from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection/types'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { buildSessionHeader, type SessionId, SessionLogOffset, SessionSeq } from '@orbit/session'
+import type { Session, SessionEvent } from '@orbit/session'
+import SessionStore from '@orbit/session-store'
+import { createLiveSession, MemorySessionDataService, restoreCheckpoint } from '@orbit/agent-loop-testkit'
+import type { CheckpointRows, DecodedSessionLog } from '@orbit/agent-loop-testkit'
+import SessionProjectionRegistry from '@orbit/session-projection'
+import type { ProjectionDefinition } from '@orbit/session-projection'
+import type { SessionProjectionSummaryExcluded } from '@orbit/session-projection/types'
+import { brandString } from '@orbit/brand'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@orbit/session-projection/types' {
   interface SessionProjectionMap {
     'test/summary-kept': { text: string } | null
     'test/summary-excluded': SessionProjectionSummaryExcluded<number>

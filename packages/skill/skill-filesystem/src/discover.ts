@@ -4,17 +4,17 @@
  * {@link scanSkillRoots} is self-contained so it runs directly on the local host (over
  * `ctx.fs` or a local `fileOperations` adapter) and inside an execution host daemon
  * through `ctx.execHosts.define()`, collapsing `.git` root discovery, scanning
- * `.dsh/skills` and `.agents/skills`, and bounded skill file reading into one RPC.
+ * `.orbit-harness/skills` and `.agents/skills`, and bounded skill file reading into one RPC.
  *
- * @module @deepseek-ai/dsh-skill-filesystem/discover
+ * @module @orbit/skill-filesystem/discover
  */
 
 import type * as nodePath from 'node:path'
-import type { FileSystem } from '@deepseek-ai/dsh-fs'
+import type { FileSystem } from '@orbit/fs'
 import { z } from 'zod'
 
 /** Skill sources produced by filesystem root discovery. */
-export type FileSystemSkillSource = 'project-dsh' | 'project-agents' | 'custom' | 'user-dsh' | 'user-agents' | 'bundled'
+export type FileSystemSkillSource = 'project-orbit' | 'project-agents' | 'custom' | 'user-orbit' | 'user-agents' | 'bundled'
 
 /** Filesystem operations required by {@link scanSkillRoots}; satisfied by `ctx.fs` and `ExecHostContext.files`. */
 export type SkillDiscoveryFiles = Pick<FileSystem, 'resolve' | 'processPath' | 'stat' | 'listDir' | 'readText'>
@@ -25,13 +25,13 @@ export interface SkillDiscoveryRootSpec {
   readonly source: FileSystemSkillSource
   /** Directory path to scan. */
   readonly path: string
-  /** Whether to skip the `.system` child entry (used by `user-dsh`). */
+  /** Whether to skip the `.system` child entry (used by `user-orbit`). */
   readonly skipSystem?: boolean | undefined
 }
 
 /** Request passed to {@link scanSkillRoots}. */
 export interface SkillDiscoveryRequest {
-  /** Working directory from which to locate `.git` and scan `.dsh/skills` and `.agents/skills`. */
+  /** Working directory from which to locate `.git` and scan `.orbit-harness/skills` and `.agents/skills`. */
   readonly projectCwd?: string | undefined
   /** Explicit roots to scan (appended after project roots when `projectCwd` is also set). */
   readonly roots?: readonly SkillDiscoveryRootSpec[] | undefined
@@ -102,7 +102,7 @@ const skillDiscoveryEntrySchema = z.discriminatedUnion('kind', [
 ])
 
 const skillDiscoveryRootResultSchema = z.object({
-  source: z.enum(['project-dsh', 'project-agents', 'custom', 'user-dsh', 'user-agents', 'bundled']),
+  source: z.enum(['project-orbit', 'project-agents', 'custom', 'user-orbit', 'user-agents', 'bundled']),
   path: z.string(),
   error: z.string().optional(),
   entries: z.array(skillDiscoveryEntrySchema),
@@ -181,7 +181,7 @@ export async function scanSkillRoots(
     }
     host.signal?.throwIfAborted()
     specs.push(
-      { source: 'project-dsh', path: host.path.join(projectRoot, '.dsh', 'skills') },
+      { source: 'project-orbit', path: host.path.join(projectRoot, '.orbit-harness', 'skills') },
       { source: 'project-agents', path: host.path.join(projectRoot, '.agents', 'skills') },
     )
   }

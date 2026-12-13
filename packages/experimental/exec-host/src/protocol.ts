@@ -263,7 +263,7 @@ export interface RpcLimits {
  * threw, so the requester sees that error's identity.
  */
 export class RemoteRequestError extends Error {
-  /** The remote error's string `code`, such as an errno name or a `HarnessError` code. */
+  /** The remote error's string `code`, such as an errno name or a `OrbitError` code. */
   declare readonly code?: string
 
   /** @param failure - the remote error's name, message and optional code. */

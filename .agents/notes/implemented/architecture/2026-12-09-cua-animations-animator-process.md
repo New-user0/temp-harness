@@ -12,7 +12,7 @@ The pointer cannot be drawn from the submission of an operation alone. The helpe
 
 ## Decision
 
-[`dsh-cua-animations`](../../../../packages/experimental/cua-animations/README.md) is a Host plugin that owns the animations. It translates Computer Use events into instructions for the animator, a native process on each platform that only draws.
+[`orbit-cua-animations`](../../../../packages/experimental/cua-animations/README.md) is a Host plugin that owns the animations. It translates Computer Use events into instructions for the animator, a native process on each platform that only draws.
 
 - **The helper sends a `prepare` frame, the Host decides when pointer input proceeds.** A helper that is about to act on a request sends a `prepare` frame, with the pointer position when the operation has one, and waits only for pointer input. `cua/operation-prepare` is a `parallel` event, so its listeners finish before CUA tells the helper to act. The helper stops waiting after two seconds, or earlier at the instant one second before the request's deadline, less the time that the click or drag itself takes, so a listener cannot hold input past the operation.
 - **Two events, because they mark two moments.** `cua/operation-submit` is emitted for every operation before the helper has seen it, carries the completion of the request, and never delays it: a listener that only follows which windows an Agent uses needs nothing else. `cua/operation-prepare` exists only after the helper accepted the request, so a listener draws nothing for an operation that is refused.
@@ -52,7 +52,7 @@ The helpers' code for the event is one place that sends a `prepare` frame and on
 
 Pointer input now waits for a round trip through the Host and the animator, and the first operation also starts the animator. Every listener of `cua/operation-prepare` receives the text of `typeText` and `paste`, which can contain secrets; the event is the only way the text leaves CUA for another plugin. A failed animator is logged and the operation continues; the next operation starts another.
 
-The overlays are windows of another process directly above the operated window. Helper code that enumerates on-screen windows must skip them; the macOS helper recognizes the animator by its executable name, `dsh-cua-animator`, when it reads the front window. That name is the only fact about the animator in either helper.
+The overlays are windows of another process directly above the operated window. Helper code that enumerates on-screen windows must skip them; the macOS helper recognizes the animator by its executable name, `orbit-cua-animator`, when it reads the front window. That name is the only fact about the animator in either helper.
 
 The plugin adds no public interface besides its configuration and no use of the companion launcher. The animator protocol and the executable's location stay private to the package. The package publishes the animator's sources, so a source checkout or an installed package draws nothing until its native build has run, and a Host in WSL that drives the Windows helper has no animator.
 

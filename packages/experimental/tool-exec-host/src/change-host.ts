@@ -1,7 +1,7 @@
 /** The `change_host` tool. @module */
-import type { ExecHostContext, ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { defineTool, RUN_CODE_NAME, ToolArgsError, ToolContextUnavailableError, type ToolDefinition } from '@deepseek-ai/dsh-tools'
-import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory'
+import type { ExecHostContext, ExecHostRegistry, ExecHostRunner } from '@orbit/exec-host'
+import { defineTool, RUN_CODE_NAME, ToolArgsError, ToolContextUnavailableError, type ToolDefinition } from '@orbit/tools'
+import type { WorkingDirectoryService } from '@orbit/working-directory'
 import { z } from 'zod'
 import type { ExecHostAliases } from './aliases.ts'
 import type { ExecHostSelection } from './selection.ts'

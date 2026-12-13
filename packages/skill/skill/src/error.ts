@@ -1,6 +1,6 @@
 /** Typed skill failures shared by the registry, providers, and the `skill` tool. */
 
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 
 /**
  * Every {@link SkillError} code:
@@ -20,7 +20,7 @@ export const SKILL_ERROR_CODES = [
 export type SkillErrorCode = typeof SKILL_ERROR_CODES[number]
 
 /** Typed skill failure; `code` is one of {@link SKILL_ERROR_CODES}. */
-export class SkillError extends HarnessError {
+export class SkillError extends OrbitError {
   override readonly code: SkillErrorCode
 
   constructor(message: string, code: SkillErrorCode, options?: ErrorOptions) {

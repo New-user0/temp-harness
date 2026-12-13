@@ -30,7 +30,7 @@ export const en: Record<keyof typeof zh, string> = {
   milliseconds: 'ms',
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Host CPU capture launcher copy. */
     inspectorLauncher: keyof typeof zh

@@ -54,7 +54,7 @@ describe('Inspector capture helper', () => {
     })
     await new Promise(resolve => setTimeout(resolve, 300))
     await burnUntilCaptured(() => { burnAfterClient(TEST_BURN_MS) }, () => announcements(cdp!).length === 2)
-    expect(announcements(cdp)[1]).toContain('http://127.0.0.1:3999/inspector/devtools/devtools_app.html?panel=timeline&dshProfile=')
+    expect(announcements(cdp)[1]).toContain('http://127.0.0.1:3999/inspector/devtools/devtools_app.html?panel=timeline&orbitProfile=')
 
     const listed = JSON.parse((await run(process.execPath, [helper, 'list', endpoint, '10'])).stdout) as Array<{ id: string; capturedAt: number; profileUrl: string }>
     const origin = new URL(endpoint).origin

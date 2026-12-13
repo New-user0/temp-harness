@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-linear",
+  "name": "@orbit/linear",
   "description": "Linear plugin: Linear's hosted MCP server, authorized through the shared MCP manager",
   "version": "0.3.0-rc.1",
   "icon": "./icon.svg",
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/connector/linear"
   },
   "type": "module",
@@ -36,7 +36,7 @@
     "src"
   ],
   "license": "MIT",
-  "dsh": {
+  "orbit": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
@@ -46,22 +46,22 @@
     "watch": "tsdown --watch"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-connector-account": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-mcp-account": "workspace:*",
-    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
-    "@deepseek-ai/dsh-mcp-resources": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/client-ui-connector-account": "workspace:*",
+    "@orbit/credentials": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/mcp-account": "workspace:*",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/mcp-resources": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tool-testkit": "workspace:*"
   }
 }

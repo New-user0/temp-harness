@@ -1,7 +1,7 @@
 /** Browser-supplied details in the Host's authenticated device directory. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { BrowserDetailsReport, DeviceObservation } from '@deepseek-ai/dsh-device-hub/types'
-import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@orbit/cordis'
+import type { BrowserDetailsReport, DeviceObservation } from '@orbit/device-hub/types'
+import type { PeerScope } from '@orbit/typert-protocol'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { browserProfileId, newDeviceId } from '../src/identity.ts'
 import { caller, fixture, gateway, reportProfile } from './host-fixture.ts'
@@ -30,7 +30,7 @@ it('fills missing display fields and keeps more precise HTTPS login details', as
   report(ctx, peer, {
     platform: 'Android', platformVersion: '10', browser: { name: 'Chrome', version: '145' }, model: 'Pixel 8',
   })
-  expect(list().devices).toEqual([{ ...device, ...http, platform: 'Android', model: 'Pixel 8', states: [{ source: 'dsh/gateway', status: 'live' }] }])
+  expect(list().devices).toEqual([{ ...device, ...http, platform: 'Android', model: 'Pixel 8', states: [{ source: 'orbit/gateway', status: 'live' }] }])
 
   report(ctx, peer, {
     platform: 'Android', platformVersion: '10', browser: { name: 'Chrome', version: '145' }, model: 'Pixel 8',
@@ -144,7 +144,7 @@ it.each(['before', 'after'] as const)('corrects an iPad display when details arr
   expect(hub.get(id)).toMatchObject(display)
   expect(hub.get(id)).not.toHaveProperty('platformVersion')
   await peer.dispose()
-  expect(hub.get(id)).toMatchObject({ ...display, states: [{ source: 'dsh/gateway', status: 'disconnected' }] })
+  expect(hub.get(id)).toMatchObject({ ...display, states: [{ source: 'orbit/gateway', status: 'disconnected' }] })
 })
 
 it.each([
@@ -190,7 +190,7 @@ it('displays the returning browser report over retained details for the same dev
   await reportProfile(ctx, peer, key)
   report(ctx, peer, { platform: 'Chrome OS', platformVersion: '147', model: 'Chromebook' })
   await peer.dispose()
-  expect(hub.get(id)).toMatchObject({ platform: 'Chrome OS', states: [{ source: 'dsh/gateway', status: 'disconnected' }] })
+  expect(hub.get(id)).toMatchObject({ platform: 'Chrome OS', states: [{ source: 'orbit/gateway', status: 'disconnected' }] })
 
   const returning = ctx.connection.createPeer({ principal: { kind: 'owner' } })
   hub.bindLogin(returning, { ...device, id: newDeviceId() })
@@ -198,7 +198,7 @@ it('displays the returning browser report over retained details for the same dev
   await reportProfile(ctx, returning, key)
   report(ctx, returning, { platform: 'FreeBSD' })
   const display = hub.get(id)
-  expect(display).toMatchObject({ id, platform: 'FreeBSD', states: [{ source: 'dsh/gateway', status: 'live' }] })
+  expect(display).toMatchObject({ id, platform: 'FreeBSD', states: [{ source: 'orbit/gateway', status: 'live' }] })
   expect(display).not.toHaveProperty('model')
   expect(display).not.toHaveProperty('platformVersion')
 })
@@ -218,7 +218,7 @@ it('drops a departing browser report while another login still occupies its prov
   expect(hub.get(device.id)).toMatchObject({ kind: 'phone', platform: 'iOS' })
 
   await peer.dispose()
-  expect(hub.lookup(other)).toMatchObject({ ...mac, states: [{ source: 'dsh/gateway', status: 'live' }] })
+  expect(hub.lookup(other)).toMatchObject({ ...mac, states: [{ source: 'orbit/gateway', status: 'live' }] })
   expect(hub.get(device.id)).toEqual(hub.lookup(other))
 })
 

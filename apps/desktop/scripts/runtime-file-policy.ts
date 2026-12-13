@@ -6,11 +6,11 @@
  * node_modules tree, including nested package containers.
  * @param path - Path relative to the production node_modules directory.
  * @param target - Platform and architecture of the Electron Node runtime.
- * @param officeEngine - Engine selected from the installed kit manifest.
+ * @param officeEngine - Bundled engine suffix, or undefined when supplied separately.
  * @returns Omission reason, or undefined when the entry must be copied.
  */
 export function desktopRuntimeFileExclusion(
-  path: string, target: { platform: NodeJS.Platform; arch: string }, officeEngine: string,
+  path: string, target: { platform: NodeJS.Platform; arch: string }, officeEngine: string | undefined,
 ): string | undefined {
   const parts = path.split(/[\\/]/u)
   if (parts.some(part => ['.bin', '.pnpm', '.modules.yaml', '.pnpm-workspace-state-v1.json'].includes(part))) {
@@ -27,8 +27,8 @@ export function desktopRuntimeFileExclusion(
     return 'replaced by the Linux Electron sharp distribution'
   }
   const entry = packageParts.slice(nameParts).join('/')
-  if (name.startsWith('@deepseek-ai/libreoffice-kit-')) {
-    if (name !== `@deepseek-ai/libreoffice-kit-${officeEngine}`) return 'LibreOffice other platform'
+  if (name.startsWith('@orbit/libreoffice-kit-')) {
+    if (name !== `@orbit/libreoffice-kit-${officeEngine}`) return 'LibreOffice other platform'
   }
   if (name === 'fs-ext' && /^build\/(?:Release|Debug)\/(?:obj(?:\/|$)|fs_ext\.(?:exp|lib|pdb|iobj|ipdb)$)/u.test(entry)) {
     return 'fs-ext compiler output'

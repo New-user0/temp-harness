@@ -8,16 +8,16 @@ import { join } from 'node:path'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
+import { createUserMessage } from '@orbit/llm'
+import { abbreviateHomePath } from '@orbit/util-workspace-path'
 import {
   SESSION_FORMAT_VERSION,
   type SessionId,
   SessionSeq,
-} from '@deepseek-ai/dsh-session'
+} from '@orbit/session'
 import { openSyntheticSession } from './synthetic-session.ts'
-import type {} from '@deepseek-ai/dsh-session-reference/types'
-import type {} from '@deepseek-ai/dsh-session-title'
+import type {} from '@orbit/session-reference/types'
+import type {} from '@orbit/session-title'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -30,7 +30,7 @@ import {
   type WebScaffold,
 } from './scaffold.ts'
 import { connectFreshWorkspace, newEnglishPage, pinBrowserClock, saveFailureShot, WEB_FIXTURE_TIME, writeComposerDraft } from './support.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@orbit/brand'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/reference-composer', import.meta.url))
 const MENU_EXPECTED = join(SNAPSHOT_DIR, 'menu.expected.md')
@@ -575,7 +575,7 @@ describe.skipIf(MODE === 'record')('web e2e: file and session references through
     await expect.poll(() => chip.textContent()).toBe(SOURCE_SESSION_ID)
     await page.keyboard.press('ControlOrMeta+A')
     const pickerClipboard = await copiedText(input)
-    expect(pickerClipboard).toMatch(/^@\[reference-source-session\]\(dsh-session:[\w-]+\) $/)
+    expect(pickerClipboard).toMatch(/^@\[reference-source-session\]\(orbit-session:[\w-]+\) $/)
 
     // A collapsed right Sidebar offers its own drop target over the area it would open in, which reaches over the composer.
     const collapse = page.getByRole('button', { name: 'Collapse right sidebar' })

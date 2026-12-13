@@ -1,16 +1,16 @@
-import { type MessageId, createMessage } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { type MessageId, createMessage } from '@orbit/llm'
+import { brandString } from '@orbit/brand'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@orbit/cordis'
 import { appendFile, mkdtemp, mkdir, open, rm, readFile, writeFile, readdir, stat, symlink, utimes } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { scheduler } from 'node:timers/promises'
-import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionHeader } from '@deepseek-ai/dsh-session'
-import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import { SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq, type SessionId } from '@orbit/session'
+import type { SessionEvent, SessionHeader } from '@orbit/session'
+import type { SessionPersistence } from '@orbit/session-persistence'
+import * as JsonlSessionPersistence from '@orbit/session-persistence-jsonl'
 import {
   assertNoRetiredHeaderFields, encodeSegment, eventLines, generationLogFilename, generationLogPath,
   logPath, parseGenerationLogFilename, projectDir, projectKey, scanLog, sessionDir, SessionLogScanner,
@@ -22,8 +22,8 @@ import {
 import { runLiveWritePathContract } from '../../session-persistence/tests/live-write-contract.ts'
 import { LIVE_WRITE_BATCH_MAX_DELAY_MS, type JsonlSessionHandle, type JsonlHandleStorage } from '../src/storage.ts'
 import { JsonlGenerationSourceChangedError } from '../src/generation.ts'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
+import SessionStore from '@orbit/session-store'
+import { MemorySessionDataService } from '@orbit/agent-loop-testkit'
 
 const statRace = vi.hoisted(() => ({
   path: undefined as string | undefined,
@@ -166,7 +166,7 @@ async function expectCode(promise: Promise<unknown>, codes: readonly string[]): 
 }
 
 async function freshRoot(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-jsonl-'))
   dirs.push(dir)
   return dir
 }
@@ -341,7 +341,7 @@ afterEach(async () => {
 })
 
 runPersistenceContract('jsonl-none', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-jsonl-'))
   const instance = async (): Promise<{ persistence: SessionPersistence; dispose: () => Promise<void> }> => {
     const ctx = new Context()
     const fiber = await ctx.plugin(JsonlSessionPersistence, { root: dir, compression: 'none' })
@@ -367,7 +367,7 @@ runPersistenceContract('jsonl-none', async () => {
 })
 
 runLiveWritePathContract('jsonl', LIVE_WRITE_BATCH_MAX_DELAY_MS, async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-jsonl-live-'))
+  const dir = await mkdtemp(join(tmpdir(), 'orbit-jsonl-live-'))
   dirs.push(dir)
   const mount = async (): Promise<Context> => {
     const ctx = new Context()
@@ -382,22 +382,22 @@ runLiveWritePathContract('jsonl', LIVE_WRITE_BATCH_MAX_DELAY_MS, async () => {
 
 describe('JsonlSessionPersistence: format helpers', () => {
   it('names and parses only canonical immutable generations', () => {
-    expect(generationLogFilename(0, 'none')).toBe('session.jsonl')
-    expect(generationLogFilename(1, 'none')).toBe('session.v1.jsonl')
-    expect(generationLogFilename(27, 'zstd')).toBe('session.v27.jsonl.zstd')
+    expect(generationLogFilename(0, 'none')).toBe('orbit-session.jsonl')
+    expect(generationLogFilename(1, 'none')).toBe('orbit-session.v1.jsonl')
+    expect(generationLogFilename(27, 'zstd')).toBe('orbit-session.v27.jsonl.zstd')
     for (const invalid of [-1, -0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
       expect(() => generationLogFilename(invalid, 'none')).toThrow(/non-negative safe integer/)
     }
-    expect(parseGenerationLogFilename('session.jsonl', 'none')).toBe(0)
-    expect(parseGenerationLogFilename('session.v1.jsonl', 'none')).toBe(1)
-    expect(parseGenerationLogFilename('session.v9007199254740992.jsonl', 'none')).toBeUndefined()
+    expect(parseGenerationLogFilename('orbit-session.jsonl', 'none')).toBe(0)
+    expect(parseGenerationLogFilename('orbit-session.v1.jsonl', 'none')).toBe(1)
+    expect(parseGenerationLogFilename('orbit-session.v9007199254740992.jsonl', 'none')).toBeUndefined()
     for (const name of [
-      'session.v0.jsonl',
-      'session.v01.jsonl',
+      'orbit-session.v0.jsonl',
+      'orbit-session.v01.jsonl',
       'session.V1.jsonl',
       'session.v1.backup.jsonl',
       'session.migration.deadbeef.tmp.jsonl',
-      'session.v1.jsonl.zstd',
+      'orbit-session.v1.jsonl.zstd',
     ]) {
       expect(parseGenerationLogFilename(name, 'none')).toBeUndefined()
     }
@@ -522,7 +522,7 @@ describe('JsonlSessionPersistence: format helpers', () => {
   })
 
   it('projectKey normalizes project paths into bounded readable names', () => {
-    expect(projectKey('/Users/qyj/work/deepseek-harness')).toBe('--Users-qyj-work-deepseek-harness--')
+    expect(projectKey('/Users/qyj/work/orbit-harness')).toBe('--Users-qyj-work-orbit-harness--')
     expect(projectKey('/a/b-c')).toBe(projectKey('/a-b/c'))
     expect(projectKey('C:\\work\\agent')).toBe('--C-work-agent--')
     expect(projectKey('/开发/~agent')).toBe('--~5F00~53D1-~007Eagent--')
@@ -828,8 +828,8 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
     expect((await ctx.sessionPersistence.list()).find(item => item.header.id === header.id)?.formatStatus).toBe(formatStatus)
     expect(await readFile(sourcePath)).toEqual(source)
     await expect(readFile(currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('session')).sort())
-      .toEqual(['session.jsonl'])
+    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('orbit-session')).sort())
+      .toEqual(['orbit-session.jsonl'])
   })
 
   it('resolves absent, current, and historical current-generation paths', async () => {
@@ -996,7 +996,7 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
     expect(await readFile(sourcePath)).toEqual(source)
     await expect(readFile(currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
     expect((await readdir(dirname(sourcePath))).filter(name => name !== 'session.lock'))
-      .toEqual(['session.jsonl'])
+      .toEqual(['orbit-session.jsonl'])
   })
 
   it.each(['read', 'write'] as const)('restores canonical replacement envelopes from valid V2 chronology on %s open', async (access) => {
@@ -1062,8 +1062,8 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
 
     expect(await readFile(sourcePath)).toEqual(source)
     await expect(readFile(currentPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('session')).sort())
-      .toEqual(['session.v1.jsonl'])
+    expect((await readdir(dirname(sourcePath))).filter(name => name.startsWith('orbit-session')).sort())
+      .toEqual(['orbit-session.v1.jsonl'])
   })
 
   it('selects v1 from a v0/v1 directory, then the current generation from the retained three-generation set', async () => {
@@ -1080,10 +1080,10 @@ describe('JsonlSessionPersistence: immutable format generations', () => {
     expect(migrated.events.map(event => event.type)).toContain('assistant/message')
     const writer = await ctx.sessionPersistence.open(header.id, 'write')
     await writer.close()
-    expect((await readdir(directory)).filter(name => name.startsWith('session')).sort())
+    expect((await readdir(directory)).filter(name => name.startsWith('orbit-session') || name === 'session.lock').sort())
       .toEqual(process.platform === 'win32'
-        ? ['session.jsonl', 'session.v1.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`]
-        : ['session.jsonl', 'session.lock', 'session.v1.jsonl', `session.v${SESSION_FORMAT_VERSION}.jsonl`])
+        ? ['orbit-session.jsonl', 'orbit-session.v1.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`]
+        : ['orbit-session.jsonl', 'orbit-session.v1.jsonl', `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`, 'session.lock'])
 
     await writeFile(v0Path, 'corrupt lower v0\n')
     await writeFile(v1Path, 'corrupt lower v1\n')
@@ -2517,7 +2517,7 @@ describe('JsonlSessionPersistence: nested Assistant streams', () => {
 
     const loaded = await readAll(ctx.sessionPersistence, m.id)
     expect(loaded.events).toEqual([...expected, ...secondTurn])
-    expect(currentPath).toBe(join(dirname(sourcePath), `session.v${SESSION_FORMAT_VERSION}.jsonl`))
+    expect(currentPath).toBe(join(dirname(sourcePath), `orbit-session.v${SESSION_FORMAT_VERSION}.jsonl`))
     const successor = (await readFile(currentPath, 'utf8')).trimEnd().split('\n')
     expect(JSON.parse(successor[0] as string)).toMatchObject({ version: SESSION_FORMAT_VERSION })
     expect(successor.slice(1).map(row => JSON.parse(row) as unknown)).toEqual([...expected, ...secondTurn])
@@ -2917,7 +2917,7 @@ describe('JsonlSessionPersistence listing concurrency', () => {
   let listingCtx: Context
 
   beforeEach(async () => {
-    listingRoot = await mkdtemp(join(tmpdir(), 'dsh-jsonl-listing-'))
+    listingRoot = await mkdtemp(join(tmpdir(), 'orbit-jsonl-listing-'))
     listingCtx = new Context()
     await listingCtx.plugin(JsonlSessionPersistence, { root: listingRoot, compression: 'none', listConcurrency: 2 })
   })

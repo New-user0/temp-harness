@@ -1,11 +1,11 @@
 /** Remote's Cookie bindings and device logout decisions. */
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import type { Context } from '@deepseek-ai/cordis'
-import { credentialKey, type CredentialRecord } from '@deepseek-ai/dsh-credentials'
-import type {} from '@deepseek-ai/dsh-device-hub'
-import type { DeviceId, DeviceRevokeResult } from '@deepseek-ai/dsh-device-hub/types'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import type { Context } from '@orbit/cordis'
+import { credentialKey, type CredentialRecord } from '@orbit/credentials'
+import type {} from '@orbit/device-hub'
+import type { DeviceId, DeviceRevokeResult } from '@orbit/device-hub/types'
+import { OrbitError } from '@orbit/error'
 import { z } from 'zod'
 import { REMOTE_LOGIN_ISSUER } from './remote-auth.ts'
 
@@ -49,7 +49,7 @@ export interface RemoteCredentials {
  * @param disconnect - close and await all Remote transports for a revoked fingerprint.
  * @param hasTransport - whether a Cookie still has a Peer or transport to close.
  * @returns operations for admission, renewal, and device-wide revocation.
- * @throws HarnessError when the persisted journal is malformed or its version is unsupported.
+ * @throws OrbitError when the persisted journal is malformed or its version is unsupported.
  */
 export async function openRemoteCredentials(
   ctx: Context, realm: string, directory: () => string,
@@ -71,7 +71,7 @@ export async function openRemoteCredentials(
   function decode(record: CredentialRecord | undefined): Journal {
     if (!record) return { version: 1, cookies: {} }
     const parsed = record.kind === 'grant' && journal.safeParse(record.payload)
-    if (!parsed || !parsed.success) throw new HarnessError(
+    if (!parsed || !parsed.success) throw new OrbitError(
       `Remote device credential record ${key} has an unsupported format. Restore a compatible record before reloading Remote.`,
       'REMOTE_LOGIN_INVALID_RECORD',
     )
@@ -116,8 +116,8 @@ export async function openRemoteCredentials(
       }
     }
   }
-  function failed(cause?: unknown): HarnessError {
-    return new HarnessError('Remote could not confirm browser credential revocations.', 'REMOTE_LOGIN_UNAVAILABLE', { cause })
+  function failed(cause?: unknown): OrbitError {
+    return new OrbitError('Remote could not confirm browser credential revocations.', 'REMOTE_LOGIN_UNAVAILABLE', { cause })
   }
   function recover(): Promise<void> {
     return refresh ??= enqueue(async () => {
@@ -225,7 +225,7 @@ export async function openRemoteCredentials(
   }
   try { await recover() }
   catch (cause) {
-    if (cause instanceof HarnessError && cause.code === 'REMOTE_LOGIN_INVALID_RECORD') {
+    if (cause instanceof OrbitError && cause.code === 'REMOTE_LOGIN_INVALID_RECORD') {
       await close()
       throw cause
     }

@@ -1,9 +1,9 @@
 /** On-demand browser information, independent of connection and authentication services. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@orbit/cordis'
 import { getClientInfo } from '../browser.ts'
 import type { DeviceInfoService } from '../types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@orbit/cordis' {
   interface Context {
     /** Browser information for the current page. */
     deviceInfo: DeviceInfoService

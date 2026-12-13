@@ -2,9 +2,9 @@
  * Copy the agent preset declarations of the Web bundle into the SDK preset bundle.
  *
  * A bundle lists patch files inside its own package, so the `sdk-preset` profile cannot name the files of
- * `dsh-web-app`. That bundle owns the declarations; this generator writes each one, under a line that names its
+ * `orbit-web-app`. That bundle owns the declarations; this generator writes each one, under a line that names its
  * source, to `packages/bundle/sdk-preset/presets/` and lists the copies, in the Web order, after the SDK preset
- * bundle's own patch, in both `dsh.bundle.patch` and the published `files`. `--check` reports a stale copy, a leftover
+ * bundle's own patch, in both `orbit.bundle.patch` and the published `files`. `--check` reports a stale copy, a leftover
  * file, or a stale list instead of writing.
  *
  * @module scripts/gen-sdk-preset-patches
@@ -25,14 +25,14 @@ const PRESETS = './presets/'
 /** The part of a bundle manifest this generator reads and writes. */
 interface BundleManifest {
   files?: string[]
-  dsh?: { bundle?: { patch?: string | string[] } }
+  orbit?: { bundle?: { patch?: string | string[] } }
 }
 
 /** The files and the patch list the SDK preset bundle must hold. */
 export interface SdkPresetPatches {
   /** Copy contents by package-relative path, in the Web bundle's application order. */
   readonly files: ReadonlyMap<string, string>
-  /** The `dsh.bundle.patch` list of the SDK preset bundle. */
+  /** The `orbit.bundle.patch` list of the SDK preset bundle. */
   readonly patch: readonly string[]
   /** The published `presets/` entries of the SDK preset bundle's `files`, in the same order. */
   readonly published: readonly string[]
@@ -49,7 +49,7 @@ function readManifest(root: string, packageDir: string): BundleManifest {
  * @returns package-relative paths under `./presets/`, in application order.
  */
 export function presetPatchFiles(manifest: BundleManifest): string[] {
-  const patch = manifest.dsh?.bundle?.patch
+  const patch = manifest.orbit?.bundle?.patch
   const files = typeof patch === 'string' ? [patch] : patch ?? []
   return files.filter(file => file.startsWith(PRESETS))
 }
@@ -110,7 +110,7 @@ export function sdkPresetPatchDrift(expected: SdkPresetPatches, root: string = R
     if (!expected.files.has(`${PRESETS}${name}`)) drift.push(`${TARGET}/presets/${name} has no source`)
   }
   const manifest = readManifest(root, TARGET)
-  if (JSON.stringify(manifest.dsh?.bundle?.patch) !== JSON.stringify(expected.patch)) drift.push(`${TARGET}/package.json lists a stale dsh.bundle.patch`)
+  if (JSON.stringify(manifest.orbit?.bundle?.patch) !== JSON.stringify(expected.patch)) drift.push(`${TARGET}/package.json lists a stale orbit.bundle.patch`)
   const files = manifest.files ?? []
   if (JSON.stringify(files) !== JSON.stringify(publishedFiles(files, expected.published))) drift.push(`${TARGET}/package.json publishes stale presets files`)
   return drift
@@ -131,7 +131,7 @@ export function writeSdkPresetPatches(expected: SdkPresetPatches, root: string =
   const path = join(root, TARGET, 'package.json')
   // Parsed and re-rendered whole, so the manifest keeps its key order.
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as BundleManifest & Record<string, unknown>
-  manifest.dsh = { ...manifest.dsh, bundle: { ...manifest.dsh?.bundle, patch: [...expected.patch] } }
+  manifest.orbit = { ...manifest.orbit, bundle: { ...manifest.orbit?.bundle, patch: [...expected.patch] } }
   manifest.files = publishedFiles(manifest.files ?? [], expected.published)
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
 }

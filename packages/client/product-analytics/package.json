@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-product-analytics",
+  "name": "@orbit/client-product-analytics",
   "description": "Desktop product event collection and authenticated Host reporting",
   "version": "0.3.0-rc.1",
   "publishConfig": {
@@ -7,7 +7,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "packages/client/product-analytics"
   },
   "type": "module",
@@ -37,10 +37,10 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "orbit": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway"
+        "@orbit/api-gateway"
       ],
       "platform": "web"
     }
@@ -51,25 +51,25 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@orbit/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-store": "workspace:*",
-    "@deepseek-ai/dsh-host-product-telemetry-otel": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-otel": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*"
+    "@orbit/brand": "workspace:*",
+    "@orbit/agent-loop-testkit": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/api-gateway": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/host-product-telemetry-otel": "workspace:*",
+    "@orbit/hosted-account": "workspace:*",
+    "@orbit/host-webserver": "workspace:*",
+    "@orbit/settings": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/otel": "workspace:*",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/loader-smoke": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -86,9 +86,9 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-host-environment": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@orbit/host-environment": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

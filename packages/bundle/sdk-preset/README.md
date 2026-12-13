@@ -3,13 +3,13 @@ description: "SDK profile whose Agents mount the agent presets the Web app ships
 kind: "package-bundle"
 ---
 
-# `@deepseek-ai/dsh-sdk-preset`
+# `@orbit/sdk-preset`
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh --profile sdk-preset` when an SDK client needs Agents composed like the Web app's agent presets. The profile layers this bundle over `dsh-base` and `dsh-sdk-app`: it switches off the Host rows that the presets declare and enables the preset registry with the five declarations the Web bundle ships (`standard`, `chat`, `ptc`, `minimal`, `cordis`). Each new Session mounts the registry default, `standard` unless a launch patch selects another. Live configuration reload runs as in the Web app. The `sdk` profile is unchanged and keeps composing its Agent on the Host.
+Use `orbit-harness --profile sdk-preset` when an SDK client needs Agents composed like the Web app's agent presets. The profile layers this bundle over `orbit-base` and `orbit-sdk-app`: it switches off the Host rows that the presets declare and enables the preset registry with the five declarations the Web bundle ships (`standard`, `chat`, `ptc`, `minimal`, `cordis`). Each new Session mounts the registry default, `standard` unless a launch patch selects another. Live configuration reload runs as in the Web app. The `sdk` profile is unchanged and keeps composing its Agent on the Host.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ Use `dsh --profile sdk-preset` when an SDK client needs Agents composed like the
 <a id="use-this-package"></a>
 ## Use this package
 
-Launch the profile directly, or select it from an SDK client: `profile="sdk-preset"` in the Python `HarnessConfig`, `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
+Launch the profile directly, or select it from an SDK client: `profile="sdk-preset"` in the Python `OrbitClientConfig`, `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
 
 ```sh
-export DSH_HOME=/absolute/path/to/example-dsh-home
-dsh --profile sdk-preset
+export ORBIT_HARNESS_HOME=/absolute/path/to/example-orbit-home
+orbit-harness --profile sdk-preset
 ```
 
 A launch patch selects the preset new Sessions of the process mount by restating the registry row's `config`:
@@ -51,7 +51,7 @@ Rows fall into two groups for patches:
 | Host services | model adapters, MCP clients, sandbox policy, persistence, `llm-retry`, `action-cards`, `subagent-model-selection-settings`, the registry row | By id, as in the `sdk` profile |
 | Agent rows | the child rows of a preset, such as `persona`, `tool-web`, `tool-subagent`, `compaction-basic` | By restating the `config` of the declaration row `preset-<id>` |
 
-A patch replaces the whole `config` of the row it names, so a patch on `preset-standard` restates `id`, `order` and the complete `plugins` list. Read the shipped list with `dsh --profile sdk-preset --dump-default-config`, edit the child rows, and write the result back. A patch on the Host row that shares a child's id, such as `tool-web`, changes a row this profile keeps switched off. `system-prompt.personaSuffix` does not reach an Agent either, because a preset's `persona` row replaces the Host persona; set `suffix` on that child row instead.
+A patch replaces the whole `config` of the row it names, so a patch on `preset-standard` restates `id`, `order` and the complete `plugins` list. Read the shipped list with `orbit-harness --profile sdk-preset --dump-default-config`, edit the child rows, and write the result back. A patch on the Host row that shares a child's id, such as `tool-web`, changes a row this profile keeps switched off. `system-prompt.personaSuffix` does not reach an Agent either, because a preset's `persona` row replaces the Host persona; set `suffix` on that child row instead.
 
 Tools a Host row registers reach the Agents of every preset; an MCP client inserted by a launch patch is such a row. The Host row `subagent-model-selection-settings` holds the child model routes that the presets' `subagent` tool may select. It mounts as in the Web app, with no route authorized and no default route, and a launch patch configures it.
 
@@ -63,11 +63,11 @@ Tools a Host row registers reach the Agents of every preset; an MCP client inser
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-[`cordis.patch.yml`](cordis.patch.yml) switches off each Host row that a preset declares as a child: the 22 `dsh-base` rows the Web bundle also switches off, and six rows `dsh-sdk-app` inserts on the Host plane (`time-context`, `tool-schedule`, `tool-ask-user`, `present`, `tool-document`, `tool-cordis`). A row active on both planes would register once for the process and once for each Session. The services those rows register into stay on the Host plane.
+[`cordis.patch.yml`](cordis.patch.yml) switches off each Host row that a preset declares as a child: the 22 `orbit-base` rows the Web bundle also switches off, and six rows `orbit-sdk-app` inserts on the Host plane (`time-context`, `tool-schedule`, `tool-ask-user`, `present`, `tool-document`, `tool-cordis`). A row active on both planes would register once for the process and once for each Session. The services those rows register into stay on the Host plane.
 
-The same file makes the remaining Host rows those of the Web composition wherever a row can run without a browser: it restores the `hmr` condition that `dsh-base` sets and `dsh-sdk-app` replaces with `true`, and it inserts the `subagent-model-selection-settings` row the Web bundle mounts. Each Host row that still differs has a recorded reason in [`parity-exceptions.ts`](../../../apps/cli/tests/profiles/sdk/parity-exceptions.ts).
+The same file makes the remaining Host rows those of the Web composition wherever a row can run without a browser: it restores the `hmr` condition that `orbit-base` sets and `orbit-sdk-app` replaces with `true`, and it inserts the `subagent-model-selection-settings` row the Web bundle mounts. Each Host row that still differs has a recorded reason in [`parity-exceptions.ts`](../../../apps/cli/tests/profiles/sdk/parity-exceptions.ts).
 
-A bundle lists patch files inside its own package, so the files under `presets/` are copies. `pnpm run gen-sdk-preset-patches` writes each declaration that `dsh-web-app` lists, under one line naming its source, and sets this bundle's `dsh.bundle.patch`. Edit the Web bundle's file and regenerate.
+A bundle lists patch files inside its own package, so the files under `presets/` are copies. `pnpm run gen-sdk-preset-patches` writes each declaration that `orbit-web-app` lists, under one line naming its source, and sets this bundle's `orbit.bundle.patch`. Edit the Web bundle's file and regenerate.
 
 Five checks keep the profile equal to the Web composition. `verify-sdk-preset-patches` rejects a stale copy, a leftover file, or a stale patch list. `verify-cordis-config` rejects a preset child row that the composition also runs on the Host plane. The [preset comparison](../../../apps/cli/tests/profiles/sdk/preset-parity.expected.e2e.ts) launches this profile through the SDK client and compares the first model request of each preset with the Desktop Agent of that preset; after building, run `CI=true pnpm run test:expected apps/cli/tests/profiles/sdk/`. The [row comparison](../../../apps/cli/tests/profiles/sdk/preset-config-parity.expected.e2e.ts) reads both compositions with `--dump-config`: the preset declarations must be equal, and a Host row that differs without a recorded reason fails; Desktop rows of browser UI plugins are not compared. The [live reload cases](../../../apps/cli/tests/profiles/sdk/preset-live-reload.expected.e2e.ts) enable a bundle mid-turn and edit a preset mid-connection. The recorded Session [`preset-session-resume`](../../../snapshots/sdk/preset-session-resume/snapshot.yml) replays a created Session, a `bash` call, and a resume in a fresh process through this profile, and pins the standard preset's system prompt and tool schemas. The [SDK server](../../sdk/server/README.md) mounts the preset when it creates or resumes a Session.
 
@@ -101,7 +101,7 @@ Five checks keep the profile equal to the Web composition. `verify-sdk-preset-pa
 
 #### What the model sees
 
-The system prompt sections, tool names and schemas, runtime context, skill catalog and injected messages of the Desktop Agent of the selected preset, in the same order, with two differences. The Web GUI and Harness checkout context (`app:web-surface`, `harness:source`), which only a graphical Host adds, is absent. The primary runtime follows the SDK application: `workspace-dependencies` loads and the Office skills use its Python only when `DSH_PRIMARY_RUNTIME` names a runtime, where Desktop always selects its own. The comparison runs both sides without a primary runtime. A `plugin_manager` change reports `applied`, and the tools it adds or removes change from the next step. Launch patches change this like any profile patch.
+The system prompt sections, tool names and schemas, runtime context, skill catalog and injected messages of the Desktop Agent of the selected preset, in the same order, with two differences. The Web GUI and Harness checkout context (`app:web-surface`, `harness:source`), which only a graphical Host adds, is absent. The primary runtime follows the SDK application: `workspace-dependencies` loads and the Office skills use its Python only when `ORBIT_HARNESS_PRIMARY_RUNTIME` names a runtime, where Desktop always selects its own. The comparison runs both sides without a primary runtime. A `plugin_manager` change reports `applied`, and the tools it adds or removes change from the next step. Launch patches change this like any profile patch.
 
 #### Token effect
 

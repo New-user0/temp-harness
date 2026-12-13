@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { provisionNode } from '../src/bootstrap/node-runtime.ts'
-import { BOOTSTRAP_RELEASES } from '@deepseek-ai/dsh-exec-host/bootstrap-releases'
+import { BOOTSTRAP_RELEASES } from '@orbit/exec-host/bootstrap-releases'
 import type { RuntimeCommandRunner } from '../src/bootstrap/runtime-platform.ts'
 import { installerRequest } from './fixtures/installer.ts'
 
 const [pinnedNode] = BOOTSTRAP_RELEASES
 const target = { platform: 'linux', arch: 'x64', distribution: 'linux-x64' } as const
-const path = '/home/dsh/runtime/node'
+const path = '/home/orbit/runtime/node'
 const success = (stdout = '') => ({ exitCode: 0, stdout, stderr: '' })
 const failure = { exitCode: 42, stdout: '', stderr: 'remote network unavailable' }
 const archive = Buffer.from('test archive bytes')
@@ -164,7 +164,7 @@ it('uses the Host for a missing checksum without skipping reachable remote mirro
 })
 
 it('streams a configured local executable without probing a distribution', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-local-runtime-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-local-runtime-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const file = join(root, 'node')
   await writeFile(file, archive)
@@ -271,7 +271,7 @@ it('bounds redirect chains and does not upload a response without a body', async
 })
 
 it('reports a missing local override without attempting the network', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-missing-runtime-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-missing-runtime-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const run = vi.fn<RuntimeCommandRunner>()
   await expect(provisionNode(run, target, { ...config, file: join(root, 'missing') }, engine, active())).rejects.toMatchObject({ code: 'EXEC_HOST_SSH_NODE_BOOTSTRAP_FAILED', cause: { code: 'ENOENT' } })

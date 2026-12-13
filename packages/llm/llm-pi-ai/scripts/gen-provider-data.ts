@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import type { Provider } from '@earendil-works/pi-ai'
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
+import { supportedProviders } from '../src/providers.ts'
 import { builtinProviders, getBuiltinModels, getBuiltinProviders } from '@earendil-works/pi-ai/providers/all'
 
 interface ProviderData {
@@ -114,7 +115,7 @@ export function recordedProviders(): Provider[] {
   return [
     ...builtinProviders(),
     ...getBuiltinProviders().filter(id => !built.has(id)).map(catalogOnlyProvider),
-  ]
+  ].filter(provider => supportedProviders.has(provider.id))
 }
 
 /**
@@ -159,11 +160,11 @@ export async function generateProviderData(providers: readonly Provider[] = reco
  */
 export async function syncProviderData(check: boolean, cached = false): Promise<void> {
   const source = '/** Generated from the installed pi-ai catalog. Run pnpm gen-provider-data; do not edit. */\n\n'
-    + "import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'\n"
-    + "import type { LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'\n\n"
+    + "import type { SupportedProvider } from './providers.ts'\n"
+    + "import type { LlmConfigurableProvider } from '@orbit/llm'\n\n"
     + "type ProviderData = Pick<LlmConfigurableProvider, 'defaultBaseURL' | 'baseURLEnv'> & { env: readonly string[] }\n\n"
     + '/** Catalog endpoints and environment names; no credentials are evaluated at runtime. */\n'
-    + 'export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Record<string, ProviderData>> = {\n'
+    + 'export const PROVIDER_DATA: Record<SupportedProvider, ProviderData> & Partial<Record<string, ProviderData>> = {\n'
     + Object.entries(await generateProviderData()).map(([id, data]) => {
       const fields = [`env: [${data.env.map(quote).join(', ')}]`,
         ...data.defaultBaseURL === undefined ? [] : [`defaultBaseURL: ${quote(data.defaultBaseURL)}`],

@@ -16,7 +16,7 @@ const DOCS_URL = 'https://docs.example/mcp'
 
 /** A directory of the running test's own, removed when the test ends. */
 async function scratch(): Promise<string> {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-import-files-')))
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orbit-import-files-')))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   return root
 }

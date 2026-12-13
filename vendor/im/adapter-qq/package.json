@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-im-adapter-qq",
+  "name": "@orbit/cordis-plugin-im-adapter-qq",
   "description": "QQ official bot (group + C2C) Adapter for Satorijs",
   "version": "4.0.1",
   "type": "module",
@@ -21,7 +21,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
     "directory": "vendor/im/adapter-qq"
   },
   "bugs": {
@@ -29,19 +29,19 @@
   },
   "homepage": "https://satori.chat/",
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-markdown": "workspace:~",
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-im-markdown": "workspace:~",
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/satori-element": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis-plugin-http": "workspace:~",
-    "@deepseek-ai/cordis-plugin-im-core": "workspace:~",
-    "@deepseek-ai/satori-element": "workspace:~"
+    "@orbit/cordis-plugin-http": "workspace:~",
+    "@orbit/cordis-plugin-im-core": "workspace:~",
+    "@orbit/satori-element": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@orbit/schemastery": "workspace:~"
   },
   "publishConfig": {
     "access": "public"

@@ -6,7 +6,7 @@
 import {
   InsufficientScopeError, OAuthError, OAuthErrorCode, ProtocolError, SdkError, SdkErrorCode, SdkHttpError, UnauthorizedError,
 } from '@modelcontextprotocol/client'
-import { HarnessError } from '@deepseek-ai/dsh-error'
+import { OrbitError } from '@orbit/error'
 import type { McpAuthorizationReason } from './types.ts'
 
 /**
@@ -38,7 +38,7 @@ export type McpLocalErrorCode = typeof MCP_LOCAL_ERROR_CODES[number]
  * Local failure whose message contains no expanded configuration or upstream
  * text; `code` is one of {@link MCP_LOCAL_ERROR_CODES}.
  */
-export class McpLocalError extends HarnessError {
+export class McpLocalError extends OrbitError {
   override readonly code: McpLocalErrorCode
 
   constructor(message: string, code: McpLocalErrorCode, options?: ErrorOptions) {
@@ -78,7 +78,7 @@ export type McpToolErrorCode = typeof MCP_TOOL_ERROR_CODES[number]
  * {@link MCP_TOOL_ERROR_CODES}. `message` may contain upstream text, redacted
  * when the instance resolves credential templates.
  */
-export class McpToolError extends HarnessError {
+export class McpToolError extends OrbitError {
   override readonly code: McpToolErrorCode
 
   constructor(message: string, code: McpToolErrorCode, options?: ErrorOptions) {
@@ -111,7 +111,7 @@ export function mcpRequestError(
   error: unknown,
   operation: string,
   redact?: (text: string) => string,
-): HarnessError {
+): OrbitError {
   if (error instanceof McpLocalError) return error
   let code: McpToolErrorCode = 'MCP_REQUEST_FAILED'
   let detail = describeError(error)

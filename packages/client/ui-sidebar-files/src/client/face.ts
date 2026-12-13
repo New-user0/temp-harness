@@ -13,18 +13,18 @@
  * its inputs: the Remote listing and watch bindings, and `canOpenOf`; the
  * search's binding lives in `search-workspace.ts`.
  */
-import type { ClientRemote, RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PaneId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import type { SidebarRightTabDefinition, SidebarRightTabNavigation } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { relativeDirectoryUnder, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import type { ClientRemote, RemoteResult } from '@orbit/api-remotes/client'
+import { createSnapshotStore, type SnapshotStore } from '@orbit/client-store'
+import type { PaneId, TabId } from '@orbit/client-ui-dockkit/client'
+import type { SidebarRightTabDefinition, SidebarRightTabNavigation } from '@orbit/client-ui-sidebar-right/client'
+import type { HostObservable } from '@orbit/client-ui-slots/client'
+import type { SessionId } from '@orbit/session/types'
+import { relativeDirectoryUnder, sessionFileAddress } from '@orbit/util-workspace-path'
 import {
   childPath, locateFile, relativeFileOf, type DirLevel, type FilesSearchResult, type FilesStoreInstance,
 } from './store.ts'
-import type { WorkspaceFileWatchFrame } from '@deepseek-ai/dsh-api-workspace-files/types'
-import { RemoteError, remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import type { WorkspaceFileWatchFrame } from '@orbit/api-workspace-files/types'
+import { RemoteError, remoteErrorOf } from '@orbit/typert-protocol'
 import { DirectoryNode } from './directory-node.ts'
 import { FILL_BELOW, FULLSCREEN_QUERY } from './navigator-layout.ts'
 import type { WorkspaceSearchPreferenceBook } from './search-preferences.ts'

@@ -6,10 +6,10 @@ import {
   IconClockOutlineRegular,
   IconTrashOutlineRegular,
   useDismissOnOutsidePointer,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { ScheduleId, ScheduleCatalogEntry } from '@deepseek-ai/dsh-schedule/client'
+} from '@orbit/client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@orbit/client-ui-slots/client'
+import type {} from '@orbit/client-ui-conversation/client'
+import type { ScheduleId, ScheduleCatalogEntry } from '@orbit/schedule/client'
 import type { CatalogInjected } from './catalog-source.ts'
 import { NS } from './locales.ts'
 import { taskNextRunAt } from './task-record.ts'
@@ -54,7 +54,7 @@ function SessionScheduleCatalog({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const catalogRef = useRef<HTMLUListElement>(null)
-  const anchorName = `--dsh-schedule-catalog-${useId().replace(/[^\w-]/g, '')}`
+  const anchorName = `--orbit-schedule-catalog-${useId().replace(/[^\w-]/g, '')}`
 
   useDismissOnOutsidePointer(rootRef, open, setOpen, catalogRef)
 

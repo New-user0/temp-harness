@@ -7,26 +7,26 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import * as Connection from '@deepseek-ai/dsh-client-connection'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import LocalCredentials from '@deepseek-ai/dsh-credentials-local'
-import WebServer from '@deepseek-ai/dsh-host-webserver'
-import DeviceHub from '@deepseek-ai/dsh-device-hub'
-import type { PeerScope, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
+import { Context } from '@orbit/cordis'
+import Loader from '@orbit/cordis-plugin-loader'
+import Include from '@orbit/cordis-plugin-include'
+import * as Connection from '@orbit/client-connection'
+import { credentialKey } from '@orbit/credentials'
+import LocalCredentials from '@orbit/credentials-local'
+import WebServer from '@orbit/host-webserver'
+import DeviceHub from '@orbit/device-hub'
+import type { PeerScope, RemoteInvocation } from '@orbit/typert-protocol'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import * as Token from '../src/index.ts'
 import { BrowserAuth } from '../src/browser-auth.ts'
 
 /** Loader-composed credentials, WebServer, Connection, and Token on an OS-assigned port. */
 async function composed(): Promise<{ ctx: Context; origin: string; auth: BrowserAuth }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-token-plugin-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit-token-plugin-'))
   const ctx = new Context()
   onTestFinished(async () => {
     await ctx.fiber.dispose()
-    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-token-plugin-')) {
+    if (!isAbsolute(root) || dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('orbit-token-plugin-')) {
       throw new Error(`refusing unexpected fixture cleanup path: ${root}`)
     }
     await rm(root, { recursive: true, force: true })
@@ -320,7 +320,7 @@ it('accepts browser sign-in and connections when the device directory is full of
   const first = await browser.open(cookie)
   const device = ctx.deviceHub.lookup(first.peer)
   expect(device).toMatchObject({
-    kind: 'phone', secure: false, states: [{ source: 'dsh/admission', status: 'preparing' }],
+    kind: 'phone', secure: false, states: [{ source: 'orbit/admission', status: 'preparing' }],
   })
   const controller = new AbortController()
   const invocation: RemoteInvocation = {
@@ -338,7 +338,7 @@ it('accepts browser sign-in and connections when the device directory is full of
     const other = ctx.deviceHub.lookup(second.peer)
     expect(other?.id).toMatch(/^[a-f0-9-]{36}$/u)
     expect(other?.id).not.toBe(device?.id)
-    expect(ctx.deviceHub.lookup(first.peer)).toMatchObject({ states: [{ source: 'dsh/gateway', status: 'live' }] })
+    expect(ctx.deviceHub.lookup(first.peer)).toMatchObject({ states: [{ source: 'orbit/gateway', status: 'live' }] })
     await browser.close(second)
   } finally {
     controller.abort()
@@ -417,7 +417,7 @@ it('issues only the login Cookie and accepts it again after the last socket clos
     redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone)' },
   })
   expect(login.status).toBe(303)
-  expect(login.headers.getSetCookie()).toEqual([expect.stringMatching(/^dsh-auth-/u)])
+  expect(login.headers.getSetCookie()).toEqual([expect.stringMatching(/^orbit-auth-/u)])
   const cookie = login.headers.getSetCookie()[0]!.split(';', 1)[0]!
   const first = await browser.open(cookie)
   const device = ctx.deviceHub.lookup(first.peer)
@@ -448,7 +448,7 @@ it('answers a sign-in that carries 17 other ports\' Cookies by expiring the earl
   // Counted down from the OS-assigned listener port, so none of them is the listener's own authority.
   const listenerPort = Number(new URL(origin).port)
   const others = Array.from({ length: 17 }, (_, index) => {
-    const name = `dsh-auth-${createHash('sha256').update(`127.0.0.1:${String(listenerPort - 1 - index)}`).digest('base64url')}`
+    const name = `orbit-auth-${createHash('sha256').update(`127.0.0.1:${String(listenerPort - 1 - index)}`).digest('base64url')}`
     const claim = Buffer.from(JSON.stringify({ issuedAt: 1_795_000_000_000 + index }), 'utf8').toString('base64url')
     return { name, pair: `${name}=v1.${claim}.unverified` }
   })

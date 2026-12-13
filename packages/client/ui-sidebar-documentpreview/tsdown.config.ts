@@ -6,7 +6,7 @@ import { clientBundle } from '../tsdown.client.ts'
 
 const require = createRequire(import.meta.url)
 const workerSpecifier = 'pdfjs-dist/build/pdf.worker.min.mjs?raw'
-const workerModule = '\0dsh-pdf-worker.mjs'
+const workerModule = '\0orbit-pdf-worker.mjs'
 
 /** FortuneSheet omits its repository license from the npm payload. */
 function excelLicenseBanner(): string {
@@ -51,7 +51,7 @@ function pdfAssets(): string {
 
 /** The dynamic client factory has no module URL from which to resolve a Worker file. */
 const pdfWorker: NonNullable<UserConfig['plugins']> = [{
-  name: 'dsh-pdf-worker-source',
+  name: 'orbit-pdf-worker-source',
   resolveId(source) {
     return source === workerSpecifier ? workerModule : null
   },
@@ -65,17 +65,17 @@ const pdfWorker: NonNullable<UserConfig['plugins']> = [{
 
 /** Embed a self-contained browser parser without giving it a loader-module dependency. */
 const excelWorker: NonNullable<UserConfig['plugins']> = [{
-  name: 'dsh-excel-worker-source',
-  resolveId(source) { return source === './worker.ts?raw' ? '\0dsh-excel-worker-source' : null },
+  name: 'orbit-excel-worker-source',
+  resolveId(source) { return source === './worker.ts?raw' ? '\0orbit-excel-worker-source' : null },
   async load(id) {
-    if (id !== '\0dsh-excel-worker-source') return null
+    if (id !== '\0orbit-excel-worker-source') return null
     const parent = this
     const worker = await Rolldown.rolldown({
       input: join(import.meta.dirname, 'src/client/excel/worker.ts'), platform: 'browser',
       resolve: { mainFields: ['browser', 'module', 'main'], aliasFields: [['browser']] },
       transform: { define: { 'process.env.NODE_ENV': JSON.stringify('production') } },
       plugins: [{
-        name: 'dsh-excel-worker-dependencies',
+        name: 'orbit-excel-worker-dependencies',
         async resolveId(source, importer) {
           // The outer build's license analysis must also see imports embedded in Worker text.
           if (importer?.startsWith(join(import.meta.dirname, 'src')) && !source.startsWith('.')) await parent.resolve(source, importer)
@@ -93,7 +93,7 @@ const excelWorker: NonNullable<UserConfig['plugins']> = [{
   },
 }]
 
-const unusedGrammar = '\0dsh-unused-grammar'
+const unusedGrammar = '\0orbit-unused-grammar'
 
 /**
  * Grammar modules the editor can load: `src/client/source/editor.ts` resolves a language the same way, and only
@@ -104,11 +104,11 @@ const unusedGrammar = '\0dsh-unused-grammar'
 async function reachableGrammars(fromSource: boolean): Promise<ReadonlySet<string>> {
   const { LanguageDescription } = await import('@codemirror/language')
   const { languages } = await import('@codemirror/language-data')
-  let codeLanguage: typeof import('@deepseek-ai/dsh-util-code-language')
+  let codeLanguage: typeof import('@orbit/util-code-language')
   if (fromSource) {
-    codeLanguage = await import('@deepseek-ai/dsh-util-code-language/src/index.ts')
+    codeLanguage = await import('@orbit/util-code-language/src/index.ts')
   } else {
-    codeLanguage = await import('@deepseek-ai/dsh-util-code-language')
+    codeLanguage = await import('@orbit/util-code-language')
   }
   const { CODE_HIGHLIGHT_EXTENSIONS, languageForPath } = codeLanguage
   const specifiers = new Set<string>()
@@ -135,7 +135,7 @@ function sourcePreview(config: UserConfig, onLicenses: (banner: string) => void)
   const sourceEntry = join(import.meta.dirname, 'src/client/source/source-preview.tsx')
   const compiledEntry = join(import.meta.dirname, 'lib/types/client/source/source-preview.js')
   return [{
-    name: 'dsh-source-preview',
+    name: 'orbit-source-preview',
     load: {
       order: 'pre',
       async handler(id) {
@@ -150,11 +150,11 @@ function sourcePreview(config: UserConfig, onLicenses: (banner: string) => void)
           transform: { define: config.define, jsx: { runtime: 'automatic' } },
           plugins: [{
             // The outer build compiles these stylesheets so they register with its chunk's style factory.
-            name: 'dsh-source-preview-stylesheets',
+            name: 'orbit-source-preview-stylesheets',
             resolveId(specifier) { return specifier.endsWith('.css') ? { id: specifier, external: true } : null },
           }, {
             // Replace grammars no code-highlight suffix can reach, so they stay out of the chunk.
-            name: 'dsh-source-preview-grammars',
+            name: 'orbit-source-preview-grammars',
             resolveId(specifier, importer, options) {
               if (options.kind !== 'dynamic-import' || importer === undefined
                 || !/[\\/]@codemirror[\\/]language-data[\\/]/u.test(importer)) return null
@@ -163,8 +163,8 @@ function sourcePreview(config: UserConfig, onLicenses: (banner: string) => void)
             load(id) {
               return id === unusedGrammar ? 'throw new Error("ui-sidebar-documentpreview: this grammar is not bundled")' : null
             },
-          }, withoutPlugin(config.plugins, 'dsh-client-style-factory'), {
-            name: 'dsh-source-preview-dependencies',
+          }, withoutPlugin(config.plugins, 'orbit-client-style-factory'), {
+            name: 'orbit-source-preview-dependencies',
             async resolveId(specifier, importer) {
               // Keep embedded dependencies visible to the outer license analysis.
               if (importer !== undefined && !specifier.startsWith('.') && !specifier.startsWith('\0')) {
@@ -215,7 +215,7 @@ export default (options: Parameters<ReturnType<typeof clientBundle>>[0]): UserCo
         resolve: { ...config.inputOptions?.resolve, mainFields: ['browser', 'module', 'main'], aliasFields: [['browser']] },
       },
       plugins: [config.plugins, sourcePreview(config, (banner) => { sourceLicenses = banner }), pdfWorker, excelWorker],
-      define: { ...config.define, __DSH_PDFJS_ASSETS__: pdfAssets() },
+      define: { ...config.define, __ORBIT_HARNESS_PDFJS_ASSETS__: pdfAssets() },
     } : config,
   )
 }

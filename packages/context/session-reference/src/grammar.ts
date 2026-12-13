@@ -1,20 +1,20 @@
 /**
- * Browser-safe `dsh-session:` URI and `@[label](uri)` mention encoding shared by the Host resolver and web clients.
+ * Browser-safe `orbit-session:` URI and `@[label](uri)` mention encoding shared by the Host resolver and web clients.
  *
- * @module @deepseek-ai/dsh-session-reference/grammar
+ * @module @orbit/session-reference/grammar
  */
 
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { bytesToBase64 } from '@deepseek-ai/dsh-util-crypto'
+import type { SessionId } from '@orbit/session/types'
+import { bytesToBase64 } from '@orbit/util-crypto'
 import type { SessionReferenceInput } from './types.ts'
 
-/** URI scheme reserved for DeepSeek Harness session snapshots. */
-export const SESSION_REFERENCE_SCHEME = 'dsh-session:'
+/** URI scheme reserved for Orbit session snapshots. */
+export const SESSION_REFERENCE_SCHEME = 'orbit-session:'
 
 /**
  * Encode any JavaScript session-id string as a canonical lossless URI.
  * @param sessionId - opaque session id to serialize.
- * @returns canonical `dsh-session:` URI.
+ * @returns canonical `orbit-session:` URI.
  */
 export function encodeSessionReferenceUri(sessionId: SessionId): string {
   const payload = bytesToBase64(new TextEncoder().encode(JSON.stringify(sessionId)))

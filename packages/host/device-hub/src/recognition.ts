@@ -1,6 +1,6 @@
 /** Stable directory IDs for recognition sources and the built-in browser profile policy. */
 import { createHash } from 'node:crypto'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { JsonValue } from '@orbit/util-values'
 import type { DeviceId } from './types.ts'
 
 /** Name advertised by the default browser recognition policy. */
@@ -23,8 +23,8 @@ export function isBrowserProfileKey(evidence: JsonValue): evidence is string {
  */
 export function recognizedDeviceId(source: string, key: string): DeviceId {
   const hash = createHash('sha256')
-  if (source === browserProfileSource) hash.update('dsh-device-hub/browser-profile\0').update(key)
-  else hash.update('dsh-device-hub/recognition\0').update(JSON.stringify([source, key]))
+  if (source === browserProfileSource) hash.update('orbit-device-hub/browser-profile\0').update(key)
+  else hash.update('orbit-device-hub/recognition\0').update(JSON.stringify([source, key]))
   const digest = hash.digest()
   digest[6] = (digest.readUInt8(6) & 0x0f) | 0x80
   digest[8] = (digest.readUInt8(8) & 0x3f) | 0x80

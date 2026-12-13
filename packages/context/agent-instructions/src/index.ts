@@ -12,19 +12,19 @@
  * execution host is the agent's only machine, and the user-global files in its home directory
  * follow this machine's in the same snapshot run.
  *
- * @module @deepseek-ai/dsh-agent-instructions
+ * @module @orbit/agent-instructions
  */
 
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@orbit/working-directory'
+import type { Context } from '@orbit/cordis'
 import * as nodePath from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { ExecHostRegistry, ExecHostRunner } from '@deepseek-ai/dsh-exec-host'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { Session, UserMessage } from '@deepseek-ai/dsh-session'
-import type { ToolHostTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-tool-exec-host'
+import type { Agent, PreStepDecision } from '@orbit/agent'
+import type { ExecHostRegistry, ExecHostRunner } from '@orbit/exec-host'
+import { createUserMessage } from '@orbit/llm'
+import type { Session, UserMessage } from '@orbit/session'
+import type { ToolHostTarget, ToolExecution, ToolExecutionResult, ToolExecutionToken } from '@orbit/tools'
+import type {} from '@orbit/tool-exec-host'
 import { Config, resolveConfig, workspaceBaselineIdentity, type ResolvedConfig } from './config.ts'
 import { executionHostHomeFiles, loadBaselineInstructionSet, type ExecutionHostFiles } from './files.ts'
 import { trimmedInstructionDigest } from './digest.ts'
@@ -307,7 +307,7 @@ export function apply(ctx: Context, config: Config): void {
       const replacePreviousBaseline = baselinePresent && !keepVisibleBaseline
       const instructions = await loadBaselineInstructionSet({
         cwd,
-        dshHome: resolved.dshHome,
+        orbitHome: resolved.orbitHome,
         agentsHome: resolved.agentsHome,
         projectRootMarkers: resolved.projectRootMarkers,
         maxBytes: resolved.maxBytes,

@@ -1,9 +1,9 @@
 ---
-description: "dsh Web 客户端会话面板中的 subagent 对话目录、面包屑同级切换器、续接路由 UI 与 '@' 引用 source。"
+description: "orbit Web 客户端会话面板中的 subagent 对话目录、面包屑同级切换器、续接路由 UI 与 '@' 引用 source。"
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-subagent
+# @orbit/client-ui-subagent
 
 [English](README.md) | 中文
 
@@ -27,9 +27,9 @@ kind: "package-reference"
 
 会话页头的普通面包屑使用会话标题。subagent 面包屑优先使用创建时的原始描述（`entry.label`），其次使用智能体名称（`entry.name`），最后回退到 Session id。普通与 subagent 面包屑标题均使用 14px 文字和 20px 行高。每个 subagent 面包屑标题都是覆盖其父会话直接目录的切换器，并把该标题对应的 Session 标为当前项；根 Session 没有切换器。[会话面板](../ui-session-panel/README.zh.md#contribute-a-section)分栏 `subagents`（order 200，标题为“子智能体”）由面板根据本包的 `sessionPanelActivities` 来源渲染，在根会话和子会话中都平铺列出本地投影中可达的全部下级子智能体。显示分栏不读取任何内容；在面包屑切换器中展开分支时准备该分支。目录缺席或为空时不渲染该分栏。选择本地 child，即可用该子会话的确切 `{parentSessionId, childSessionId, mode}` 地址打开其对话；也可以使用会话面板中本地行的行尾箭头，或面包屑切换器中非当前本地行的行尾箭头，在右侧 Sidebar 打开同一地址，并在空间允许时优先使用独立分栏。两种操作都会关闭面板浮层或该行所在的切换器菜单。
 
-本包注册 `dsh-resource://subagentchat/session/<child>?parent=<parent>&mode=<mode>` 资源与 builtin Sidebar tab 类型。资源直接根据地址保留 child 的 `SessionReference`，不刷新 parent 目录，并在 tab 记录关闭时释放 reference。tab 通过 `sidebar.chat.conversation` 渲染共享 `conversation.content` Factory，把局部 View 固定为 Chat，并省略主 Conversation 的 Header 与宽度控制。在空白 child 的 Hero 中选择工作区时，与主 Conversation 一样，把该工作区的空白 Session 打开为主 Session，并把草稿移过去。
+本包注册 `orbit-resource://subagentchat/session/<child>?parent=<parent>&mode=<mode>` 资源与 builtin Sidebar tab 类型。资源直接根据地址保留 child 的 `SessionReference`，不刷新 parent 目录，并在 tab 记录关闭时释放 reference。tab 通过 `sidebar.chat.conversation` 渲染共享 `conversation.content` Factory，把局部 View 固定为 Chat，并省略主 Conversation 的 Header 与宽度控制。在空白 child 的 Hero 中选择工作区时，与主 Conversation 一样，把该工作区的空白 Session 打开为主 Session，并把草稿移过去。
 
-从会话列表拖拽根 Session 行时，如果屏幕上正显示另一个 Session，会显示放置目标。右侧侧边栏打开时，每个分栏各由一个放置目标覆盖，分栏之间的分割线和聊天区域保持可见；在某个分栏上放下时，会在该分栏中打开该 Session。侧边栏收起时，一个放置目标覆盖侧边栏打开时所占的区域，且始终位于该行被拖出的导航栏或窄窗口抽屉的右侧；侧边栏放不下时，该放置目标覆盖该栏右侧的整个区域。每个放置目标只绘制其卡片，卡片四边各内缩 8px，因此侧边栏的左边框和分栏之间的分割线保持可见；有多个分栏时，只有指针下方的放置目标显示其卡片，而指针位于输入区用于引用 Session 的放置目标上方时，每个放置目标都隐藏其卡片。放置目标显示在抽屉遮罩之上；与输入区[用于引用 Session 的放置目标](../ui-reference/README.zh.md#drag-a-session-onto-the-composer)重叠时，显示在后者之下。在此放下后，会在屏幕上那个 Session 的 Sidebar 中把被拖拽的 Session 打开为 `dsh-resource://subagentchat/session/<id>`（不带查询参数的地址）；如果已有 tab 显示该 Session，则改为显示该 tab。其 Conversation 与主 Conversation 一样接受后续提示词，该 tab 随屏幕上那个 Session 的浏览器本地 Sidebar 布局保存。tab 标题为该 Session 的显示标题。
+从会话列表拖拽根 Session 行时，如果屏幕上正显示另一个 Session，会显示放置目标。右侧侧边栏打开时，每个分栏各由一个放置目标覆盖，分栏之间的分割线和聊天区域保持可见；在某个分栏上放下时，会在该分栏中打开该 Session。侧边栏收起时，一个放置目标覆盖侧边栏打开时所占的区域，且始终位于该行被拖出的导航栏或窄窗口抽屉的右侧；侧边栏放不下时，该放置目标覆盖该栏右侧的整个区域。每个放置目标只绘制其卡片，卡片四边各内缩 8px，因此侧边栏的左边框和分栏之间的分割线保持可见；有多个分栏时，只有指针下方的放置目标显示其卡片，而指针位于输入区用于引用 Session 的放置目标上方时，每个放置目标都隐藏其卡片。放置目标显示在抽屉遮罩之上；与输入区[用于引用 Session 的放置目标](../ui-reference/README.zh.md#drag-a-session-onto-the-composer)重叠时，显示在后者之下。在此放下后，会在屏幕上那个 Session 的 Sidebar 中把被拖拽的 Session 打开为 `orbit-resource://subagentchat/session/<id>`（不带查询参数的地址）；如果已有 tab 显示该 Session，则改为显示该 tab。其 Conversation 与主 Conversation 一样接受后续提示词，该 tab 随屏幕上那个 Session 的浏览器本地 Sidebar 布局保存。tab 标题为该 Session 的显示标题。
 
 本插件在 [`sessionPanelActivities` 服务](../ui-session-panel/README.zh.md#session-island)上注册 `subagents` 活动（`order: 200`），把本地投影中可达的每个下级子智能体（止于外部任务与 `migration-required` 分支）平铺报告为一条活动项：运行时为 `running`，最后一轮正常完成后为 `done`，其余为 `inactive`（包括外部任务，呈静态不可点击行；本地行使用 `action: { kind: 'goto' }`，本包在 `conversation.session.panel.activity.item.actions` 中以 `subagents` 注册的条目为每个本地行提供行尾侧边栏箭头，取代右上跳转箭头）。会话面板据此渲染灰色总计徽章，将活跃工作排在已结束工作之前组成单一平铺列表（所有活动分栏总项数不超过 10 时全部展开，否则按被折叠项总权重由低到高选择性折叠直至可见项不超过 10，并在隐藏期间保留手动展开／收起选择），并在面板隐藏时于开关上显示分栏图标与运行中数量；外部任务不计入进行中。会话面板负责分栏滚动；面包屑切换器菜单宽度为 360px，外层内边距为 6px，并受布局视口可用宽度约束，仅菜单本身滚动。在兼容 WebKit 的浏览器中，其原生 5px 滚动条位于右侧 6px 内边距内，轨道两端内缩，并保留稳定的滚动条空间，使内容在需要滚动时保持原有宽度。其他浏览器保留标准原生滚动条。
 
@@ -96,7 +96,7 @@ one-shot 和模式未知的 child 选用只读编辑器。可继续 child 经由
 - [ui-session-panel](../ui-session-panel/README.zh.md)——承载「子智能体」分栏的会话面板。
 - [ui-input-trigger](../ui-input-trigger/README.zh.md)——承载 `@` source 的建议机制。
 - [subagent](../../subagent/subagent/README.zh.md)——可继续 child 背后的宿主能力 seam。
-- [历史Web subagent 对话](../../../.agents/notes/archived/feature/2026-07-27-web-subagent-conversations.md)——目录与编辑器规范。
+- 历史Web subagent 对话——目录与编辑器规范。
 - [当前轮次中断](../../subagent/subagent/README.zh.md)——独立 Stop 的语义。
 
 -----

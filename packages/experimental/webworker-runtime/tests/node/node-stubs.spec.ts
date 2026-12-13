@@ -37,7 +37,7 @@ import { MODULE_PROXIES } from '../../src/module-proxies.ts'
 import { createNodeBuiltins } from '../../src/node/builtins.ts'
 import * as os from '../../src/node/builtin_modules/implemented/os.ts'
 import * as perfHooks from '../../src/node/builtin_modules/implemented/perf_hooks.ts'
-import { DSH_HOME, DSH_TMP } from '../../src/storage/paths.ts'
+import { ORBIT_HARNESS_HOME, ORBIT_HARNESS_TMP } from '../../src/storage/paths.ts'
 
 /** Node's standard code for a feature the running platform cannot provide. */
 const PLATFORM_UNAVAILABLE = 'ERR_FEATURE_UNAVAILABLE_ON_PLATFORM'
@@ -169,7 +169,7 @@ describe('replaced external packages', () => {
     quiet()
     await expect(libreofficeKit.createConverter()).rejects.toMatchObject({
       code: 'unavailable',
-      message: 'web-preview: @deepseek-ai/libreoffice-kit.createConverter is not available in the worker host',
+      message: 'web-preview: @orbit/libreoffice-kit.createConverter is not available in the worker host',
     })
   })
 
@@ -179,25 +179,25 @@ describe('replaced external packages', () => {
     await expect(failure).rejects.toBeInstanceOf(libreofficeKit.ConversionError)
     await expect(failure).rejects.toMatchObject({
       code: 'unavailable',
-      message: 'web-preview: @deepseek-ai/libreoffice-kit.discoverRuntime is not available in the worker host',
+      message: 'web-preview: @orbit/libreoffice-kit.discoverRuntime is not available in the worker host',
     })
   })
 
   it('resolves native Office session creation to the unavailable browser capability', async () => {
     quiet()
-    expect(REPLACED_EXTERNAL_PACKAGES).toContain('@deepseek-ai/libreoffice-kit/editor')
-    expect(MODULE_PROXIES['@deepseek-ai/libreoffice-kit/editor']).toBe('./node/external_packages/libreoffice-kit-editor.ts')
-    expect(createNodeBuiltins()['@deepseek-ai/libreoffice-kit/editor']!()).toBe(libreofficeEditor)
+    expect(REPLACED_EXTERNAL_PACKAGES).toContain('@orbit/libreoffice-kit/editor')
+    expect(MODULE_PROXIES['@orbit/libreoffice-kit/editor']).toBe('./node/external_packages/libreoffice-kit-editor.ts')
+    expect(createNodeBuiltins()['@orbit/libreoffice-kit/editor']!()).toBe(libreofficeEditor)
     await expect(libreofficeEditor.openDocument()).rejects.toMatchObject({
       code: 'unavailable',
-      message: 'web-preview: @deepseek-ai/libreoffice-kit/editor.openDocument is not available in the worker host',
+      message: 'web-preview: @orbit/libreoffice-kit/editor.openDocument is not available in the worker host',
     })
   })
 
   it('lists the packages the loader serves from the bundle', () => {
     expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('chokidar')
-    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@deepseek-ai/node-addon-system')
-    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@deepseek-ai/node-addon-system/landlock-run')
+    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@orbit/node-addon-system')
+    expect(REPLACED_EXTERNAL_PACKAGES).not.toContain('@orbit/node-addon-system/landlock-run')
     expect(REPLACED_EXTERNAL_PACKAGES).toContain('ws')
   })
 
@@ -226,9 +226,9 @@ describe('node:net address predicates', () => {
 
 describe('node:os', () => {
   it('reports the virtual platform identity and the VFS directories', () => {
-    expect([os.EOL, os.tmpdir(), os.homedir()]).toEqual(['\n', DSH_TMP, DSH_HOME])
+    expect([os.EOL, os.tmpdir(), os.homedir()]).toEqual(['\n', ORBIT_HARNESS_TMP, ORBIT_HARNESS_HOME])
     expect([os.platform(), os.type(), os.arch()]).toEqual(['linux', 'Linux', 'x64'])
-    expect([os.release(), os.hostname()]).toEqual(['0.0.0-dsh-worker', 'dsh-worker'])
+    expect([os.release(), os.hostname()]).toEqual(['0.0.0-orbit-worker', 'orbit-worker'])
   })
 
   it('reports no per-core facts and no network interfaces', () => {

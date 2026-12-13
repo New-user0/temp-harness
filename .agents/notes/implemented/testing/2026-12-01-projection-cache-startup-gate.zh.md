@@ -6,13 +6,13 @@ Status: implemented
 
 ## 问题
 
-`SessionProjectionCache` 在 `Service.init` 中打开 `session_projcache` 存储域，该存储域会在 `dsh web`、桌面应用或 headless 运行就绪之前读取并校验每条已存记录。一个保存 5,355 个会话的 DSH home 在 424 MB 带缩进的记录文档中存有 1,210 万个 JSON 值。校验用 `isJsonValue` 遍历每个检查点值，并通过 Zod 复制每一行，耗时超过读取和解析这些文件。session-corpus 基准在计时的列表操作之前就启动 Host，因此没有门禁测量这项启动成本。
+`SessionProjectionCache` 在 `Service.init` 中打开 `session_projcache` 存储域，该存储域会在 `orbit-harness web`、桌面应用或 headless 运行就绪之前读取并校验每条已存记录。一个保存 5,355 个会话的 ORBIT_HARNESS home 在 424 MB 带缩进的记录文档中存有 1,210 万个 JSON 值。校验用 `isJsonValue` 遍历每个检查点值，并通过 Zod 复制每一行，耗时超过读取和解析这些文件。session-corpus 基准在计时的列表操作之前就启动 Host，因此没有门禁测量这项启动成本。
 
 ## 决定
 
 ### 读取校验与文档格式
 
-`checkpointRecord` 仍用 Zod 解析记录身份，但用一个谓词检查 rows 对象：每个自有值都必须带有非负整数 `ver`、不小于 −1 且不为 `-0` 的整数 `seq`，以及 `val`。该谓词原地读取解码后的行，不遍历 `val`。两个随附后端都用 `JSON.parse` 解码记录，每个投影在 hydration 或提供视图之前用自己的 `stateSchema` 校验 `val`，检查点写入仍会拒绝 `snapshotJsonValue` 无法无损复制的状态。`dsh-storage-json` 写入器为每个 per-record 单元输出紧凑 JSON。读取方接受带缩进的文档，因此存储域版本保持为 7，每份文档在下一次写入之前保留原有缩进。
+`checkpointRecord` 仍用 Zod 解析记录身份，但用一个谓词检查 rows 对象：每个自有值都必须带有非负整数 `ver`、不小于 −1 且不为 `-0` 的整数 `seq`，以及 `val`。该谓词原地读取解码后的行，不遍历 `val`。两个随附后端都用 `JSON.parse` 解码记录，每个投影在 hydration 或提供视图之前用自己的 `stateSchema` 校验 `val`，检查点写入仍会拒绝 `snapshotJsonValue` 无法无损复制的状态。`orbit-storage-json` 写入器为每个 per-record 单元输出紧凑 JSON。读取方接受带缩进的文档，因此存储域版本保持为 7，每份文档在下一次写入之前保留原有缩进。
 
 ### 工作负载
 
@@ -27,7 +27,7 @@ Status: implemented
 
 ### 测量端点
 
-[web-startup.bench.ts](../../../../benchmarks/web-startup/web-startup.bench.ts) 在串行基准阶段运行。一个 worker 用当前的 `serializeRecord` 为一个 home 播种，因此存储格式就是被测修订版本写入的格式。每次启动都运行构建后的 `apps/cli/lib/bin.js --profile web --port 0 --no-open`，使用私有的 `HOME` 和 `DSH_HOME`，关闭遥测，并把 DeepSeek 提供方指向本地 mock 服务器。计时从 spawn 开始，到输出 `dsh web: http://127.0.0.1:` 这一行时停止；Web 应用在 Loader 完成加载后打印这一行。计时之前，每个 home 先启动一次以写入初始设置。随后用例交替启动空 home 和已播种 home 各五次，并为两个中位数之差设定预算，从而把 Node 启动、模块加载和其他插件排除在判定之外。mock 服务器不得收到任何请求，且每份已播种的文档在启动之后必须仍可读取，因此被判为无效而移出的记录不会缩小被测缓存。在 Linux 上，worker 还会从 `/proc` 读取并报告 CLI 进程在就绪时的峰值常驻集大小；用例记录该值，但不为其设定预算。
+[web-startup.bench.ts](../../../../benchmarks/web-startup/web-startup.bench.ts) 在串行基准阶段运行。一个 worker 用当前的 `serializeRecord` 为一个 home 播种，因此存储格式就是被测修订版本写入的格式。每次启动都运行构建后的 `apps/cli/lib/bin.js --profile web --port 0 --no-open`，使用私有的 `HOME` 和 `ORBIT_HARNESS_HOME`，关闭遥测，并把 Hosted 提供方指向本地 mock 服务器。计时从 spawn 开始，到输出 `orbit-harness web: http://127.0.0.1:` 这一行时停止；Web 应用在 Loader 完成加载后打印这一行。计时之前，每个 home 先启动一次以写入初始设置。随后用例交替启动空 home 和已播种 home 各五次，并为两个中位数之差设定预算，从而把 Node 启动、模块加载和其他插件排除在判定之外。mock 服务器不得收到任何请求，且每份已播种的文档在启动之后必须仍可读取，因此被判为无效而移出的记录不会缩小被测缓存。在 Linux 上，worker 还会从 `/proc` 读取并报告 CLI 进程在就绪时的峰值常驻集大小；用例记录该值，但不为其设定预算。
 
 预算为 1,625 ms：CI 期望值 1,300 ms 乘以共享的 1.25 余量，不使用参考机器的时间缩放。端点报告声明的 5% 存储等待占比：播种的文件位于页面缓存中，而修复后一次启动的性能剖析显示，时间花在 `JSON.parse`、垃圾回收和模块加载上。
 
@@ -43,7 +43,7 @@ Status: implemented
 | 修复后 | 1,051–1,132 ms，中位数 1,075 ms | 2,180–2,287 ms，中位数 2,256 ms | 1,181 ms |
 | 修复后 | 820–856 ms，中位数 835 ms | 1,727–1,839 ms，中位数 1,749 ms | 914 ms |
 
-空 home 的中位数在不同运行之间最多相差 54%，记录增加的耗时随之变化。1,300 ms 期望值取高于修复后最高校准值的整数，修复前的最低数值超出 1,625 ms 预算 39%。此后在变基后的提交上又运行了四次，测得 1,155–1,350 ms；其中最慢的一次仍比预算低 17%。用例的第一个测试回放这两个数值，作为负对照。使用已播种 home 时，就绪时的峰值常驻集大小从 1,446–1,547 MB 降到 924–928 MB；空 home 保持在 323–336 MB。该 runner 比共享的 2× 时间缩放所假设的更快，且标准 GitHub 托管 runner 没有测量过。仓库变量 `DSH_CI_FAILOVER_LINUX` 决定基准 job 使用的 runner，因此修改该变量后需要重新记录这些数值。
+空 home 的中位数在不同运行之间最多相差 54%，记录增加的耗时随之变化。1,300 ms 期望值取高于修复后最高校准值的整数，修复前的最低数值超出 1,625 ms 预算 39%。此后在变基后的提交上又运行了四次，测得 1,155–1,350 ms；其中最慢的一次仍比预算低 17%。用例的第一个测试回放这两个数值，作为负对照。使用已播种 home 时，就绪时的峰值常驻集大小从 1,446–1,547 MB 降到 924–928 MB；空 home 保持在 323–336 MB。该 runner 比共享的 2× 时间缩放所假设的更快，且标准 GitHub 托管 runner 没有测量过。仓库变量 `ORBIT_HARNESS_CI_FAILOVER_LINUX` 决定基准 job 使用的 runner，因此修改该变量后需要重新记录这些数值。
 
 ## 考虑过的替代方案
 

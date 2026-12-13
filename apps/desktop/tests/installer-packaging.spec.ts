@@ -22,27 +22,27 @@ vi.mock('node:fs/promises', async importOriginal => ({
 describe('installer preparation preserves application dependencies', () => {
   it('stages a local Linux AppImage with a named executable and no publish provider', async () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
-    const config = createElectronBuilderConfig({ DSH_DESKTOP_APP_ID: 'com.deepseek.harness', DSH_DESKTOP_UNSIGNED: '1' }, 'linux', 'x64')
-    expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, linux: { target: ['AppImage'], executableName: 'deepseek-harness', executableArgs: [] }, publish: null })
-    expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh' }))
-    expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh/node_modules' }))
-    expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'dsh' }))
+    const config = createElectronBuilderConfig({ ORBIT_HARNESS_DESKTOP_APP_ID: 'com.hosted.harness', ORBIT_HARNESS_DESKTOP_UNSIGNED: '1' }, 'linux', 'x64')
+    expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, linux: { target: ['AppImage'], executableName: 'orbit-harness', executableArgs: [] }, publish: null })
+    expect(config.files).toContainEqual(expect.objectContaining({ to: 'orbit' }))
+    expect(config.files).toContainEqual(expect.objectContaining({ to: 'orbit/node_modules' }))
+    expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'orbit' }))
     expect(config.directories.output).toContain('linux-x64')
-    expect(config.extraMetadata).not.toHaveProperty('dshMandatoryUpdatePolicy')
+    expect(config.extraMetadata).not.toHaveProperty('orbitMandatoryUpdatePolicy')
   })
 
   it.skipIf(process.platform === 'win32').each([0, 1])('passes Linux sandbox fallback flags only for a failed namespace probe (%i)', async (status) => {
     const { generateAppRunScript } = await import('app-builder-lib/out/targets/appimage/appImageUtil.js')
-    const appDir = mkdtempSync(join(tmpdir(), 'dsh-apprun-'))
+    const appDir = mkdtempSync(join(tmpdir(), 'orbit-apprun-'))
     try {
-      const launcher = generateAppRunScript({ ExecutableName: 'deepseek-harness', DesktopFileName: 'deepseek-harness.desktop', ProductFilename: 'DeepSeek Harness', ProductName: 'DeepSeek Harness', ResourceName: 'deepseek-harness' })
+      const launcher = generateAppRunScript({ ExecutableName: 'orbit-harness', DesktopFileName: 'orbit-harness.desktop', ProductFilename: 'Orbit', ProductName: 'Orbit', ResourceName: 'orbit-harness' })
       writeFileSync(join(appDir, 'AppRun'), launcher)
       writeFileSync(join(appDir, 'unshare'), `#!/bin/sh\nexit ${status}\n`, { mode: 0o755 })
-      writeFileSync(join(appDir, 'deepseek-harness'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 })
-      const output = execFileSync('bash', [join(appDir, 'AppRun'), 'dsh://open'], {
+      writeFileSync(join(appDir, 'orbit-harness'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 })
+      const output = execFileSync('bash', [join(appDir, 'AppRun'), 'orbit-harness://open'], {
         env: { ...process.env, APPDIR: appDir, APPIMAGE_EXIT_AFTER_INSTALL: '' }, encoding: 'utf8',
       })
-      expect(output.trim().split('\n')).toEqual(status === 0 ? ['dsh://open'] : ['--no-sandbox', 'dsh://open'])
+      expect(output.trim().split('\n')).toEqual(status === 0 ? ['orbit-harness://open'] : ['--no-sandbox', 'orbit-harness://open'])
     } finally {
       rmSync(appDir, { recursive: true, force: true })
     }
@@ -50,32 +50,32 @@ describe('installer preparation preserves application dependencies', () => {
 
   it.each(['stable', 'develop', 'nightly'])('embeds the production %s feed in the Linux AppImage', async (channel) => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
-    const config = createElectronBuilderConfig({ DSH_DESKTOP_APP_ID: 'com.deepseek.dsh',
-      DSH_DESKTOP_AUTO_UPDATE_ENV: 'production', DSH_DESKTOP_UPDATE_CHANNEL: channel,
-      DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com' }, 'linux', 'x64')
-    expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, appId: 'com.deepseek.dsh', extraMetadata: { dshDesktopUpdateChannel: channel },
-      publish: [{ provider: 'generic', url: 'https://download.deepseek.com/dsh-desk/feeds/linux-x64/', channel }] })
+    const config = createElectronBuilderConfig({ ORBIT_HARNESS_DESKTOP_APP_ID: 'dev.orbit.harness',
+      ORBIT_HARNESS_DESKTOP_AUTO_UPDATE_ENV: 'production', ORBIT_HARNESS_DESKTOP_UPDATE_CHANNEL: channel,
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com' }, 'linux', 'x64')
+    expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, appId: 'dev.orbit.harness', extraMetadata: { orbitDesktopUpdateChannel: channel },
+      publish: [{ provider: 'generic', url: 'https://unconfigured.invalid/orbit-desk/feeds/linux-x64/', channel }] })
   })
 
   it.each(['win32', 'darwin'] as const)('rejects a missing production policy before signing on %s', async (platform) => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
-    expect(() => createElectronBuilderConfig({ DSH_DESKTOP_APP_ID: 'com.example.installer',
-      DSH_DESKTOP_AUTO_UPDATE_ENV: 'production',
-      DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://test.example.com',
-    }, platform, 'x64')).toThrow('DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN')
+    expect(() => createElectronBuilderConfig({ ORBIT_HARNESS_DESKTOP_APP_ID: 'com.example.installer',
+      ORBIT_HARNESS_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://test.example.com',
+    }, platform, 'x64')).toThrow('ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN')
   })
   it.each(['win32', 'darwin'] as const)('preserves installer metadata and dependency ownership on %s', async (platform) => {
     execute.mockClear()
     write.mockClear()
     const env = {
-      DSH_DESKTOP_APP_ID: 'com.example.installer',
-      DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
-      DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
-      DSH_DESKTOP_TARGET_PLATFORM: platform,
-      DSH_DESKTOP_TARGET_ARCH: 'x64',
-      DSH_DESKTOP_UNSIGNED: platform === 'win32' ? '1' : '0',
-      DSH_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
-      DSH_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
+      ORBIT_HARNESS_DESKTOP_APP_ID: 'com.example.installer',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
+      ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: platform,
+      ORBIT_HARNESS_DESKTOP_TARGET_ARCH: 'x64',
+      ORBIT_HARNESS_DESKTOP_UNSIGNED: platform === 'win32' ? '1' : '0',
+      ORBIT_HARNESS_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
+      ORBIT_HARNESS_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
       APPLE_KEYCHAIN_PROFILE: 'installer-test',
       DOWNLOAD_TEST_ORIGIN: 'https://desktop-updates.example.com', DOWNLOAD_TEST_RELEASE_ID: '0123456789abcdef0123456789abcdef',
     }
@@ -91,10 +91,10 @@ describe('installer preparation preserves application dependencies', () => {
         metadata: { value: metadata },
       })
       const appInfo = new AppInfo(metadataPackager, undefined)
-      expect(appInfo.companyName).toBe('Hangzhou DeepSeek Artificial Intelligence Co., Ltd.')
-      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} DeepSeek Harness`)
+      expect(appInfo.companyName).toBe('Orbit contributors')
+      expect(appInfo.copyright).toBe(`Copyright © ${new Date().getFullYear()} Orbit`)
       if (platform === 'win32') {
-        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('DeepSeek Harness')
+        expect(expandMacro(config.nsis.uninstallDisplayName, null, appInfo, {}, false)).toBe('Orbit')
         expect(config.nsis.installerLanguages).toEqual(readInstallerLocales().map(locale => locale.id))
       }
       const aboutIcon = config.extraResources.find(resource => resource.to === 'icon.png')
@@ -132,14 +132,14 @@ describe('installer preparation preserves application dependencies', () => {
   it('names unsigned Windows artifacts so they cannot pass for release builds', async () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({
-      DSH_DESKTOP_APP_ID: 'com.example.installer',
-      DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
-      DSH_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
-      DSH_DESKTOP_TARGET_PLATFORM: 'win32',
-      DSH_DESKTOP_TARGET_ARCH: 'x64',
-      DSH_DESKTOP_UNSIGNED: '1',
+      ORBIT_HARNESS_DESKTOP_APP_ID: 'com.example.installer',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.example.com',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_CONFIG: JSON.stringify({ allowedAuthOrigins: ['https://login.example.com'] }),
+      ORBIT_HARNESS_DESKTOP_TARGET_PLATFORM: 'win32',
+      ORBIT_HARNESS_DESKTOP_TARGET_ARCH: 'x64',
+      ORBIT_HARNESS_DESKTOP_UNSIGNED: '1',
     }, 'win32', 'x64')
-    expect(config.artifactName).toBe('deepseek-harness-${version}-${os}-${arch}-unsigned.${ext}')
+    expect(config.artifactName).toBe('orbit-harness-${version}-${os}-${arch}-unsigned.${ext}')
   })
 
   it('packages every preload entry point the shell loads', async () => {
@@ -153,12 +153,12 @@ describe('installer preparation preserves application dependencies', () => {
     expect(referenced.size).toBeGreaterThan(0)
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({
-      DSH_DESKTOP_APP_ID: 'com.example.installer',
-      DSH_DESKTOP_AUTO_UPDATE_ENV: 'production',
-      DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://harness-test.deepseek.com',
-      DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
-      DSH_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
-      DSH_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
+      ORBIT_HARNESS_DESKTOP_APP_ID: 'com.example.installer',
+      ORBIT_HARNESS_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://unconfigured.invalid',
+      ORBIT_HARNESS_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com',
+      ORBIT_HARNESS_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)',
+      ORBIT_HARNESS_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234',
       APPLE_KEYCHAIN_PROFILE: 'installer-test',
     }, 'darwin', 'arm64')
     const packaged = new Set(config.files.filter((entry): entry is string => typeof entry === 'string'))

@@ -1,7 +1,7 @@
 // Window queries and placement for overlays, in physical pixels.
 using System.Runtime.InteropServices;
 
-namespace DeepSeek.Cua.Animations;
+namespace Hosted.Cua.Animations;
 
 internal static class Win32
 {

@@ -2,11 +2,11 @@
 /** Inspector bottom-panel tabs, lifetime, and shortcuts through the production slot renderer. */
 import { afterEach, expect, it, vi } from 'vitest'
 import { act } from '@testing-library/react'
-import { SlotTestRuntime, syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
-import ShortcutsService from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
+import { SlotTestRuntime, syncedConfig } from '@orbit/client-test-runtime'
+import { LocaleRuntime } from '@orbit/client-locale/client'
+import type { InjectFace } from '@orbit/client-ui-slots/client'
+import ShortcutsService from '@orbit/client-shortcuts/client'
+import type { ShortcutCommandId } from '@orbit/client-shortcuts/client'
 import { registerInspectorPage } from '../src/client/bottom/page.tsx'
 import { DEVTOOLS_TAB_SLOT, type DevtoolsTabProps } from '../src/client/contract.ts'
 import { inspectorId } from '../src/shared/identity.ts'
@@ -120,7 +120,7 @@ it('opens on Mod+Shift+Period without a Session or Sidebar and retains the ifram
   const frame = body.view.getByTitle('NodeJS inspector')
   expect(frame.getAttribute('src')).toBe('inspector/devtools/devtools_app.html?disableLocaleInfoBar=true&clientSourceId=client-page')
   expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer')
-  expect(frame.getAttribute('name')).toBe('dsh-nodejs-inspector')
+  expect(frame.getAttribute('name')).toBe('orbit-nodejs-inspector')
   const panel = body.container.querySelector('section')!
   expect(panel.hidden).toBe(false)
   expect(panel.getAttribute('aria-label')).toBe('NodeJS inspector')

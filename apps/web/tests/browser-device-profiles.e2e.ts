@@ -3,10 +3,10 @@ import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
-import type { DeviceList, DeviceLogoutResult } from '@deepseek-ai/dsh-device-hub/types'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-user-approval'
+import { credentialKey } from '@orbit/credentials'
+import type { DeviceList, DeviceLogoutResult } from '@orbit/device-hub/types'
+import type { SessionEvent } from '@orbit/session'
+import type {} from '@orbit/user-approval'
 import { chromium, devices, type Page, type WebSocket } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { launchRemoteConnectionFixture } from './remote-connection-fixture.ts'
@@ -57,7 +57,7 @@ it.skipIf(webSnapshotMode() === 'record').each(['Token', 'QR'] as const)('acknow
   const reject = first.locator('[data-approval-key]').getByRole('button', { name: 'Reject', exact: true })
   await reject.waitFor()
 
-  const cookiePrefix = method === 'QR' ? 'dsh-remote-' : 'dsh-auth-'
+  const cookiePrefix = method === 'QR' ? 'orbit-remote-' : 'orbit-auth-'
   const loginCookie = async () => (await context.cookies(scaffold.baseUrl)).find(cookie => cookie.name.startsWith(cookiePrefix))?.value
   const before = await loginCookie()
   const second = await context.newPage()
@@ -99,7 +99,7 @@ async function phones(observer: Page) {
     id: device.id,
     platform: device.platform,
     secure: device.secure,
-    gateway: device.states.find(state => state.source === 'dsh/gateway')?.status,
+    gateway: device.states.find(state => state.source === 'orbit/gateway')?.status,
   }))
 }
 
@@ -158,7 +158,7 @@ it('accepts and renews the default Web cookie after Token restarts with login st
   const renewal = await scaffold.hostFetch(scaffold.authenticatedUrl, { redirect: 'manual' })
   expect(renewal.status).toBe(303)
   const [setCookie] = renewal.headers.getSetCookie()
-  expect(setCookie).toMatch(/^dsh-auth-[^=]+=v1\./u)
+  expect(setCookie).toMatch(/^orbit-auth-[^=]+=v1\./u)
   const cookie = setCookie!.split(';', 1)[0]!
   expect((await fetch(scaffold.baseUrl, { headers: { cookie } })).status).toBe(200)
 })
@@ -173,7 +173,7 @@ async function releasedBrowserCookie(scaffold: WebScaffold) {
   const issuedAt = Date.now()
   const body = Buffer.from(JSON.stringify({ version: 1, authority, issuedAt, expiresAt: issuedAt + 3_600_000 })).toString('base64url')
   const signature = createHmac('sha256', Buffer.from(record.payload.secret, 'base64url')).update(body).digest('base64url')
-  const name = `dsh-auth-${createHash('sha256').update(authority).digest('base64url')}`
+  const name = `orbit-auth-${createHash('sha256').update(authority).digest('base64url')}`
   return { name, value: `v1.${body}.${signature}`, url: scaffold.baseUrl, httpOnly: true, sameSite: 'Strict' as const }
 }
 
@@ -245,7 +245,7 @@ it('restores live browser presence on the original WebSocket when only Device Hu
     expect(sockets).toEqual([original])
     expect(original.isClosed()).toBe(false)
     const device = scaffold.ctx.deviceHub.get(before[0]!.id)
-    expect(device?.states).toContainEqual({ source: 'dsh/gateway', status: 'live' })
+    expect(device?.states).toContainEqual({ source: 'orbit/gateway', status: 'live' })
   }
   // Wait for a failed reopen on the original socket before allowing the replacement Hub to mount.
   let reopening: string | undefined
@@ -305,7 +305,7 @@ it('keeps one row after login Cookie removal and separates browser profiles on t
       await secondTab.close()
       await expect.poll(() => phones(observer)).toMatchObject([{ id: originalId, gateway: 'disconnected' }])
 
-      expect((await phone.cookies()).map(cookie => cookie.name)).toEqual([expect.stringMatching(/^dsh-auth-/u)])
+      expect((await phone.cookies()).map(cookie => cookie.name)).toEqual([expect.stringMatching(/^orbit-auth-/u)])
       await phone.clearCookies()
       const returning = await phone.newPage()
       expect((await returning.goto(fixture.url))?.status()).toBe(401)
@@ -422,12 +422,12 @@ it('centers the QR sign-in status while the phone exchanges its invitation', asy
     await target.goto(ticket.url)
     await intercepted.promise
     const pending = target.locator('#qr-pending')
-    await pending.getByText('HARNESS', { exact: true }).waitFor()
+    await pending.getByText('Orbit', { exact: true }).waitFor()
     expect(await pending.getByRole('status').innerText()).toBe('Signing in…')
     expect(await pending.locator('.spinner').isVisible()).toBe(true)
     expect(await target.locator('#token-form').isVisible()).toBe(false)
-    expect(await target.locator('dsh-device-pairing').isVisible()).toBe(false)
-    const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+    expect(await target.locator('orbit-device-pairing').isVisible()).toBe(false)
+    const screenshots = process.env['ORBIT_HARNESS_REMOTE_CONNECTION_SCREENSHOTS']
     if (screenshots) await mkdir(screenshots, { recursive: true })
     for (const [width, colorScheme] of [[390, 'light'], [1200, 'dark']] as const) {
       await target.setViewportSize({ width, height: 844 })
@@ -506,7 +506,7 @@ it('registers browser-provided device details for Token, QR and pairing over HTT
   expect(requests).toHaveLength(1)
   const { devices: pending } = await deviceRpc<DeviceList>(owner, 'list')
   const pendingPhone = pending.find(device => device.model === 'Pixel 9')
-  expect(pendingPhone).toMatchObject({ ...reported, platform: 'android', states: [{ source: 'dsh/admission', status: 'pending' }] })
+  expect(pendingPhone).toMatchObject({ ...reported, platform: 'android', states: [{ source: 'orbit/admission', status: 'pending' }] })
   expect(pendingPhone?.lastLoginAt).toBeUndefined()
   const settings = await openRemoteSettings(owner)
   const row = settings.getByRole('region', { name: '设备管理', exact: true })
@@ -514,7 +514,7 @@ it('registers browser-provided device details for Token, QR and pairing over HTT
   const signOut = row.getByRole('button', { name: /退出登录/ })
   await row.getByText('配对中', { exact: true }).waitFor()
   expect(await signOut.count()).toBe(0)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['ORBIT_HARNESS_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) {
     await mkdir(screenshots, { recursive: true })
     await row.screenshot({ path: join(screenshots, 'devices-pairing.png'), animations: 'disabled' })
@@ -611,7 +611,7 @@ it('signs out pairing, QR and Token credentials registered to the same browser p
   expect(paired).toMatchObject([{ platform: 'Android', gateway: 'live', secure: false }])
   const deviceId = paired[0]!.id
   const remoteCookie = async () => {
-    const cookie = (await phone.cookies(fixture.url)).find(row => row.name.startsWith('dsh-remote-'))
+    const cookie = (await phone.cookies(fixture.url)).find(row => row.name.startsWith('orbit-remote-'))
     if (!cookie) throw new Error('Remote did not issue a browser cookie')
     return cookie
   }
@@ -627,7 +627,7 @@ it('signs out pairing, QR and Token credentials registered to the same browser p
   // Receive Token's Cookie while the Remote Cookie is present, then admit a tab with Token alone.
   await qr.evaluate(async (url) => { await fetch(url, { redirect: 'manual' }) }, fixture.authenticatedUrl)
   const cookies = await phone.cookies(fixture.url)
-  expect(cookies.map(cookie => cookie.name)).toEqual(expect.arrayContaining([qrCookie.name, expect.stringMatching(/^dsh-auth-/u)]))
+  expect(cookies.map(cookie => cookie.name)).toEqual(expect.arrayContaining([qrCookie.name, expect.stringMatching(/^orbit-auth-/u)]))
   await phone.clearCookies({ name: qrCookie.name })
   const tokenSocket = await openGateway(await phone.newPage(), fixture.url)
   await phone.addCookies([qrCookie])
@@ -705,7 +705,7 @@ it('withdraws the login link from an idle settings panel when another browser si
   expect(padding.top).toBeGreaterThanOrEqual(16)
   expect(padding.top).toBeLessThanOrEqual(17)
   expect(padding.bottom).toBe(padding.top)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['ORBIT_HARNESS_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) {
     await mkdir(screenshots, { recursive: true })
     await target.screenshot({ path: join(screenshots, 'devices-signed-out-mobile.png'), animations: 'disabled' })
@@ -739,7 +739,7 @@ it('manages a second browser from Remote connection settings on wide and narrow 
   const address = settings.getByRole('region', { name: '访问地址', exact: true }).locator('code')
   await row.getByText('在线', { exact: true }).waitFor()
   await expect.poll(() => signOut.isEnabled()).toBe(true)
-  const screenshots = process.env['DSH_REMOTE_CONNECTION_SCREENSHOTS']
+  const screenshots = process.env['ORBIT_HARNESS_REMOTE_CONNECTION_SCREENSHOTS']
   if (screenshots) await mkdir(screenshots, { recursive: true })
   for (const [width, colorScheme] of [[1200, 'light'], [390, 'dark']] as const) {
     await owner.setViewportSize({ width, height: 900 })

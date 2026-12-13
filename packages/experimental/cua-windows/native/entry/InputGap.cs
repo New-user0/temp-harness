@@ -1,8 +1,8 @@
 // Window and system-input policies accepted in the connection handshake.
 using System.Text.Json;
-using DeepSeek.Cua.Protocol;
+using Hosted.Cua.Protocol;
 
-namespace DeepSeek.Cua.Windows;
+namespace Hosted.Cua.Windows;
 
 internal enum InputEvents { All, Keyboard }
 internal sealed record InputGapPolicy(int QuietForMs, int MaxWaitMs, InputEvents Events);
