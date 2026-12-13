@@ -1,5 +1,5 @@
 - listitem:
-  - button "Ver Revisión de autorización automática": Revisión de autorización automática
-  - text: "Experimental Añade el modo de acceso “Auto review”: antes de cada llamada a una herramienta, un modelo comprueba la llamada frente a lo que usted pidió; las llamadas permitidas se ejecutan de inmediato y las denegadas esperan su aprobación."
+  - button "View Auto authorization review": Auto authorization review
+  - text: "Experimental Adds an Auto review access mode: before each tool call, a model checks it against what you asked for, runs allowed calls at once, and holds denied calls for your approval."
   - status
-  - switch "Habilitar Revisión de autorización automática"
+  - switch "Enable Auto authorization review"

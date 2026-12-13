@@ -87,7 +87,7 @@ it('reads an installed bundle\'s localized meta.detail file or README from its d
   expect(await manager.readBundleDetail('documented', 'en-US')).toEqual({
     status: 'found', origin: 'locale', path: 'guide/DETAIL.md', markdown: '# Documented\n\n![shot](img/shot.svg)\n',
   })
-  expect(await manager.readBundleDetail('documented', 'zh-CN')).toMatchObject({ origin: 'locale', markdown: '# 有说明\n' })
+  expect(await manager.readBundleDetail('documented', 'zh-CN')).toMatchObject({ origin: 'locale', path: 'guide/DETAIL.md' })
   expect(await manager.readBundleDetail('plain', 'en')).toEqual({ status: 'found', origin: 'readme', path: 'readme.md', markdown: '# Plain' })
   expect(await manager.readBundleDetail('bare', 'en')).toEqual({ status: 'none' })
   expect(fetch).not.toHaveBeenCalled()

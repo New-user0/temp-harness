@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 import { createSnapshotStore } from '@orbit/client-store'
 import type { GlobalStandardProps } from '@orbit/client-ui-slots/client'
 import { Profiler } from 'react'
@@ -14,7 +14,6 @@ import type { SessionStatus, SessionStatusSnapshot } from '@orbit/client-ui-sess
 import type { SessionPendingInteraction } from '@orbit/client-ui-session/client'
 import type { SessionId } from '@orbit/session/types'
 import type { MainPanelId } from '@orbit/client-ui-layout/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { DirectoryFlowOwnerProps, WorkspaceActionRequest, WorkspaceBrowserProps } from '../src/client/contract/slots.ts'
 import { createWorkspaceShortcutControls } from '../src/client/shortcuts.ts'
 import { createWorkspaceViewStore, FLAT_SESSION_ORDER_KEY } from '../src/client/stores.ts'

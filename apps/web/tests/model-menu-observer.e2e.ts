@@ -150,20 +150,20 @@ describe.skipIf(webSnapshotMode() === 'record').each([
     for (const entry of ['button', 'command'] as const) {
       const composer = page.locator('[data-composer-input]').first()
       const surface = entry === 'button'
-        ? page.getByRole('group', { name: '模型与推理等级', exact: true })
+        ? page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
         : page.locator('[aria-label="/model 选项"]')
       const viewport = entry === 'button'
-        ? surface.getByRole('menu', { name: '模型', exact: true })
+        ? surface.getByRole('menu', { name: 'Models', exact: true })
         : surface.getByRole('listbox')
       const search = entry === 'button'
-        ? page.getByRole('searchbox', { name: '搜索模型…', exact: true })
-        : page.getByRole('textbox', { name: '筛选选项', exact: true })
+        ? page.getByRole('searchbox', { name: 'Search models…', exact: true })
+        : page.getByRole('textbox', { name: 'Filter options', exact: true })
       const open = async (): Promise<void> => {
         if (entry === 'button') {
           await page.getByRole('button', { name: /^选择模型/ }).click()
           await page.getByRole('menuitem', { name: /^模型/ }).click()
         } else {
-          await page.getByRole('button', { name: '添加文件或调用指令', exact: true }).click()
+          await page.getByRole('button', { name: 'Add files or run commands', exact: true }).click()
           await page.getByRole('option', { name: /^模型/ }).click()
         }
         await expect.poll(() => readGroups(viewport)).toEqual(EXPECTED_GROUPS)
@@ -296,7 +296,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
       await page.setViewportSize({ width: 402, height: 874 })
       await page.getByRole('button', { name: /^选择模型/ }).click()
       await page.getByRole('menuitem', { name: /^模型/ }).click()
-      const panel = page.getByRole('group', { name: '模型与推理等级', exact: true })
+      const panel = page.getByRole('group', { name: 'Model and reasoning effort', exact: true })
       for (const height of [874, 500]) {
         await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 })
         await page.setViewportSize({ width: 402, height })
@@ -316,7 +316,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
             Math.abs(rect.right - anchor.right - before.rightGap), Math.abs(anchor.top - rect.bottom - before.bottomGap))
         }, unzoomed)).toBeLessThan(1)
         expect(await panel.evaluate(node => node.getBoundingClientRect().width > window.visualViewport!.width)).toBe(true)
-        const models = page.getByRole('menu', { name: '模型', exact: true })
+        const models = page.getByRole('menu', { name: 'Models', exact: true })
         const names = models.locator('[data-model-id]').locator('..')
         expect(await names.evaluateAll(labels => labels.every(label =>
           getComputedStyle(label).textOverflow === 'ellipsis'))).toBe(true)
@@ -354,7 +354,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
       await page.setViewportSize({ width: 1440, height: 1000 })
       const trigger = page.getByRole('button', { name: /^选择模型/ })
       await trigger.click()
-      const menu = page.getByRole('menu', { name: '模型与推理等级', exact: true })
+      const menu = page.getByRole('menu', { name: 'Model and reasoning effort', exact: true })
       await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.5 })
       await expect.poll(() => page.evaluate(() => window.visualViewport!.scale)).toBe(1.5)
       await frames(page)
@@ -406,7 +406,7 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         await page.setViewportSize({ width: 402, height })
         await page.getByRole('button', { name: /^选择模型/ }).click()
         await page.getByRole('menuitem', { name: /^推理等级/ }).click()
-        const menu = page.getByRole('menu', { name: '模型与推理等级', exact: true })
+        const menu = page.getByRole('menu', { name: 'Model and reasoning effort', exact: true })
         // The model declares Off, so Off leads the levels and is its default: the
         // first pass leaves the selection without an effort, the second replaces max.
         await menu.getByRole('menuitemradio').first().click()

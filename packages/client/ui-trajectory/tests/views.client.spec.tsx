@@ -566,7 +566,7 @@ describe('tab switching in ConversationRoot', () => {
     expect(labelOf()).toBe('Trajectory')
     const locale = b.ctx.get('locale') as { setLocale(id: string): void }
     locale.setLocale('zh')
-    expect(labelOf()).toBe('轨迹')
+    expect(labelOf()).toBe('Trajectory')
     locale.setLocale('en')
     expect(labelOf()).toBe('Trajectory')
   })

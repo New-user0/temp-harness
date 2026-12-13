@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import { attachmentErrorText, imageSizeText } from '../src/client/image-labels.ts'
 import { en, zh } from '../src/client/locales.ts'
 

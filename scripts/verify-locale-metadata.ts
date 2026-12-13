@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs'
 import { basename, posix, join, resolve } from 'node:path'
 import { detailPath } from '../packages/util/plugin-detail/src/document.ts'
 import { PRODUCT_PACKAGE_POLICY } from './product-package-policy.ts'
-import { SHIPPED_LOCALE_IDS, localeTokens, hasInvisibleLocaleCharacters } from './shipped-locales.ts'
+import { SHIPPED_LOCALE_IDS, hasInvisibleLocaleCharacters } from './shipped-locales.ts'
 import { collectConfigCatalog } from './gen-config-catalog.ts'
 
 /** Flatten metadata strings and reject values that cannot be translated. */
@@ -14,14 +14,15 @@ function strings(value: unknown, key = ''): Record<string, string> {
 }
 
 /**
- * Compare shipped-language metadata with every field supplied by English or Chinese.
+ * Check English metadata on every loadable plugin and reject extra shipped languages.
  * @param root - repository or fixture root.
- * @returns actionable missing-file, field, placeholder and resource diagnostics.
+ * @returns actionable missing-file, field and resource diagnostics.
  */
 export function localeMetadataProblems(root: string): string[] {
-  const directories = new Set(globSync('packages/**/locale/**/*.json', {
+  const files = globSync('packages/**/locale/**/*.json', {
     cwd: root, exclude: ['packages/**/node_modules/**', 'packages/**/lib/**', 'packages/**/tests/**'],
-  }).map(file => file.replaceAll('\\', '/')).filter(file => SHIPPED_LOCALE_IDS.some(language => basename(file) === `${language}.json`)).map(file => posix.dirname(file)))
+  }).map(file => file.replaceAll('\\', '/')).filter(file => /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*\.json$/iu.test(basename(file)))
+  const directories = new Set(files.map(file => posix.dirname(file)))
   for (const entry of collectConfigCatalog(root)) {
     const dir = entry.dir.replaceAll('\\', '/')
     if (PRODUCT_PACKAGE_POLICY[dir]?.category === 'test') continue
@@ -29,42 +30,22 @@ export function localeMetadataProblems(root: string): string[] {
     const directory = `${dir}/locale`
     directories.add(directory)
   }
-  const problems: string[] = []
+  const problems = files.filter(file => !SHIPPED_LOCALE_IDS.some(id => basename(file) === `${id}.json`))
+    .map(file => `${file}: only English locale resources may ship`)
   if (directories.size === 0) return ['no package locale metadata found']
   for (const directory of [...directories].sort()) {
     try {
-      const read = (language: string): Record<string, string> => {
-        const file = join(root, directory, `${language}.json`)
-        const source = readFileSync(file, 'utf8')
-        if (hasInvisibleLocaleCharacters(source) || /\\u(?:200b|feff)/iu.test(source)) throw new Error(`${language}.json: invisible locale character`)
-        const value: unknown = JSON.parse(source)
-        const dictionary = strings(value)
-        const detail = detailPath(dictionary['meta.detail'], `${directory}/${language}.json: meta.detail`)
-        const packageDir = directory.slice(0, directory.lastIndexOf('/locale'))
-        if (detail !== undefined && !existsSync(resolve(root, packageDir, detail))) {
-          throw new Error(`missing detail resource ${detail}`)
-        }
-        return dictionary
-      }
-      const en = read('en')
-      const zh = existsSync(join(root, directory, 'zh.json')) ? read('zh') : {}
+      const file = join(root, directory, 'en.json')
+      const source = readFileSync(file, 'utf8')
+      if (hasInvisibleLocaleCharacters(source) || /\\u(?:200b|feff)/iu.test(source)) throw new Error('en.json: invisible locale character')
+      const en = strings(JSON.parse(source))
+      if (!en['meta.title']) throw new Error('en.json: missing meta.title')
+      const detail = detailPath(en['meta.detail'], `${directory}/en.json: meta.detail`)
+      const packageDir = directory.slice(0, directory.lastIndexOf('/locale'))
+      if (detail !== undefined && !existsSync(resolve(root, packageDir, detail))) throw new Error(`missing detail resource ${detail}`)
       const description = en['meta.description']
-      if (description !== undefined && !/[.!?]$/u.test(description)) problems.push(`${directory}/en.json: meta.description must end with sentence punctuation`)
-      const expected = { ...zh, ...en }
-      for (const language of SHIPPED_LOCALE_IDS.filter(id => id !== 'en' && id !== 'zh')) {
-        const translated = read(language)
-        for (const key of new Set([...Object.keys(expected), ...Object.keys(translated)])) {
-          if (translated[key] === undefined) problems.push(`${directory}/${language}.json: missing ${key}`)
-          else if (expected[key] === undefined) problems.push(`${directory}/${language}.json: unexpected ${key}`)
-          else {
-            if (language !== 'ja' && key === 'meta.description' && ((zh[key] !== undefined && /\p{Script=Han}/u.test(zh[key]) && translated[key] === zh[key])
-              || (en[key] !== undefined && translated[key] === en[key]))) {
-              problems.push(`${directory}/${language}.json: ${key} contains untranslated source text`)
-            }
-            const placeholders = (text: string): string => localeTokens(text).join(',')
-            if (placeholders(translated[key]) !== placeholders(expected[key])) problems.push(`${directory}/${language}.json: ${key} changes placeholders or literal tokens`)
-          }
-        }
+      if (description !== undefined && !/[.!?]$/u.test(description)) {
+        problems.push(`${directory}/en.json: meta.description must end with sentence punctuation`)
       }
     } catch (error) {
       problems.push(`${directory}: ${error instanceof Error ? error.message : String(error)}`)
@@ -77,5 +58,5 @@ if (import.meta.filename === resolve(process.argv[1] ?? '')) {
   const problems = localeMetadataProblems(resolve(import.meta.dirname, '..'))
   for (const problem of problems) console.error(problem)
   if (problems.length > 0) process.exitCode = 1
-  else console.log('verify-locale-metadata: all package and template metadata has complete shipped-language translations.')
+  else console.log('verify-locale-metadata: English package and template metadata is valid.')
 }

@@ -802,17 +802,17 @@ describe('mountForgePanel Session stores', () => {
     await f.dispose()
   })
 
-  it('publishes the selected language and refuses state for a released Session', async () => {
+  it('keeps English after a legacy language request and refuses state for a released Session', async () => {
     const f = await fixture()
     const locale = f.section(S1).hooks.locale
     const changed = vi.fn()
     const unsubscribe = locale.subscribe(changed)
     f.ctx.locale.addLanguage({ id: 'de', label: 'Deutsch', fallback: 'en' })
     f.ctx.locale.setLocale('de')
-    expect(locale.getSnapshot()).toBe('de')
-    expect(f.ctx.locale.bind(NS)('tab.title')).toBe('Änderungsanfragen')
-    expect(f.ctx.locale.bind(NS)('change.mergeTitle', { name: '#7', base: 'main' })).toBe('#7 in main zusammenführen')
-    expect(changed).toHaveBeenCalled()
+    expect(locale.getSnapshot()).toBe('en')
+    expect(f.ctx.locale.bind(NS)('tab.title')).toBe('Change requests')
+    expect(f.ctx.locale.bind(NS)('change.mergeTitle', { name: '#7', base: 'main' })).toBe('Merge #7 into main')
+    expect(changed).not.toHaveBeenCalled()
     unsubscribe()
     f.sessions.scope.mockReturnValue(undefined)
     expect(() => f.section(S2)).toThrow('is not retained')

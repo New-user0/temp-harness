@@ -51,7 +51,7 @@ function browserEnvironment() {
 describe.skipIf(!existsSync(preload('preload-app')))('built sandboxed Desktop preloads', () => {
   it.each(['preload-app', 'preload-welcome'])('%s loads without filesystem module access', async (name) => {
     const exposed = new Map<string, Record<string, unknown>>()
-    const invoke = vi.fn<(...args: unknown[]) => Promise<unknown>>(() => Promise.resolve({ languages: ['en-US'], preference: 'zh' }))
+    const invoke = vi.fn<(...args: unknown[]) => Promise<unknown>>(() => Promise.resolve({ languages: ['en-US'], preference: 'en' }))
     const send = vi.fn()
     const on = vi.fn()
     const browser = browserEnvironment()
@@ -87,10 +87,9 @@ describe.skipIf(!existsSync(preload('preload-app')))('built sandboxed Desktop pr
       browser.changeTheme('light')
       expect(send).toHaveBeenCalledWith('orbit-desktop:native-theme-set', 'light')
       const bridge = exposed.get('__ORBIT_HARNESS_LOCALE__') as { read(): unknown; onChange(locale: string): void }
-      bridge.read()
-      expect(invoke).toHaveBeenCalledWith('orbit-desktop:locale-bootstrap')
+      await expect(bridge.read()).resolves.toEqual({ languages: ['en-US'], preference: 'en' })
       bridge.onChange('zh')
-      expect(send).toHaveBeenCalledWith('orbit-desktop:locale-changed', 'zh')
+      expect(send).not.toHaveBeenCalledWith('orbit-desktop:locale-changed', 'zh')
     } else {
       expect(exposed.has('orbitWelcome')).toBe(true)
       const bridge = exposed.get('orbitWelcome') as { takeNotice(): Promise<unknown> }

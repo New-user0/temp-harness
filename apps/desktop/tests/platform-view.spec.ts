@@ -151,7 +151,7 @@ it.each([['darwin', 'desktop-mac'], ['win32', 'desktop-win'], ['linux', 'desktop
 })
 
 it('samples the language and UTC offset on every Platform request', async () => {
-  let locale: 'en_US' | 'zh_CN' = 'en_US'
+  const locale = 'en_US'
   const owner = Object.assign(new EventEmitter(), {
     webContents: new EventEmitter(), contentView: { addChildView: vi.fn(), removeChildView: vi.fn() }, isDestroyed: () => false,
   })
@@ -162,10 +162,9 @@ it('samples the language and UTC offset on every Platform request', async () => 
   expect(interceptHeaders(1, 'https://unconfigured.invalid/usage', {})).toMatchObject({
     'x-client-locale': 'en_US', 'x-client-timezone-offset': '-28800',
   })
-  locale = 'zh_CN'
   offset.mockReturnValue(-300)
   expect(interceptHeaders(1, 'https://unconfigured.invalid/usage', {})).toMatchObject({
-    'x-client-locale': 'zh_CN', 'x-client-timezone-offset': '18000',
+    'x-client-locale': 'en_US', 'x-client-timezone-offset': '18000',
   })
   offset.mockRestore()
   manager.close()
@@ -314,14 +313,13 @@ it('does not reveal a pending view after the owner reloads or remove a replaceme
 
 it('bootstraps the current language and updates an open view without reloading', async () => {
   const { owner } = setup()
-  let locale: 'en_US' | 'zh_CN' = 'zh_CN'
+  const locale = 'en_US'
   const manager = new DesktopPlatformView('/bundled/preload.cjs', () => locale, 'win32', () => false)
   manager.setSession({ origin: 'https://unconfigured.invalid', userId: 'fixture-user' as AccountUserId, token: 'fixture-secret' })
   manager.notifyLocaleChanged()
   await manager.open(owner, 'usage', bounds)
   const sender = view().webContents
-  expect(manager.bootstrap({ sender, senderFrame: sender.mainFrame }).locale).toBe('zh_CN')
-  locale = 'en_US'
+  expect(manager.bootstrap({ sender, senderFrame: sender.mainFrame }).locale).toBe('en_US')
   manager.notifyLocaleChanged()
   expect(sender.send).toHaveBeenCalledWith('orbit-platform:locale-changed', 'en_US')
   expect(sender.loadURL).toHaveBeenCalledOnce()

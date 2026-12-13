@@ -11,10 +11,9 @@ import { createSnapshotStore } from '@orbit/client-store'
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, waitFor } from '@testing-library/react'
-import { SlotTestRuntime, usePinnedBrowserLanguages } from '@orbit/client-test-runtime'
+import { commonZh, SlotTestRuntime, usePinnedBrowserLanguages } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { apply, inject } from '@orbit/client-ui-sidebar/client'
 
 // The service reads its initial locale from the browser; these specs assert
@@ -54,11 +53,11 @@ async function bench(options: { locale?: 'en' } = {}) {
 }
 
 describe('sidebar shell snapshots', () => {
-  it('renders the expanded column in the default locale (zh, no setLocale)', async () => {
+  it('renders the expanded column in English with a Chinese browser preference', async () => {
     const { runtime } = await bench()
     const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
     // Wordmark + capsule both start a session in the expanded state.
-    expect(slot.view.getAllByRole('button', { name: '新建会话' })).toHaveLength(2)
+    expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
     expect(slot.container).toMatchSnapshot()
     await runtime.dispose()
   })
@@ -100,14 +99,13 @@ describe('sidebar shell snapshots', () => {
     await runtime.dispose()
   })
 
-  it('a locale switch refreshes mounted copy without re-registration', async () => {
+  it('a legacy locale selection leaves mounted English labels unchanged', async () => {
     const { runtime, locale } = await bench()
     const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
-    expect(slot.view.getAllByRole('button', { name: '新建会话' })).toHaveLength(2)
-    // Same fiber, same registration: setLocale alone re-renders the outlet.
-    act(() => { locale.setLocale('en') })
     expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
-    expect(slot.view.queryByRole('button', { name: '新建会话' })).toBeNull()
+    act(() => { locale.setLocale('zh') })
+    expect(slot.view.getAllByRole('button', { name: 'New session' })).toHaveLength(2)
+    expect(slot.view.queryByRole('button', { name: '新会话' })).toBeNull()
     await runtime.dispose()
   })
 

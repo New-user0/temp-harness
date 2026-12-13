@@ -1,67 +1,102 @@
-/** Per-language JSON resources shared by NSIS packaging, native UI tests and the i18n check. */
+/** English resources for NSIS packaging and native UI tests. */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const defaultDirectory = fileURLToPath(new URL('../installer/locales/', import.meta.url))
 
+// The native installer calls these keys with fixed printf arguments and command names.
+const installerFormats = {
+  INSTALLER_UPDATE_WAIT: '',
+  INSTALLER_INSTALL: '',
+  INSTALLER_FINISH: '',
+  INSTALLER_NATIVE_PROGRESS: '%d,%%',
+  INSTALLER_PROGRESS_EXTRACT: '%d,%%',
+  INSTALLER_PROGRESS_COPY: '%d,%%',
+  INSTALLER_PROGRESS_REGISTER: '%d,%%',
+  INSTALLER_PROGRESS_CLEAN: '%d,%%',
+  INSTALLER_CHOOSE_PATH: '',
+  INSTALLER_BROWSE: '',
+  INSTALLER_LAUNCH: '',
+  INSTALLER_LAUNCH_FAILED: '',
+  INSTALLER_UI_ERROR: '',
+  INSTALLER_THEME_ERROR: '/THEME=auto,/THEME=light,/THEME=dark',
+  INSTALLER_FAILED: '',
+  INSTALLER_RUNNING: '',
+  INSTALLER_DIRECTORY_FAILED: '',
+  INSTALLER_DIRECTORY_HINT: '',
+  INSTALLER_DIRECTORY_RESTORE_HINT: '',
+  INSTALLER_PATH_INVALID: '',
+  INSTALLER_PATH_OWNERSHIP: '',
+  INSTALLER_PATH_WRITABLE: '',
+  INSTALLER_DISK_SPACE: '',
+  INSTALLER_PER_USER: '',
+  INSTALLER_EXTRACT_FAILED: '',
+  INSTALLER_EXTRACT_HINT: '',
+  INSTALLER_EXTRACT_COPY: '',
+  INSTALLER_EXTRACT_EXPAND: '',
+  INSTALLER_EXTRACT_COLLAPSE: '',
+  INSTALLER_EXTRACT_SAVED: '%s',
+  INSTALLER_EXTRACT_UNSAVED: '',
+  INSTALLER_EXTRACT_COPIED: '',
+  INSTALLER_UNINSTALL_OWNER: '',
+  INSTALLER_UNINSTALL_REGISTRATION: '',
+  INSTALLER_UNINSTALL_REGISTERED: '',
+  INSTALLER_UNINSTALL_SCOPE: '',
+  INSTALLER_UNINSTALL_CONTINUE: '',
+  INSTALLER_UNINSTALL_SAVE: '',
+  INSTALLER_UNINSTALL_SAVE_FAILED: '',
+  INSTALLER_UNINSTALL_INCOMPLETE: '',
+  INSTALLER_UNINSTALL_UNSAFE: '',
+  INSTALLER_UNINSTALL_UNKNOWN: '',
+  INSTALLER_UNINSTALL_BLOCKED: '',
+  INSTALLER_UNINSTALL_COMPLETE: '',
+}
+
 /**
- * Read and validate installer translations before generating compiler input.
- * @param {string} directory - Directory containing one JSON file per installer language.
+ * Read and validate English installer text before generating compiler input.
+ * @param {string} directory - Directory containing en_US.json.
  * @returns {{id: string, nsisLanguage: string, strings: Record<string, string>, uninstaller: Record<string, string>}[]} Complete language resources.
  */
 export function readInstallerLocales(directory = defaultDirectory) {
-  const locales = readdirSync(directory).filter(name => name.endsWith('.json')).sort((a, b) =>
-    a === 'en_US.json' ? -1 : b === 'en_US.json' ? 1 : a.localeCompare(b)).map(name => {
-    if (!/^[a-z]{2}_[A-Z]{2}\.json$/u.test(name)) throw new Error(`${name}: invalid installer language filename`)
-    /** @type {unknown} */
-    const resource = JSON.parse(readFileSync(`${directory}/${name}`, 'utf8'))
-    if (typeof resource !== 'object' || resource === null || !('nsisLanguage' in resource)
-      || typeof resource.nsisLanguage !== 'string' || !/^[A-Z]+$/u.test(resource.nsisLanguage)) {
-      throw new Error(`${name}: invalid NSIS language identifier`)
-    }
-    /** @param {unknown} value - Parsed JSON dictionary. @returns {Record<string, string>} Nonempty text values. */
-    const dictionary = (value) => {
-      if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${name}: expected text dictionary`)
-      /** @type {Record<string, string>} */
-      const result = {}
-      for (const [key, text] of Object.entries(value)) {
-        if (typeof text !== 'string' || text.trim() === '') throw new Error(`${name}: ${key} must be nonempty text`)
-        if (/[\u200b\ufeff]/u.test(text)) throw new Error(`${name}: ${key} contains an invisible locale character`)
-        result[key] = text
-      }
-      return result
-    }
-    const strings = dictionary('strings' in resource ? resource.strings : undefined)
-    if (Object.keys(strings).some(key => !/^INSTALLER_[A-Z_]+$/u.test(key))) throw new Error(`${name}: invalid installer string key`)
-    return { id: name.slice(0, -5), nsisLanguage: resource.nsisLanguage, strings,
-      uninstaller: dictionary('uninstaller' in resource ? resource.uninstaller : undefined) }
-  })
-  for (const id of ['en_US', 'zh_CN', 'ja_JP', 'es_ES', 'fr_FR', 'de_DE', 'ru_RU', 'pt_BR']) {
-    if (!locales.some(locale => locale.id === id)) throw new Error(`installer locales: missing ${id}.json`)
+  const name = 'en_US.json'
+  const files = readdirSync(directory).filter(file => file.endsWith('.json'))
+  if (!files.includes(name)) throw new Error('installer locales: missing en_US.json')
+  if (files.length !== 1) throw new Error('installer locales: only en_US.json is supported')
+  /** @type {unknown} */
+  const resource = JSON.parse(readFileSync(`${directory}/${name}`, 'utf8'))
+  if (typeof resource !== 'object' || resource === null || !('nsisLanguage' in resource)
+    || resource.nsisLanguage !== 'ENGLISH') {
+    throw new Error(`${name}: invalid NSIS language identifier`)
   }
-  const english = locales.find(locale => locale.id === 'en_US')
-  if (!english || Object.keys(english.strings).length === 0) throw new Error('installer locales: missing English strings')
-  if (Object.keys(english.uninstaller).sort().join(',') !== 'finished,welcome') throw new Error('installer locales: expected uninstaller welcome and finished text')
-  const languages = new Set()
-  for (const locale of locales) {
-    if (languages.has(locale.nsisLanguage)) throw new Error(`${locale.id}: duplicate NSIS language ${locale.nsisLanguage}`)
-    languages.add(locale.nsisLanguage)
-    for (const field of ['strings', 'uninstaller']) {
-      const expected = english[field]
-      const actual = locale[field]
-      if (Object.keys(expected).sort().join(',') !== Object.keys(actual).sort().join(',')) throw new Error(`${locale.id}: ${field} keys differ from English`)
-      for (const [key, text] of Object.entries(expected)) {
-        const placeholders = (/** @type {string} */ value) => (value.match(/%.?|(?<![A-Za-z0-9/])\/[A-Z][A-Z_]*(?:=[\w-]+)?/gu) ?? []).join(',')
-        if (placeholders(text) !== placeholders(actual[key])) throw new Error(`${locale.id}: ${key} changes format placeholders or commands`)
-      }
+  /** @param {unknown} value - Parsed JSON dictionary. @returns {Record<string, string>} Nonempty text values. */
+  const dictionary = (value) => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${name}: expected text dictionary`)
+    /** @type {Record<string, string>} */
+    const result = {}
+    for (const [key, text] of Object.entries(value)) {
+      if (typeof text !== 'string' || text.trim() === '') throw new Error(`${name}: ${key} must be nonempty text`)
+      if (/[\u200b\ufeff]/u.test(text)) throw new Error(`${name}: ${key} contains an invisible locale character`)
+      result[key] = text
     }
+    return result
   }
-  return locales
+  const strings = dictionary('strings' in resource ? resource.strings : undefined)
+  if (Object.keys(strings).some(key => !/^INSTALLER_[A-Z_]+$/u.test(key))) throw new Error(`${name}: invalid installer string key`)
+  const uninstaller = dictionary('uninstaller' in resource ? resource.uninstaller : undefined)
+  if (Object.keys(uninstaller).sort().join(',') !== 'finished,welcome') throw new Error('installer locales: expected uninstaller welcome and finished text')
+  if (Object.keys(strings).sort().join(',') !== Object.keys(installerFormats).sort().join(',')) {
+    throw new Error('installer locales: string keys differ from the installer')
+  }
+  for (const [key, expected] of Object.entries(installerFormats)) {
+    const placeholders = (strings[key]?.match(/%.?|(?<![A-Za-z0-9/])\/[A-Z][A-Z_]*(?:=[\w-]+)?/gu) ?? []).join(',')
+    if (placeholders !== expected) throw new Error(`installer locales: ${key} changes format placeholders or commands`)
+  }
+  return [{ id: 'en_US', nsisLanguage: resource.nsisLanguage, strings, uninstaller }]
 }
 
 /**
  * Generate guarded NSIS LangString declarations from validated JSON resources.
- * @param {ReturnType<typeof readInstallerLocales>} locales - Resources for all languages or one isolated native-test build.
+ * @param {ReturnType<typeof readInstallerLocales>} locales - Validated English resources.
  * @returns {string} UTF-8 NSIS source, with literal dollar signs, quotes and line breaks escaped.
  */
 export function renderInstallerStrings(locales) {
@@ -72,6 +107,6 @@ export function renderInstallerStrings(locales) {
 }
 
 if (import.meta.main) {
-  const locales = readInstallerLocales()
-  console.log(`verify-installer-locales: ${locales.length} languages have matching keys and format placeholders.`)
+  readInstallerLocales()
+  console.log('verify-installer-locales: English installer strings and placeholders verified.')
 }

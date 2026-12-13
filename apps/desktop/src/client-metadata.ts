@@ -16,13 +16,13 @@ export function desktopClientVersion(): string {
 
 /**
  * Sample the Desktop client identity for one Platform request.
- * @param locale - current resolved Desktop language.
- * @returns this call's build version, the raw active language, and the UTC offset in whole seconds east.
+ * @param _locale - Legacy language hint accepted from existing callers.
+ * @returns this call's build version, the English shell language, and the UTC offset in whole seconds east.
  */
-export function desktopClientMetadata(locale: string): AccountClientMetadata {
+export function desktopClientMetadata(_locale: string): AccountClientMetadata {
   return {
     version: desktopClientVersion(),
-    locale,
+    locale: 'en',
     // Date.getTimezoneOffset reports minutes west of UTC; Platform wants seconds east.
     timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60,
   }

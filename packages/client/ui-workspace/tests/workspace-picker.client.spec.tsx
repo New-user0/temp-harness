@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 import type { GlobalStandardProps } from '@orbit/client-ui-slots/client'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -9,7 +9,6 @@ import type {
 } from '@orbit/api-workspace-controller/client'
 import type {} from '@orbit/client-locale/client'
 import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { SessionStatusSnapshot } from '@orbit/client-ui-session-status/client'
 import type { DirectoryFlowOwnerProps, WorkspacePickerProps } from '../src/client/contract/slots.ts'
 import { WorkspacePicker } from '../src/client/WorkspacePicker.tsx'

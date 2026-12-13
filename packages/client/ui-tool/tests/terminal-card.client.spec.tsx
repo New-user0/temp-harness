@@ -3,14 +3,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useDisclosure } from '@orbit/client-ui-chat/src/client/chat/use-disclosure.ts'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { bindSnapshotSelector } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector } from '@orbit/client-test-runtime'
 import { createSnapshotStore } from '@orbit/client-store'
 import type { StartedToolCall, ToolResultNode } from '@orbit/client-ui-chat/client'
 import type { SessionListState } from '@orbit/api-session-controller/client'
 import type { SessionId } from '@orbit/session/types'
 import { makeTranslate } from '@orbit/client-test-runtime'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import {
   isSpilledShellCall, localizeTerminalCardModel, terminalCardModel, terminalFailed, terminalExitLabel,
 } from '../src/client/tool/models/terminal-card-model.ts'

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 /**
  * The shipped Session row actions rendered directly with hand-built props:
  * the menu rows, hover buttons, dialogs, and global notices. Every action
@@ -22,7 +22,6 @@ import { registerToasts } from '../src/client/toast/register.ts'
 import { ArchiveToastEntry } from '../src/client/toast/Toast.tsx'
 import type { ArchiveToastEntryProps } from '../src/client/contract/toast.ts'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type {
   RowToast, RowToastState, SessionArchiveConfirmInjected, SessionArchiveConfirmRequest,
   SessionRenameDialogInjected, SessionRenameTarget,
@@ -517,7 +516,7 @@ describe('RowActionToast', () => {
   })
 
   it.each([
-    ['zh', t, '请先打开原会话完成迁移，再创建分支', '打开原会话'],
+    ['zh', t, 'Open the original session to complete migration before creating a branch.', 'Open original session'],
     ['en', tEn, 'Open the original session to complete migration before creating a branch.', 'Open original session'],
   ] as const)('keeps the %s fork notice after menu unmount and opens only on its action', async (_locale, translate, message, action) => {
     const { dismissToast, openForkSource, notify } = await toastSurface(undefined, translate)
@@ -539,15 +538,15 @@ describe('RowActionToast', () => {
   it.each([t, tEn])('reports an unknown reading write outcome', async (translate) => {
     const { notify } = await toastSurface(undefined, translate)
     notify({ kind: 'readingFailed' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.readingFailed'))
+    expect(screen.getByRole('alert').textContent).toBe(tEn('toast.readingFailed'))
   })
 
   it.each([t, tEn])('reports clipboard success and failure through the global toast', async (translate) => {
     const { notify } = await toastSurface(undefined, translate)
     notify({ kind: 'sessionIdCopied' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.sessionIdCopied'))
+    expect(screen.getByRole('alert').textContent).toBe(tEn('toast.sessionIdCopied'))
     notify({ kind: 'sessionIdCopyFailed' })
-    expect(screen.getByRole('alert').textContent).toBe(translate('toast.sessionIdCopyFailed'))
+    expect(screen.getByRole('alert').textContent).toBe(tEn('toast.sessionIdCopyFailed'))
   })
 
   it.each([t, tEn])('replaces other notices with plain shortcut fork failures and only keeps the latest', async (translate) => {
@@ -558,7 +557,7 @@ describe('RowActionToast', () => {
       act(() => { vi.advanceTimersByTime(1000) })
       notify({ kind: 'shortcutForkFailed', reason: 'unavailable' })
       const first = screen.getByRole('alert')
-      expect(first.textContent).toBe(translate('shortcut.noCompletedTurn'))
+      expect(first.textContent).toBe(tEn('shortcut.noCompletedTurn'))
       expect(first.querySelector('svg')).toBeNull()
       expect(first.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(3000) })
@@ -566,7 +565,7 @@ describe('RowActionToast', () => {
       notify({ kind: 'shortcutForkFailed', reason: 'failed' })
       const retry = screen.getByRole('alert')
       expect(retry).not.toBe(first)
-      expect(retry.textContent).toBe(translate('shortcut.forkFailed'))
+      expect(retry.textContent).toBe(tEn('shortcut.forkFailed'))
       expect(retry.querySelector('svg')).toBeNull()
       act(() => { vi.advanceTimersByTime(3999) })
       expect(screen.getAllByRole('alert')).toEqual([retry])
@@ -579,7 +578,7 @@ describe('RowActionToast', () => {
       act(() => { vi.advanceTimersByTime(1000) })
       notify({ kind: 'sessionIdCopied' })
       const latest = screen.getByRole('alert')
-      expect(latest.textContent).toBe(translate('toast.sessionIdCopied'))
+      expect(latest.textContent).toBe(tEn('toast.sessionIdCopied'))
       act(() => { vi.advanceTimersByTime(3000) })
       expect(screen.getAllByRole('alert')).toEqual([latest])
       expect(dismissToast).toHaveBeenCalledOnce()
@@ -593,13 +592,13 @@ describe('RowActionToast', () => {
   it('the stopped-and-archived notice offers the same undo and filter actions under its own wording', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'stoppedAndArchived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('已停止并归档，可撤销或筛选已归档会话')
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    expect(screen.getByRole('alert').textContent).toBe('Session stopped and archived. You can undo or filter archived sessions')
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
 
     notify({ kind: 'stoppedAndArchived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -615,15 +614,15 @@ describe('RowActionToast', () => {
     expect(screen.getByRole('alert').textContent).toContain('已归档，工作树将被清理')
     notify({ kind, sessionId: sid('one'), message: '已归档，工作树清理失败', tone: 'warning' })
     expect(screen.getAllByRole('alert')).toHaveLength(1)
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
   })
 
   it('the archived notice takes itself down, then undoes the archive or shows the archived rows', async () => {
     const { dismissToast, undoArchive, showArchived, notify } = await toastSurface()
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销或筛选已归档会话')
-    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
+    fireEvent.click(screen.getByRole('button', { name: 'undo' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(undoArchive).toHaveBeenCalledWith(sid('one'))
     expect(callOrder(dismissToast)).toBeLessThan(callOrder(undoArchive))
@@ -631,7 +630,7 @@ describe('RowActionToast', () => {
     expect(screen.queryByRole('alert')).toBeNull()
 
     notify({ kind: 'archived', sessionId: sid('two') })
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledTimes(2)
     expect(showArchived).toHaveBeenCalledOnce()
     expect(callOrder(dismissToast, 1)).toBeLessThan(callOrder(showArchived))
@@ -642,9 +641,9 @@ describe('RowActionToast', () => {
   it('reports a Workspace archive count with the filter action and no undo', async () => {
     const { dismissToast, showArchived, notify } = await toastSurface()
     notify({ kind: 'workspaceSessionsArchived', count: 3 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 3 个会话，可筛选已归档会话')
-    expect(screen.queryByRole('button', { name: '撤销' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '筛选已归档会话' }))
+    expect(screen.getByRole('alert').textContent).toBe('Archived 3 sessions. You can filter archived sessions')
+    expect(screen.queryByRole('button', { name: 'undo' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'filter archived sessions' }))
     expect(dismissToast).toHaveBeenCalledOnce()
     expect(showArchived).toHaveBeenCalledOnce()
   })
@@ -652,13 +651,13 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as hidden for the Workspace archive notice', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 2 个会话，可筛选已归档会话')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions. You can filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the Workspace archive filter action while the %s filter shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'workspaceSessionsArchived', count: 2 })
-    expect(screen.getByRole('alert').textContent).toBe('已归档 2 个会话')
+    expect(screen.getByRole('alert').textContent).toBe('Archived 2 sessions')
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -677,22 +676,22 @@ describe('RowActionToast', () => {
   it('treats a view without a persisted filter as the hidden default and keeps the filter action', async () => {
     const { notify } = await toastSurface({})
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销或筛选已归档会话')
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo or filter archived sessions')
   })
 
   it.each(['show', 'only'] as const)('omits the filter action while the %s filter already shows archived rows', async (archivedFilter) => {
     const { notify } = await toastSurface({ archivedFilter })
     notify({ kind: 'archived', sessionId: sid('one') })
-    expect(screen.getByRole('alert').textContent).toBe('会话已归档，可撤销')
-    expect(screen.queryByRole('button', { name: '筛选已归档会话' })).toBeNull()
-    expect(screen.getByRole('button', { name: '撤销' })).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe('Session archived. You can undo')
+    expect(screen.queryByRole('button', { name: 'filter archived sessions' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'undo' })).toBeTruthy()
   })
 
   it.each([
-    ['pinFailed', '置顶失败，请稍后重试'],
-    ['unpinFailed', '取消置顶失败，请稍后重试'],
-    ['archivedNotOpenable', '已归档对话暂时无法查看，请取消归档后查看'],
-    ['defaultWorkspaceFailed', '无法创建默认工作区，请通过“选择工作区”选择文件夹'],
+    ['pinFailed', 'Pin failed. Try again later.'],
+    ['unpinFailed', 'Unpin failed. Try again later.'],
+    ['archivedNotOpenable', 'Archived sessions cannot be opened. Unarchive it to view.'],
+    ['defaultWorkspaceFailed', 'Unable to create default workspace. Use Choose workspace to select a folder.'],
   ] as const)('shows the %s warning and takes it down when its hold ends', async (kind, text) => {
     const { dismissToast, notify } = await toastSurface()
     vi.useFakeTimers()
@@ -715,7 +714,7 @@ describe('RowActionToast', () => {
     try {
       notify({ kind: 'createFailed', message: 'agent-preset/invalid: agent-presets: preset "broken" failed to mount' })
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toBe('新建会话失败：agent-preset/invalid: agent-presets: preset "broken" failed to mount')
+      expect(alert.textContent).toBe('New session failed: agent-preset/invalid: agent-presets: preset "broken" failed to mount')
       expect(alert.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(4000) })
       expect(dismissToast).not.toHaveBeenCalled()

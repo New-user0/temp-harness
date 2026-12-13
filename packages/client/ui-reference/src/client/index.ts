@@ -42,7 +42,7 @@ import { formatFileMention } from '@orbit/file-reference/grammar'
 import type { FileReferenceCandidate } from '@orbit/file-reference/types'
 import type { SessionReferenceMentionCandidate } from '@orbit/session-reference/types'
 import { abbreviateHomePath, fileAddressFor, resolveWorkspacePath } from '@orbit/util-workspace-path'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type ReferenceKey } from './locales.ts'
+import { en, NS, type ReferenceKey } from './locales.ts'
 import { registerReferenceMenu } from './context-menu.ts'
 import { registerSessionDrop } from './session-drop.ts'
 
@@ -64,7 +64,7 @@ export const inject = [
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-reference: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-reference: dictionaries')
   const t = ctx.locale.bind(NS)
   ctx.inject(['contextMenus', 'conversation'], (menuCtx) => { registerReferenceMenu(menuCtx, t) })
   ctx.inject(['conversation'], (dropCtx) => { registerSessionDrop(dropCtx, t) })

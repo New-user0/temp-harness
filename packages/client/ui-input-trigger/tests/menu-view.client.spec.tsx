@@ -10,8 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createSnapshotStore } from '@orbit/client-store'
-import { makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
+import { commonZh, makeTranslate } from '@orbit/client-test-runtime'
 import { zh } from '../src/client/locales.ts'
 import type {
   InputTriggerCrumb, MenuState, TriggerHit,

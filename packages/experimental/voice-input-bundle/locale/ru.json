@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Голосовой ввод",
-    "description": "Диктуйте с облачным распознаванием Hosted через аккаунт или ключ API Hosted или скачайте локальную модель SenseVoice.",
-    "detail": "docs/DETAIL.md"
-  }
-}

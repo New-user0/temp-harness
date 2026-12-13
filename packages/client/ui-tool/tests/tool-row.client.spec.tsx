@@ -1,14 +1,13 @@
 import type { SessionId } from '@orbit/session/types'
 import type { AttachmentId } from '@orbit/attachment'
 // @vitest-environment jsdom
-import { contextMenuHook } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook } from '@orbit/client-test-runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useDisclosure } from '@orbit/client-ui-chat/src/client/chat/use-disclosure.ts'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
 import type { StartedToolCall, ToolResultNode } from '@orbit/client-ui-chat/client'
 import { makeTranslate } from '@orbit/client-test-runtime'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { localizeAutoReviewDenial, normalizeAutoReviewReason } from '../src/client/tool/models/auto-review-denial.ts'
 import {
   classifyTool, formatToolBody, resultText, toolRowModel,

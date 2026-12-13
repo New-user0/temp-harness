@@ -4,10 +4,9 @@ import { createSnapshotStore } from '@orbit/client-store'
 import type { Context } from '@orbit/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
-import { SlotTestRuntime } from '@orbit/client-test-runtime'
+import { commonZh, SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { IconGlobeOutlineRegular } from '@orbit/client-ui-primitives/client'
 import type { ILayout, MainPanelId } from '@orbit/client-ui-layout/client'
 import type { PropsRenderSlots, PropsRuntime, SlotLabel } from '@orbit/client-ui-slots/client'
@@ -270,7 +269,7 @@ describe('sidebar global panels', () => {
     const entries = runtime.slots.entries('sidebar.panellist')
     act(() => { locale.setLocale('zh') })
     await waitFor(() => {
-      expect(within(navigation).getByRole('button', { name: '甲面板' }).textContent).toBe('甲面板')
+      expect(within(navigation).getByRole('button', { name: 'Alpha panel' }).textContent).toBe('Alpha panel')
     })
     expect(within(navigation).getByRole('button', { name: 'Beta panel' }).textContent).toBe('Beta panel')
     expect(runtime.slots.entries('sidebar.panellist')).toBe(entries)
@@ -325,7 +324,7 @@ describe('sidebar global panels', () => {
     act(() => { locale.setLocale('zh') })
     expect(view.queryByRole('navigation')).toBeNull()
     await runtime.mount({ inject: [...inject], apply })
-    const restored = await view.findByRole('button', { name: '甲面板' })
+    const restored = await view.findByRole('button', { name: 'Alpha panel' })
     expect(restored.getAttribute('aria-current')).toBe('page')
     const icon = within(restored).getByTestId(`${ALPHA}-icon`)
     expect(icon.getAttribute('data-active')).toBe('true')

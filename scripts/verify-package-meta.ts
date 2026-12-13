@@ -226,7 +226,12 @@ function packageProblems(manifestPath: string, parser: DOMParser): string[] {
       }
     }
     for (const document of documents.filter(document => dirname(join(dir, document.file)) === directory)) {
-      const resource = resourceOf(basename(document.file))
+      const filename = basename(document.file)
+      const resource = resourceOf(filename)
+      const language = filename.slice(0, -5)
+      if (!/^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/iu.test(language)) problems.push(resource + ': expected a language filename')
+      if (language.toLowerCase() === 'en' && filename !== 'en.json') problems.push(resource + ' duplicates locale en')
+      if (document.invalid) problems.push(resource + ': expected a JSON object')
       const file = lookup(resource)
       if (file === undefined) {
         problems.push(`${manifestPath}: exports must expose ${resource} (${document.file})`)

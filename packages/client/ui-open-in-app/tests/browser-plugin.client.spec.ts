@@ -441,7 +441,7 @@ describe('open-in-app browser half', () => {
     const { ctx, fiber } = await bench()
     ctx.locale.setLocale('zh')
     const translate = ctx.locale.bind(NS)
-    expect(translate('path.more')).toBe(zh['path.more'])
+    expect(translate('path.more')).toBe(en['path.more'])
     ctx.locale.setLocale('en')
     expect(translate('path.more')).toBe(en['path.more'])
     await fiber.dispose()

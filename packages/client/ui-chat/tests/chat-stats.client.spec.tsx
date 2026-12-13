@@ -5,9 +5,8 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import type {
   AssistantMessageNode, ChatSnapshot, LegacyConversationSlice, ToolResultNode,
 } from '@orbit/client-ui-chat/client'
-import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { PartialArguments } from '@orbit/util-values'
 import { ActivityPill, UsagePill, deriveStats, formatDuration, type StatPillProps } from '../src/client/chat/StatsPills.tsx'
 import { formatTokens } from '../src/client/chat/token-format.ts'

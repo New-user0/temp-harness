@@ -10,29 +10,27 @@ import { readInstallerLocales, renderInstallerStrings } from '../scripts/install
 function fixture(): string {
   const directory = mkdtempSync(join(tmpdir(), 'orbit-installer-locales-'))
   onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
-  for (const id of ['en_US', 'zh_CN', 'ja_JP', 'es_ES', 'fr_FR', 'de_DE', 'ru_RU', 'pt_BR']) {
-    writeFileSync(join(directory, `${id}.json`), readFileSync(new URL(`../installer/locales/${id}.json`, import.meta.url)))
-  }
+  writeFileSync(join(directory, 'en_US.json'), readFileSync(new URL('../installer/locales/en_US.json', import.meta.url)))
   return directory
 }
 
-it('generates Japanese NSIS strings from the same files that select packaged languages', () => {
+it('generates only English NSIS strings', () => {
   const locales = readInstallerLocales()
-  expect(locales.map(locale => locale.id)).toEqual(['en_US', 'de_DE', 'es_ES', 'fr_FR', 'ja_JP', 'pt_BR', 'ru_RU', 'zh_CN'])
+  expect(locales.map(locale => locale.id)).toEqual(['en_US'])
   const source = renderInstallerStrings(locales)
-  expect(source).toContain('LangString INSTALLER_INSTALL ${LANG_JAPANESE} "今すぐインストール"')
-  expect(source).toContain('LangString INSTALLER_NATIVE_PROGRESS ${LANG_JAPANESE} "インストールを準備しています… %d%%"')
-  expect(source).toContain('!ifdef LANG_JAPANESE\n')
-  expect(source.match(/^LangString INSTALLER_UPDATE_WAIT /gmu)).toHaveLength(8)
-  expect(source.match(/^LangString /gmu)).toHaveLength(locales.reduce((count, locale) => count + Object.keys(locale.strings).length, 0))
-  const japanese = locales.filter(locale => locale.id === 'ja_JP')
-  expect(renderInstallerStrings(japanese)).not.toContain('${LANG_ENGLISH}')
+  expect(source).toContain('LangString INSTALLER_INSTALL ${LANG_ENGLISH} "Install now"')
+  expect(source).toContain('LangString INSTALLER_NATIVE_PROGRESS ${LANG_ENGLISH} "Preparing installation… %d%%"')
+  expect(source).toContain('!ifdef LANG_ENGLISH\n')
+  expect(source.match(/^LangString INSTALLER_UPDATE_WAIT /gmu)).toHaveLength(1)
+  expect(source.match(/^LangString /gmu)).toHaveLength(Object.keys(locales[0]!.strings).length)
 })
 
-it.each(['en_US', 'zh_CN', 'ja_JP', 'es_ES', 'fr_FR', 'de_DE', 'ru_RU', 'pt_BR'])('rejects a missing %s configuration', (id) => {
+it('rejects missing English or extra dictionaries', () => {
   const directory = fixture()
-  rmSync(join(directory, `${id}.json`))
-  expect(() => readInstallerLocales(directory)).toThrow(`missing ${id}.json`)
+  writeFileSync(join(directory, 'other.json'), '{}')
+  expect(() => readInstallerLocales(directory)).toThrow('only en_US.json')
+  rmSync(join(directory, 'en_US.json'))
+  expect(() => readInstallerLocales(directory)).toThrow('missing en_US.json')
 })
 
 it.each([
@@ -43,15 +41,15 @@ it.each([
   ['missing percent escape', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.strings.INSTALLER_NATIVE_PROGRESS = '%d%' }, 'format placeholders'],
   ['extra format specifier', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.strings.INSTALLER_NATIVE_PROGRESS = '%d%% %q' }, 'format placeholders'],
   ['translated command', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.strings.INSTALLER_THEME_ERROR = 'Use /THEME=claro.' }, 'format placeholders'],
-  ['duplicate language', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.nsisLanguage = 'ENGLISH' }, 'duplicate NSIS language'],
+  ['unsupported language', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.nsisLanguage = 'OTHER' }, 'invalid NSIS language'],
   ['invisible character', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.strings.INSTALLER_INSTALL = 'Install\u200b' }, 'invisible'],
   ['byte-order mark', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.strings.INSTALLER_INSTALL = 'Install\ufeff' }, 'invisible'],
   ['invalid compiler token', (resource: ReturnType<typeof readInstallerLocales>[number]) => { resource.nsisLanguage = 'JA\n!error' }, 'invalid NSIS language'],
 ])('rejects %s', (_name, mutate, diagnostic) => {
   const directory = fixture()
-  const resource = readInstallerLocales(directory).find(locale => locale.id === 'ja_JP')!
+  const resource = readInstallerLocales(directory)[0]!
   mutate(resource)
-  writeFileSync(join(directory, 'ja_JP.json'), JSON.stringify(resource))
+  writeFileSync(join(directory, 'en_US.json'), JSON.stringify(resource))
   expect(() => readInstallerLocales(directory)).toThrow(diagnostic)
 })
 
@@ -61,7 +59,7 @@ it('escapes literal NSIS syntax without changing translated text', () => {
     .toContain('"$\\"$$name$\\"$\\nnext$\\rline"')
 })
 
-it('uses the real electron-builder language identifiers and English fallback', () => {
+it('uses the real electron-builder language identifier for English', () => {
   const require = createRequire(import.meta.url)
   const { LangConfigurator, createAddLangsMacro } = require('app-builder-lib/out/targets/nsis/nsisLang.js') as {
     LangConfigurator: new (options: { installerLanguages: string[] }) => object

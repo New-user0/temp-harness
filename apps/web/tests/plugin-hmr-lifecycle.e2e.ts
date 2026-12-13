@@ -75,14 +75,14 @@ export function apply(ctx) {
   }
 
   async function openPanel(): Promise<Locator> {
-    if (await page.getByRole('dialog', { name: '设置' }).count() > 0) await page.keyboard.press('Escape')
+    if (await page.getByRole('dialog', { name: 'Settings' }).count() > 0) await page.keyboard.press('Escape')
     const panel = page.locator('[data-plugin-panel]')
-    const list = panel.getByRole('heading', { name: '插件', exact: true })
+    const list = panel.getByRole('heading', { name: 'Plugins', exact: true })
     // The sidebar entry toggles the page, so it is pressed only while the page is closed.
     if (await panel.count() === 0) {
-      await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+      await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
     } else if (!await list.isVisible()) {
-      await panel.getByRole('button', { name: '返回插件', exact: true }).click()
+      await panel.getByRole('button', { name: 'Back to plugins', exact: true }).click()
     }
     await list.waitFor({ timeout: 10_000 })
     return panel
@@ -91,11 +91,11 @@ export function apply(ctx) {
   /** Install a spec through the page's dialog and switch the bundle on from its finished screen. */
   async function installThroughPage(spec: string): Promise<Locator> {
     const panel = await openPanel()
-    await panel.getByRole('button', { name: '添加插件', exact: true }).click()
+    await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
     const dialog = page.getByRole('dialog')
-    await dialog.getByRole('textbox', { name: '包名或地址' }).fill(spec)
-    await dialog.getByRole('button', { name: '安装', exact: true }).click()
-    await dialog.getByRole('button', { name: '立即启用', exact: true }).click({ timeout: 30_000 })
+    await dialog.getByRole('textbox', { name: 'Package name or address' }).fill(spec)
+    await dialog.getByRole('button', { name: 'Install', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Enable now', exact: true }).click({ timeout: 30_000 })
     await dialog.waitFor({ state: 'detached', timeout: 10_000 })
     return panel
   }
@@ -103,9 +103,9 @@ export function apply(ctx) {
   async function uninstallThroughPage(panel: Locator): Promise<void> {
     await panel.getByRole('button', { name: `查看 ${NAME}`, exact: true }).click()
     await panel.getByRole('button', { name: `卸载 ${NAME}`, exact: true }).click()
-    await page.getByRole('dialog', { name: `卸载「${NAME}」？` }).getByRole('button', { name: '卸载', exact: true }).click()
+    await page.getByRole('dialog', { name: `卸载「${NAME}」？` }).getByRole('button', { name: 'Uninstall', exact: true }).click()
     // The page leaves the removed package's details for the list.
-    await panel.getByRole('heading', { name: '插件', exact: true }).waitFor({ timeout: 30_000 })
+    await panel.getByRole('heading', { name: 'Plugins', exact: true }).waitFor({ timeout: 30_000 })
     await expect.poll(() => panel.locator(`[data-plugin-package="${NAME}"]`).count(), { timeout: 30_000 }).toBe(0)
   }
 
@@ -155,7 +155,7 @@ export function apply(ctx) {
     // The page reads the upgrade from the Host's change announcement.
     await panel.getByRole('button', { name: `查看 ${NAME}`, exact: true }).click()
     await panel.getByText('v2.0.0', { exact: true }).waitFor({ timeout: 10_000 })
-    await panel.getByRole('button', { name: '返回插件' }).click()
+    await panel.getByRole('button', { name: 'Back to plugins' }).click()
   }, 90_000)
 
   it('stops the running version and names the load error when the upgrade cannot load, then applies the fix', async () => {
@@ -236,13 +236,13 @@ describe('web e2e: plugin installation without HMR', () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: ZH_BROWSER_LOCALE })
       await page.goto(scaffold.authenticatedUrl)
       await page.waitForSelector('[class*="frame"]')
-      if (await page.getByRole('dialog', { name: '设置' }).count() > 0) await page.keyboard.press('Escape')
-      await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+      if (await page.getByRole('dialog', { name: 'Settings' }).count() > 0) await page.keyboard.press('Escape')
+      await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
       const panel = page.locator('[data-plugin-panel]')
-      await panel.getByRole('button', { name: '添加插件', exact: true }).click()
+      await panel.getByRole('button', { name: 'Add plugin', exact: true }).click()
       const dialog = page.getByRole('dialog')
-      await dialog.getByRole('textbox', { name: '包名或地址' }).fill(`file:${dir}`)
-      await dialog.getByRole('button', { name: '安装', exact: true }).click()
+      await dialog.getByRole('textbox', { name: 'Package name or address' }).fill(`file:${dir}`)
+      await dialog.getByRole('button', { name: 'Install', exact: true }).click()
       await dialog.getByText('已安装，请重启 ORBIT_HARNESS 加载它。这个 profile 只在启动时应用更改。', { exact: true }).waitFor({ timeout: 30_000 })
     } finally {
       await browser?.close()

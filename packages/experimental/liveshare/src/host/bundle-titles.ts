@@ -68,7 +68,7 @@ function normalizeTitle(title: unknown): BundleTitles | undefined {
   if (typeof title !== 'object' || title === null) return undefined
   const record: Record<string, string> = {}
   for (const [language, value] of Object.entries(title)) {
-    if (typeof value === 'string' && value !== '') record[language.toLowerCase()] = value
+    if (language.toLowerCase() === 'en' && typeof value === 'string' && value !== '') record.en = value
   }
   return Object.keys(record).length === 0 ? undefined : record
 }

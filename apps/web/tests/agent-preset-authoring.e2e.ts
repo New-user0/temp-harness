@@ -22,8 +22,8 @@ describe('web e2e: preset roster guidance', () => {
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await openSettings(page, 'zh')
-    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: 'Agent 预设' }).click()
-    await page.getByRole('heading', { name: 'Agent 预设' }).waitFor()
+    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Agent presets' }).click()
+    await page.getByRole('heading', { name: 'Agent presets' }).waitFor()
   }, 120_000)
   afterAll(async () => { await browser?.close(); await scaffold?.close() })
 
@@ -42,7 +42,7 @@ describe('web e2e: preset roster guidance', () => {
 
   it('reads mode details and examples without changing the new-task default', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-guide'))
-    const settings = page.getByRole('dialog', { name: '设置' })
+    const settings = page.getByRole('dialog', { name: 'Settings' })
     for (const name of ['标准模式', '创造模式']) {
       const sharedTrigger = settings.getByRole('button', { name: `模式说明: ${name}`, exact: true })
       await sharedTrigger.click()
@@ -55,11 +55,11 @@ describe('web e2e: preset roster guidance', () => {
     }
     const trigger = settings.getByRole('button', { name: '模式说明: PTC 模式', exact: true })
     await trigger.click()
-    const guide = page.getByRole('dialog', { name: 'PTC 模式', exact: true })
+    const guide = page.getByRole('dialog', { name: 'PTC mode', exact: true })
     await guide.getByRole('heading', { name: '怎样调用工具', exact: true }).waitFor()
-    await guide.getByRole('tab', { name: '如何使用', exact: true }).click()
+    await guide.getByRole('tab', { name: 'How to use', exact: true }).click()
     await guide.getByRole('heading', { name: '批量检查配置文件', exact: true }).waitFor()
-    await guide.getByRole('tab', { name: '如何使用', exact: true }).press('Escape')
+    await guide.getByRole('tab', { name: 'How to use', exact: true }).press('Escape')
     await guide.waitFor({ state: 'detached' })
     expect(await trigger.evaluate(element => document.activeElement === element)).toBe(true)
     expect(await settings.getByRole('button', { name: '新任务默认: 标准模式', exact: true }).getAttribute('aria-pressed')).toBe('true')
@@ -67,7 +67,7 @@ describe('web e2e: preset roster guidance', () => {
 
   it('views a shipped composition read-only', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-view'))
-    const settings = page.getByRole('dialog', { name: '设置' })
+    const settings = page.getByRole('dialog', { name: 'Settings' })
     await settings.getByRole('button', { name: '查看配置: PTC 模式', exact: true }).click()
     const viewer = page.getByRole('dialog', { name: '查看配置 · PTC 模式', exact: true })
     await viewer.waitFor({ timeout: 10_000 })
@@ -81,7 +81,7 @@ describe('web e2e: preset roster guidance', () => {
     expect(shown).not.toContain('__jsExpr')
     expect(await viewer.getByRole('textbox').count()).toBe(0)
     // The header X and the footer button share the 关闭 name; the footer one is last.
-    await viewer.getByRole('button', { name: '关闭', exact: true }).last().click()
+    await viewer.getByRole('button', { name: 'Close', exact: true }).last().click()
     await viewer.waitFor({ state: 'detached', timeout: 10_000 })
     expect(await settings.getByRole('button', { name: '新任务默认: 标准模式', exact: true }).getAttribute('aria-pressed')).toBe('true')
   })
@@ -90,12 +90,12 @@ describe('web e2e: preset roster guidance', () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-creator'))
     // The entry stages the self-referential preset and lands a new task on it,
     // so the flow needs a connected workspace to enter.
-    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '关闭', exact: true }).last().click()
+    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close', exact: true }).last().click()
     await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
     await openSettings(page, 'zh')
-    const settings = page.getByRole('dialog', { name: '设置' })
-    await settings.getByRole('button', { name: 'Agent 预设' }).click()
-    await settings.getByRole('button', { name: '让 Agent 帮我创建预设模式', exact: true }).click()
+    const settings = page.getByRole('dialog', { name: 'Settings' })
+    await settings.getByRole('button', { name: 'Agent presets' }).click()
+    await settings.getByRole('button', { name: 'Let the agent help me create a preset', exact: true }).click()
     await settings.waitFor({ state: 'detached', timeout: 10_000 })
     await expect.poll(async () => {
       const response = await scaffold.hostFetch('/api/session/list', {

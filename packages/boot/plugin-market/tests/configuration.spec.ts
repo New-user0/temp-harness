@@ -110,7 +110,7 @@ it('reads a market entry detail document and serves its images through the compo
     const market = ctx.get('pluginMarket')!
     const detail = await market.readEntryDetail('https://first.example/index.json', 'from-git', '1.0.0', 'en-US')
     expect(detail).toMatchObject({ status: 'found', origin: 'locale', markdown: '# Test entry\n\n![diagram](img/diagram.svg)\n' })
-    expect(await market.readEntryDetail('https://first.example/index.json', 'from-git', '1.0.0', 'zh-CN')).toMatchObject({ origin: 'locale', markdown: '# 测试条目\n' })
+    expect(await market.readEntryDetail('https://first.example/index.json', 'from-git', '1.0.0', 'zh-CN')).toMatchObject({ origin: 'locale', markdown: '# Test entry\n\n![diagram](img/diagram.svg)\n' })
     if (detail.status !== 'found') throw new Error('expected a document')
     const serve = RecordingConnection.routes.get('/api/plugin-market/detail-file')!
     const image = await serve(new Request(`http://orbit.local/api/plugin-market/detail-file?document=${detail.document}&path=img%2Fdiagram.svg`))

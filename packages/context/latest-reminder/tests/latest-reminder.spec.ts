@@ -153,14 +153,14 @@ describe('latest-reminder', () => {
     expect(recorded(agent)).toEqual([])
   })
 
-  it('uses the Host process language and zone when the row configures neither', async () => {
+  it('uses English and the Host time zone when the row configures neither', async () => {
     const host = new Intl.DateTimeFormat().resolvedOptions()
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...host, locale: 'ja-JP', timeZone: 'Asia/Tokyo' })
     const { agent } = await harness({}, [textResponse('ok')])
 
     await send(agent, userInput('こんにちは'))
 
-    expect(recorded(agent)).toEqual(['2026-07-15,水曜日,,Web,日本語'])
+    expect(recorded(agent)).toEqual(['2026-07-15,Wednesday,,Web,English'])
   })
 
   it('rejects a zone the platform does not know and a language without an entry at load', async () => {

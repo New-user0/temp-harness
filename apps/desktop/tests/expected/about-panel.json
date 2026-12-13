@@ -1,34 +1,13 @@
 {
   "darwin:en-US": {
     "menu": [
-      { "label": "About Orbit", "role": "about" },
-      { "type": "separator" }
-    ],
-    "options": {
-      "applicationName": "Orbit",
-      "applicationVersion": "1.0.0",
-      "version": "",
-      "copyright": "",
-      "iconPath": "<app icon>"
-    }
-  },
-  "darwin:zh-CN": {
-    "menu": [
-      { "label": "关于 Orbit", "role": "about" },
-      { "type": "separator" }
-    ],
-    "options": {
-      "applicationName": "Orbit",
-      "applicationVersion": "1.0.0",
-      "version": "",
-      "copyright": "",
-      "iconPath": "<app icon>"
-    }
-  },
-  "win32:zh-CN": {
-    "menu": [
-      { "label": "关于 Orbit" },
-      { "type": "separator" }
+      {
+        "label": "About Orbit",
+        "role": "about"
+      },
+      {
+        "type": "separator"
+      }
     ],
     "options": {
       "applicationName": "Orbit",
@@ -40,8 +19,12 @@
   },
   "win32:en-US": {
     "menu": [
-      { "label": "About Orbit" },
-      { "type": "separator" }
+      {
+        "label": "About Orbit"
+      },
+      {
+        "type": "separator"
+      }
     ],
     "options": {
       "applicationName": "Orbit",

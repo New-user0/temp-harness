@@ -2,9 +2,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
+import { commonZh, bindSnapshotSelector, makeTranslate } from '@orbit/client-test-runtime'
 import type { PropsRenderSlots } from '@orbit/client-ui-slots/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type {
   ChatConversationViewNode, ConversationNode,
 } from '@orbit/client-ui-chat/client'

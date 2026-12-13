@@ -1,4 +1,4 @@
-import { contextMenuHook } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook } from '@orbit/client-test-runtime'
 // @vitest-environment jsdom
 import { useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -9,7 +9,6 @@ import type { SessionId } from '@orbit/session/types'
 import { SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@orbit/client-ui-slots/client'
 import type { UserContentAttachment, UserContentData, UserContentInput } from '../src/client/contract/slots.ts'
 import { UserContent } from '../src/client/chat/UserContent.tsx'
@@ -213,10 +212,10 @@ describe('user Content Factory', () => {
       `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
     act(() => { b.locale.setLocale('zh') })
-    expect(view.getByText('引用会话 · Alpha、Beta')).toBeTruthy()
-    expect(view.getByRole('button', { name: '▾ 附加内容块' })).toBeTruthy()
+    expect(view.getByText('Referenced session · Alpha, Beta')).toBeTruthy()
+    expect(view.getByRole('button', { name: '▾ Extra content block' })).toBeTruthy()
     expect(view.container.querySelector('pre')?.textContent).toContain(
-      `… 已截断，共 ${JSON.stringify(block, null, 2).length} 字符`,
+      `… truncated, ${JSON.stringify(block, null, 2).length} characters total`,
     )
   })
 

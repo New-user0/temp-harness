@@ -17,9 +17,11 @@
     },
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
+    "locale/en.json",
     "lib/index.js",
     "cordis.patch.yml",
     "lib/types/**/*.d.ts",

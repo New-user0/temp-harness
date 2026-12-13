@@ -3,10 +3,10 @@ import { desktopClientMetadata, desktopClientVersion } from '../src/client-metad
 
 afterEach(() => { vi.unstubAllEnvs() })
 
-it('reports the inlined client build version and the requested language', () => {
+it('reports the inlined client build version and English even for a stale language hint', () => {
   vi.stubEnv('ORBIT_HARNESS_CLIENT_VERSION', '1.2.3')
   expect(desktopClientVersion()).toBe('1.2.3')
-  expect(desktopClientMetadata('zh-CN')).toMatchObject({ version: '1.2.3', locale: 'zh-CN',
+  expect(desktopClientMetadata('zh-CN')).toMatchObject({ version: '1.2.3', locale: 'en',
     timezoneOffsetSeconds: -new Date().getTimezoneOffset() * 60 })
 })
 

@@ -24,8 +24,8 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
     await owner.goto(scaffold.authenticatedUrl)
     await owner.waitForFunction(() => '__ORBIT_HARNESS_BOOT__' in window)
     await openSettings(owner, 'zh')
-    await owner.getByRole('dialog', { name: '设置', exact: true }).getByRole('button', { name: '远程连接', exact: true }).click()
-    const approvals = owner.getByRole('region', { name: '配对申请', exact: true })
+    await owner.getByRole('dialog', { name: 'Settings', exact: true }).getByRole('button', { name: 'Remote connection', exact: true }).click()
+    const approvals = owner.getByRole('region', { name: 'Pairing requests', exact: true })
     const applicant = await browser.newPage({ locale: language === 'zh' ? ZH_BROWSER_LOCALE : 'en-US', viewport: { width: 390, height: 844 } })
     const errors: string[] = []
     applicant.on('pageerror', error => errors.push(error.message))
@@ -100,7 +100,7 @@ it.each(['zh', 'en'])('recovers and replaces a request from the same browser and
       await approvals.getByText(fresh, { exact: true }).waitFor()
       await expect.poll(() => approvals.getByText(replacement, { exact: true }).count()).toBe(0)
       const approved = owner.waitForResponse(response => new URL(response.url()).pathname.endsWith('/remoteConnection/decidePairing'))
-      await approvals.getByRole('button', { name: '批准', exact: true }).click()
+      await approvals.getByRole('button', { name: 'Approve', exact: true }).click()
       await approved
       await applicant.waitForFunction(() => '__ORBIT_HARNESS_BOOT__' in window)
       expect(errors).toEqual([])

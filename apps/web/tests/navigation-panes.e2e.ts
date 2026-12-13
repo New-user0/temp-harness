@@ -382,7 +382,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       for (const locale of ['en', 'zh', 'ja', 'es', 'fr', 'de', 'ru', 'pt']) {
         await scaffold.ctx.settings.update('locale', { preference: locale })
         await expect.poll(() => page.evaluate(() => document.documentElement.lang))
-          .toBe(locale === 'zh' ? 'zh-CN' : locale)
+          .toBe('en')
         await search.fill('NAVIGATION_OK')
         await page.setViewportSize({ width: 390, height: 844 })
         await expect.poll(() => toolbar.evaluate((element) => {

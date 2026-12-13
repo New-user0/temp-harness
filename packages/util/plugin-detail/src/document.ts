@@ -1,5 +1,5 @@
 /**
- * Plugin detail document selection: the Markdown file a package's locale `meta.detail` names in a display language,
+ * Plugin detail document selection: the Markdown file a package's locale `meta.detail` names in English,
  * otherwise the package's README; and the images beside a selected document.
  */
 import { posix } from 'node:path'
@@ -8,17 +8,15 @@ import { DetailFailure, joinPath, type DetailFiles } from './files.ts'
 const LANGUAGE_ID = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/u
 
 /**
- * The languages a document is chosen in: the language, each shorter prefix, then English.
+ * Validate the requested language before selecting the English document.
  * @param language - a BCP 47 language id such as `zh-CN`.
- * @returns lower-case language ids, most specific first.
+ * @returns the English language ID.
  * @throws when `language` is not a language id.
  */
 export function languageChain(language: string): string[] {
   const id = language.toLowerCase()
   if (!LANGUAGE_ID.test(id)) throw new Error(`Not a language id: ${language}`)
-  const parts = id.split('-')
-  const chain = parts.map((_part, index) => parts.slice(0, parts.length - index).join('-'))
-  return [...new Set([...chain, 'en'])]
+  return ['en']
 }
 
 /**
@@ -39,29 +37,20 @@ export function detailPath(value: unknown, label: string): string | undefined {
   return value
 }
 
-/** `meta.detail` of the first `locale/<language>.json` along the chain that declares one. */
+/** Read the English document path without opening any other language resource. */
 async function localeDetail(
-  files: DetailFiles, dir: string, languages: readonly string[], maxBytes: number, signal: AbortSignal,
+  files: DetailFiles, dir: string, maxBytes: number, signal: AbortSignal,
 ): Promise<string | undefined> {
-  for (const language of languages) {
-    // Locale files are named by language id: lower case, and also with an upper-case two-letter region.
-    const names = [...new Set([language, language.replace(/^([a-z]{2,3})-([a-z]{2})$/u, (_match, base: string, region: string) => `${base}-${region.toUpperCase()}`)])]
-    for (const name of names) {
-      const path = joinPath(dir, `locale/${name}.json`)
-      const bytes = await files.read(path, maxBytes, signal)
-      if (bytes === undefined) continue
-      let meta: unknown
-      try {
-        meta = (JSON.parse(new TextDecoder().decode(bytes)) as { meta?: unknown } | null)?.meta
-      } catch (error) {
-        throw new DetailFailure('invalid', `${path}: ${(error as SyntaxError).message}`, { cause: error })
-      }
-      const detail = detailPath(typeof meta === 'object' && meta !== null ? (meta as { detail?: unknown }).detail : undefined, `${path}: meta.detail`)
-      if (detail !== undefined) return detail
-      break
-    }
+  const path = joinPath(dir, 'locale/en.json')
+  const bytes = await files.read(path, maxBytes, signal)
+  if (bytes === undefined) return undefined
+  let meta: unknown
+  try {
+    meta = (JSON.parse(new TextDecoder().decode(bytes)) as { meta?: unknown } | null)?.meta
+  } catch (error) {
+    throw new DetailFailure('invalid', path + ': ' + (error as SyntaxError).message, { cause: error })
   }
-  return undefined
+  return detailPath(typeof meta === 'object' && meta !== null ? (meta as { detail?: unknown }).detail : undefined, path + ': meta.detail')
 }
 
 /**
@@ -85,8 +74,7 @@ export interface PackageDocument {
 }
 
 /**
- * Read a package's detail document: the Markdown file that `meta.detail` in its `locale/<language>.json` names for the
- * first language of the chain that declares one, otherwise its README.
+ * Read the English document named by `meta.detail`, otherwise the package README.
  * @param files - the package's files.
  * @param dir - package directory inside `files`, `''` for its root.
  * @param languages - the chain from {@link languageChain}.
@@ -99,7 +87,7 @@ export interface PackageDocument {
 export async function readPackageDocument(
   files: DetailFiles, dir: string, languages: readonly string[], maxBytes: number, signal: AbortSignal,
 ): Promise<PackageDocument | undefined> {
-  const detail = await localeDetail(files, dir, languages, maxBytes, signal)
+  const detail = languages.includes('en') ? await localeDetail(files, dir, maxBytes, signal) : undefined
   if (detail !== undefined) {
     const path = joinPath(dir, detail)
     const bytes = await files.read(path, maxBytes, signal)

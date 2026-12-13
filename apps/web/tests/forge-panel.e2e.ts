@@ -819,7 +819,7 @@ async function requestReleaseWorktree(failureShot: string, followUp = false): Pr
   const { page } = launched
   const option = page.locator('[data-forge-worktree]')
   await option.waitFor({ timeout: 20_000 })
-  await option.getByRole('checkbox', { name: '新建工作树', exact: true }).check()
+  await option.getByRole('checkbox', { name: 'New worktree', exact: true }).check()
   await option.getByRole('button', { name: '基于 main', exact: true }).click()
   await page.getByRole('menuitem', { name: 'release', exact: true }).click()
   await option.getByRole('button', { name: '基于 release', exact: true }).waitFor()
@@ -898,20 +898,20 @@ it.skipIf(MODE === 'record')('reads local Git with full access when the sandbox 
   await page.getByText('LIGHTHOUSE', { exact: true }).waitFor()
   const panel = await showSessionPanel(page)
   const failed = panel.locator('[data-forge-checkout][data-failed]')
-  await failed.getByText('无法读取 Git 信息', { exact: true }).waitFor({ timeout: 20_000 })
+  await failed.getByText('Git information could not be read', { exact: true }).waitFor({ timeout: 20_000 })
   // The failure's reason shows from the info button, also on a press as touch screens need; another press hides it.
-  const reason = failed.getByRole('button', { name: '查看原因', exact: true })
+  const reason = failed.getByRole('button', { name: 'Show the reason', exact: true })
   await reason.click()
   await expect.poll(async () => (await page.getByRole('tooltip').textContent())?.trim().length ?? 0).toBeGreaterThan(0)
   await reason.click()
   await expect.poll(() => page.getByRole('tooltip').count()).toBe(0)
 
-  const permission = page.locator('button[aria-label^="访问模式"]').first()
+  const permission = page.locator('button[aria-label^="Access mode"]').first()
   await permission.click()
-  await page.getByRole('menuitem', { name: '完全权限', exact: true }).click()
-  const confirmation = page.getByRole('dialog', { name: '确认启用完全权限？' })
-  await confirmation.getByRole('checkbox', { name: '我已了解风险，并愿意继续' }).check()
-  await confirmation.getByRole('button', { name: '启用完全权限' }).click()
+  await page.getByRole('menuitem', { name: 'Full access', exact: true }).click()
+  const confirmation = page.getByRole('dialog', { name: 'Enable Full access?' })
+  await confirmation.getByRole('checkbox', { name: 'I understand the risks and want to continue' }).check()
+  await confirmation.getByRole('button', { name: 'Enable Full access' }).click()
   await showSessionPanel(page)
   const local = page.locator('[data-forge-local]')
   await local.getByRole('button', { name: '本地变更 · 1 个文件，新增 1 行，删除 0 行', exact: true }).waitFor({ timeout: 20_000 })
@@ -926,9 +926,9 @@ it.skipIf(MODE === 'record')('reads local Git with full access when the sandbox 
   await page.locator('[data-forge-diff-file="README.md"]').getByText('changed', { exact: true }).waitFor()
 
   await permission.click()
-  await page.getByRole('menuitem', { name: '工作区内修改', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Workspace Write', exact: true }).click()
   await showSessionPanel(page)
-  await failed.getByText('无法读取 Git 信息', { exact: true }).waitFor({ timeout: 20_000 })
+  await failed.getByText('Git information could not be read', { exact: true }).waitFor({ timeout: 20_000 })
   await expect.poll(async () => (await readPersistedEvents(scaffold, sessionId))
     .filter(event => event.type === 'sandbox/mode').map(event => event.data.mode).slice(-2))
     .toEqual(['danger-full-access', 'workspace-write'])
@@ -951,12 +951,12 @@ it.skipIf(MODE === 'record')('reports incomplete filter configuration and retrie
   await git(project, 'config', key, 'cat')
   await openChanges.click()
   const changes = page.locator('[data-forge-changes="local"]')
-  await changes.getByText('无法完整读取 Git 过滤器配置，尚未执行比较。请检查 Git 配置和读取上限后重试', { exact: true }).waitFor()
+  await changes.getByText('No comparison was run because Git filter settings could not be read completely. Check the Git settings and output limit, then retry.', { exact: true }).waitFor()
   await compareOrRefreshGolden(join(EXPECTED, 'filter-config-failed.expected.md'),
     await captureStableAria(page, '[data-forge-changes="local"]', scaffold.workspaceCwd), MODE)
 
   await git(project, 'config', '--unset', key)
-  await changes.getByRole('button', { name: '重试', exact: true }).click()
+  await changes.getByRole('button', { name: 'Retry', exact: true }).click()
   await changes.locator('[data-forge-diff-file="README.md"]').getByText('changed', { exact: true }).waitFor()
   expect(await changes.getByRole('status').count()).toBe(0)
   expect(tripwire.pageErrors).toEqual([])
@@ -970,9 +970,9 @@ it.skipIf(MODE === 'record')('lists the change requests of a GitHub and a GitLab
   // The scaffold expects its recorded model call to be consumed, so the borrowed conversation runs first.
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  const entry = page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true })
+  const entry = page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true })
   // The navigation entry counts the requests of both hosts.
-  await page.getByRole('button', { name: '代码评审', exact: true, description: '2 个变更请求等你评审' }).waitFor()
+  await page.getByRole('button', { name: 'Code review', exact: true, description: '2 个变更请求等你评审' }).waitFor()
   await entry.click()
   const list = page.locator('[data-forge-review-list]')
   const requested = list.locator('[data-forge-review-section="review-requested"]')
@@ -990,7 +990,7 @@ it.skipIf(MODE === 'record')('lists the change requests of a GitHub and a GitLab
   expect(await list.locator('[data-forge-review-failure]').count()).toBe(0)
 
   // The repository submenu offers each host with its repositories below it; a host narrows the lists on the page.
-  await list.getByRole('button', { name: '筛选', exact: true }).click()
+  await list.getByRole('button', { name: 'Filter', exact: true }).click()
   await page.getByRole('menuitem', { name: /^仓库/ }).click()
   const offered = page.getByRole('menu').last().getByRole('menuitem')
   await expect.poll(async () => await offered.allTextContents()).toEqual(['全部仓库', 'github.com', 'octo/demo', 'gitlab.com', 'group/sub/app'])
@@ -1000,7 +1000,7 @@ it.skipIf(MODE === 'record')('lists the change requests of a GitHub and a GitLab
   expect(await requested.getByRole('button', { name: /待我评审/ }).textContent()).toBe('待我评审1')
 
   // A project in a nested group is one choice, read on its own host only: GitHub is not asked for it, so no host fails.
-  await list.getByRole('button', { name: '筛选', exact: true }).click()
+  await list.getByRole('button', { name: 'Filter', exact: true }).click()
   expect(await page.getByRole('menuitem', { name: /^仓库/ }).textContent()).toBe('仓库gitlab.com')
   await page.getByRole('menuitem', { name: /^仓库/ }).click()
   await page.getByRole('menu').last().getByRole('menuitem', { name: 'group/sub/app', exact: true }).click()
@@ -1017,7 +1017,7 @@ it.skipIf(MODE === 'record')('lists merged and closed change requests, orders th
   })
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   const list = page.locator('[data-forge-review-list]')
   const requested = list.locator('[data-forge-review-section="review-requested"]')
   const rows = async (): Promise<(string | null)[][]> => await requested.locator('[data-forge-review-item]').evaluateAll(items =>
@@ -1029,17 +1029,17 @@ it.skipIf(MODE === 'record')('lists merged and closed change requests, orders th
   expect(await notice.locator('span').first().textContent()).toBe('未找到 glab 命令。请先安装 GitLab CLI 并登录。')
 
   // A state joins the lists at a click that keeps the menu open; its change requests draw their own glyph.
-  const filter = list.getByRole('button', { name: '筛选', exact: true })
+  const filter = list.getByRole('button', { name: 'Filter', exact: true })
   await filter.click()
-  await page.getByRole('menuitem', { name: '已合并', exact: true }).click()
-  await page.getByRole('menuitem', { name: '关闭', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Merged', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Close', exact: true }).click()
   expect(await filter.getAttribute('aria-expanded')).toBe('true')
   await expect.poll(async () => (await rows()).map(row => row.join(' ')).sort()).toEqual(['#3 merged', '#5 closed', '#61 merged', '#7 open'])
   expect(await requested.getByRole('button', { name: /待我评审/ }).textContent()).toBe('待我评审4')
 
   // The oldest first, as each host returns them and the page merges them.
   await page.getByRole('menuitem', { name: /^排序/ }).click()
-  await page.getByRole('menu').last().getByRole('menuitem', { name: '最早创建', exact: true }).click()
+  await page.getByRole('menu').last().getByRole('menuitem', { name: 'Oldest', exact: true }).click()
   await expect.poll(async () => (await rows()).map(row => row[0])).toEqual(['#3', '#5', '#7', '#61'])
 
   // One author, read by the host: the author menu offers the authors the lists named.
@@ -1063,10 +1063,10 @@ it.skipIf(MODE === 'record')('shows the activity of a pull request on the Code r
   // The scaffold expects its recorded model call to be consumed, so the borrowed conversation runs first.
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   await page.locator(`[data-forge-review-item="${PULL}"]`).click()
   const detail = page.locator(`[data-forge-review-detail="${PULL}"]`)
-  const activity = detail.getByRole('region', { name: '动态', exact: true })
+  const activity = detail.getByRole('region', { name: 'Activity', exact: true })
 
   // Commits fold into one line; the review request, the approval, and the comment follow in the code host's order.
   const lines = async (): Promise<string[]> => await activity.locator('[data-forge-review-line]')
@@ -1084,8 +1084,8 @@ it.skipIf(MODE === 'record')('shows the activity of a pull request on the Code r
   await expect.poll(lines).toEqual(['2 次提交', 'Add the panel', 'Fix the build', 'octo 请求 mona 评审', 'mona 批准了这些更改'])
 
   // A comment goes to the pull request's conversation in one request and then shows at the end of the activity.
-  const field = activity.getByRole('textbox', { name: '留下评论', exact: true })
-  const send = activity.getByRole('button', { name: '评论', exact: true })
+  const field = activity.getByRole('textbox', { name: 'Leave a comment', exact: true })
+  const send = activity.getByRole('button', { name: 'Comment', exact: true })
   expect(await send.isDisabled()).toBe(true)
   await field.fill('Thanks for the fix')
   await send.click()
@@ -1113,11 +1113,11 @@ it.skipIf(MODE === 'record')('names the page where its list does not show and cl
   // The scaffold expects its recorded model call to be consumed, so the borrowed conversation runs first.
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   await page.locator(`[data-forge-review-item="${PULL}"]`).click()
   const detail = page.locator(`[data-forge-review-detail="${PULL}"]`)
   await detail.getByRole('heading', { level: 1, name: 'Add the pull request panel' }).waitFor()
-  const heading = page.locator('[data-forge-review-list]').getByRole('heading', { level: 2, name: '代码评审', exact: true })
+  const heading = page.locator('[data-forge-review-list]').getByRole('heading', { level: 2, name: 'Code review', exact: true })
   const box = async (target: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
     const found = await target.boundingBox()
     if (found === null) throw new Error('the control is not drawn')
@@ -1127,12 +1127,12 @@ it.skipIf(MODE === 'record')('names the page where its list does not show and cl
 
   // While the list shows, its heading names the page and the toggle is the list mark alone; hidden, the toggle names
   // the page, and its accessible name is that drawn name followed by its action.
-  const hide = detail.getByRole('button', { name: '隐藏列表', exact: true })
+  const hide = detail.getByRole('button', { name: 'Hide list', exact: true })
   expect(await hide.locator('[data-forge-list-panel]').count()).toBe(1)
-  expect(await hide.getByText('代码评审', { exact: true }).count()).toBe(0)
+  expect(await hide.getByText('Code review', { exact: true }).count()).toBe(0)
   await hide.click()
   const show = detail.getByRole('button', { name: '代码评审 显示列表', exact: true })
-  expect(await show.getByText('代码评审', { exact: true }).isVisible()).toBe(true)
+  expect(await show.getByText('Code review', { exact: true }).isVisible()).toBe(true)
   expect(await heading.isVisible()).toBe(false)
 
   // The desktop shell marks the root, and the frame reads the mark as it draws. With the sidebar folded it keeps its
@@ -1153,7 +1153,7 @@ it.skipIf(MODE === 'record')('names the page where its list does not show and cl
   await show.click()
   expect((await box(heading)).y).toBeGreaterThanOrEqual(band.y + band.height)
   expect(await middle(hide)).toBe(await middle(seat))
-  const refresh = page.locator('[data-forge-review-list]').getByRole('button', { name: '刷新', exact: true })
+  const refresh = page.locator('[data-forge-review-list]').getByRole('button', { name: 'Refresh', exact: true })
   expect(await middle(refresh)).toBe(await middle(seat) + 48)
 
   // Once the sidebar shows again nothing covers the corner, and the list column starts at the top.
@@ -1173,14 +1173,14 @@ it.skipIf(MODE === 'record')('keeps the link actions in the detail header, folds
   // The scaffold expects its recorded model call to be consumed, so the borrowed conversation runs first.
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   await page.locator(`[data-forge-review-item="${PULL}"]`).click()
   const detail = page.locator(`[data-forge-review-detail="${PULL}"]`)
   await detail.getByRole('heading', { level: 1, name: 'Add the pull request panel' }).waitFor()
 
   // The three link actions show as buttons, the first with the code host's name; the menu that folds them is hidden.
   const links = detail.locator('[data-forge-review-actions]')
-  const more = detail.getByRole('button', { name: '更多操作', exact: true })
+  const more = detail.getByRole('button', { name: 'More actions', exact: true })
   expect(await links.getByRole('button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label'))))
     .toEqual(['在 GitHub 中打开', '复制链接', '刷新'])
   expect(await more.isVisible()).toBe(false)
@@ -1194,15 +1194,15 @@ it.skipIf(MODE === 'record')('keeps the link actions in the detail header, folds
   expect(await lineWidth('[data-forge-review-request]')).toBe(checkLine)
 
   // The automatic merge: on for the head the page shows, then the state with its cancellation.
-  await detail.getByRole('button', { name: '自动合并', exact: true }).click()
+  await detail.getByRole('button', { name: 'Auto-merge', exact: true }).click()
   await page.getByRole('menu').getByText('满足合并条件后，将 #7 合并到 main', { exact: true }).waitFor()
-  await page.getByRole('menuitem', { name: '启用自动合并', exact: true }).click()
-  const enabled = detail.getByRole('button', { name: '已启用自动合并', exact: true })
+  await page.getByRole('menuitem', { name: 'Enable auto-merge', exact: true }).click()
+  const enabled = detail.getByRole('button', { name: 'Auto-merge enabled', exact: true })
   await enabled.waitFor()
   await enabled.click()
   await page.getByRole('menu').getByText(/由 lin 启用/).waitFor()
-  await page.getByRole('menuitem', { name: '取消自动合并', exact: true }).click()
-  await detail.getByRole('button', { name: '自动合并', exact: true }).waitFor()
+  await page.getByRole('menuitem', { name: 'Cancel auto-merge', exact: true }).click()
+  await detail.getByRole('button', { name: 'Auto-merge', exact: true }).waitFor()
   const mutations = (await readFile(join(root, 'mutations.jsonl'), 'utf8')).trim().split('\n').map((line): unknown => JSON.parse(line))
   expect(mutations).toEqual([
     { field: 'enablePullRequestAutoMerge', variables: { input: { pullRequestId: 'pull-7', mergeMethod: 'SQUASH', expectedHeadOid: HEAD7 } } },
@@ -1234,13 +1234,13 @@ it.skipIf(MODE === 'record')('folds the detail header of a phone-sized Code revi
   // The scaffold expects its recorded model call to be consumed, so the borrowed conversation runs first.
   const { settled } = await sendPrompt(page, scaffold)
   await settled
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   await page.locator(`[data-forge-review-item="${PULL}"]`).click()
   const detail = page.locator(`[data-forge-review-detail="${PULL}"]`)
   const title = detail.getByRole('heading', { level: 1, name: 'Add the pull request panel' })
   await title.waitFor()
   const fold = detail.locator('[data-forge-review-header-fold]')
-  const merge = detail.getByRole('button', { name: '自动合并', exact: true })
+  const merge = detail.getByRole('button', { name: 'Auto-merge', exact: true })
   const files = detail.locator('[data-forge-changes-scroll]')
   const headerHeight = async (): Promise<number | undefined> => (await detail.locator('header').boundingBox())?.height
   const scrollFiles = async (top: number): Promise<void> => { await files.evaluate((list, value) => { list.scrollTop = value }, top) }
@@ -1261,13 +1261,13 @@ it.skipIf(MODE === 'record')('folds the detail header of a phone-sized Code revi
   await fold.waitFor()
   await expect.poll(async () => await title.isVisible()).toBe(false)
   expect(await merge.isVisible()).toBe(false)
-  expect(await fold.getAttribute('aria-label')).toBe('展开标题')
+  expect(await fold.getAttribute('aria-label')).toBe('Expand title')
   expect(await fold.getAttribute('aria-expanded')).toBe('false')
   await expect.poll(headerHeight).toBeLessThan(100)
   const folded = await headerHeight()
   expect(await detail.getByRole('tab', { name: /^变更/ }).isVisible()).toBe(true)
   // A bar this narrow draws Back to list as its icon, without the page's name.
-  expect(await detail.getByRole('button', { name: '返回列表', exact: true }).isVisible()).toBe(true)
+  expect(await detail.getByRole('button', { name: 'Back to list', exact: true }).isVisible()).toBe(true)
 
   // Scrolling within the list keeps it folded; back at the top the title, the author line, and the merge action return.
   await scrollFiles(120)
@@ -1276,7 +1276,7 @@ it.skipIf(MODE === 'record')('folds the detail header of a phone-sized Code revi
   await scrollFiles(0)
   await expect.poll(async () => await title.isVisible()).toBe(true)
   expect(await merge.isVisible()).toBe(true)
-  expect(await fold.getAttribute('aria-label')).toBe('收起标题')
+  expect(await fold.getAttribute('aria-label')).toBe('Collapse title')
   // The second bar row, one title line, and the author line are back: 40px, 40px, and at least 20px.
   await expect.poll(headerHeight).toBeGreaterThan((folded ?? 0) + 90)
 
@@ -1294,7 +1294,7 @@ it.skipIf(MODE === 'record')('folds the detail header of a phone-sized Code revi
 
   // The summary draws from its top, so its header is whole again. Left while scrolled, it takes the panel back to its
   // top; that scroll is not the changes' own, and they keep their place and their fold.
-  await detail.getByRole('tab', { name: '概要', exact: true }).click()
+  await detail.getByRole('tab', { name: 'Summary', exact: true }).click()
   await expect.poll(async () => await title.isVisible()).toBe(true)
   const panel = detail.getByRole('tabpanel')
   // A shorter window, so the summary of this small pull request overflows its panel and can scroll.
@@ -1336,14 +1336,14 @@ it.skipIf(MODE === 'record')('docks the status beside a wide summary, opens it o
   const { settled } = await sendPrompt(page, scaffold)
   await settled
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
   await page.locator(`[data-forge-review-item="${PULL}"]`).first().click()
   const detail = page.locator(`[data-forge-review-detail="${PULL}"]`)
   await detail.getByRole('heading', { level: 1, name: 'Add the pull request panel' }).waitFor()
   const toggle = detail.locator('[data-forge-review-status-toggle]')
-  const column = detail.getByRole('complementary', { name: '状态', exact: true })
-  const floating = detail.getByRole('group', { name: '状态', exact: true })
-  const description = detail.getByRole('region', { name: '描述', exact: true })
+  const column = detail.getByRole('complementary', { name: 'Status', exact: true })
+  const floating = detail.getByRole('group', { name: 'Status', exact: true })
+  const description = detail.getByRole('region', { name: 'Description', exact: true })
   const rect = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
     const box = await locator.boundingBox()
     if (box === null) throw new Error('the element has no box')
@@ -1429,7 +1429,7 @@ it.skipIf(MODE === 'record')('docks the status beside a wide summary, opens it o
   await floating.waitFor({ state: 'detached' })
   // Without the conflict, the review that is still awaited keeps the mark from the checks' success.
   await writeFile(join(root, 'overview.json'), JSON.stringify(waiting))
-  await detail.getByRole('button', { name: '刷新', exact: true }).click()
+  await detail.getByRole('button', { name: 'Refresh', exact: true }).click()
   await expect.poll(mark).toBe('pending')
 
   // A pasted link opens its pull request and leaves the search box, so the lists show again.
@@ -1452,14 +1452,14 @@ it.skipIf(MODE === 'record')('changes a pull request\'s state from the state chi
   const { settled } = await sendPrompt(page, scaffold)
   await settled
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '代码评审', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Code review', exact: true }).click()
 
   // Pull request 7 gives the viewer no right to change its state, so its chip only names the state.
   await page.locator(`[data-forge-review-item="${PULL}"]`).first().click()
   const plain = page.locator(`[data-forge-review-detail="${PULL}"]`)
   await plain.getByRole('heading', { level: 1, name: 'Add the pull request panel' }).waitFor()
   expect(await plain.locator('[data-forge-review-state]').count()).toBe(0)
-  expect(await plain.locator('header').getByText('开放', { exact: true }).isVisible()).toBe(true)
+  expect(await plain.locator('header').getByText('Open', { exact: true }).isVisible()).toBe(true)
 
   // Pull request 9 is the viewer's to change: a draft at first.
   await page.locator(`[data-forge-review-item="${DRAFT}"]`).first().click()
@@ -1491,7 +1491,7 @@ it.skipIf(MODE === 'record')('changes a pull request\'s state from the state chi
   // A closed pull request can only be opened again, and it comes back as the draft it was.
   await chip.click()
   expect(await menu.getByRole('menuitem').allInnerTexts()).toEqual(['开放', '关闭'])
-  await menu.getByRole('menuitem', { name: '开放', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Open', exact: true }).click()
   await expect.poll(state).toBe('草稿')
 
   const calls = (await readFile(join(root, 'calls.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line) as string[])
@@ -1512,12 +1512,12 @@ it.skipIf(MODE === 'record')('adds a host on the GitLab row of the Plugins page,
   await settled
   const merge = 'https://gitlab.example.test/group/app/-/merge_requests/3'
   expect(scaffold.ctx.forge.changeRequestFromUrl(merge)).toBeUndefined()
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   await page.locator('[data-plugin-panel]').getByText('变更请求与工作树', { exact: true }).first().click()
   await page.getByRole('button', { name: '配置 GitLab 变更请求', exact: true }).click()
-  const hosts = page.getByRole('list', { name: '主机', exact: true })
+  const hosts = page.getByRole('list', { name: 'Hosts', exact: true })
   await hosts.locator('[data-forge-host="gitlab.com"]').waitFor()
-  const input = page.getByRole('textbox', { name: '要添加的主机', exact: true })
+  const input = page.getByRole('textbox', { name: 'Host to add', exact: true })
 
   // The GitHub row serves github.com, and a host has one provider.
   await input.fill('github.com')
@@ -1528,10 +1528,10 @@ it.skipIf(MODE === 'record')('adds a host on the GitLab row of the Plugins page,
   await input.fill(merge)
   await input.press('Enter')
   const added = hosts.locator('[data-forge-host="gitlab.example.test"]')
-  const unsaved = added.getByText('未保存', { exact: true })
+  const unsaved = added.getByText('Not saved', { exact: true })
   await unsaved.waitFor()
   expect(scaffold.ctx.forge.changeRequestFromUrl(merge)).toBeUndefined()
-  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   // The sign-in state that takes the mark's place depends on whether the machine has a GitLab CLI, so only the mark's removal is expected.
   await unsaved.waitFor({ state: 'detached' })
 
@@ -1554,10 +1554,10 @@ it.skipIf(MODE === 'record')('lists a host the GitLab CLI is signed in to on the
   await expect.poll(() => scaffold.ctx.forge.changeRequestFromUrl(merge)).toEqual({
     repository: { forge: 'gitlab', host: 'gitlab.example.test', owner: 'group', name: 'app' }, number: 3,
   })
-  await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Global panels' }).getByRole('button', { name: 'Plugins', exact: true }).click()
   await page.locator('[data-plugin-panel]').getByText('变更请求与工作树', { exact: true }).first().click()
   await page.getByRole('button', { name: '配置 GitLab 变更请求', exact: true }).click()
-  const hosts = page.getByRole('list', { name: '主机', exact: true })
+  const hosts = page.getByRole('list', { name: 'Hosts', exact: true })
   const signedIn = hosts.locator('[data-forge-host="gitlab.example.test"]')
 
   // The double answers the sign-in read of every host.
@@ -1570,7 +1570,7 @@ it.skipIf(MODE === 'record')('lists a host the GitLab CLI is signed in to on the
   // The button refuses the click, which Playwright would otherwise wait out.
   await remove.click({ force: true })
   expect(await signedIn.count()).toBe(1)
-  expect(await page.getByRole('button', { name: '保存', exact: true }).isDisabled()).toBe(true)
+  expect(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled()).toBe(true)
 
   expect(await readFile(scaffold.ctx.settings.documentPath, 'utf8').catch(() => '')).not.toContain('gitlab.example.test')
   expect(tripwire.pageErrors).toEqual([])
@@ -1586,7 +1586,7 @@ async function expectNumberedReference({ scaffold, page, project, tripwire }: Pa
   await showSessionPanel(page)
   const change = page.locator(`[data-forge-change="${PULL}"]`)
   await change.locator('[data-forge-opens]').filter({ hasText: 'Add the pull request panel' }).waitFor({ timeout: 20_000 })
-  await change.getByText('等待评审', { exact: true }).waitFor()
+  await change.getByText('Review required', { exact: true }).waitFor()
   await compareOrRefreshGolden(join(EXPECTED, 'reference.expected.md'),
     await captureStableAria(page, `[data-forge-change="${PULL}"]`, scaffold.workspaceCwd), MODE)
   await expect.poll(async () => {
@@ -1671,7 +1671,7 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
 
   // The Session row marks the worktree and its change request's state, and its hover card names both.
   const row = page.locator(`[data-row-key="session:${sessionId}"]`)
-  await row.getByRole('img', { name: '在自己的工作树中', exact: true }).waitFor({ timeout: 20_000 })
+  await row.getByRole('img', { name: 'In its own worktree', exact: true }).waitFor({ timeout: 20_000 })
   await row.getByRole('img', { name: '变更请求状态：需要处理 · 检查失败', exact: true }).waitFor({ timeout: 20_000 })
   // A fresh page cannot retain the previous browser source's status values.
   await page.goto('about:blank')
@@ -1700,7 +1700,7 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
   const title = change.locator('[data-forge-opens]').filter({ hasText: 'Add the pull request panel' })
   await title.waitFor({ timeout: 20_000 })
   // The only open change request starts expanded.
-  await change.getByText('等待评审', { exact: true }).waitFor()
+  await change.getByText('Review required', { exact: true }).waitFor()
   // The random branch suffix can read as a duration, so the branch is replaced before the capture normalizes durations.
   await compareOrRefreshGolden(join(EXPECTED, 'panel.expected.md'),
     await captureStableAria(page, '[data-session-panel]', scaffold.workspaceCwd, {
@@ -1749,14 +1749,14 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
   expect(envelope.result).toMatchObject({ ok: true })
   const missing = page.locator('[data-forge-missing]')
   await missing.getByText(`可以在原位置恢复分支 ${branch} 的工作树。删除前未提交的修改无法恢复`, { exact: true }).waitFor()
-  await missing.getByText('恢复工作树或在项目目录继续后，消息会接着发送', { exact: true }).waitFor()
+  await missing.getByText('The message is sent after you restore the worktree or continue in the project', { exact: true }).waitFor()
   await showSessionPanel(page)
   await expect.poll(() => checkout.getAttribute('data-missing')).toBe('')
   const turns = async (): Promise<number> => (await readPersistedEvents(scaffold, sessionId)).filter(event => event.type === 'turn/start').length
   expect(await turns()).toBe(1)
-  await missing.getByRole('button', { name: '恢复工作树', exact: true }).click()
+  await missing.getByRole('button', { name: 'Restore worktree', exact: true }).click()
   await missing.waitFor({ state: 'detached', timeout: 20_000 })
-  await page.getByRole('alert').filter({ hasText: '工作树已恢复' }).waitFor()
+  await page.getByRole('alert').filter({ hasText: 'Worktree restored' }).waitFor()
   expect(await git(directory, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe(branch)
   expect(await git(directory, 'rev-parse', 'HEAD')).toBe(baseCommit)
   await showSessionPanel(page)
@@ -1771,12 +1771,12 @@ it.skipIf(MODE === 'record')('starts a Session in a worktree before its first me
 
 it.skipIf(MODE === 'record')('creates the requested worktree for the first message, not for the notice an access mode change queues before it', async () => {
   const { scaffold, page, project, tripwire } = await requestReleaseWorktree('web-e2e-forge-panel-access-mode')
-  await page.locator('button[aria-label^="访问模式"]').first().click()
-  await page.getByRole('menuitem', { name: '完全权限', exact: true }).click()
-  const confirmation = page.getByRole('dialog', { name: '确认启用完全权限？' })
-  await confirmation.getByRole('checkbox', { name: '我已了解风险，并愿意继续' }).check()
-  await confirmation.getByRole('button', { name: '启用完全权限' }).click()
-  await page.locator('button[aria-label="访问模式，当前：完全权限"]').waitFor()
+  await page.locator('button[aria-label^="Access mode"]').first().click()
+  await page.getByRole('menuitem', { name: 'Full access', exact: true }).click()
+  const confirmation = page.getByRole('dialog', { name: 'Enable Full access?' })
+  await confirmation.getByRole('checkbox', { name: 'I understand the risks and want to continue' }).check()
+  await confirmation.getByRole('button', { name: 'Enable Full access' }).click()
+  await page.locator('button[aria-label="Access mode, current: Full access"]').waitFor()
   // The switch queues its approval notice for the next step, which opens no turn. A hold would run as maintenance of
   // the Agent until the worktree exists, and the Session would then work in it.
   const noticed = () => scaffold.ctx.agents.list()
@@ -1810,17 +1810,17 @@ it.skipIf(MODE === 'record')('keeps the first message waiting when the worktree 
   await git(project, 'branch', '--quiet', '-D', 'release')
   const { settled } = await sendPrompt(page, scaffold)
   const card = page.locator('[data-forge-creation="failed"]')
-  const failure = card.getByRole('region', { name: '创建工作树失败', exact: true })
-  await failure.getByText('原因', { exact: true }).waitFor({ timeout: 20_000 })
+  const failure = card.getByRole('region', { name: 'The worktree could not be created', exact: true })
+  await failure.getByText('Reason', { exact: true }).waitFor({ timeout: 20_000 })
   const attempted = await failure.getByRole('definition').first().textContent()
   expect(attempted).toMatch(/^orbit-[0-9a-f]{8}-[0-9a-f]{4}$/)
-  await failure.getByText('消息会在工作树建好后发送', { exact: true }).waitFor()
+  await failure.getByText('The message is sent once the worktree exists', { exact: true }).waitFor()
 
   // Retry makes another attempt with a new branch name while the message keeps waiting.
-  await card.getByRole('button', { name: '重试', exact: true }).click()
+  await card.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect.poll(() => failure.getByRole('definition').first().textContent(), { timeout: 20_000 }).not.toBe(attempted)
 
-  await card.getByRole('button', { name: '不使用工作树', exact: true }).click()
+  await card.getByRole('button', { name: 'Continue without a worktree', exact: true }).click()
   const sessionId = await settled
   await page.getByText('LIGHTHOUSE', { exact: true }).waitFor()
   await card.waitFor({ state: 'detached' })
@@ -1837,7 +1837,7 @@ it.skipIf(MODE === 'record')('keeps the first message waiting when the worktree 
   const checkout = (await showSessionPanel(page)).locator('[data-forge-checkout]')
   const checkoutName = checkout.getByText('main', { exact: true })
   await checkoutName.waitFor({ timeout: 20_000 })
-  await checkout.getByText('项目目录', { exact: true }).waitFor()
+  await checkout.getByText('Project directory', { exact: true }).waitFor()
   await checkoutName.hover()
   await page.getByRole('tooltip').filter({ hasText: `项目目录：${abbreviateHomePath(project, homedir())}` }).waitFor()
   expect(tripwire.pageErrors).toEqual([])
@@ -1860,7 +1860,7 @@ it.skipIf(MODE === 'record')('marks a draft change request ready for review and 
   // The only open change request starts expanded, so its Merge action shows once it is ready.
   await chooseCardAction(page, change, '#9', '标记为可评审')
   await page.getByRole('alert').filter({ hasText: '已将 #9 标记为可评审' }).waitFor()
-  const merge = change.getByRole('button', { name: '合并', exact: true })
+  const merge = change.getByRole('button', { name: 'Merge', exact: true })
   await merge.waitFor({ timeout: 20_000 })
   await merge.click()
   const menu = page.getByRole('menu')
@@ -1868,13 +1868,13 @@ it.skipIf(MODE === 'record')('marks a draft change request ready for review and 
   await compareOrRefreshGolden(join(EXPECTED, 'merge-menu.expected.md'), await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), MODE)
   await writeFile(join(root, 'state.json'), JSON.stringify({ ready: true, mergedAt: null, head: 'c'.repeat(40) }))
   scaffold.ctx.forge.refresh({ repository: { forge: 'github', host: 'github.com', owner: 'octo', name: 'demo' }, number: 9 })
-  const stale = menu.getByRole('menuitem', { name: '提交已更新，请重新检查后再打开合并菜单', exact: true })
+  const stale = menu.getByRole('menuitem', { name: 'New commits arrived. Review them before reopening the merge menu.', exact: true })
   await stale.waitFor()
   expect(await stale.isDisabled()).toBe(true)
   await compareOrRefreshGolden(join(EXPECTED, 'merge-stale.expected.md'), await captureStableAria(page, '[role="menu"]', scaffold.workspaceCwd), MODE)
   await merge.click()
   await merge.click()
-  await menu.getByRole('menuitem', { name: '确认合并', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Confirm merge', exact: true }).click()
   await page.getByRole('alert').filter({ hasText: '已合并 #9' }).waitFor()
   // Merged, the change request is no longer open, so its card collapses to the merge line.
   await change.getByText(/^已合并到 main · /).waitFor({ timeout: 20_000 })
@@ -1939,7 +1939,7 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   await readme.getByText('line 1', { exact: true }).first().waitFor({ timeout: 20_000 })
   await local.getByRole('button', { name: '全部 4 个文件', exact: true }).click()
   const tree = page.getByRole('menu')
-  await tree.getByRole('textbox', { name: '筛选文件…' }).fill('extra')
+  await tree.getByRole('textbox', { name: 'Filter files…' }).fill('extra')
   await tree.getByRole('menuitem', { name: 'src/extra.ts', exact: true }).click()
   for (const [path, comment] of [['src/app.ts', '请解释这行代码'], ['src/extra.ts', '请检查这项修改']] as const) {
     const section = local.locator(`[data-forge-diff-file="${path}"]`)
@@ -1951,10 +1951,10 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
     if (content === null || fileBox === null) throw new Error('Added file must be visible')
     expect(content.x - fileBox.x).toBeLessThan(70)
     await lineNumber.click()
-    expect(await section.getByRole('textbox', { name: '留下评论…' }).count()).toBe(0)
-    await section.getByRole('button', { name: '添加评论', exact: true }).click()
-    await section.getByRole('textbox', { name: '留下评论…' }).fill(comment)
-    await section.locator('[data-forge-comment]').getByRole('button', { name: '添加到输入框', exact: true }).click()
+    expect(await section.getByRole('textbox', { name: 'Leave a comment…' }).count()).toBe(0)
+    await section.getByRole('button', { name: 'Add comment', exact: true }).click()
+    await section.getByRole('textbox', { name: 'Leave a comment…' }).fill(comment)
+    await section.locator('[data-forge-comment]').getByRole('button', { name: 'Add to input', exact: true }).click()
     await section.locator('[data-forge-review-thread="agent"]').getByText(comment, { exact: true }).waitFor()
   }
   await compareOrRefreshGolden(join(EXPECTED, 'review-quotes.expected.md'),
@@ -1964,7 +1964,7 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   // Removing a reference card leaves its quote in the composer, and the notice's Undo puts the card back at its line.
   const extra = local.locator('[data-forge-diff-file="src/extra.ts"]')
   await extra.getByRole('button', { name: '评论 R1 的操作', exact: true }).click()
-  await page.getByRole('menuitem', { name: '移除', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Remove', exact: true }).click()
   await expect.poll(() => extra.locator('[data-forge-review-thread]').count()).toBe(0)
   expect(await page.locator('[data-composer-input]').first().innerText()).toContain('请检查这项修改')
   await page.getByRole('alert').filter({ hasText: '已移除' }).getByRole('button', { name: '撤销', exact: true }).click()
@@ -1983,16 +1983,16 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   const bases = page.locator('[data-forge-base-menu]')
   await bases.getByRole('menuitem', { name: 'topic', exact: true }).waitFor({ timeout: 20_000 })
   await compareOrRefreshGolden(join(EXPECTED, 'base-menu.expected.md'), await captureStableAria(page, '[data-forge-base-menu]', scaffold.workspaceCwd), MODE)
-  await page.getByRole('searchbox', { name: '搜索分支' }).fill('TOP')
+  await page.getByRole('searchbox', { name: 'Search branches' }).fill('TOP')
   await expect.poll(() => bases.getByRole('menuitem').allTextContents()).toEqual(['topic'])
-  await page.getByRole('searchbox', { name: '搜索分支' }).press('Enter')
+  await page.getByRole('searchbox', { name: 'Search branches' }).press('Enter')
   await local.getByRole('button', { name: '基准分支：topic', exact: true }).waitFor()
   await expect.poll(() => files.evaluateAll(sections => sections.map(section => section.getAttribute('data-forge-diff-file'))), { timeout: 20_000 })
     .toEqual(['src/extra.ts', 'README.md', 'notes.md'])
 
-  await local.getByRole('button', { name: '分支', exact: true }).click()
-  await page.getByRole('menuitem', { name: '已暂存', exact: true }).click()
-  await local.getByText('暂存区与 HEAD 比较', { exact: true }).waitFor()
+  await local.getByRole('button', { name: 'Branch', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Staged', exact: true }).click()
+  await local.getByText('The index compared with HEAD', { exact: true }).waitFor()
   await expect.poll(() => files.evaluateAll(sections => sections.map(section => section.getAttribute('data-forge-diff-file'))), { timeout: 20_000 })
     .toEqual(['src/extra.ts'])
 
@@ -2003,29 +2003,29 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   await change.locator('[data-forge-opens]').filter({ hasText: 'Add the pull request panel' }).waitFor({ timeout: 20_000 })
   await card.getByRole('button', { name: '本地变更 · 4 个文件，新增 4 行，删除 1 行', exact: true }).waitFor()
   // The open change request of the checked-out branch replaces the offer to create one.
-  await card.getByRole('button', { name: '本地变更操作', exact: true }).click()
-  await page.getByRole('menuitem', { name: '查看变更', exact: true }).waitFor()
-  expect(await page.getByRole('menuitem', { name: '创建变更请求', exact: true }).count()).toBe(0)
-  await card.getByRole('button', { name: '本地变更操作', exact: true }).click()
+  await card.getByRole('button', { name: 'Local changes actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'View changes', exact: true }).waitFor()
+  expect(await page.getByRole('menuitem', { name: 'Create change request', exact: true }).count()).toBe(0)
+  await card.getByRole('button', { name: 'Local changes actions', exact: true }).click()
   await compareOrRefreshGolden(join(EXPECTED, 'local-and-pr.expected.md'), await captureStableAria(page, '[data-session-panel]', scaffold.workspaceCwd, {
     replacements: [[abbreviateHomePath(scaffold.workspaceCwd, homedir()), '{{cwd}}']],
   }), MODE)
   await card.getByRole('button', { name: '本地变更 · 4 个文件，新增 4 行，删除 1 行', exact: true }).click()
-  await local.getByText('暂存区与 HEAD 比较', { exact: true }).waitFor()
+  await local.getByText('The index compared with HEAD', { exact: true }).waitFor()
   await showSessionPanel(page)
   // A press on the card's line opens the changes, as its Changes row and its View changes item do.
   await change.locator('[data-forge-opens="changes"]').click()
   const view = page.locator('[data-forge-changes="change"]')
   const panelFile = view.locator('[data-forge-diff-file="src/panel.ts"]')
   const title = await view.getByText('Add the pull request panel', { exact: true }).boundingBox()
-  const submit = await view.getByRole('button', { name: '提交评审', exact: true }).boundingBox()
+  const submit = await view.getByRole('button', { name: 'Submit review', exact: true }).boundingBox()
   if (title === null || submit === null) throw new Error('PR title and submit action must be visible')
   expect(Math.abs(title.y + title.height / 2 - submit.y - submit.height / 2)).toBeLessThan(1)
 
   await panelFile.getByRole('button', { name: '6 行未变更', exact: true }).waitFor({ timeout: 20_000 })
   await compareOrRefreshGolden(join(EXPECTED, 'changes-view.expected.md'),
     await captureStableAria(page, '[data-forge-changes="change"]', scaffold.workspaceCwd), MODE)
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   await view.getByRole('navigation').getByRole('button', { name: 'src/panel.ts', exact: true }).waitFor()
   const fileTree = view.getByRole('navigation')
   const treeIsLeft = async () => {
@@ -2039,8 +2039,8 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   const fileName = await fileTree.getByText('panel.ts', { exact: true }).boundingBox()
   if (directoryName === null || fileName === null) throw new Error('Tree entries must be visible')
   expect(fileName.x).toBeGreaterThan(directoryName.x)
-  await fileTree.getByRole('textbox', { name: '筛选文件…' }).fill('src')
-  await fileTree.getByRole('textbox', { name: '筛选文件…' }).fill('')
+  await fileTree.getByRole('textbox', { name: 'Filter files…' }).fill('src')
+  await fileTree.getByRole('textbox', { name: 'Filter files…' }).fill('')
   await fileTree.getByRole('button', { name: 'src', exact: true }).click()
   await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).click()
   expect(await treeIsLeft()).toBe(false)
@@ -2049,7 +2049,7 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   expect(await fileTree.isVisible()).toBe(false)
   expect(await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).isVisible()).toBe(false)
   await view.getByRole('button', { name: '全部 2 个文件', exact: true }).click()
-  await page.getByRole('menu').getByRole('textbox', { name: '筛选文件…' }).waitFor()
+  await page.getByRole('menu').getByRole('textbox', { name: 'Filter files…' }).waitFor()
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 1680, height: 1000 })
   expect(await treeIsLeft()).toBe(false)
@@ -2058,16 +2058,16 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).click()
   expect(await treeIsLeft()).toBe(true)
   expect(await fileTree.getByRole('button', { name: 'src', exact: true }).getAttribute('aria-expanded')).toBe('false')
-  await fileTree.getByRole('textbox', { name: '筛选文件…' }).fill('src')
+  await fileTree.getByRole('textbox', { name: 'Filter files…' }).fill('src')
   await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).click()
   await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).click()
   await view.getByRole('button', { name: /^(将文件树移到右侧|隐藏文件树|在左侧显示文件树)$/ }).click()
-  expect(await fileTree.getByRole('textbox', { name: '筛选文件…' }).inputValue()).toBe('src')
+  expect(await fileTree.getByRole('textbox', { name: 'Filter files…' }).inputValue()).toBe('src')
   await compareOrRefreshGolden(join(EXPECTED, 'file-tree-toggle.expected.md'),
     await captureStableAria(page, '[data-forge-changes="change"]', scaffold.workspaceCwd), MODE)
-  await fileTree.getByRole('textbox', { name: '筛选文件…' }).fill('')
+  await fileTree.getByRole('textbox', { name: 'Filter files…' }).fill('')
   await fileTree.getByRole('button', { name: 'src', exact: true }).click()
-  const resizeTree = view.getByRole('separator', { name: '调整文件树宽度', exact: true })
+  const resizeTree = view.getByRole('separator', { name: 'Resize file tree', exact: true })
   const originalWidth = Number(await resizeTree.getAttribute('aria-valuenow'))
   const handle = await resizeTree.boundingBox()
   if (handle === null) throw new Error('Tree resize handle must be visible')
@@ -2112,8 +2112,8 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
     await page.mouse.down()
     await page.mouse.move(lastLine.x + 120, lastLine.y + lastLine.height / 2, { steps: 5 })
     await page.mouse.up()
-    await panelFile.getByRole('button', { name: '添加评论', exact: true }).waitFor()
-    expect(await panelFile.getByRole('textbox', { name: '留下评论…' }).count()).toBe(0)
+    await panelFile.getByRole('button', { name: 'Add comment', exact: true }).waitFor()
+    expect(await panelFile.getByRole('textbox', { name: 'Leave a comment…' }).count()).toBe(0)
     const opposite = panelFile.locator(`[data-diff-side="${side === 'old' ? 'R' : 'L'}"]`).first()
     expect(await opposite.evaluate(element => getComputedStyle(element).userSelect)).toBe('none')
     await page.keyboard.press('ControlOrMeta+c')
@@ -2122,18 +2122,18 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
     expect(copied).not.toContain(side === 'old' ? "n2 = 'two'" : 'n2 = 2')
     expect(copied.match(/n3 = 3/g)).toHaveLength(1)
   }
-  await panelFile.getByRole('button', { name: '添加评论', exact: true }).click()
+  await panelFile.getByRole('button', { name: 'Add comment', exact: true }).click()
   await panelFile.getByRole('region', { name: '评论 R2–4', exact: true }).waitFor()
-  await panelFile.getByRole('textbox', { name: '留下评论…' }).fill('请核对边界条件')
+  await panelFile.getByRole('textbox', { name: 'Leave a comment…' }).fill('请核对边界条件')
   await panelFile.getByRole('button', { name: 'GitHub 评论选项', exact: true }).click()
-  await page.getByRole('menuitem', { name: '发布单条评论', exact: true }).waitFor()
+  await page.getByRole('menuitem', { name: 'Publish single comment', exact: true }).waitFor()
   await page.keyboard.press('Escape')
   await compareOrRefreshGolden(join(EXPECTED, 'review-composer.expected.md'),
     await captureStableAria(page, '[data-forge-comment]', scaffold.workspaceCwd), MODE)
-  await page.getByRole('button', { name: '退出全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Exit fullscreen', exact: true }).click()
   const commentForm = panelFile.locator('[data-forge-comment]')
   expect(await commentForm.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 780 })
   await commentForm.getByRole('textbox').focus()
   expect(await commentForm.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
@@ -2141,18 +2141,18 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   if (narrowComment === null) throw new Error('Comment form must remain visible')
   expect(narrowComment.x + narrowComment.width).toBeLessThanOrEqual(390)
   await page.setViewportSize({ width: 1680, height: 1000 })
-  await panelFile.getByRole('button', { name: '开始评审', exact: true }).click()
+  await panelFile.getByRole('button', { name: 'Start review', exact: true }).click()
   // The comment starts the pending review on GitHub, and the threads read again show it there.
   const pendingThread = panelFile.locator('[data-forge-thread="new-1"]')
   await pendingThread.getByText('请核对边界条件', { exact: true }).waitFor({ timeout: 20_000 })
-  await pendingThread.getByText('待提交', { exact: true }).waitFor()
+  await pendingThread.getByText('Pending', { exact: true }).waitFor()
   await page.setViewportSize({ width: 1680, height: 500 })
   const changesScroll = view.locator('[data-forge-changes-scroll]')
   await changesScroll.evaluate((element) => { element.scrollTop = element.scrollHeight })
   const reviewScroll = await changesScroll.evaluate(element => element.scrollTop)
   expect(reviewScroll).toBeGreaterThan(0)
   await view.getByRole('button', { name: '提交评审 (1)', exact: true }).click()
-  const reviewDialog = page.getByRole('dialog', { name: '提交评审', exact: true })
+  const reviewDialog = page.getByRole('dialog', { name: 'Submit review', exact: true })
   await reviewDialog.waitFor()
   expect(await reviewDialog.getByRole('textbox').count()).toBe(1)
   expect(await reviewDialog.getByText('请核对边界条件', { exact: true }).count()).toBe(0)
@@ -2166,17 +2166,17 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   await page.keyboard.press('Escape')
   expect(await reviewDialog.count()).toBe(0)
   await view.getByRole('button', { name: '提交评审 (1)', exact: true }).click()
-  await reviewDialog.getByRole('radio', { name: '请求更改', exact: true }).check()
-  await reviewDialog.getByText('请求更改时，请填写评审总结', { exact: true }).waitFor()
-  expect(await reviewDialog.getByRole('button', { name: '提交评审', exact: true }).isDisabled()).toBe(true)
+  await reviewDialog.getByRole('radio', { name: 'Request changes', exact: true }).check()
+  await reviewDialog.getByText('Enter a review summary to request changes.', { exact: true }).waitFor()
+  expect(await reviewDialog.getByRole('button', { name: 'Submit review', exact: true }).isDisabled()).toBe(true)
   await compareOrRefreshGolden(join(EXPECTED, 'review-summary-required.expected.md'),
     await captureStableAria(page, '[role="dialog"][aria-label="提交评审"]', scaffold.workspaceCwd), MODE)
-  await reviewDialog.getByRole('textbox', { name: '评审总结…', exact: true }).fill('需要补充边界检查')
+  await reviewDialog.getByRole('textbox', { name: 'Review summary…', exact: true }).fill('需要补充边界检查')
   await compareOrRefreshGolden(join(EXPECTED, 'submit-review.expected.md'),
     await captureStableAria(page, '[role="dialog"][aria-label="提交评审"]', scaffold.workspaceCwd), MODE)
-  await reviewDialog.getByRole('button', { name: '提交评审', exact: true }).click()
-  await page.getByRole('alert').filter({ hasText: '已提交评审' }).waitFor()
-  await expect.poll(() => pendingThread.getByText('待提交', { exact: true }).count(), { timeout: 20_000 }).toBe(0)
+  await reviewDialog.getByRole('button', { name: 'Submit review', exact: true }).click()
+  await page.getByRole('alert').filter({ hasText: 'Review submitted' }).waitFor()
+  await expect.poll(() => pendingThread.getByText('Pending', { exact: true }).count(), { timeout: 20_000 }).toBe(0)
   await compareOrRefreshGolden(join(EXPECTED, 'review-record.expected.md'),
     await captureStableAria(page, '[data-forge-thread="new-1"]', scaffold.workspaceCwd, { fixedTime }), MODE)
   const mutations = (await readFile(join(root, 'mutations.jsonl'), 'utf8')).trim().split('\n').map((line): unknown => JSON.parse(line))
@@ -2186,12 +2186,12 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
     { field: 'submitPullRequestReview', variables: { review: 'review-1', event: 'REQUEST_CHANGES', body: '需要补充边界检查' } },
   ])
   expect(existsSync(join(root, 'reviews.jsonl'))).toBe(false)
-  await page.getByRole('button', { name: '退出全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Exit fullscreen', exact: true }).click()
   await panelFile.getByRole('button', { name: '6 行未变更', exact: true }).click()
   await panelFile.getByText('export const n6 = 6', { exact: true }).first().waitFor({ timeout: 20_000 })
   await panelFile.getByRole('button', { name: '2 行未变更', exact: true }).waitFor()
   await panelFile.getByRole('button', { name: 'panel.ts 的更多操作', exact: true }).click()
-  await page.getByRole('menuitem', { name: '复制路径', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Copy path', exact: true }).click()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('src/panel.ts')
   const docsFile = view.locator('[data-forge-diff-file="docs/panel.md"]')
   await docsFile.getByRole('button', { name: '收起 panel.md', exact: true }).click()
@@ -2218,10 +2218,10 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   await change.getByRole('button', { name: '查看 #7 的变更：新增 128 行，删除 14 行', exact: true }).click()
   await panelFile.getByRole('button', { name: '6 行未变更', exact: true }).waitFor()
   expect(await panelFile.locator('[data-forge-review-thread]').count()).toBe(0)
-  await view.getByRole('button', { name: '提交评审', exact: true }).click()
+  await view.getByRole('button', { name: 'Submit review', exact: true }).click()
   await reviewDialog.waitFor()
   expect(await reviewDialog.getByRole('textbox').inputValue()).toBe('')
-  expect(await reviewDialog.getByRole('radio', { name: '评论', exact: true }).isChecked()).toBe(true)
+  expect(await reviewDialog.getByRole('radio', { name: 'Comment', exact: true }).isChecked()).toBe(true)
   await page.keyboard.press('Escape')
 
   // Pull request 9 changes 301 files, more than the pull request diff endpoint accepts; the compare read shows every file.
@@ -2247,9 +2247,9 @@ it.skipIf(MODE === 'record')('shows the local changes of the Session by scope an
   const expand = draft.getByRole('button', { name: '展开 #9', exact: true })
   if (await expand.count() > 0) await expand.click()
   await draft.getByRole('button', { name: '查看 #9 的变更：新增 30 行，删除 2 行', exact: true }).click({ timeout: 20_000 })
-  await wide.getByRole('status').filter({ hasText: '变更太大，无法在这里显示' }).waitFor({ timeout: 20_000 })
+  await wide.getByRole('status').filter({ hasText: 'These changes are too large to show here' }).waitFor({ timeout: 20_000 })
   await wide.getByRole('button', { name: '在 GitHub 中查看', exact: true }).waitFor()
-  expect(await wide.getByRole('button', { name: '重试', exact: true }).count()).toBe(0)
+  expect(await wide.getByRole('button', { name: 'Retry', exact: true }).count()).toBe(0)
 
   const calls = (await readFile(join(root, 'calls.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line) as string[])
   const compared = (head: string) => [
@@ -2315,9 +2315,9 @@ it.skipIf(MODE === 'record')('stages, unstages, and restores files of the local 
   expect(await status()).toEqual(['MM README.md', '?? notes.md'])
   expect(await git(project, 'show', ':README.md')).toBe('line 1\nline 2\nstaged')
 
-  await local.getByRole('button', { name: '全部暂存', exact: true }).click()
+  await local.getByRole('button', { name: 'Stage all', exact: true }).click()
   await page.getByRole('alert').filter({ hasText: '已暂存 2 个文件' }).waitFor()
-  await local.getByText('没有变更', { exact: true }).waitFor()
+  await local.getByText('No changes', { exact: true }).waitFor()
   expect(await status()).toEqual(['M  README.md', 'A  notes.md'])
 
   await scope('未暂存', '已暂存')
@@ -2344,12 +2344,12 @@ it.skipIf(MODE === 'record')('stages, unstages, and restores files of the local 
   await expect.poll(width).toBe(0)
   await notes.getByRole('button', { name: 'notes.md 的更多操作', exact: true }).click()
   await expect.poll(() => page.getByRole('menuitem').allTextContents()).toEqual(['复制路径', '在侧边栏打开整个文件', '暂存文件', '还原文件…'])
-  await page.getByRole('menuitem', { name: '还原文件…', exact: true }).click()
-  const asked = page.getByRole('dialog', { name: '还原文件？', exact: true })
+  await page.getByRole('menuitem', { name: 'Restore file…', exact: true }).click()
+  const asked = page.getByRole('dialog', { name: 'Restore this file?', exact: true })
   await asked.getByText('notes.md 是未跟踪的新文件，还原会删除它。此操作无法撤销。', { exact: true }).waitFor()
-  await asked.getByRole('button', { name: '还原', exact: true }).click()
+  await asked.getByRole('button', { name: 'Restore', exact: true }).click()
   await page.getByRole('alert').filter({ hasText: '已删除 notes.md' }).waitFor()
-  await local.getByText('没有变更', { exact: true }).waitFor()
+  await local.getByText('No changes', { exact: true }).waitFor()
   expect(existsSync(join(project, 'notes.md'))).toBe(false)
   expect(await status()).toEqual(['M  README.md'])
   expect(tripwire.pageErrors).toEqual([])
@@ -2375,13 +2375,13 @@ it.skipIf(MODE === 'record')('retains a wrapped code line and tree width across 
   await showSessionPanel(page)
   await page.locator(`[data-forge-change="${PULL}"]`).getByRole('button', { name: /查看 #7 的变更/ }).click()
   // A start page beside the changes tab is the other tab the switches below show.
-  await page.getByRole('button', { name: '新标签页', exact: true }).first().click()
+  await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
   await page.getByRole('tab').filter({ hasText: '#7 的变更' }).click()
   const view = page.locator('[data-forge-changes="change"]')
   const scroll = view.locator('[data-forge-changes-scroll]')
   const file = view.locator('[data-forge-diff-file="src/server.ts"]')
   const code = file.locator('[data-review-code][data-new-line="300"]')
-  const separator = view.getByRole('separator', { name: '调整文件树宽度', exact: true })
+  const separator = view.getByRole('separator', { name: 'Resize file tree', exact: true })
   const beforeFile = view.locator('[data-forge-diff-file="src/before-0.ts"]')
   // ResizeObserver runs between rendering frames, including when an ancestor becomes hidden.
   const layout = () => page.evaluate(() => new Promise<void>((resolve) => {
@@ -2415,8 +2415,8 @@ it.skipIf(MODE === 'record')('retains a wrapped code line and tree width across 
     expect(position.line).toBe('300')
     expect(position.offset).toBe(-7)
     for (const destination of ['tab', 'session', 'tab', 'session']) {
-      if (destination === 'tab') await page.getByRole('tab').filter({ hasText: '开始' }).click()
-      else await page.getByRole('button', { name: '新建会话', exact: true }).last().click()
+      if (destination === 'tab') await page.getByRole('tab').filter({ hasText: 'Start' }).click()
+      else await page.getByRole('button', { name: 'New session', exact: true }).last().click()
       await expect.poll(() => view.isVisible()).toBe(false)
       await layout()
       expect(await scroll.evaluate(element => element.clientWidth)).toBe(0)
@@ -2448,7 +2448,7 @@ it.skipIf(MODE === 'record')('uses horizontal arrows to navigate files while pre
   const view = page.locator('[data-forge-changes="local"]')
   const scroll = view.getByRole('region', { name: '全部 3 个文件', exact: true })
   await scroll.waitFor()
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   await page.setViewportSize({ width: 1280, height: 500 })
   const tree = view.getByRole('navigation')
   const files = view.locator('[data-forge-diff-file]')
@@ -2499,8 +2499,8 @@ it.skipIf(MODE === 'record')('uses horizontal arrows to navigate files while pre
   await expect.poll(() => tree.getByRole('button', { name: 'README.md', exact: true }).getAttribute('aria-current')).toBe('true')
   await tree.getByRole('button', { name: 'src/a.txt', exact: true }).click()
   await a.getByRole('button', { name: '选择第 R1 行', exact: true }).click()
-  await a.getByRole('button', { name: '添加评论', exact: true }).click()
-  const input = a.getByRole('textbox', { name: '留下评论…', exact: true })
+  await a.getByRole('button', { name: 'Add comment', exact: true }).click()
+  const input = a.getByRole('textbox', { name: 'Leave a comment…', exact: true })
   await input.fill('keep editing')
   await input.press('ArrowLeft')
   expect(await input.evaluate(element => (element as HTMLTextAreaElement).selectionStart)).toBe(11)
@@ -2579,7 +2579,7 @@ it.skipIf(MODE === 'record')('opens a comment from the hover plus in one press w
   // The open editor leaves the hover plus for the next comment.
   await code(3).hover()
   expect(await plus('R3').isVisible()).toBe(true)
-  await file.getByRole('button', { name: '取消', exact: true }).click()
+  await file.getByRole('button', { name: 'Cancel', exact: true }).click()
   await file.getByRole('textbox').waitFor({ state: 'detached' })
 
   // The single-column layout keeps the same gesture on the line's own side.
@@ -2608,12 +2608,12 @@ it.skipIf(MODE === 'record')('opens a comment from the hover plus in one press w
   await page.mouse.move(x, nextRow.y + nextRow.height / 2, { steps: 5 })
   await page.mouse.up()
   await notes.getByRole('region', { name: '评论 L3–4', exact: true }).waitFor()
-  await notes.getByRole('button', { name: '取消', exact: true }).click()
+  await notes.getByRole('button', { name: 'Cancel', exact: true }).click()
   await notes.getByRole('textbox').waitFor({ state: 'detached' })
   // The labeled plus of a left context line stays reachable; Playwright refuses a covered target.
   await notes.getByRole('button', { name: '选择第 L2 行', exact: true }).click()
-  expect((await notes.getByRole('button', { name: '添加评论', exact: true }).boundingBox())?.x).toBe(contextPlus.x)
-  await notes.getByRole('button', { name: '添加评论', exact: true }).click()
+  expect((await notes.getByRole('button', { name: 'Add comment', exact: true }).boundingBox())?.x).toBe(contextPlus.x)
+  await notes.getByRole('button', { name: 'Add comment', exact: true }).click()
   await notes.getByRole('region', { name: '评论 L2', exact: true }).waitFor()
   expect(tripwire.pageErrors).toEqual([])
   expect(tripwire.warnings).toEqual([])
@@ -2624,7 +2624,7 @@ it.skipIf(MODE === 'record')('keeps tall branch and changed-file menus aligned w
   await Promise.all(Array.from({ length: 45 }, (_, index) =>
     git(project, 'update-ref', `refs/heads/worktree/long-menu-regression-${index}`, 'HEAD')))
   const option = page.locator('[data-forge-worktree]')
-  await option.getByRole('checkbox', { name: '新建工作树', exact: true }).check()
+  await option.getByRole('checkbox', { name: 'New worktree', exact: true }).check()
   const base = option.getByRole('button', { name: '基于 main', exact: true })
   await base.click()
   const menu = page.getByRole('menu')
@@ -2638,7 +2638,7 @@ it.skipIf(MODE === 'record')('keeps tall branch and changed-file menus aligned w
   }).toBeLessThan(1)
   await page.keyboard.press('Escape')
   expect(await base.getAttribute('aria-expanded')).toBe('false')
-  await option.getByRole('checkbox', { name: '新建工作树', exact: true }).uncheck()
+  await option.getByRole('checkbox', { name: 'New worktree', exact: true }).uncheck()
 
   await git(project, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
   await git(project, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
@@ -2654,19 +2654,19 @@ it.skipIf(MODE === 'record')('keeps tall branch and changed-file menus aligned w
   const changes = page.locator('[data-forge-changes="local"]')
   const files = changes.getByRole('button', { name: '全部 60 个文件', exact: true })
   await files.click()
-  await menu.getByRole('textbox', { name: '筛选文件…', exact: true }).waitFor()
+  await menu.getByRole('textbox', { name: 'Filter files…', exact: true }).waitFor()
   await expect.poll(async () => {
     const trigger = await files.boundingBox()
     const card = await menu.boundingBox()
     return trigger === null || card === null ? Infinity : Math.abs(trigger.x - card.x)
   }).toBeLessThan(1)
-  await menu.getByRole('textbox', { name: '筛选文件…', exact: true }).fill('long-file-list-59')
+  await menu.getByRole('textbox', { name: 'Filter files…', exact: true }).fill('long-file-list-59')
   expect(await menu.getByRole('menuitem', { name: 'src/long-file-list-59.ts', exact: true }).isVisible()).toBe(true)
   await page.keyboard.press('Escape')
   expect(await menu.count()).toBe(0)
   await page.setViewportSize({ width: 390, height: 700 })
   await files.click()
-  await menu.getByRole('textbox', { name: '筛选文件…', exact: true }).waitFor()
+  await menu.getByRole('textbox', { name: 'Filter files…', exact: true }).waitFor()
   await expect.poll(() => menu.evaluate((node) => {
     const rect = node.getBoundingClientRect()
     return rect.left >= 12 && rect.right <= 378 && rect.top >= 12 && rect.bottom <= 688
@@ -2681,7 +2681,7 @@ it.skipIf(MODE === 'record')('aligns localized status rows by their glyphs in th
   await page.locator('[data-forge-current-branch]').waitFor()
   await compareOrRefreshGolden(join(EXPECTED, 'worktree-option.expected.md'),
     await captureStableAria(page, '[data-forge-worktree]', scaffold.workspaceCwd), MODE)
-  await page.getByRole('button', { name: '收起侧边栏', exact: true }).click()
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(() => page.locator('[data-forge-worktree]')
     .evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(390)
@@ -2697,11 +2697,8 @@ it.skipIf(MODE === 'record')('aligns localized status rows by their glyphs in th
   const panel = await showSessionPanel(page)
   await panel.locator('[data-forge-local]').getByRole('button', { name: /^本地变更 · 60 个文件/ }).waitFor({ timeout: 20_000 })
   const change = panel.locator(`[data-forge-change="${PULL}"]`)
-  for (const [locale, labels] of [
-    ['zh', ['检查', '评审', '合并', '变更']],
-    ['en', ['Checks', 'Review', 'Merge', 'Changes']],
-    ['de', ['Prüfungen', 'Review', 'Zusammenführen', 'Änderungen']],
-  ] as const) {
+  const labels = ['Checks', 'Review', 'Merge', 'Changes'] as const
+  for (const locale of ['zh', 'en', 'de']) {
     await scaffold.ctx.settings.update('locale', { preference: locale })
     await change.getByText(labels[0], { exact: true }).waitFor()
     if (locale === 'en') {
@@ -2755,8 +2752,9 @@ it.skipIf(MODE === 'record')('keeps long branch details accessible by touch and 
   const option = page.locator('[data-forge-worktree]')
   const chip = option.locator('[data-forge-current-branch]')
   await chip.waitFor()
-  await page.getByRole('button', { name: '收起侧边栏', exact: true }).click()
-  for (const [locale, label] of [['zh', `当前分支：${branch}`], ['en', `Current branch: ${branch}`], ['de', `Aktueller Branch: ${branch}`]] as const) {
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
+  const label = 'Current branch: ' + branch
+  for (const locale of ['zh', 'en', 'de']) {
     await scaffold.ctx.settings.update('locale', { preference: locale })
     await option.getByRole('button', { name: label, exact: true }).waitFor()
     for (const width of [390, 600, 601, 700, 1280]) {
@@ -2800,7 +2798,7 @@ it.skipIf(MODE === 'record')('keeps long branch details accessible by touch and 
   expect(await option.getByRole('checkbox').isChecked()).toBe(false)
   expect(await page.getByRole('menu').count()).toBe(0)
   await scaffold.ctx.settings.update('locale', { preference: 'zh' })
-  await option.getByRole('checkbox', { name: '新建工作树', exact: true }).waitFor()
+  await option.getByRole('checkbox', { name: 'New worktree', exact: true }).waitFor()
   const { settled } = await sendPrompt(page, scaffold)
   await settled
   expect(tripwire.pageErrors).toEqual([])
@@ -2837,7 +2835,7 @@ it.skipIf(MODE === 'record').each(['darwin', 'win32'] as const)('closes diff men
 it.skipIf(MODE === 'record')('takes the status panel of a change request away with its retained tab when a shortcut hides the tab', async () => {
   const { page, scaffold, tripwire } = await launchPanel('web-e2e-forge-status-hidden', 'normal', { desktop: 'darwin' })
   const { view, sessionId } = await openReview(page, scaffold)
-  const status = view.getByRole('button', { name: '状态', exact: true })
+  const status = view.getByRole('button', { name: 'Status', exact: true })
   await status.click()
   const panel = page.locator('[data-forge-change-status-menu]')
   await panel.locator('[data-forge-review-merge]').waitFor()
@@ -2875,8 +2873,8 @@ it.skipIf(MODE === 'record')('archives a clean UI worktree and restores its reta
   }, { timeout: 20_000 }).toBe(false)
   expect(scaffold.ctx.workspaceRegistry.archivedSessionIds).toContain(sessionId)
   expect(await git(project, 'rev-parse', branch)).toBe(head)
-  await page.getByRole('button', { name: '视图选项', exact: true }).click()
-  await page.getByRole('menuitem', { name: '全部对话（显示已归档）', exact: true }).click()
+  await page.getByRole('button', { name: 'View options', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'All conversations (show archived)', exact: true }).click()
   await row.hover()
   await row.getByRole('button', { name: '取消归档', exact: true }).click()
   // Unarchiving completes on the Host after the press. Until the Session list receives the change, the row describes
@@ -2884,11 +2882,11 @@ it.skipIf(MODE === 'record')('archives a clean UI worktree and restores its reta
   await expect.poll(() => row.getAttribute('aria-description'), { timeout: 20_000 }).toBeNull()
   await row.click()
   const missing = page.locator('[data-forge-missing]')
-  await missing.getByRole('button', { name: '恢复工作树', exact: true }).waitFor({ timeout: 20_000 })
+  await missing.getByRole('button', { name: 'Restore worktree', exact: true }).waitFor({ timeout: 20_000 })
   await compareOrRefreshGolden(join(EXPECTED, 'archive-restore.expected.md'),
     await captureStableAria(page, '[data-forge-missing]', scaffold.workspaceCwd, { replacements: [[branch, 'orbit-{{worktree}}']] }), MODE)
   expect(scaffold.ctx.workingDirectory.get(session)).toBe(directory)
-  await missing.getByRole('button', { name: '恢复工作树', exact: true }).click()
+  await missing.getByRole('button', { name: 'Restore worktree', exact: true }).click()
   await missing.waitFor({ state: 'detached', timeout: 20_000 })
   expect(await git(directory, 'rev-parse', 'HEAD')).toBe(head)
   expect(tripwire.pageErrors).toEqual([])
@@ -2916,8 +2914,8 @@ it.skipIf(MODE === 'record').each([120, 4000])('types a review comment beside %i
   await file.waitFor()
   if (count > 120) await collapsed.click()
   await file.getByRole('button', { name: '选择第 R5 行', exact: true }).click()
-  await file.getByRole('button', { name: '添加评论', exact: true }).click()
-  const input = file.getByRole('textbox', { name: '留下评论…', exact: true })
+  await file.getByRole('button', { name: 'Add comment', exact: true }).click()
+  const input = file.getByRole('textbox', { name: 'Leave a comment…', exact: true })
   await input.waitFor()
   const field = await input.boundingBox()
   if (field === null) throw new Error('Comment field must be visible')
@@ -2943,9 +2941,9 @@ it.skipIf(MODE === 'record').each([120, 4000])('types a review comment beside %i
   } finally { await cdp.detach() }
   expect(await input.inputValue()).toBe('Check the boundary\n检查边界条件')
   await input.fill(' \n')
-  expect(await file.getByRole('button', { name: '开始评审', exact: true }).isDisabled()).toBe(true)
+  expect(await file.getByRole('button', { name: 'Start review', exact: true }).isDisabled()).toBe(true)
   await input.fill('检查边界条件')
-  await file.getByRole('button', { name: '开始评审', exact: true }).click()
+  await file.getByRole('button', { name: 'Start review', exact: true }).click()
   await file.locator('[data-forge-thread]').getByText('检查边界条件', { exact: true }).waitFor({ timeout: 20_000 })
   expect(tripwire.pageErrors).toEqual([])
 })
@@ -2959,7 +2957,7 @@ async function openReview(page: Page, scaffold: WebScaffold): Promise<{ readonly
   scaffold.ctx.forgeSession.track(session, PULL)
   await showSessionPanel(page)
   await page.locator(`[data-forge-change="${PULL}"]`).getByRole('button', { name: '查看 #7 的变更：新增 128 行，删除 14 行', exact: true }).click()
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   const view = page.locator('[data-forge-changes="change"]')
   await view.locator('[data-forge-diff-file="src/panel.ts"]').waitFor({ timeout: 20_000 })
   return { view, sessionId }
@@ -2986,7 +2984,7 @@ it.skipIf(MODE === 'record')('lets a plugin filter the changes by its lens, anno
 
   // The card button the plugin adds opens the changes view with its lens chosen.
   await page.locator(`[data-forge-change="${PULL}"]`).getByRole('button', { name: '打开导出视图', exact: true }).click()
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   const view = page.locator('[data-forge-changes="change"]')
   const lens = view.locator('[data-forge-filter-lens]')
   await expect.poll(() => lens.getAttribute('data-forge-filter-lens'), { timeout: 20_000 }).toBe('fixture/exports')
@@ -3002,13 +3000,13 @@ it.skipIf(MODE === 'record')('lets a plugin filter the changes by its lens, anno
     await captureStableAria(page, '[data-forge-changes="change"]', scaffold.workspaceCwd), MODE)
 
   await lens.click()
-  await page.getByRole('menuitem', { name: '不使用透镜', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'No lens', exact: true }).click()
   await expect.poll(() => shownPaths(view)).toHaveLength(6)
 
   // The comment form's plugin button pins the comment as a line note; the toolbar toggle hides and shows the notes.
   await panel.getByRole('button', { name: '选择第 R2 行', exact: true }).click()
-  await panel.getByRole('button', { name: '添加评论', exact: true }).click()
-  await panel.getByRole('textbox', { name: '留下评论…', exact: true }).fill('Check the quoted value')
+  await panel.getByRole('button', { name: 'Add comment', exact: true }).click()
+  await panel.getByRole('textbox', { name: 'Leave a comment…', exact: true }).fill('Check the quoted value')
   await panel.getByRole('button', { name: '钉为笔记', exact: true }).click()
   const note = panel.locator('[data-forge-annotation^="fixture-notes/"]')
   await expect.poll(() => note.textContent()).toBe('笔记Check the quoted value移除')
@@ -3033,7 +3031,7 @@ it.skipIf(MODE === 'record')('reviews a change request by layer, hides test file
   const { scaffold, page, root, tripwire } = await launchPanel('web-e2e-forge-review-layers')
   await writeReviewFixture(root)
   const { view } = await openReview(page, scaffold)
-  const lens = view.getByRole('radiogroup', { name: '分层透镜', exact: true })
+  const lens = view.getByRole('radiogroup', { name: 'Review layer', exact: true })
   const tree = view.getByRole('navigation')
   await expect.poll(() => lens.getByRole('radio').allTextContents()).toEqual(['全部6', '接口1', '实现2', '测试3'])
   // The lens spans the file tree with the filter field's insets, and its divider continues the tree's border. The radio group
@@ -3050,12 +3048,12 @@ it.skipIf(MODE === 'record')('reviews a change request by layer, hides test file
   await expect.poll(() => shownPaths(view)).toEqual(['package.json'])
   await lens.getByRole('radio', { name: /^测试/ }).click()
   await expect.poll(() => shownPaths(view)).toEqual(['docs/schema.json', 'locale/zh.json', 'src/panel.spec.ts'])
-  await view.getByRole('switch', { name: '隐藏测试文件', exact: true }).click()
+  await view.getByRole('switch', { name: 'Hide test files', exact: true }).click()
   await expect.poll(() => shownPaths(view)).toEqual(['docs/panel.md', 'src/panel.ts', 'package.json'])
   expect(await tree.getByRole('button', { name: 'src/panel.spec.ts', exact: true }).count()).toBe(0)
   expect(await lens.getByRole('radio', { name: /^测试/ }).isDisabled()).toBe(true)
 
-  const progress = view.getByRole('progressbar', { name: '已审阅的文件', exact: true })
+  const progress = view.getByRole('progressbar', { name: 'Viewed files', exact: true })
   await expect.poll(() => progress.getAttribute('aria-valuetext')).toBe('已审阅 0 / 3')
   const docs = view.locator('[data-forge-diff-file="docs/panel.md"]')
   await docs.getByRole('checkbox', { name: '将 panel.md 标记为已审阅', exact: true }).check()
@@ -3071,7 +3069,7 @@ it.skipIf(MODE === 'record')('reviews a change request by layer, hides test file
   await compareOrRefreshGolden(join(EXPECTED, 'review-layers.expected.md'),
     await captureStableAria(page, '[data-forge-changes="change"]', scaffold.workspaceCwd), MODE)
 
-  await view.getByRole('switch', { name: '隐藏测试文件', exact: true }).click()
+  await view.getByRole('switch', { name: 'Hide test files', exact: true }).click()
   const commits = view.getByRole('button', { name: '查看的提交：全部提交', exact: true })
   await commits.click()
   const menu = page.locator('[data-forge-commit-menu]')
@@ -3080,7 +3078,7 @@ it.skipIf(MODE === 'record')('reviews a change request by layer, hides test file
   await menu.locator(`[data-forge-commit="${'2'.repeat(40)}"]`).click()
   await expect.poll(() => shownPaths(view), { timeout: 20_000 }).toEqual(['locale/zh.json', 'src/panel.spec.ts'])
   // A review addresses the head whatever commits show, so it stays available beside chosen ones.
-  expect(await view.getByRole('button', { name: '提交评审', exact: true }).isDisabled()).toBe(false)
+  expect(await view.getByRole('button', { name: 'Submit review', exact: true }).isDisabled()).toBe(false)
   await view.getByRole('button', { name: '查看的提交：2222222', exact: true }).click()
   await page.locator(`[data-forge-commit="${HEAD7}"]`).click({ modifiers: ['Shift'] })
   await view.getByRole('button', { name: `查看的提交：2222222…${HEAD7.slice(0, 7)}`, exact: true }).waitFor()
@@ -3128,9 +3126,9 @@ it.skipIf(MODE === 'record')('keeps local viewed marks across reloads, clears a 
   await expect.poll(() => app.getAttribute('data-viewed')).toBe('viewed')
   expect(await app.getAttribute('data-expanded')).toBe(null)
   await writeFile(join(project, 'src', 'app.ts'), 'export const app = 2\n')
-  await local.getByRole('button', { name: '刷新变更', exact: true }).click()
+  await local.getByRole('button', { name: 'Refresh changes', exact: true }).click()
   await expect.poll(() => app.getAttribute('data-viewed'), { timeout: 20_000 }).toBe('changed')
-  await app.getByText('有新改动', { exact: true }).waitFor()
+  await app.getByText('Changed since viewed', { exact: true }).waitFor()
   await expect.poll(() => app.getAttribute('data-expanded')).toBe('')
   expect(await app.getByRole('checkbox', { name: '将 app.ts 标记为已审阅', exact: true }).isChecked()).toBe(false)
 
@@ -3203,7 +3201,7 @@ it.skipIf(MODE === 'record')('overlays the review threads of a change request an
   expect(await panel.locator('[data-forge-thread="old-side"]').evaluate(placement, '[data-old-line]')).toEqual({ line: 'export const n15 = 15', column: 0 })
   await panel.locator('[data-forge-thread="resolved"]').getByText('已解决的讨论 · lin', { exact: true }).waitFor()
   await panel.locator('[data-forge-outdated-threads]').getByText('1 条讨论已过期：所在代码已被后续提交修改', { exact: true }).waitFor()
-  await view.locator('[data-forge-diff-file="docs/panel.md"] [data-forge-thread="whole-file"]').getByText('文件级讨论', { exact: true }).waitFor()
+  await view.locator('[data-forge-diff-file="docs/panel.md"] [data-forge-thread="whole-file"]').getByText('File thread', { exact: true }).waitFor()
   const count = panel.getByRole('button', { name: 'panel.ts 有 3 条未解决的讨论，跳到下一条', exact: true })
   await count.waitFor()
   // The tree names the count in a tooltip once the pointer rests on it.
@@ -3253,7 +3251,7 @@ it.skipIf(MODE === 'record')('overlays the review threads of a change request an
   expect(await panel.locator('[data-forge-outdated-threads]').count()).toBe(0)
   // The list stayed through the read, and a review can still be submitted beside these changes.
   expect(await list.locator('[data-forge-thread-item]').count()).toBe(5)
-  expect(await list.locator('[data-forge-thread-item="on-line"]').innerText()).toContain('不在所选提交中')
+  expect(await list.locator('[data-forge-thread-item="on-line"]').innerText()).toContain('Not in the chosen commits')
   expect(await view.getByRole('button', { name: /^提交评审/ }).isEnabled()).toBe(true)
   expect((await readFile(join(root, 'calls.jsonl'), 'utf8')).split('\n').filter(call => call.includes(written)).map(call => (JSON.parse(call) as string[]).at(-1)))
     .toEqual(expect.arrayContaining([`repos/octo/demo/compare/${'e'.repeat(40)}...${written}?page=2&per_page=1`, `repos/octo/demo/compare/${'e'.repeat(40)}...${written}`]))
@@ -3275,7 +3273,7 @@ it.skipIf(MODE === 'record')('overlays the review threads of a change request an
   await list.waitFor({ state: 'detached' })
   await view.evaluate((element) => { element.style.width = ''; element.style.flex = '' })
 
-  await onLine.getByRole('button', { name: '添加到输入框', exact: true }).click()
+  await onLine.getByRole('button', { name: 'Add to input', exact: true }).click()
   await page.locator('[data-composer-input]').first().getByText('panel.ts R2', { exact: true }).first().waitFor()
   const sent = scaffold.whenTurnSettled()
   await page.locator('[data-composer-input]').first().press('Enter')
@@ -3322,8 +3320,8 @@ it.skipIf(MODE === 'record')('marks a thread lost when the host has no commit fo
     .filter(call => call.includes(`/compare/${'e'.repeat(40)}...${unreadable}`)).length
   await item('unreadable').click()
   await page.getByText('找不到这条讨论所在的提交 9999999', { exact: true }).waitFor()
-  await expect.poll(() => item('unreadable').innerText().then(text => text.split('\n').at(-1))).toBe('已失效')
-  expect([await commits.getAttribute('data-forge-commits'), await view.getByText('无法读取变更', { exact: true }).count()]).toEqual(['', 0])
+  await expect.poll(() => item('unreadable').innerText().then(text => text.split('\n').at(-1))).toBe('Commit missing')
+  expect([await commits.getAttribute('data-forge-commits'), await view.getByText('The changes could not be read', { exact: true }).count()]).toEqual(['', 0])
   expect(await headers()).toEqual(['原在 R9 · 在 9999999 上 已失效', '已失效'])
   const centered = async (id: string): Promise<boolean> => await threadCentered(panel, id)
   await expect.poll(() => centered('unreadable')).toBe(true)
@@ -3345,42 +3343,42 @@ it.skipIf(MODE === 'record')('replies to, edits, deletes, and resolves review th
   const onLine = panel.locator('[data-forge-thread="on-line"]')
   await onLine.getByText('two', { exact: true }).waitFor({ timeout: 20_000 })
 
-  await onLine.getByRole('button', { name: '回复…', exact: true }).click()
-  await onLine.getByRole('textbox', { name: '回复…', exact: true }).fill('已改为字符串')
+  await onLine.getByRole('button', { name: 'Reply…', exact: true }).click()
+  await onLine.getByRole('textbox', { name: 'Reply…', exact: true }).fill('已改为字符串')
   await compareOrRefreshGolden(join(EXPECTED, 'review-thread-reply.expected.md'),
     await captureStableAria(page, '[data-forge-thread="on-line"]', scaffold.workspaceCwd, { fixedTime: THREAD_FIXTURE_TIME }), MODE)
-  await onLine.getByRole('button', { name: '回复', exact: true }).click()
+  await onLine.getByRole('button', { name: 'Reply', exact: true }).click()
   await onLine.getByText('已改为字符串', { exact: true }).waitFor({ timeout: 20_000 })
 
   await onLine.getByRole('button', { name: 'lin 的评论操作', exact: true }).first().click()
-  await page.getByRole('menuitem', { name: '编辑', exact: true }).click()
-  await onLine.getByRole('textbox', { name: '编辑评论', exact: true }).fill('Why a **word**?')
-  await onLine.getByRole('button', { name: '保存', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+  await onLine.getByRole('textbox', { name: 'Edit comment', exact: true }).fill('Why a **word**?')
+  await onLine.getByRole('button', { name: 'Save', exact: true }).click()
   await onLine.getByText('word', { exact: true }).waitFor({ timeout: 20_000 })
 
   await onLine.getByRole('button', { name: 'lin 的评论操作', exact: true }).last().click()
-  await page.getByRole('menuitem', { name: '删除', exact: true }).click()
-  await onLine.getByRole('group', { name: '删除这条评论？', exact: true }).getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+  await onLine.getByRole('group', { name: 'Delete this comment?', exact: true }).getByRole('button', { name: 'Delete', exact: true }).click()
   await expect.poll(() => onLine.getByText('已改为字符串', { exact: true }).count(), { timeout: 20_000 }).toBe(0)
 
-  await onLine.getByRole('button', { name: '解决讨论', exact: true }).click()
+  await onLine.getByRole('button', { name: 'Resolve thread', exact: true }).click()
   await onLine.getByText('已解决的讨论 · lin', { exact: true }).waitFor({ timeout: 20_000 })
 
   const oldSide = panel.locator('[data-forge-thread="old-side"]')
-  await oldSide.getByRole('button', { name: '回复…', exact: true }).click()
-  await oldSide.getByRole('textbox', { name: '回复…', exact: true }).fill('稍后一起提交')
-  await oldSide.getByRole('button', { name: '回复选项', exact: true }).click()
-  await page.getByRole('menuitem', { name: '开始评审', exact: true }).click()
-  await oldSide.getByText('待提交', { exact: true }).waitFor({ timeout: 20_000 })
+  await oldSide.getByRole('button', { name: 'Reply…', exact: true }).click()
+  await oldSide.getByRole('textbox', { name: 'Reply…', exact: true }).fill('稍后一起提交')
+  await oldSide.getByRole('button', { name: 'Reply options', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Start review', exact: true }).click()
+  await oldSide.getByText('Pending', { exact: true }).waitFor({ timeout: 20_000 })
   await view.getByRole('button', { name: '提交评审 (1)', exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: '提交评审', exact: true })
-  await dialog.getByRole('button', { name: '丢弃评审', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Submit review', exact: true })
+  await dialog.getByRole('button', { name: 'Discard review', exact: true }).click()
   await compareOrRefreshGolden(join(EXPECTED, 'discard-review.expected.md'),
     await captureStableAria(page, '[role="dialog"][aria-label="提交评审"]', scaffold.workspaceCwd), MODE)
-  await dialog.getByRole('group', { name: '丢弃评审', exact: true }).getByRole('button', { name: '丢弃评审', exact: true }).click()
-  await page.getByRole('alert').filter({ hasText: '已丢弃评审' }).waitFor()
+  await dialog.getByRole('group', { name: 'Discard review', exact: true }).getByRole('button', { name: 'Discard review', exact: true }).click()
+  await page.getByRole('alert').filter({ hasText: 'Review discarded' }).waitFor()
   await expect.poll(() => oldSide.getByText('稍后一起提交', { exact: true }).count(), { timeout: 20_000 }).toBe(0)
-  await view.getByRole('button', { name: '提交评审', exact: true }).waitFor()
+  await view.getByRole('button', { name: 'Submit review', exact: true }).waitFor()
 
   const mutations = (await readFile(join(root, 'mutations.jsonl'), 'utf8')).trim().split('\n').map((line): unknown => JSON.parse(line))
   expect(mutations).toEqual([
@@ -3424,7 +3422,7 @@ it.skipIf(MODE === 'record')('keeps a narrow file header\'s viewed mark and menu
   const viewed = file.getByRole('checkbox', { name: `将 ${name} 标记为已审阅`, exact: true })
   await viewed.check({ timeout: 20_000 })
   await writeFile(join(project, to), `${body}export const extra = 2\n`)
-  await local.getByRole('button', { name: '刷新变更', exact: true }).click()
+  await local.getByRole('button', { name: 'Refresh changes', exact: true }).click()
   await expect.poll(() => file.getAttribute('data-viewed'), { timeout: 20_000 }).toBe('changed')
   await file.getByText('由 original-review-module-with-a-long-name.ts 重命名', { exact: true }).waitFor()
 
@@ -3478,11 +3476,11 @@ it.skipIf(MODE === 'record')('reads and saves the viewed files of a change reque
   const docs = view.locator('[data-forge-diff-file="docs/panel.md"]')
   const panel = view.locator('[data-forge-diff-file="src/panel.ts"]')
   const manifest = view.locator('[data-forge-diff-file="package.json"]')
-  const progress = view.getByRole('progressbar', { name: '已审阅的文件', exact: true })
+  const progress = view.getByRole('progressbar', { name: 'Viewed files', exact: true })
   await expect.poll(() => docs.getAttribute('data-viewed')).toBe('viewed')
   expect(await docs.getAttribute('data-expanded')).toBe(null)
   await expect.poll(() => panel.getAttribute('data-viewed')).toBe('changed')
-  await panel.getByText('有新改动', { exact: true }).waitFor()
+  await panel.getByText('Changed since viewed', { exact: true }).waitFor()
   await expect.poll(() => progress.getAttribute('aria-valuetext')).toBe('已审阅 1 / 6')
   /** How many times the viewed marks and the review threads were read from the code host so far. */
   const reviewReads = async (): Promise<{ readonly marks: number; readonly threads: number }> => {
@@ -3524,11 +3522,11 @@ it.skipIf(MODE === 'record')('reads and saves the viewed files of a change reque
 
   // Without GitHub's marks no file can be marked, and the notice offers to read them again.
   await writeFile(join(root, 'viewed.unreadable'), 'API rate limit exceeded')
-  await view.getByRole('button', { name: '刷新变更', exact: true }).click()
+  await view.getByRole('button', { name: 'Refresh changes', exact: true }).click()
   await view.getByText('未能读取 GitHub 上的已审阅状态，暂时不能标记文件：API rate limit exceeded', { exact: true }).waitFor({ timeout: 20_000 })
   expect(await manifest.getByRole('checkbox', { name: '将 package.json 标记为已审阅', exact: true }).isDisabled()).toBe(true)
   await rm(join(root, 'viewed.unreadable'))
-  await view.getByRole('button', { name: '重试', exact: true }).click()
+  await view.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect.poll(() => manifest.getAttribute('data-viewed'), { timeout: 20_000 }).toBe('viewed')
   expect(await manifest.getByRole('checkbox', { name: '将 package.json 标记为已审阅', exact: true }).isDisabled()).toBe(false)
 
@@ -3622,7 +3620,7 @@ it.skipIf(MODE === 'record')('summarizes checks, reviewers, and the merge state 
   await expect.poll(() => menu.locator('[data-forge-check-group]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-forge-check-group'))))
     .toEqual(['failed', 'running'])
   await menu.getByRole('menuitem', { name: '显示其余 3 项（通过、跳过）', exact: true }).waitFor()
-  await menu.getByRole('menuitem', { name: '重跑失败项', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Rerun failed', exact: true }).click()
   await page.getByText('已请求重跑 #7 的检查', { exact: true }).waitFor()
   expect(await rerunsOf(root)).toEqual(['repos/octo/demo/actions/runs/41/rerun-failed-jobs'])
 
@@ -3631,7 +3629,7 @@ it.skipIf(MODE === 'record')('summarizes checks, reviewers, and the merge state 
   await review.click()
   await expect.poll(() => menu.locator('[data-forge-reviewer]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-forge-reviewer'))))
     .toEqual(['lin-reviewer', 'octo/forge', 'review-bot', 'zhou-dev', 'qian-dev'])
-  await menu.getByRole('menuitem', { name: '请求其他人评审…', exact: true }).click()
+  await menu.getByRole('menuitem', { name: 'Request a review from someone else…', exact: true }).click()
   await menu.getByRole('menuitem', { name: /lin-reviewer/ }).waitFor()
   await page.keyboard.type('mon')
   await menu.getByRole('menuitem', { name: /^mona/ }).click()
@@ -3654,7 +3652,7 @@ it.skipIf(MODE === 'record')('summarizes checks, reviewers, and the merge state 
   await expect.poll(() => update.textContent()).toBe('合并无冲突 · 落后于 main更新分支')
   await update.click()
   await page.getByRole('menuitem', { name: /^变基更新/ }).click()
-  await page.getByRole('menuitem', { name: '确认更新', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Confirm update', exact: true }).click()
   await page.getByText('已开始更新 #7 的分支', { exact: true }).waitFor()
   expect((await mutationsOf(root)).at(-1)?.variables.input).toEqual({ pullRequestId: 'pull-7', expectedHeadOid: HEAD7, updateMethod: 'REBASE' })
   await expect.poll(() => update.count(), { timeout: 20_000 }).toBe(0)
@@ -3681,15 +3679,15 @@ async function openLocalChanges(failureShot: string): Promise<PanelLaunch & { re
   await page.locator('[data-forge-local]').getByRole('button', { name: /^本地变更 · / }).click({ timeout: 20_000 })
   const view = page.locator('[data-forge-changes="local"]')
   await view.locator('[data-forge-diff-file="README.md"]').waitFor()
-  await page.getByRole('button', { name: '全屏', exact: true }).click()
+  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click()
   return { ...launch, view }
 }
 
 it.skipIf(MODE === 'record')('keeps the changes toolbar and header on one line, folding view controls into the More menu and the header\'s controls into their compact forms as they narrow', async () => {
   const { page, view, tripwire } = await openLocalChanges('web-e2e-forge-toolbar-fold')
   const toolbar = view.locator('[data-fold]')
-  const more = toolbar.getByRole('button', { name: '更多视图选项', exact: true })
-  const create = view.getByRole('button', { name: '创建变更请求', exact: true })
+  const more = toolbar.getByRole('button', { name: 'More view options', exact: true })
+  const create = view.getByRole('button', { name: 'Create change request', exact: true })
   const commits = view.getByRole('button', { name: /^查看的提交：/ })
   const layout = () => toolbar.evaluate((row) => {
     const header = row.closest('[data-forge-changes]')!.firstElementChild!
@@ -3730,7 +3728,7 @@ it.skipIf(MODE === 'record')('keeps the changes toolbar and header on one line, 
   await expect.poll(() => toolbar.getAttribute('data-fold')).toBe('2')
   // Folded controls leave the row; the progress turns into the ring and the bare count.
   expect(await toolbar.getByRole('button', { name: '左右对比', exact: true }).isVisible()).toBe(false)
-  expect(await toolbar.getByRole('switch', { name: '隐藏测试文件', exact: true }).isVisible()).toBe(false)
+  expect(await toolbar.getByRole('switch', { name: 'Hide test files', exact: true }).isVisible()).toBe(false)
   expect(await toolbar.locator('[data-forge-progress="compact"]').innerText()).toBe('0/2')
   // Where the viewed mark has no label, an untracked new file's badge is the letter editors mark it with; a press shows its words.
   const badge = view.locator('[data-forge-diff-file="notes.md"] [data-forge-file-badge]')
@@ -3761,7 +3759,7 @@ it.skipIf(MODE === 'record')('writes a left and a right comment at once, each in
   const readme = view.locator('[data-forge-diff-file="README.md"]')
   const open = async (name: string) => {
     await readme.getByRole('button', { name: `选择第 ${name} 行`, exact: true }).click()
-    await readme.getByRole('button', { name: '添加评论', exact: true }).click()
+    await readme.getByRole('button', { name: 'Add comment', exact: true }).click()
     return readme.getByRole('region', { name: `评论 ${name}`, exact: true })
   }
   const left = await open('L1')
@@ -3782,7 +3780,7 @@ it.skipIf(MODE === 'record')('writes a left and a right comment at once, each in
     expect(boxes.b[1]!).toBeLessThan(boxes.r[1]!)
     expect(boxes.a[2]).toBe(boxes.b[2])
   }
-  await left.getByRole('button', { name: '取消', exact: true }).click()
+  await left.getByRole('button', { name: 'Cancel', exact: true }).click()
   expect(await left.count()).toBe(0)
   expect(await right.getByRole('textbox').inputValue()).toBe('右侧的评论')
   expect(tripwire.pageErrors).toEqual([])
@@ -3827,7 +3825,7 @@ it.skipIf(MODE === 'record')('opens the local changes of a clean checkout and sh
   // The branch a worktree has checked out carries the mark; the Session's checked-out branch is its own row.
   // Branches committed within one second list in either order.
   expect((await menu.getByRole('menuitem').allTextContents()).sort()).toEqual(['cache工作树', 'main当前会话', 'origin/main', 'release', 'topic'])
-  await page.getByRole('searchbox', { name: '搜索分支', exact: true }).fill('top')
+  await page.getByRole('searchbox', { name: 'Search branches', exact: true }).fill('top')
   await expect.poll(async () => await menu.getByRole('menuitem').allTextContents()).toEqual(['topic'])
   await menu.getByRole('menuitem', { name: 'topic', exact: true }).click()
   await view.locator('[data-forge-diff-file="topic.md"]').waitFor()
@@ -3845,8 +3843,8 @@ it.skipIf(MODE === 'record')('opens the local changes of a clean checkout and sh
   expect(await shownPaths(view)).toEqual(['cache.md', 'draft.md'])
   expect(await head.getAttribute('data-forge-head')).toBe('refs/heads/cache')
   expect(await view.locator('[data-forge-base]').innerText()).toBe('main')
-  await view.getByRole('button', { name: '分支', exact: true }).click()
-  await page.getByRole('menuitem', { name: '未暂存', exact: true }).click()
+  await view.getByRole('button', { name: 'Branch', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Unstaged', exact: true }).click()
   await view.locator('[data-forge-diff-file="draft.md"]').waitFor()
   expect(await shownPaths(view)).toEqual(['cache.md', 'draft.md'])
   // The one line edited in the worktree after the commit.

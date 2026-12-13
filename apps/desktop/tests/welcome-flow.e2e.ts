@@ -54,7 +54,7 @@ async function mockPlatform() {
           res.writeHead(400).end()
           return
         }
-        value = { user: null, token: 'orbit_mock_composition_test', authorized_url: `${origin}/orbit/authorized?result=test&locale=zh_CN` }
+        value = { user: null, token: 'orbit_mock_composition_test', authorized_url: `${origin}/orbit/authorized?result=test&locale=en_US` }
       }
       res.setHeader('content-type', 'application/json')
       res.end(JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: value } }))
@@ -99,16 +99,16 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       const fingerprint = (): string => createHash('sha256')
         .update(readFileSync(join(home, '.credentials.yaml'))).digest('hex')
       await restart()
-      expect(await status()).toMatchObject({ hasApiKey: false, localePreference: null })
+      expect(await status()).toMatchObject({ hasApiKey: false, localePreference: 'en' })
       const before = fingerprint()
       await host!.stop()
       writeFileSync(join(paths.profile, 'cordis.patch.yml'),
-        readFileSync(join(paths.profile, 'cordis.patch.yml'), 'utf8') + '- id: locale\n  config:\n    preference: zh\n')
+        readFileSync(join(paths.profile, 'cordis.patch.yml'), 'utf8') + '- id: locale\n  config:\n    preference: en\n')
       await restart()
-      expect(await status()).toMatchObject({ hasApiKey: false, localePreference: 'zh' })
+      expect(await status()).toMatchObject({ hasApiKey: false, localePreference: 'en' })
       expect(fingerprint()).toBe(before)
       expect(await backend!.save('sk-local-onboarding-test')).toEqual({ ok: true })
-      expect(await status()).toMatchObject({ hasApiKey: true, localePreference: 'zh' })
+      expect(await status()).toMatchObject({ hasApiKey: true, localePreference: 'en' })
       await restart()
       expect(await status()).toMatchObject({ hasApiKey: true })
       await backend!.account.start(desktopClientMetadata('en'))
@@ -124,7 +124,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       await expect.poll(async () => (await backend!.account.state()).attempt?.phase).toBe('waiting-browser')
       const response = await fetch(platform.callback(), { redirect: 'manual' })
       expect(response.status).toBe(302)
-      expect(response.headers.get('location')).toBe(`${platform.origin}/orbit/authorized?result=test&locale=zh_CN&login_source=desktop`)
+      expect(response.headers.get('location')).toBe(`${platform.origin}/orbit/authorized?result=test&locale=en_US&login_source=desktop`)
       expect(await status()).toMatchObject({ hasApiKey: true, loggedIn: true })
       await restart()
       expect(await status()).toMatchObject({ hasApiKey: true, loggedIn: true })

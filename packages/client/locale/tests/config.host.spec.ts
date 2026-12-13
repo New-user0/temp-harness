@@ -9,7 +9,7 @@ import {
 
 
 describe('locale host', () => {
-  it('registers an open locale preference with the Host settings lifecycle', async () => {
+  it('accepts legacy locale settings without exposing a settings page', async () => {
     const ctx = new Context()
     const configuration = await liveConfig(ctx, { Config, apply })
     const { fiber } = configuration

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook, responsiveHooks, themeHooks } from '@orbit/client-test-runtime'
 
 import { ChatViewport } from '../src/client/chat/use-chat-viewport.ts'
 import type { ProcessGroupData } from '../src/client/contract/process-groups.ts'
@@ -36,7 +36,6 @@ import { createSnapshotStore, type ObservableSnapshot } from '@orbit/client-stor
 import type { ConnectionState } from '@orbit/client-connection/client'
 import { EMPTY_CONVERSATION_SNAPSHOT } from '@orbit/client-ui-conversation/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { PartialArguments } from '@orbit/util-values'
 import { createChatStore } from '../src/client/stores.ts'
 import { derivePresentationPolicy, type CollapseTiming, type FoldedReplies } from '../src/client/presentation-policy.ts'

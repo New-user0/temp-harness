@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { contextMenuHook } from '@orbit/client-test-runtime'
+import { commonZh, contextMenuHook } from '@orbit/client-test-runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
@@ -9,7 +9,6 @@ import { allowAllAccess, makeTranslate } from '@orbit/client-test-runtime'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
 import { HoverCardGroup, Tooltip } from '@orbit/client-ui-primitives/client'
 import type { PropsRenderSlots } from '@orbit/client-ui-slots/client'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import type { RowDragProps } from '../src/client/rows/Rows.tsx'
 import {
   ProjectRowItem as ProjectRowItemComponent, SearchResultItem, SessionNodeItem as SessionNodeItemComponent,

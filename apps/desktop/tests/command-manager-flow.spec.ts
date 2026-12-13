@@ -7,7 +7,7 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { ExecFileOptions } from 'node:child_process'
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import { DesktopCommandManager } from '../src/command-management.ts'
-import { en, zh, type DesktopMessages } from '../src/locale.ts'
+import { en, type DesktopMessages } from '../src/locale.ts'
 
 const external = vi.hoisted(() => ({ shell: null as string | null, cancelAuthorization: false, elevations: 0 }))
 
@@ -52,9 +52,9 @@ async function fixture(options: {
   await writeFile(join(worker, 'package.json'), '{"type":"module"}\n')
   const state = {
     fingerprint: 'a'.repeat(64), managed: options.managed ?? false, available: true, kind: options.managed ? 'symlink' : 'file',
-    destination: join(root, process.platform === 'win32' ? 'orbit.cmd' : 'orbit'),
+    destination: join(root, process.platform === 'win32' ? 'orbit-harness.cmd' : 'orbit'),
     directory: root, launcher: join(root, 'desktop-orbit'),
-    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'orbit.cmd' : 'orbit') : join(root, 'other-orbit'),
+    activeCommand: options.managed && !options.shadowed ? join(root, process.platform === 'win32' ? 'orbit-harness.cmd' : 'orbit') : join(root, 'other-orbit'),
   }
   if (process.platform === 'darwin') {
     const shell = join(root, 'lookup-shell')
@@ -107,7 +107,7 @@ it('passes the displayed fingerprint and reports a stale worker refusal', async 
   expect(f.show.mock.lastCall![0].message).toBe(en.cliCommandChanged)
 })
 
-it.each([['en-US', en], ['zh-CN', zh]] as const)('repairs its own selected command without a switch confirmation in %s', async (locale, messages) => {
+it.each([['en-US', en]] as const)('repairs its own selected command without a switch confirmation in %s', async (locale, messages) => {
   const f = await fixture({ managed: true, messages })
   f.show.mockResolvedValueOnce({ response: 1, checkboxChecked: false }).mockResolvedValue({ response: 0, checkboxChecked: false })
   await f.manager.show()

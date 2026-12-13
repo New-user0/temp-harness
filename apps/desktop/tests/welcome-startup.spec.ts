@@ -37,13 +37,12 @@ vi.mock('../src/crash-report.ts', async importOriginal => ({
   writeCrashReport: vi.fn(async () => undefined),
   pruneCrashReports: vi.fn(async () => {}),
 }))
-vi.mock('../src/locale-cache.ts', () => ({ readDesktopLocaleCache: vi.fn(), writeDesktopLocaleCache: vi.fn() }))
 vi.mock('electron', () => ({
   clipboard: { writeText: state.copy },
   app: {
     isPackaged: false,
     name: 'Orbit',
-    commandLine: { getSwitchValue: () => process.cwd() },
+    commandLine: { appendSwitch: vi.fn(), getSwitchValue: () => process.cwd() },
     setPath: vi.fn(),
     requestSingleInstanceLock: () => true,
     setAsDefaultProtocolClient: vi.fn(),
@@ -121,7 +120,6 @@ vi.mock('../src/host-process.ts', () => ({
 vi.mock('../src/welcome-backend.ts', () => ({
   connectDesktopWelcome: () => ({
     analyticsEnabled: async () => false,
-    readLocalePreference: async () => state.preference,
     read: async () => {
       await state.beforeRead()
       return { loggedIn: false, hasApiKey: state.hasApiKey, writable: true,
@@ -186,7 +184,7 @@ it.each([false, true])('opens the workspace without a provider login after loadi
   expect(state.startHost).toHaveBeenCalledOnce()
   expect(state.loadWorkspace).toHaveBeenCalledExactlyOnceWith('orbit-app://app/')
   expect(state.nativeTheme.themeSource).toBe(state.themePreference)
-  expect(state.dialogLocale!().id).toBe('zh-CN')
+  expect(state.dialogLocale!().id).toBe('en')
   expect(state.openDevTools).not.toHaveBeenCalled()
   expect(state.moveTopWorkspace).toHaveBeenCalledTimes(updated ? 1 : 0)
   state.focusWorkspace.mockClear()

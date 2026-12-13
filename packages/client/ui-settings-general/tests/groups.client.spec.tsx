@@ -36,7 +36,6 @@ const GROUP_OWNER = 'test-settings-group-owner'
 const ROW_OWNER = 'test-settings-group-rows'
 const CUSTOM_SLOT = 'settings.general.group.custom.item'
 const BUILTIN_IDS = ['general', 'display', 'interaction', 'notifications', 'data', 'updates']
-const ZH_LABELS = ['常规', '会话偏好', '交互与快捷键', '通知', '数据管理', '版本与更新']
 const EN_LABELS = ['Preferences', 'Chat experience', 'Interaction and shortcuts', 'Notifications', 'Data management', 'Version and updates']
 
 function CustomGroup({ renderSlot }: PropsRuntime<'settings.general.group'> & PropsRenderSlots<typeof CUSTOM_SLOT>) {
@@ -60,7 +59,7 @@ const it = createClientTest({
       apply(ctx: Context) {
         ctx.slots.inject('settings.general.group', () => ctx.slots.register({
           name: 'settings.general.group', id: 'custom', order: 15,
-          label: () => ctx.locale.getSnapshot().active === 'zh' ? '扩展偏好' : 'Extension preferences',
+          label: () => 'Extension preferences',
           children: { [CUSTOM_SLOT]: { kind: 'list', scope: 'root' } },
         }, CustomGroup))
       },
@@ -112,7 +111,7 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
   const groups = groupsOf(client)
   const product = groups.getSnapshot().filter(row => row.id !== 'custom')
   expect(product.map(row => row.id)).toEqual(BUILTIN_IDS)
-  expect(product.map(row => row.label)).toEqual(ZH_LABELS)
+  expect(product.map(row => row.label)).toEqual(EN_LABELS)
   expect(client.ctx.slots.entries('settings.general.group').map(row => row.options.order))
     .toEqual([10, 15, 20, 30, 40, 50, 60])
   // A registrant that omits both order and label still projects a first-position row.
@@ -140,14 +139,13 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
   expect(client.ctx.slots.spec(CUSTOM_SLOT)).toEqual({ kind: 'list', scope: 'root' })
   expect(client.ctx.slots.entries(CUSTOM_SLOT).map(row => row.options.id)).toEqual(['custom-child', 'null-child'])
 
-  fireEvent.click(screen.getByRole('button', { name: '账号菜单' }))
-  fireEvent.click(screen.getByRole('menuitem', { name: '设置' }))
-  const custom = screen.getByRole('region', { name: '扩展偏好' })
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+  const custom = screen.getByRole('region', { name: 'Extension preferences' })
   expect(within(custom).getByText('Custom child preference')).toBeTruthy()
-  expect(within(screen.getByRole('region', { name: '常规' })).getByText('Legacy general preference')).toBeTruthy()
-  expect(within(screen.getByRole('region', { name: '会话偏好' })).getByText('Targeted display preference')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Preferences' })).getByText('Legacy general preference')).toBeTruthy()
+  expect(within(screen.getByRole('region', { name: 'Chat experience' })).getByText('Targeted display preference')).toBeTruthy()
   expect(screen.getAllByRole('heading', { level: 3 }).map(row => row.textContent))
-    .toEqual(['常规', '扩展偏好', '会话偏好', '交互与快捷键', '通知', '数据管理', '版本与更新'])
+    .toEqual(['Preferences', 'Extension preferences', 'Chat experience', 'Interaction and shortcuts', 'Notifications', 'Data management', 'Version and updates'])
 
   let removeShadow = () => {}
   act(() => {
@@ -158,27 +156,27 @@ it('assembles ordered localized groups, legacy and targeted rows, and restores c
   })
   try {
     expect(client.ctx.slots.entries('settings.general.group').filter(row => row.options.id === 'custom')).toHaveLength(2)
-    expect(groups.getSnapshot().filter(row => row.id === 'custom')).toEqual([{ id: 'custom', label: '扩展偏好' }])
+    expect(groups.getSnapshot().filter(row => row.id === 'custom')).toEqual([{ id: 'custom', label: 'Extension preferences' }])
     expect(groups.getSnapshot().map(row => row.id))
       .toEqual(['general', 'custom', 'display', 'interaction', 'notifications', 'data', 'updates'])
-    expect(screen.getAllByRole('region', { name: '扩展偏好' })).toHaveLength(1)
+    expect(screen.getAllByRole('region', { name: 'Extension preferences' })).toHaveLength(1)
     expect(screen.queryByRole('region', { name: 'Shadowed preferences' })).toBeNull()
     expect(screen.getAllByText('Custom child preference')).toHaveLength(1)
   } finally {
     act(() => { removeShadow() })
   }
 
+  await client.flush()
   const changed = vi.fn()
   const off = groups.subscribe(changed)
   try {
     const before = groups.getSnapshot()
     const ledgerVersion = client.ctx.slots.getVersion('settings.general.group')
-    mock.remote.settings.mutate.mockResolvedValueOnce(ok(localeView('en', 1)))
-    act(() => { client.ctx.locale.setLocale('en') })
-    await client.flush()
-    expect(groups.getSnapshot()).not.toBe(before)
+    changed.mockClear()
+    act(() => { client.ctx.locale.setLocale('zh') })
+    expect(groups.getSnapshot()).toBe(before)
     expect(groups.getSnapshot().filter(row => row.id !== 'custom').map(row => row.label)).toEqual(EN_LABELS)
-    expect(changed).toHaveBeenCalled()
+    expect(changed).not.toHaveBeenCalled()
     expect(client.ctx.slots.getVersion('settings.general.group')).toBe(ledgerVersion)
     expect(screen.getByRole('region', { name: 'Extension preferences' }).textContent).toContain('Custom child preference')
 
