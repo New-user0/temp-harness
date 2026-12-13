@@ -1,0 +1,23 @@
+{
+  "name": "@orbit/client-portal",
+  "description": "React conversation route for an authenticated portal",
+  "private": true,
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./style.css": "./src/style.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
