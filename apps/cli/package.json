@@ -46,6 +46,7 @@
     "@orbit/fs-local": "workspace:*",
     "@orbit/goal": "workspace:*",
     "@orbit/goal-round-driver": "workspace:*",
+    "@orbit/portal-auth": "workspace:*",
     "@orbit/enterprise-app": "workspace:*",
     "@orbit/headless": "workspace:*",
     "@orbit/home-paths": "workspace:*",
