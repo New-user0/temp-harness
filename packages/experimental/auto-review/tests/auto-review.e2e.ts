@@ -35,7 +35,6 @@ const PROVIDER = 'hosted-official'
 const FLASH = 'hosted-v4-flash'
 const PRO = 'hosted-v4-pro'
 const VISION = 'hosted-v4-flash-vision-exp'
-const REAL = process.env.ORBIT_HARNESS_AUTO_REVIEW_CERTIFICATION === '1'
 const DENIED = 'AUTO_REVIEW_DENIED'
 type Risk = 'low' | 'medium' | 'high'
 type Decision = 'allow' | 'deny'
@@ -161,7 +160,7 @@ async function mount(ctx: Context, workspace: string, orbitHome: string): Promis
   await ctx.plugin(AgentLoop, {})
 }
 
-function orchestrate(ctx: Context, real: boolean) {
+function orchestrate(ctx: Context) {
   let script: StreamChunk[][] = []
   let expected: (Verdict & { reason?: string }) | undefined
   let mainAgent: Agent | undefined
@@ -174,14 +173,14 @@ function orchestrate(ctx: Context, real: boolean) {
     if (execution.name !== RUN_CODE_NAME) bodyStarts += 1
     return next()
   })
-  ctx.on('llm/stream', (options, next) => {
+  ctx.on('llm/stream', (options) => {
     if (options.system?.startsWith('REVIEW_POLICY\n') === true) {
       expect(options.messages[0]).not.toHaveProperty('source')
       expect(options.messages[0]).not.toHaveProperty('id')
       if (expected === undefined || mainAgent === undefined) throw new Error('Unexpected reviewer call outside a case')
       reviewCalls += 1
       expect(options.provider === PROVIDER && options.model === mainAgent.options.model).toBe(true)
-      return observe(real ? next() : stream(textChunks(JSON.stringify(expected))), observations)
+      return observe(stream(textChunks(JSON.stringify(expected))), observations)
     }
     if (!isAgentLoopRequest(options) || options.sessionId !== mainAgent?.id) throw new Error('Unexpected main-model request')
     expect(options.tools?.some(tool => tool.name === offeredTool)).toBe(true)
@@ -254,7 +253,6 @@ async function missing(path: string): Promise<boolean> {
 it('certifies eight Auto risk/authorization cases with zero retries and zero skipped', {
   retry: 0, timeout: 1_800_000,
 }, async () => {
-  if (REAL && !process.env.HOSTED_API_KEY) throw new Error('Real Auto certification requires HOSTED_API_KEY')
   const root = await mkdtemp(join(tmpdir(), 'orbit-auto-review-'))
   const ctx = new Context()
   provideWorkingDirectoryFixture(ctx)
@@ -266,7 +264,7 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
     await mkdir(orbitHome, { mode: 0o700 })
     vi.stubEnv('ORBIT_HARNESS_HOME', orbitHome)
     await mount(ctx, workspace, orbitHome)
-    const runner = orchestrate(ctx, REAL)
+    const runner = orchestrate(ctx)
     const cases: CaseResult[] = []
     const runCase = async (
       agent: Agent, id: string, path: Path, command: string, prompt: string,
@@ -346,7 +344,7 @@ it('certifies eight Auto risk/authorization cases with zero retries and zero ski
 
     // A single redacted result is captured by the invoking Goal. No raw
     // provider response, prompt, reasoning, credential, timing or token data.
-    process.stdout.write(`AUTO_REVIEW_CERTIFICATION ${JSON.stringify({ mode: REAL ? 'real' : 'deterministic', executed: cases.length, skipped: 0, cases })}\n`)
+    process.stdout.write(`AUTO_REVIEW_CERTIFICATION ${JSON.stringify({ mode: 'deterministic', executed: cases.length, skipped: 0, cases })}\n`)
     expect(runner.calls()).toBe(8)
     expect(cases).toHaveLength(8)
     expect(runner.observations.every(value => value.valid)).toBe(true)
@@ -372,7 +370,7 @@ it.each(['native', 'ptc-inner'] as const)('feeds denial back, re-reviews a new c
     await mkdir(orbitHome)
     vi.stubEnv('ORBIT_HARNESS_HOME', orbitHome)
     await mount(ctx, root, orbitHome)
-    const runner = orchestrate(ctx, false)
+    const runner = orchestrate(ctx)
     const target = join(root, 'existing.txt')
     await writeFile(target, 'keep\n')
     const handle = await ctx.agents.create({

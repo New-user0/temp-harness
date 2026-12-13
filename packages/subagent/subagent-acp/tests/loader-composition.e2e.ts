@@ -10,7 +10,6 @@ import { LOADER_SMOKE_TEST_TIMEOUT_MS, runLoaderSmoke } from '@orbit/loader-smok
  * Keyless REAL-composition coverage for the ACP provider through a test-only
  * patch file: parent-session cwd inheritance and model-visible failure detail
  * both cross the Loader, subprocess, ACP, tool, and persisted-session paths.
- * The with-key tier lives in subagent-acp.e2e.ts.
  */
 
 const driver = fileURLToPath(new URL(

@@ -8,13 +8,11 @@ python -m pip install orbit-harness-sdk
 
 ## Optional Office operations
 
-Download the Office runtime explicitly, then call the local API without an agent, Session, model request, API key, or Harness home:
+Set `ORBIT_HARNESS_OFFICE_SIDECAR` to your [local Office installation](../sdk-runtime/README.md). The local API runs without an agent, Session, model request, API key or Harness home.
 
 ```py
-from orbit_harness_runtime import download_office
 from orbit_harness.office import convert, recalculate, render_images
 
-download_office()
 pdf = convert("report.docx", "report.pdf")
 workbook = recalculate("forecast.xlsx", "calculated.xlsx")
 preview = render_images("report.docx", "report-preview", pages=[1])

@@ -145,10 +145,6 @@ def test_stage_runtime_copies_platform_payload(
         spawn_helper.write_bytes(b"helper")
         spawn_helper.chmod(0o755)
         expected[spawn_helper.name] = b"helper"
-    office = executable.parent / f"{executable.name.removesuffix('.exe')}-office"
-    office_asset = office / "node_modules" / "@orbit" / "libreoffice-kit-wasm" / "assets" / "soffice.data"
-    office_asset.parent.mkdir(parents=True)
-    office_asset.write_bytes(b"office data")
     resources = executable.with_name(executable.name.removeprefix("orbit-harness-sdk-runtime-").removesuffix(".exe"))
     resource = resources / "downloads.json"
     resource.parent.mkdir(parents=True)
@@ -163,7 +159,6 @@ def test_stage_runtime_copies_platform_payload(
         for path in runtime_dir.glob("orbit-harness-sdk-runtime-*")
         if path.is_file()
     } == expected
-    assert not (runtime_dir / office.name).exists()
     assert (runtime_dir / resources.name / resource.relative_to(resources)).read_text() == "{}\n"
     pyproject = (destination / "pyproject.toml").read_text()
     assert 'license = "MIT"' in pyproject

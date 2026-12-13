@@ -26,12 +26,7 @@ concurrency:
 
 jobs:
   windows-publisher:
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-2vcpu-windows-2025'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "orbit-win-ci", "windows"]')
-          || 'orbit-windows-2025-16core' }}
+    runs-on: windows-2025
     defaults:
       run:
         shell: pwsh
@@ -59,20 +54,10 @@ jobs:
         run: node --import tsx tests/isolated-install.mjs
 
   # Observational checks reuse the successful build and remain non-blocking.
-  # Dependabot PRs are excluded from the self-hosted pool and stay queued for
-  # the hosted runner.
-  # Blacksmith uses 2 vCPU for file-serial native tests, 8 for the coverage
-  # report merge, and 16 for coverage shards and the shared
-  # build/observational workspace.
   windows-build:
     # Runs beside the publisher smoke; windows checks passed requires both.
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-16vcpu-windows-2025'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "orbit-win-ci", "windows"]')
-          || 'orbit-windows-2025-16core' }}
+    runs-on: windows-2025
     name: windows node 24 / build & observational
     timeout-minutes: 60
     env:
@@ -95,17 +80,7 @@ jobs:
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
       - name: Install (immutable)
         shell: pwsh
-        # See 2026-08-30-windows-refs-store-block-clone-install for the
-        # ReFS block-clone rationale; detect the workspace filesystem and
-        # pass --package-import-method=clone only on ReFS.
-        run: >-
-          $drive = (Split-Path -Qualifier $env:GITHUB_WORKSPACE).TrimEnd(':');
-          $fs = (Get-Volume -DriveLetter $drive).FileSystem;
-          if ($fs -eq 'ReFS') {
-            corepack pnpm install --frozen-lockfile --package-import-method=clone
-          } else {
-            pnpm install --frozen-lockfile
-          }
+        run: pnpm install --frozen-lockfile
       - name: Run blocking Windows builds
         shell: pwsh
         run: pnpm run check:ci:windows-blocking
@@ -152,7 +127,6 @@ jobs:
         shell: pwsh
         env:
           ORBIT_HARNESS_GATE_FAIL_FAST: ''
-          ORBIT_HARNESS_PUBLINT_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}
         run: pnpm run check:ci:windows-observational-ready
       - name: Report Windows observational failures
         continue-on-error: true
@@ -165,12 +139,7 @@ jobs:
 
   windows-coverage:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-16vcpu-windows-2025'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "orbit-win-ci", "windows"]')
-          || 'orbit-windows-2025-16core' }}
+    runs-on: windows-2025
     # Two instrumented file shards run on separate runners; the first also
     # runs the uninstrumented heavy suites. windows-coverage-report merges the
     # shard blobs and owns the thresholds and the duration history.
@@ -182,10 +151,6 @@ jobs:
     timeout-minutes: 120
     env:
       ORBIT_HARNESS_COVERAGE_SHARD: ${{ matrix.shard }}/2
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_COVERAGE_MAX_WORKERS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '6' || '' }}
-      ORBIT_HARNESS_COVERAGE_PARTITIONS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '4' || '' }}
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '3' || '' }}
       ORBIT_HARNESS_COVERAGE_TEST_TIMEOUT_MS: '90000'
       # A gate failure aborts the sibling gate instead of waiting out its
       # multi-minute instrumented run.
@@ -205,9 +170,9 @@ jobs:
         uses: actions/cache/restore@v6.1.0
         with:
           path: .coverage-times.json
-          key: coverage-times-Windows-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS || 'enterprise' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coverage-times-Windows-windows-2025-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            coverage-times-Windows-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS || 'enterprise' }}-
+            coverage-times-Windows-windows-2025-
       - name: Enable Developer Mode (symlink support)
         shell: pwsh
         run: >-
@@ -221,17 +186,7 @@ jobs:
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
       - name: Install (immutable)
         shell: pwsh
-        # See 2026-08-30-windows-refs-store-block-clone-install for the
-        # ReFS block-clone rationale; detect the workspace filesystem and
-        # pass --package-import-method=clone only on ReFS.
-        run: >-
-          $drive = (Split-Path -Qualifier $env:GITHUB_WORKSPACE).TrimEnd(':');
-          $fs = (Get-Volume -DriveLetter $drive).FileSystem;
-          if ($fs -eq 'ReFS') {
-            corepack pnpm install --frozen-lockfile --package-import-method=clone
-          } else {
-            pnpm install --frozen-lockfile
-          }
+        run: pnpm install --frozen-lockfile
       # No build before coverage, matching the Linux lane: workspace imports
       # resolve to src through the tsconfig paths map, and the lib-consuming
       # suites (webworker-packer image-loadable, webworker-runtime
@@ -251,20 +206,11 @@ jobs:
           include-hidden-files: true
           retention-days: 30
 
-  # Merging blobs and checking thresholds runs after both coverage shards
-  # succeed. The merge converts every shard's V8 coverage to per-file reports
-  # and needs several GB of heap, so it uses an 8-vCPU runner like the Linux
-  # report lane. A failed shard skips this job; either result fails
-  # `windows checks passed`.
+  # Combine both shards before enforcing the Windows coverage thresholds.
   windows-coverage-report:
     needs: windows-coverage
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-8vcpu-windows-2025'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "orbit-win-ci", "windows"]')
-          || 'orbit-windows-2025-8core' }}
+    runs-on: windows-2025
     name: windows node 24 / coverage report
     timeout-minutes: 30
     steps:
@@ -284,17 +230,7 @@ jobs:
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
       - name: Install (immutable)
         shell: pwsh
-        # See 2026-08-30-windows-refs-store-block-clone-install for the
-        # ReFS block-clone rationale; detect the workspace filesystem and
-        # pass --package-import-method=clone only on ReFS.
-        run: >-
-          $drive = (Split-Path -Qualifier $env:GITHUB_WORKSPACE).TrimEnd(':');
-          $fs = (Get-Volume -DriveLetter $drive).FileSystem;
-          if ($fs -eq 'ReFS') {
-            corepack pnpm install --frozen-lockfile --package-import-method=clone
-          } else {
-            pnpm install --frozen-lockfile
-          }
+        run: pnpm install --frozen-lockfile
       - name: Download coverage shard blobs
         uses: actions/download-artifact@v8.0.1
         with:
@@ -312,16 +248,11 @@ jobs:
         uses: actions/cache/save@v6.1.0
         with:
           path: .coverage-times.json
-          key: coverage-times-Windows-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS || 'enterprise' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coverage-times-Windows-windows-2025-${{ github.run_id }}-${{ github.run_attempt }}
 
   windows-native-tests:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-2vcpu-windows-2025'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "orbit-win-ci", "windows"]')
-          || 'orbit-windows-2025-16core' }}
+    runs-on: windows-2025
     name: windows node 24 / native tests
     timeout-minutes: 60
     steps:
@@ -341,17 +272,7 @@ jobs:
           node-version: ${{ env.PRIMARY_NODE_VERSION }}
       - name: Install (immutable)
         shell: pwsh
-        # See 2026-08-30-windows-refs-store-block-clone-install for the
-        # ReFS block-clone rationale; detect the workspace filesystem and
-        # pass --package-import-method=clone only on ReFS.
-        run: >-
-          $drive = (Split-Path -Qualifier $env:GITHUB_WORKSPACE).TrimEnd(':');
-          $fs = (Get-Volume -DriveLetter $drive).FileSystem;
-          if ($fs -eq 'ReFS') {
-            corepack pnpm install --frozen-lockfile --package-import-method=clone
-          } else {
-            pnpm install --frozen-lockfile
-          }
+        run: pnpm install --frozen-lockfile
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
@@ -379,15 +300,10 @@ jobs:
 
   # Stable required check for the Windows lanes, with the same semantics as
   # ci.yml's "all checks passed": every blocking job in THIS workflow is
-  # listed in `needs`. The bookkeeping job follows the Linux failover switch.
+  # listed in `needs`.
   windows-checks-passed:
     name: windows checks passed
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'ubuntu-latest' }}
+    runs-on: ubuntu-24.04
     needs: [windows-publisher, windows-build, windows-coverage, windows-coverage-report, windows-native-tests]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     steps:

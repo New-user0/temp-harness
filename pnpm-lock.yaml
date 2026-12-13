@@ -13900,9 +13900,6 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
-      '@orbit/libreoffice-kit':
-        specifier: workspace:~
-        version: link:../../../vendor/libreoffice-kit
       '@orbit/shared-texture':
         specifier: workspace:*
         version: link:../../shared-texture/shared-texture

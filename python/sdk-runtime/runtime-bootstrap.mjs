@@ -21,12 +21,12 @@ if (existsSync(join(resourceDirectory, 'downloads.json'))) {
 }
 
 /** Publish a complete immutable resource directory; overlapping downloads may share the winner. */
-async function downloadResource(kind) {
+async function downloadPrimaryRuntime() {
   if (downloads === undefined) throw new Error('runtime download manifest is missing; rebuild or reinstall the runtime wheel')
-  const destination = join(cache, kind)
+  const destination = join(cache, 'primary')
   if (!existsSync(join(destination, 'complete'))) {
     await mkdir(cache, { recursive: true })
-    const staging = await mkdtemp(join(cache, `.${kind}-`))
+    const staging = await mkdtemp(join(cache, '.primary-'))
     let disposeProxy
     try {
       const { installProxyFromEnvironment } = await import('@orbit/http-proxy')
@@ -34,16 +34,10 @@ async function downloadResource(kind) {
         const value = process.env[name]
         return value === undefined ? undefined : { value }
       } }, message => console.error(message))
-      const { downloadNodeRuntime, preparePrimaryRuntime } = await import('./primary-runtime.mjs')
+      const { preparePrimaryRuntime } = await import('./primary-runtime.mjs')
       const archives = join(cache, 'archives')
-      if (kind === 'office') {
-        const { downloadOfficeSidecar } = await import('./office-sidecar.mjs')
-        await downloadNodeRuntime(downloads.target, join(staging, 'node'), archives)
-        await downloadOfficeSidecar(downloads.office, staging, archives)
-      } else {
-        await preparePrimaryRuntime({ target: downloads.target, output: staging, cache: archives,
-          version: downloads.version, pnpmArchive: downloads.pnpm })
-      }
+      await preparePrimaryRuntime({ target: downloads.target, output: staging, cache: archives,
+        version: downloads.version, pnpmArchive: downloads.pnpm })
       await writeFile(join(staging, 'complete'), downloads.identity)
       try { await rename(staging, destination) } catch (error) {
         if (!['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(error.code)
@@ -54,16 +48,17 @@ async function downloadResource(kind) {
     }
   }
   if (await readFile(join(destination, 'complete'), 'utf8') !== downloads.identity) throw new Error(`runtime cache identity mismatch: ${destination}`)
-  return kind === 'primary' ? join(destination, 'primary-runtime') : destination
+  return join(destination, 'primary-runtime')
 }
 
-const office = process.env.ORBIT_HARNESS_OFFICE_SIDECAR ?? (cache !== undefined && existsSync(join(cache, 'office', 'complete')) ? join(cache, 'office') : undefined)
+const office = process.env.ORBIT_HARNESS_OFFICE_SIDECAR
 if (office !== undefined) {
   if (!isAbsolute(office)) throw new Error('ORBIT_HARNESS_OFFICE_SIDECAR must be an absolute directory')
   const parentURL = pathToFileURL(join(office, 'package.json')).href
   registerHooks({
     resolve(specifier, context, nextResolve) {
       const kit = specifier === '@orbit/libreoffice-kit' || specifier === '@orbit/libreoffice-kit/package.json'
+        || specifier === '@orbit/libreoffice-kit/editor'
       return nextResolve(specifier, kit ? { ...context, parentURL } : context)
     },
   })
@@ -78,8 +73,8 @@ const aclRunner = process.platform === 'win32'
 const resource = process.env.ORBIT_HARNESS_RUNTIME_DOWNLOAD
 if (resource !== undefined) {
   Reflect.deleteProperty(process.env, 'ORBIT_HARNESS_RUNTIME_DOWNLOAD')
-  if (resource !== 'office' && resource !== 'primary') throw new Error('ORBIT_HARNESS_RUNTIME_DOWNLOAD must select office or primary')
-  const path = await downloadResource(resource)
+  if (resource !== 'primary') throw new Error('ORBIT_HARNESS_RUNTIME_DOWNLOAD must select primary')
+  const path = await downloadPrimaryRuntime()
   console.log(JSON.stringify(path))
 } else if (aclRunner !== undefined && process.argv[2] === aclRunner) {
   process.argv.splice(1, 1)

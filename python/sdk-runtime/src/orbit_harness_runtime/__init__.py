@@ -164,22 +164,10 @@ def _download(resource: str) -> Path:
     return Path(path)
 
 
-def download_office() -> Path:
-    """Download the locked npm Office sidecar and standalone Node into the resource cache.
-
-    Return its absolute directory. Reuse completed downloads; failures leave no
-    published partial installation. ORBIT_HARNESS_RESOURCE_CACHE selects the cache root.
-    This explicit operation requires network access on a cache miss, not a
-    Harness home, agent, or model. Other SDK operations never trigger downloads.
-    """
-    return _download("office")
-
-
 def download_primary_runtime() -> Path:
     """Download locked CPython, libraries, Node and pnpm into the resource cache.
 
-    Return the absolute primary-runtime directory. This is independent of the
-    Office engine download and does not copy resources into a Harness home.
+    Return the absolute primary-runtime directory without copying resources into a Harness home.
     Completed downloads are reused; ORBIT_HARNESS_RESOURCE_CACHE selects the cache root.
     """
     path = _download("primary")
@@ -188,9 +176,8 @@ def download_primary_runtime() -> Path:
 
 
 def resolve_office_launch_args() -> tuple[str, str]:
-    """Locate the explicitly downloaded Office CLI and its standalone Node; never download."""
-    tag = _current_platform_tag()
-    return office_launch_args(bundled_runtime_path().with_name(tag), tag)
+    """Locate the Office CLI and Node in the local ORBIT_HARNESS_OFFICE_SIDECAR directory."""
+    return office_launch_args(_current_platform_tag())
 
 
 def main() -> None:
@@ -214,7 +201,6 @@ __all__ = [
     "RUNTIME_MODE_ENV_VAR",
     "bundled_package_dir",
     "bundled_runtime_path",
-    "download_office",
     "download_primary_runtime",
     "resolve_office_launch_args",
     "main",

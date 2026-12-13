@@ -11,7 +11,6 @@ import json
 import os
 import queue
 import re
-import runpy
 import secrets
 import shutil
 import subprocess
@@ -20,7 +19,6 @@ import sysconfig
 import tempfile
 import threading
 import time
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,7 +29,7 @@ if TYPE_CHECKING:
 
 
 EXPECTED_TEXT = "runtime smoke ok"
-LIVE_API_SENTINEL = "PYTHON_SDK_LIVE_OK"
+RECEIPT_SENTINEL = "PYTHON_SDK_COPY_OK"
 CUA_SKILL_PROMPT = "Load the computer-use skill."
 CODE_PROMPT = "Use run_code to compute the packaged worker smoke value."
 CODE_WORKER_TEXT = "code worker smoke ok"
@@ -382,6 +380,10 @@ def completion_chunks(body: dict[str, object]) -> list[dict[str, object]]:
         result = tool_results[-1]
         call_id, tool_name = latest_tool_call(messages, result.get("tool_use_id"))
         tool_text = message_text(result.get("content"))
+        if call_id in {"receipt-create", "receipt-copy"} and tool_name == MINIMAL_SHELL_TOOL:
+            if result.get("is_error"):
+                raise AssertionError(f"{call_id} failed: {tool_text}")
+            return text_chunks(RECEIPT_SENTINEL)
         if call_id == "load-computer-use" and tool_name == "skill":
             return text_chunks(EXPECTED_TEXT)
         if call_id == "python-plugin-managed-install" and tool_name == "plugin_manager":
@@ -455,6 +457,26 @@ def completion_chunks(body: dict[str, object]) -> list[dict[str, object]]:
         for block in message.get("content", [])
         if isinstance(block, dict) and block.get("type") == "text"
     ]
+    for prompt in user_prompts:
+        if RECEIPT_SENTINEL not in prompt:
+            continue
+        assert_advertised_tool(body, MINIMAL_SHELL_TOOL)
+        target = Path(prompt.splitlines()[-1])
+        if target.name == "receipt-marker.txt":
+            command = (
+                f"[IO.File]::WriteAllText((Join-Path $PWD 'receipt-marker.txt'), '{RECEIPT_SENTINEL}')"
+                if IS_WINDOWS else f"printf '%s' '{RECEIPT_SENTINEL}' > receipt-marker.txt"
+            )
+            return tool_call_chunks("receipt-create", MINIMAL_SHELL_TOOL, {"command": command})
+        if target.name == "receipt.txt" and re.fullmatch(r"receipt-[a-zA-Z0-9_-]+", target.parent.name):
+            destination = f"{target.parent.name}/receipt.txt"
+            command = (
+                f"Copy-Item -LiteralPath 'receipt-marker.txt' -Destination '{destination}'"
+                if IS_WINDOWS else f"cp receipt-marker.txt '{destination}'"
+            )
+            return tool_call_chunks("receipt-copy", MINIMAL_SHELL_TOOL, {"command": command})
+        raise AssertionError("unexpected receipt fixture path")
+
     minimal_prompt = next((prompt for prompt in user_prompts if prompt == MINIMAL_PROMPT), None)
     # The minimal composition's assembled system prompt, advertised tool schemas, and
     # model-visible messages are pinned by its snapshot, not asserted here.
@@ -858,7 +880,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scenario",
-        choices=("all", "sdk-default", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-mcp", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-profile-plugin", "sdk-plugin-manager", "sdk-office", "sdk-authoring", "sdk-cua-skill", "sdk-live", "runner", "direct"),
+        choices=("all", "sdk-default", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-mcp", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-profile-plugin", "sdk-plugin-manager", "sdk-authoring", "sdk-cua-skill", "sdk-receipt", "runner", "direct"),
         default="all",
     )
     parser.add_argument("--exe", type=Path)
@@ -871,25 +893,18 @@ def main() -> None:
     args = parser.parse_args()
     if args.installed_wheel and args.exe is not None:
         parser.error("--installed-wheel resolves the wheel's own runtime and cannot be combined with --exe")
-    if args.scenario == "sdk-live" and not args.installed_wheel:
-        parser.error("--scenario sdk-live requires --installed-wheel")
+    if args.scenario == "sdk-receipt" and not args.installed_wheel:
+        parser.error("--scenario sdk-receipt requires --installed-wheel")
     if args.scenario == "sdk-profile-plugin" and not args.installed_wheel:
         parser.error("--scenario sdk-profile-plugin requires --installed-wheel")
     if args.installed_wheel:
         args.exe = assert_installed_wheel_environment()
-    if args.scenario in {"all", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-office", "sdk-authoring", "sdk-plugin-manager", "runner", "direct"} and args.exe is None:
-        parser.error("--exe is required for custom, minimal, dynamic-tools, fs-search, spawn-node, snapshot, recovery, restart, office, runner, and direct scenarios")
+    if args.scenario in {"all", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-authoring", "sdk-plugin-manager", "runner", "direct"} and args.exe is None:
+        parser.error("--exe is required for custom, minimal, dynamic-tools, fs-search, spawn-node, snapshot, recovery, restart, runner, and direct scenarios")
     if args.update_snapshots and args.scenario not in {"all", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-authoring"}:
         parser.error("--update-snapshots requires --scenario sdk-minimal, sdk-minimal-in-history, sdk-dynamic-tools, sdk-snapshot, sdk-recovery, sdk-restart, sdk-authoring, or all")
     if args.exe is not None and not args.exe.is_file():
         parser.error(f"runtime executable does not exist: {args.exe}")
-
-    if args.scenario in {"all", "sdk-office"}:
-        assert args.exe is not None
-        smoke_sdk_office(args.exe.resolve())
-    if args.scenario == "sdk-office":
-        print("smoke-python-runtime: sdk-office passed")
-        return
 
     if args.scenario in {"all", "runner"}:
         assert args.exe is not None
@@ -898,16 +913,13 @@ def main() -> None:
         print("smoke-python-runtime: runner passed")
         return
 
-    if args.scenario == "sdk-live":
-        smoke_sdk_live()
-        print("smoke-python-runtime: sdk-live passed")
-        return
-
     # Child processes that sample their own time zone inherit the snapshot zone.
     os.environ["TZ"] = SNAPSHOT_TIME_ZONE
     # Loopback snapshot fixtures exercise the default model endpoint restriction.
     os.environ.pop("ORBIT_HARNESS_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS", None)
     with MockModel() as model:
+        if args.scenario == "sdk-receipt":
+            smoke_sdk_receipt(model.url)
         if args.scenario == "sdk-cua-skill" or (args.scenario == "all" and sys.platform in {"darwin", "win32"}):
             smoke_cua_skill(model.url, args.exe)
         if args.scenario == "sdk-plugin-manager":
@@ -1149,116 +1161,6 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
         assert "orbit-sdk-managed-fixture" in json.loads((example_home / "profiles/sdk/package.json").read_text())["dependencies"]
 
 
-def smoke_sdk_office(executable: Path) -> None:
-    """Exercise the relocated profile's bundled Office API and shell commands."""
-    from orbit_harness import Orbit
-
-    checks_path = Path(__file__).resolve().parent / "fixtures/office-render.py"
-    checks = runpy.run_path(checks_path)
-    artifacts = os.environ.get("ORBIT_HARNESS_OFFICE_TEST_ARTIFACTS")
-    with checks["workspace"](None if artifacts is None else Path(artifacts), prefix="orbit-sdk-office-") as root:
-        relocated = root / executable.name
-        stem = executable.name.removesuffix(".exe")
-        resources = executable.with_name(stem.removeprefix("orbit-harness-sdk-runtime-"))
-        for source in [*executable.parent.glob(f"{stem}*"), resources]:
-            destination = root / source.name
-            if source.is_dir():
-                shutil.copytree(source, destination)
-            else:
-                shutil.copy2(source, destination)
-        cache_environment = {**os.environ, "ORBIT_HARNESS_RESOURCE_CACHE": str(root / "cache")}
-        office = Path(json.loads(subprocess.check_output([str(relocated)], encoding="utf-8", env={**cache_environment, "ORBIT_HARNESS_RUNTIME_DOWNLOAD": "office"})))
-        assert not (office.parent / "primary").exists(), "Office download unexpectedly prepared the authoring environment"
-        adapter = office / "node_modules/@orbit/libreoffice-kit/package.json"
-        native = stem.removeprefix("orbit-harness-sdk-runtime-").replace("win-", "win32-").replace("macos-", "darwin-")
-        if native.startswith("linux-"):
-            native = f"{native}-glibc"
-        declared = json.loads(adapter.read_text(encoding="utf-8")).get("optionalDependencies", {})
-        expected_package = f"@orbit/libreoffice-kit-{native}"
-        if expected_package not in declared:
-            raise AssertionError(f"Kit manifest must declare native engine {expected_package}: {sorted(declared)}")
-        expected_backend = "native"
-        engines = [
-            (manifest.parent.name, json.loads(manifest.read_text())["engine"]["kind"])
-            for manifest in (office / "node_modules/@orbit").glob("libreoffice-kit-*/prebuilds.json")
-        ]
-        if engines != [(f"libreoffice-kit-{native}", expected_backend)]:
-            raise AssertionError(f"Office sidecar must contain only {expected_package} ({expected_backend}): {engines}")
-        plugin = root / "office.mjs"
-        shutil.copy2(Path(__file__).resolve().parent / "fixtures/python-sdk-office.mjs", plugin)
-        documents = checks["copy_documents"](root)
-        document = documents["docx"]
-
-        environment = {key: value for key, value in os.environ.items()
-                       if not key.startswith("ORBIT_HARNESS_") and not any(part in key.upper() for part in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
-        environment.update(PATH="")
-        node = office / "node/bin" / ("node.exe" if native.startswith("win32-") else "node")
-        cli = adapter.parent / "lib/cli.js"
-        checks["render_cli"](
-            [str(node), str(cli)], documents, root, expected_backend, environment,
-            check_content=False,
-        )
-
-        mode = expected_backend
-        output = root / f"{mode}.pdf"
-        result_path = root / f"{mode}.json"
-        patch = root / f"{mode}.patch.yml"
-        patch.write_text(json.dumps([{"insert": [{
-            "id": "python-sdk-office-smoke",
-            "inject": ["officeKit"],
-            "name": plugin.as_uri(),
-            "config": {"input": str(document), "output": str(output), "result": str(result_path),
-                       "imageInput": str(documents["pptx"]), "imageOutput": str(root / "node-pptx")},
-        }]}]))
-        with Orbit(
-            provider="hosted-official",
-            model="smoke-model",
-            cwd=str(root),
-            orbit_bin=str(relocated),
-            orbit_home=str(root / f"home-{mode}"),
-            patches=(str(patch),),
-            api_key="sk-keyless-smoke",
-            base_url="http://127.0.0.1:9",
-            env={"ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1", "ORBIT_HARNESS_RESOURCE_CACHE": str(root / "cache")},
-            # Startup performs three serial Office operations with 120-second engine deadlines.
-            initialize_timeout_seconds=480,
-            request_timeout_seconds=480,
-        ):
-            pass
-        result = json.loads(result_path.read_text())
-        if result["backend"] != expected_backend:
-            raise AssertionError(f"Office conversion did not use {expected_backend}: {result}")
-        if not result["moduleUrl"].startswith(office.as_uri() + "/"):
-            raise AssertionError(f"Office module was not loaded from the downloaded sidecar: {result}")
-        checks["check_render_manifest"](result["images"], expected_backend)
-        pdf = output.read_bytes()
-        if len(pdf) < 100 or not pdf.startswith(b"%PDF-"):
-            raise AssertionError(f"Office conversion produced an invalid PDF at {output}")
-        workbook = root / "input.xlsx"
-        with zipfile.ZipFile(workbook, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
-            archive.writestr("_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
-            archive.writestr("xl/workbook.xml", '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>')
-            archive.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
-            archive.writestr("xl/worksheets/sheet1.xml", '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><f>1+2</f><v>0</v></c></row></sheetData></worksheet>')
-        subprocess.run([sys.executable, "-c", """
-import sys, zipfile
-from pathlib import Path
-from xml.etree import ElementTree
-from orbit_harness.office import convert, render_images, recalculate
-root = Path(sys.argv[1])
-assert convert(root / 'color-blocks.docx', root / 'python.pdf').backend == sys.argv[2]
-rendered = render_images(root / 'python.pdf', root / 'images', pages=[1])
-assert rendered.images and rendered.images[0].path.read_bytes().startswith(b'\\x89PNG')
-recalculate(root / 'input.xlsx', root / 'calculated.xlsx')
-with zipfile.ZipFile(root / 'calculated.xlsx') as archive:
-    sheet = ElementTree.fromstring(archive.read('xl/worksheets/sheet1.xml'))
-    assert sheet.find('.//{*}c[@r="A1"]/{*}v').text == '3'
-""", str(root), expected_backend], env={name: value for name, value in cache_environment.items() if name != "ORBIT_HARNESS_OFFICE_SIDECAR"}, check=True, timeout=180)
-        assert not (office.parent / "primary").exists(), "Python Office API unexpectedly downloaded authoring resources"
-        print(f"smoke-python-runtime: relocated Office {result['backend']} DOCX produced {len(pdf)} PDF bytes")
-
-
 def assert_installed_wheel_environment() -> Path:
     """Prove that this process imports matching non-editable wheel installations."""
     if sys.prefix == sys.base_prefix:
@@ -1311,28 +1213,21 @@ def assert_installed_wheel_environment() -> Path:
     return executable
 
 
-def smoke_sdk_live() -> None:
-    """Run a real-model, tool-using two-turn task through installed wheels."""
+def smoke_sdk_receipt(base_url: str) -> None:
+    """Exercise a two-turn shell task with the installed wheels and the local model."""
     from orbit_harness import Orbit
 
-    api_key = os.environ.get("HOSTED_API_KEY")
-    base_url = os.environ.get("HOSTED_BASE_URL")
-    if not api_key:
-        raise AssertionError("sdk-live requires HOSTED_API_KEY")
-    if not base_url:
-        raise AssertionError("sdk-live requires an explicit HOSTED_BASE_URL")
-
-    with tempfile.TemporaryDirectory(prefix="orbit-sdk-live-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="orbit-sdk-receipt-") as temporary:
         root = Path(temporary).resolve()
         orbit_home = root / "home"
         sessions = orbit_home / "sessions"
-        marker = root / "live-api-marker.txt"
-        session_id = "installed-wheel-live-api"
+        marker = root / "receipt-marker.txt"
+        session_id = "installed-wheel-receipt"
         shell_tool = "pwsh" if IS_WINDOWS else "bash"
         create_prompt = (
             f"Use the {shell_tool} tool to create the file at the absolute path below with exact UTF-8 "
-            f"content {LIVE_API_SENTINEL}, with no newline or byte-order mark. "
-            f"Then reply with exactly {LIVE_API_SENTINEL}.\n{marker}"
+            f"content {RECEIPT_SENTINEL}, with no newline or byte-order mark. "
+            f"Then reply with exactly {RECEIPT_SENTINEL}.\n{marker}"
         )
         with Orbit(
             provider="hosted-official",
@@ -1343,15 +1238,15 @@ def smoke_sdk_live() -> None:
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                 "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
             },
-            api_key=api_key,
+            api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=180,
         ) as harness:
             created = harness.run(create_prompt, session_id=session_id)
-            assert_live_turn("create", created)
+            assert_receipt_turn("create", created)
             if not marker.is_file():
                 raise AssertionError(f"create turn did not create {marker}")
-            if marker.read_bytes() != LIVE_API_SENTINEL.encode("utf-8"):
+            if marker.read_bytes() != RECEIPT_SENTINEL.encode("utf-8"):
                 raise AssertionError(f"create turn wrote unexpected bytes to {marker}")
 
             # The challenge is absent from the prior turn and the verification prompt.
@@ -1364,12 +1259,12 @@ def smoke_sdk_live() -> None:
                     "Use a tool to read that same file and copy its exact current content to the "
                     "new receipt path below, without changing the source file. "
                     "Preserve every byte; do not add a newline or byte-order mark. "
-                    f"{LIVE_API_SENTINEL} is only the completion acknowledgement, "
+                    f"{RECEIPT_SENTINEL} is only the completion acknowledgement, "
                     "not a claim about the source or receipt contents. "
-                    f"Then reply with exactly {LIVE_API_SENTINEL}.\n{receipt}"
+                    f"Then reply with exactly {RECEIPT_SENTINEL}.\n{receipt}"
                 )
                 verified = harness.run(verify_prompt, session_id=session_id)
-                assert_live_turn("verify", verified)
+                assert_receipt_turn("verify", verified)
                 if not receipt.is_file():
                     raise AssertionError(f"verify turn did not create receipt {receipt}")
                 if receipt.read_bytes() != challenge:
@@ -1379,7 +1274,7 @@ def smoke_sdk_live() -> None:
         assert_zstd_session_log(sessions)
 
 
-def assert_live_turn(label: str, result: RunResult) -> None:
+def assert_receipt_turn(label: str, result: RunResult) -> None:
     """Require completed model tool use and a standalone smoke acknowledgement."""
     if result.finish_reason != "completed":
         event_types = [event.get("type") for event in result.events]
@@ -1397,11 +1292,11 @@ def assert_live_turn(label: str, result: RunResult) -> None:
             f"{label} turn made no model-requested tool call; "
             f"final={result.final_response!r}"
         )
-    if not any(line.strip() == LIVE_API_SENTINEL for line in result.final_response.splitlines()):
+    if not any(line.strip() == RECEIPT_SENTINEL for line in result.final_response.splitlines()):
         raise AssertionError(f"{label} turn returned {result.final_response!r}")
 
 def safe_turn_end(value: object) -> object:
-    """Project a live-provider failure without retaining credential-bearing text."""
+    """Project a model failure without retaining credential-bearing text."""
     if not isinstance(value, dict):
         return value
     reason = value.get("reason")

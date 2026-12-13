@@ -50,7 +50,7 @@ Mount the plugin alongside `orbit-web` and [`orbit-hosted-auth`](../../account/h
 
 A capability with neither field follows its billing and reaches `/v1/tools/search` and `/v1/tools/fetch` under the origin of the selected Hosted model route's resolved Messages base URL, so the official `https://unconfigured.invalid/anthropic`, or a `HOSTED_BASE_URL` override, becomes `https://unconfigured.invalid/v1/tools`, or the override's origin with `/v1/tools`. The `orbit` launcher accepts `HOSTED_BASE_URL` from the launching environment or `$ORBIT_HARNESS_HOME/.env`, never from a project `.env` ([app-boot](../../boot/app-boot/README.md)). Fill an own base URL with the complete API base, including its path prefix and excluding the operation name; a deployment with another prefix, such as `/api/v1/tools`, needs its complete base. An empty field counts as unset. The own fields are YAML-only and take precedence over billing; the settings page shows only the billing menu for these providers. Stored `baseURL`, `apiKeyEnv`, and `apiKey` fields of earlier settings load without error and have no effect.
 
-Run the real API tests with `HOSTED_API_KEY` and `HOSTED_SEARCH_API_TEST_BASE_URL`; both are required, and the latter includes the API path prefix.
+The [Search tests](tests/search.spec.ts) and [Fetch tests](tests/fetch.spec.ts) exercise API requests and responses with local fixtures.
 
 <a id="authentication"></a>
 ### Authentication
