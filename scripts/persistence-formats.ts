@@ -107,11 +107,12 @@ function validateInventory(inventory: PersistenceSchemaInventory, version: numbe
   const remaining = new Set(reachable)
   const listed = new Set<string>()
   for (const type of inventory.types) {
-    if (listed.has(type.digest)) throw new Error(`${label}: duplicate schema type ${type.digest}`)
-    listed.add(type.digest)
+    const digest = schemaDigest(type.schema)
+    if (listed.has(digest)) throw new Error(`${label}: duplicate schema type ${type.digest}`)
+    listed.add(digest)
     // The current extractor can retain types erased by normalization; its generator gate checks that inventory.
-    if (!current && !reachable.has(type.digest)) throw new Error(`${label}: unreferenced schema type ${type.digest}`)
-    remaining.delete(type.digest)
+    if (!current && !reachable.has(digest)) throw new Error(`${label}: unreferenced schema type ${type.digest}`)
+    remaining.delete(digest)
   }
   if (remaining.size > 0) throw new Error(`${label}: schema types must cover every reachable type`)
   return reachable

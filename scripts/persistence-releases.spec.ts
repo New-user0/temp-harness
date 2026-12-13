@@ -1,5 +1,6 @@
 /** Offline release archives preserve historical schemas and reject incomplete or inconsistent transitions. */
 
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -115,6 +116,67 @@ function replaceSnapshot(fixture: Fixture, index: number, snapshot: PersistenceS
 }
 
 describe('pinned persistence releases', () => {
+  it('binds an undated checkpoint to its exact format version, source tag, inventory and recorded transitions', () => {
+    const root = mkdtempSync(join(tmpdir(), 'orbit-format-checkpoint-'))
+    temporary.push(root)
+    const directory = join(root, 'docs/persistence-changes/releases')
+    const formats = join(root, 'docs/persistence-changes/historical-formats')
+    const session = join(root, 'packages/core/session/src')
+    for (const path of [directory, formats, session]) mkdirSync(path, { recursive: true })
+    writeFileSync(join(session, 'types.ts'), 'export const SESSION_FORMAT_VERSION = 1 as const\n')
+    writeFileSync(join(directory, 'README.md'), '# Release checkpoints\n')
+    const tag = TAGS[0]
+    const header = (version: number) => rootSchema('SessionHeader', [
+      { kind: 'object', indices: [], properties: [{ name: 'version', type: 1, optional: false }] },
+      { kind: 'literal', value: version },
+    ])
+    const snapshot = (version: number) => inventory([
+      header(version), { ...header(version), key: 'JsonlHeaderLine' },
+      rootSchema('SessionEventEnvelope', [{ kind: 'object', indices: [], properties: [] }]),
+      rootSchema('event:example/value', [
+        { kind: 'object', indices: [], properties: [{ name: 'type', type: 1, optional: false }] },
+        { kind: 'literal', value: 'example/value' },
+      ]),
+    ])
+    const past = snapshot(0)
+    const bytes = encodePersistenceSnapshot(past)
+    const roots = Object.fromEntries(past.roots.map(item => [item.key, item.digest]))
+    const format = { schemaVersion: 1, sessionFormatVersion: 0, source: { tag }, roots }
+    writeFileSync(join(formats, 'v0.schema.json'), bytes)
+    writeFileSync(join(formats, 'v0.md'), [
+      '---', 'kind: persistence-format', '---', '[Inventory](v0.schema.json)', '```yaml persistence-format', dump(format), '```', '',
+    ].join('\n'))
+    const current = snapshot(1)
+    writeFileSync(join(root, 'docs/persistence-schema.json'), encodePersistenceSnapshot(current))
+    writeFileSync(join(root, 'docs/persistence-catalog.md'), [
+      '[Inventory](persistence-schema.json)',
+      ...current.roots.map(item => `| \`${item.key}\` | ${item.kind} | \`${item.digest}\` |`), '',
+    ].join('\n'))
+    const record = {
+      schemaVersion: 1 as const, tag, previous: null, sessionFormatVersion: 0,
+      changes: past.roots.map(item => ({ root: item.key, before: null, after: item.digest })),
+    }
+    saveRecord(directory, record)
+    const checkpoint = { tag, sessionFormatVersion: 0, schemaSha256: createHash('sha256').update(bytes).digest('hex') }
+    const save = (changes: Partial<typeof checkpoint>) => {
+      writeFileSync(join(directory, 'manifest.json'), JSON.stringify({
+        schemaVersion: 2, source: 'historical-formats', releases: [{ ...checkpoint, ...changes }],
+      }))
+    }
+    save({})
+    expect(loadPersistenceReleases(root).entries[0]?.roots.size).toBe(past.roots.length)
+    save({ schemaSha256: '0'.repeat(64) })
+    expect(() => loadPersistenceReleases(root)).toThrow('checksum mismatch')
+    save({ sessionFormatVersion: 1 })
+    expect(() => loadPersistenceReleases(root)).toThrow('record sessionFormatVersion')
+    save({})
+    writeFileSync(join(formats, 'v0.md'), readFileSync(join(formats, 'v0.md'), 'utf8').replace(tag, TAGS[1]))
+    expect(() => loadPersistenceReleases(root)).toThrow('no matching tagged format')
+    writeFileSync(join(formats, 'v0.md'), readFileSync(join(formats, 'v0.md'), 'utf8').replace(TAGS[1], tag))
+    saveRecord(directory, { ...record, changes: record.changes.slice(1) })
+    expect(() => loadPersistenceReleases(root)).toThrow('snapshot roots')
+  })
+
   it.each(['.md'])('rejects historical source coordinates in %s records', (suffix) => {
     const data = fixture()
     const path = join(data.directory, TAGS[0] + suffix)
@@ -267,7 +329,9 @@ describe('pinned persistence releases', () => {
       source.replace('kind: persistence-release', 'kind: persistence-change'),
     ]) {
       writeFileSync(path, changed)
-      expect(() => loadPersistenceReleases(data.root)).toThrow(/unsupported persistence release record schema version|exactly one|frontmatter kind/u)
+      expect(() => loadPersistenceReleases(data.root)).toThrow(
+        /unsupported persistence release record schema version|exactly one|frontmatter kind/u,
+      )
     }
   })
 

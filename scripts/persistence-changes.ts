@@ -15,6 +15,7 @@ import type {
 } from './persistence-schema-model.ts'
 import { extractPersistenceSchema } from './persistence-schema.ts'
 import { persistenceCatalogArtifacts } from './gen-persistence-catalog.ts'
+import { snapshotFingerprint } from './persistence-archive-integrity.ts'
 import { loadPersistenceFinalization } from './persistence-finalization.ts'
 import type { PersistenceArtifact } from './persistence-artifacts.ts'
 
@@ -272,6 +273,7 @@ function parseSnapshot(text: string, historical: boolean): PersistenceSchemaInve
   }
   const graph = nodeKeys.map(key =>
     parseNode(table[key], `schema node ${key}`, formatVersion, value => position(value, `schema node ${key}`)))
+  const fingerprint = snapshotFingerprint(text, graph, nodeKeys)
   for (const [index, key] of nodeKeys.entries()) {
     const node = graph[index] as SchemaNode
     if (node.kind === 'object') {
@@ -281,7 +283,7 @@ function parseSnapshot(text: string, historical: boolean): PersistenceSchemaInve
         }
       }
     }
-    const [canonicalKey, canonical] = schemaTableEntry(graph, index)
+    const [canonicalKey, canonical] = schemaTableEntry(graph, index, fingerprint)
     if (canonicalKey !== key) throw new Error(`schema node ${key}: key does not match its subgraph digest`)
     if (JSON.stringify(canonical) !== JSON.stringify(table[key])) throw new Error(`schema node ${key}: node is not canonical`)
   }
@@ -298,7 +300,7 @@ function parseSnapshot(text: string, historical: boolean): PersistenceSchemaInve
       pending.push(...schemaChildren(graph[next] as SchemaNode))
     }
     const schema = canonicalizeSchema(graph, index)
-    if (graphDigest !== schemaDigest(schema)) throw new Error(`${label}: schema digest mismatch`)
+    if (graphDigest !== fingerprint(schema)) throw new Error(`${label}: schema digest mismatch`)
     return schema
   }
   const names = new Set<string>()
@@ -406,7 +408,7 @@ export function classifyPersistenceChange(before: PersistenceRoot | null, after:
     ({ path, kind, description: CHANGE_DESCRIPTIONS[kind], requiresCompatibilityReview })
   const changes: PersistenceTypeChange[] = []
   if (before.kind !== after.kind || before.surface !== after.surface) changes.push(describe(key, 'root-classification-changed'))
-  if (before.digest === after.digest) return changes
+  if (before.digest === after.digest || schemaDigest(before.schema) === schemaDigest(after.schema)) return changes
   const fingerprints = [new Map<number, string>(), new Map<number, string>()] as const
   const fingerprint = (schema: CanonicalSchema, index: number, side: 0 | 1): string => {
     let result = fingerprints[side].get(index)
@@ -747,10 +749,10 @@ function scaffold(change: PersistenceChangeRecord, prose?: PersistenceChangePros
   return ['---', `description: ${JSON.stringify('Records a persistence type transition and its compatibility acknowledgement.')}`, 'kind: persistence-change', '---', '',
     `# ${change.id}`, '',
     `## ${summary}`, '', prose?.summary ?? EXPLANATION_PLACEHOLDER, '', '## ' + ('Table of Contents'), '',
-    `- [${'Declaration'}](#declaration)`, `- [${compatibility}](#compatibility)`, `- [${verification}](#verification)`, `- [${'Dev Note'}](#dev-note)`, '',
-    '<a id="declaration"></a>', `## ${'Declaration'}`, '', machineBlock(change), '',
+    '- [Declaration](#declaration)', `- [${compatibility}](#compatibility)`, `- [${verification}](#verification)`, '- [Dev Note](#dev-note)', '',
+    '<a id="declaration"></a>', '## Declaration', '', machineBlock(change), '',
     '<a id="compatibility"></a>', `## ${compatibility}`, '', prose?.compatibility ?? EXPLANATION_PLACEHOLDER, '',
-    '<a id="verification"></a>', `## ${verification}`, '', prose?.verification ?? EVIDENCE_PLACEHOLDER, '', '<a id="dev-note"></a>', `## ${'Dev Note'}`, '', 'None.', ''].join('\n')
+    '<a id="verification"></a>', `## ${verification}`, '', prose?.verification ?? EVIDENCE_PLACEHOLDER, '', '<a id="dev-note"></a>', '## Dev Note', '', 'None.', ''].join('\n')
 }
 
 /** Parse explicit authored prose without supplying compatibility or validation claims.

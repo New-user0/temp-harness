@@ -171,6 +171,20 @@ describe('historical persistence snapshot parsing', () => {
     expect(() => parseHistoricalPersistenceSnapshot(tamper(snapshot, (value) => { value.roots[0]!.surface = false }))).toThrow('surface metadata')
   })
 
+  it('accepts imported digests only for the pinned snapshot and compares its graph to current fingerprints', () => {
+    const source = new URL('../docs/persistence-changes/2026-09-12-auto-review-error-metadata.schema.json', import.meta.url)
+    const text = readFileSync(source, 'utf8').replaceAll('\r\n', '\n')
+    const root = parsePersistenceSnapshot(text).roots[0]!
+    const digest = schemaDigest(root.schema)
+    expect(digest).not.toBe(root.digest)
+    expect(classifyPersistenceChange(root, { ...root, digest })).toEqual([])
+    const altered = text.replace('"type":"number"', '"type":"boolean"')
+    expect(altered).not.toEqual(text)
+    expect(() => parsePersistenceSnapshot(altered)).toThrow('subgraph digest')
+    const forged = root.digest.slice(0, 16) + '0'.repeat(48)
+    expect(() => parsePersistenceSnapshot(text.replace(root.digest, forged))).toThrow('subgraph digest')
+  })
+
   it('preserves graph and digest validation in historical mode', () => {
     const snapshot = historicalSurface('optional')
     expect(() => parseHistoricalPersistenceSnapshot(tamper(snapshot, (value) => {
@@ -209,6 +223,29 @@ function contents(root: string): Record<string, string> {
 }
 
 describe('accepted persistence baseline', () => {
+  it('binds imported V4 decisions and schemas to the exact accepted checkpoint', () => {
+    const root = fixture()
+    const source = new URL('../docs/persistence-changes/', import.meta.url)
+    const directory = join(root, 'docs/persistence-changes')
+    mkdirSync(join(directory, 'finalized'), { recursive: true })
+    const text = readFileSync(new URL('finalized/v4.json', source), 'utf8')
+    const checkpoint = JSON.parse(text) as { acceptedRecords: Record<string, string> }
+    const path = join(directory, 'finalized/v4.json')
+    writeFileSync(path, text)
+    writeFileSync(join(root, 'docs/session-format-status.md'), readFileSync(new URL('../session-format-status.md', source)))
+    for (const id of Object.keys(checkpoint.acceptedRecords)) {
+      for (const suffix of ['.md', '.schema.json']) {
+        writeFileSync(join(directory, id + suffix), readFileSync(new URL(id + suffix, source)))
+      }
+    }
+    const history = loadPersistenceHistory(root)
+    expect(loadPersistenceFinalization(root, history)?.version).toBe(4)
+    const entries = history.entries.map(entry => ({ ...entry, record: { ...entry.record, baseline: false } }))
+    expect(() => loadPersistenceFinalization(root, { entries })).toThrow('was removed or changed')
+    writeFileSync(path, JSON.stringify(checkpoint))
+    expect(() => loadPersistenceFinalization(root, history)).toThrow('was removed or changed')
+  })
+
   it('keeps metadata-only catalog regeneration and checkpoint capture independent of publication', () => {
     const root = fixture()
     const current = inventory({ value: 'number' }, 4)

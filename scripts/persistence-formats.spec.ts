@@ -107,9 +107,9 @@ function prepareFacts(root: string, currentVersion = 3): void {
   for (const suffix of ['.md']) {
     for (let version = 0; version < currentVersion; version += 1) {
       const path = `docs/persistence-changes/historical-formats/v${version}${suffix}`
-      write(root, path, readFileSync(join(root, path), 'utf8') + `\n<!-- persistence-format-schema:start -->\n\nPending schemas.\n\n<!-- persistence-format-schema:end -->\n`)
+      write(root, path, readFileSync(join(root, path), 'utf8') + '\n<!-- persistence-format-schema:start -->\n\nPending schemas.\n\n<!-- persistence-format-schema:end -->\n')
     }
-    write(root, `docs/persistence-changes/historical-formats/README${suffix}`, `# Session formats\n\nAuthored context.\n\n<!-- persistence-format-index:start -->\n\nPending formats.\n\n<!-- persistence-format-index:end -->\n`)
+    write(root, `docs/persistence-changes/historical-formats/README${suffix}`, '# Session formats\n\nAuthored context.\n\n<!-- persistence-format-index:start -->\n\nPending formats.\n\n<!-- persistence-format-index:end -->\n')
   }
 }
 

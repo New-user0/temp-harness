@@ -101,12 +101,16 @@ export function schemaNodeKey(nodes: readonly SchemaNode[], index: number): stri
  * Produce the node-table entry for one node from its canonical subgraph.
  * @param nodes - graph containing the node; its node may be non-canonical.
  * @param index - node to serialize.
+ * @param fingerprint - current digest or the verified identifiers of an imported snapshot.
  * @returns the node key and canonical serialized node.
  */
-export function schemaTableEntry(nodes: readonly SchemaNode[], index: number): readonly [string, SerializedSchemaNode] {
+export function schemaTableEntry(
+  nodes: readonly SchemaNode[], index: number, fingerprint = schemaDigest,
+): readonly [string, SerializedSchemaNode] {
   const canonical = canonicalizeSchema(nodes, index)
-  const node = serializeSchemaNode(canonical.nodes[0] as SchemaNode, child => schemaNodeKey(canonical.nodes, child))
-  return [schemaDigest(canonical).slice(0, SCHEMA_NODE_KEY_LENGTH), node]
+  const node = serializeSchemaNode(canonical.nodes[0] as SchemaNode, child =>
+    fingerprint(canonicalizeSchema(canonical.nodes, child)).slice(0, SCHEMA_NODE_KEY_LENGTH))
+  return [fingerprint(canonical).slice(0, SCHEMA_NODE_KEY_LENGTH), node]
 }
 
 /**
