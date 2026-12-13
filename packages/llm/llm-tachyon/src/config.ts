@@ -25,6 +25,7 @@ export const Config = z.object({
   tokenTimeoutMs: positive().default(10_000),
   refreshMarginMs: positive().default(30_000),
   maxEventChars: positive().default(4_194_304),
+  summaryTokens: z.natural().default(0),
   maxAttempts: positive().default(3),
   cooldownMs: positive().default(30_000),
   maxConcurrent: positive().default(8),

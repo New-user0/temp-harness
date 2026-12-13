@@ -100,7 +100,8 @@ class Conversation {
       const items = rows.filter(row => !row.header.origin && id.safeParse(row.header.id).success)
         .map(({ header }) => ({ id: header.id, createdAt: header.createdAt }))
         .sort((a, b) => b.createdAt - a.createdAt)
-       send({ type: 'sessions', items }); return;
+      send({ type: 'sessions', items })
+      return
     }
     if (input.type === 'cancel') return
     if (input.id) {

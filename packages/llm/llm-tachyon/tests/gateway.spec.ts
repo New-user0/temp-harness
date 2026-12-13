@@ -52,6 +52,14 @@ const routing = {
 }
 
 describe('Tachyon', () => {
+  it('checks compaction against every summary fallback and leaves room for conversation input', () => {
+    expect(() => new Routes(Config({ ...routing, summaryTokens: 2048 }))).not.toThrow()
+    expect(() => new Routes(Config({ ...routing, summaryTokens: 2049 }))).toThrow('summary budget')
+    expect(() => new Routes(Config({ ...settings, summaryTokens: 512,
+      models: [{ id: 'tiny', contextWindow: 1536, maxTokens: 1024 }],
+    }))).toThrow('summary budget')
+  })
+
   it('uses configurable automatic, review and summary chains with a shared safe window', async () => {
     const routes = new Routes(Config(routing))
     expect(routes.candidates({ ...question, purpose: 'compaction' }).models.map(m => m.id)).toEqual(['two', 'one'])

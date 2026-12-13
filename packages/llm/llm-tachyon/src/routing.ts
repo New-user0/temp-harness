@@ -25,6 +25,13 @@ export class Routes {
       this.catalog.set(tier, models)
     }
     for (const model of config.models) this.catalog.set(model.id, [model])
+    if (config.summaryTokens > 0) {
+      const budget = this.capacity('auto')
+      if (config.summaryTokens > this.capacity('summary').maxTokens
+        || config.summaryTokens + budget.maxTokens >= budget.contextWindow) {
+        throw new LlmError('Reduce the summary budget or select a larger context and output limit.', 'INVALID_CONFIG')
+      }
+    }
   }
 
   /** @returns Available logical routes and approved physical model IDs. */

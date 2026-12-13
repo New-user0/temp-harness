@@ -72,6 +72,8 @@
         baseURL: !!js process.env.TACHYON_CHAT_COMPLETION_BASE_URL
         usecaseId: !!js process.env.TACHYON_USECASE_ID
         certPath: !!js process.env.TACHYON_CERT_PATH
+        summaryTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)
+        tokenAuth: !!js process.env.TACHYON_TOKEN_AUTH || 'basic'
         routes: !!js JSON.parse(process.env.ORBIT_TACHYON_ROUTES || '{}')
         models: !!js JSON.parse(process.env.ORBIT_TACHYON_MODELS || '[]')
 
@@ -113,8 +115,13 @@
     - id: compaction-basic
       name: '@orbit/compaction-basic'
       config:
-        headroomTokens: 2048
-        maxTokens: 2048
+        auto: true
+        headroomTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)
+        maxTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)
+        thresholdRatio: !!js Number(process.env.ORBIT_COMPACT_THRESHOLD || 0.8)
+        retainRatio: !!js Number(process.env.ORBIT_COMPACT_RETAIN || 0.16)
+        summarizationProvider: !!js "process.env.ORBIT_ENTERPRISE_DEMO === '1' ? 'mock' : 'tachyon'"
+        summarizationModel: !!js "process.env.ORBIT_ENTERPRISE_DEMO === '1' ? 'mock' : 'summary'"
 
     - id: commands
       name: '@orbit/commands'
