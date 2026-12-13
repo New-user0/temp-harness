@@ -486,7 +486,7 @@ test('fails before a review write when the PAT identity is wrong', async t => {
     })
     const eventPath = join(directory, `dispatch-${identity?.id ?? 'null'}-${identity?.login ?? 'null'}.json`)
     await writeFile(eventPath, JSON.stringify(eventFor(stub, 'workflow_dispatch')))
-    await assert.rejects(runCli(stub, eventPath), /not the @orbit-harness machine user/u)
+    await assert.rejects(runCli(stub, eventPath), /not the @hosted-ai-harness machine user/u)
     assert.deepEqual(stub.requestsFor('review').map(request => `${request.method} ${request.path}`), ['GET /user'])
     assert.ok(!stub.requests.some(request => request.method === 'POST' && request.path === '/pulls/7/reviews'))
     assert.ok(!stub.requests.some(request => request.method === 'DELETE' && request.path === '/issues/comments/90'))

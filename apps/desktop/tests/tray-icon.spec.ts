@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { packIco, TRAY_ICON_PATHS, TRAY_ICON_SIZES, unpackIco, type IcoEntry } from '../scripts/render-tray-icon.ts'
+import { packIco, renderTrayIconEntries, TRAY_ICON_PATHS, TRAY_ICON_SIZES, unpackIco, type IcoEntry } from '../scripts/render-tray-icon.ts'
 
 /** Smallest valid-looking PNG stream: signature plus an IHDR chunk declaring the given edge. */
 function pngStub(width: number, height = width): Buffer {
@@ -33,6 +33,13 @@ describe('tray icon packaging', () => {
     const forged = packIco([{ size: 16, png: pngStub(16) }])
     forged.writeUInt8(20, 6)
     expect(() => unpackIco(forged)).toThrow('declares 20 but holds 16x16')
+  })
+
+  it('rasterizes the square application vector at each requested edge', async () => {
+    const entries = await renderTrayIconEntries(readFileSync(TRAY_ICON_PATHS.source))
+    expect(unpackIco(packIco(entries)).map(entry => entry.size)).toEqual([...TRAY_ICON_SIZES])
+    const rectangle = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16"/>')
+    await expect(renderTrayIconEntries(rectangle)).rejects.toThrow('expected a square SVG')
   })
 
   it('ships one crisp bitmap per supported display scale in the committed tray icon', () => {

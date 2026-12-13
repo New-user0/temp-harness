@@ -41,7 +41,7 @@ function fixture() {
     'process.exitCode = 23',
     '',
   ].join('\n'))
-  const command = join(cli, 'bin', platform === 'win32' ? 'orbit.cmd' : 'orbit')
+  const command = join(cli, 'bin', platform === 'win32' ? 'orbit-harness.cmd' : 'orbit-harness')
   function start(args: string[], executable = command) {
     // cmd fixture inputs contain no metacharacters; POSIX cases exercise literal expansion characters separately.
     const child = platform === 'win32'

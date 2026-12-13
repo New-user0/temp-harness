@@ -528,7 +528,7 @@ test('does not retract when the publisher identity is unverified', async () => {
     readApi,
     reviewApi,
     write: () => {},
-  }), /not the @orbit-harness machine user/u)
+  }), /not the @hosted-ai-harness machine user/u)
   assert.deepEqual(reviewCalls.map(call => call.path), ['/user'])
 })
 
@@ -676,7 +676,7 @@ test('verifies the pinned machine user before any review write', async () => {
       commentApi,
       reviewApi,
       write: () => {},
-    }), /not the @orbit-harness machine user/u)
+    }), /not the @hosted-ai-harness machine user/u)
     assert.deepEqual(reviewCalls.map(call => call.path), ['/user'])
     assert.ok(!readCalls.some(call => call.method !== 'GET'))
     assert.ok(!readCalls.some(call => call.path.endsWith('/issues/comments/90')))
