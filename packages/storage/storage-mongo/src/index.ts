@@ -19,6 +19,7 @@ interface Row {
   table: string
   key: string
   value: string
+  revision?: number
 }
 
 function rows(db: Db) {
@@ -27,10 +28,6 @@ function rows(db: Db) {
 
 function malformed(unit: string) {
   return new StorageError('malformed-medium', `Invalid MongoDB storage unit '${unit}'`)
-}
-
-function encode(value: unknown): string {
-  return JSON.stringify(value)
 }
 
 function decode(row: Row): unknown {
@@ -52,15 +49,17 @@ function openUnit(db: Db, owner: string, descriptor: KvUnitDescriptor, release: 
   let closing: Promise<void> | undefined
   let failure: StorageError | undefined
 
-  async function check(session?: ClientSession) {
-    const row = await records.findOne(stamp, session ? { session } : {})
-    if (!row) return false
+  async function check(session: ClientSession) {
+    const row = await records.findOne(stamp, { session })
+    if (!row) {
+      if (await records.findOne(scope, { session, projection: { _id: 1 } })) throw malformed(unit)
+      return
+    }
     const actual = decode(row)
     if (typeof actual !== 'number' || !Number.isSafeInteger(actual) || actual < 0) throw malformed(unit)
     if (actual !== version && !descriptor.compatibleVersions?.includes(actual)) {
       throw new StorageError('version-mismatch', `Unit '${unit}' uses version ${actual}, expected ${version}`)
     }
-    return true
   }
 
   async function execute<T>(action: (session: ClientSession) => Promise<T>): Promise<T> {
@@ -87,7 +86,10 @@ function openUnit(db: Db, owner: string, descriptor: KvUnitDescriptor, release: 
       if (table ? !tables.includes(table) : !descriptor.hasGlobal) throw malformed(unit)
       await check(session)
       if (await change(session)) {
-        await records.replaceOne(stamp, { ...stamp, value: encode(version) }, { session, upsert: true })
+        // Even a same-version write must conflict with a concurrent schema upgrade.
+        await records.updateOne(stamp, {
+          $set: { value: JSON.stringify(version) }, $inc: { revision: 1 },
+        }, { session, upsert: true })
       }
     })
   }
@@ -95,7 +97,7 @@ function openUnit(db: Db, owner: string, descriptor: KvUnitDescriptor, release: 
   function put(table: string, key: string, value: unknown) {
     return mutate(table, async (session) => {
       const slot = { ...scope, table, key }
-      await records.replaceOne(slot, { ...slot, value: encode(value) }, { session, upsert: true })
+      await records.replaceOne(slot, { ...slot, value: JSON.stringify(value) }, { session, upsert: true })
       return true
     })
   }
@@ -109,13 +111,12 @@ function openUnit(db: Db, owner: string, descriptor: KvUnitDescriptor, release: 
 
   const handle: KvUnit = {
     loadAll: () => execute(async (session) => {
-      const stamped = await check(session)
+      await check(session)
       const result: Record<string, Record<string, unknown>> = Object.fromEntries(
         tables.map(table => [table, Object.create(null)]),
       )
       let global: unknown = null
       for await (const row of records.find(scope, { session })) {
-        if (!stamped) throw malformed(unit)
         if (row.table === '' && row.key === '') continue
         if (row.table === '' && row.key === 'global' && descriptor.hasGlobal) global = decode(row)
         else {
@@ -138,7 +139,7 @@ function openUnit(db: Db, owner: string, descriptor: KvUnitDescriptor, release: 
     },
     close: () => closing ??= Promise.allSettled([...pending]).then(release),
   }
-  return { handle, check }
+  return { handle, check: () => execute(check) }
 }
 
 /** One live handle per unit within this runtime. The MongoDB plugin owns the connection. */

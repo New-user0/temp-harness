@@ -30,11 +30,27 @@ async function fixture() {
     await ctx.plugin(plugin)
     return ctx.storage.backend.get('mongo')
   }
-  return { backend: await reopen(), reopen }
+  return { backend: await reopen(), reopen, db }
 }
 
 describe.skipIf(!uri)('MongoDB storage', () => {
   runKvBackendContract('mongo', fixture)
+
+  it('rejects stale writers after an upgrade in another runtime', async () => {
+    const { backend, reopen, db } = await fixture()
+    const descriptor = { name: 'settings', version: 1, tables: ['values'], hasGlobal: true }
+    const first = await backend.kv!.open(descriptor)
+    await first.setGlobal(1)
+    await first.putRecord('values', 'key', 'saved')
+    const stamp = { owner: 'first', unit: 'settings', table: '', key: '' }
+    expect(await db.collection('orbit_kv').findOne(stamp)).toMatchObject({ revision: 2 })
+    const current = await (await reopen()).kv!.open({ ...descriptor, version: 2, compatibleVersions: [1] })
+    await current.setGlobal(2)
+    await expect(first.deleteRecord('values', 'key')).rejects.toMatchObject({ code: 'version-mismatch' })
+    expect((await current.loadAll()).tables).toEqual({ values: { key: 'saved' } })
+    await db.collection('orbit_kv').deleteOne(stamp)
+    await expect((await reopen()).kv!.open(descriptor)).rejects.toMatchObject({ code: 'malformed-medium' })
+  })
 
   it('partitions global values and opaque keys by verified user', async () => {
     const { backend, reopen } = await fixture()

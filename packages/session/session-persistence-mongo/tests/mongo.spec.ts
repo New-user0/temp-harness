@@ -92,4 +92,18 @@ describe.skipIf(!uri)('MongoDB replica set', () => {
     await current.append(oneTurnLog())
     expect((await current.read()).events).toEqual(oneTurnLog())
   })
+
+  it('reassembles an event larger than a single MongoDB document', async () => {
+    const { db, mount } = await fixture()
+    const header = meta('large-event')
+    const writer = await (await mount()).persistence.create(header)
+    const log = oneTurnLog()
+    const message = log[1]
+    if (message?.type !== 'user/message') throw new Error('Expected a user message')
+    const text = '\u20ac'.repeat(6000000)
+    log[1] = { ...message, data: { ...message.data, content: [{ type: 'text' as const, text }] } }
+    await writer.append(log)
+    expect(await db.collection('orbit_session_events').countDocuments({ id: header.id, seq: 1 })).toBe(3)
+    expect((await writer.read(1, 1)).events).toEqual([log[1]])
+  })
 })
