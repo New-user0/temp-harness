@@ -82,10 +82,22 @@ describe('plugin compatibility', () => {
     },
   )
 
+  it('ignores the independent versions of every vendor and native package', () => {
+    const root = fileURLToPath(new URL('../../../../', import.meta.url))
+    const files = fs.globSync([
+      'vendor/*/package.json', 'vendor/im/*/package.json', 'native/system/package.json', 'native/system/packages/*/package.json',
+    ], { cwd: root })
+    const peers = files.map(file => (JSON.parse(fs.readFileSync(root + file, 'utf8')) as { name: string }).name)
+    expect(peers).toContain('@orbit/cordis')
+    expect(peers).toContain('@orbit/node-addon-system')
+    expect(check(Object.fromEntries(peers.map(name => [name, '^99'])))).toBeUndefined()
+    expect(check({ '@orbit/new-plugin': '^99' })?.requirements).toEqual({ '@orbit/new-plugin': '^99' })
+  })
+
   it('ignores unrelated names and dependency fields', () => {
     expect(check({
       '@orbit/cordis': 'broken', '@orbit/cordis-plugin-loader': '^99',
-      '@other/orbit': '^99', '@orbit/clix': '^99', orbit: '^99',
+      '@other/orbit': '^99', '@orbit-extra/cli': '^99', orbit: '^99',
       constructor: '^99', hasOwnProperty: '^99', ['__proto__']: '^99',
     })).toBeUndefined()
     expect(evaluatePluginCompatibility({ dependencies: { '@orbit/cli': '^99' } }, {}, runtime)).toBeUndefined()

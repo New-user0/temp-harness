@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -210,7 +209,7 @@ test('keeps the pull request template aligned with the orbit-pr-description skil
   const source = readFileSync(new URL('../pull_request_template.md', import.meta.url), 'utf8')
   const skillPath = '.agents/skills/orbit-pr-description/SKILL.md'
   const skill = readFileSync(new URL(`../../${skillPath}`, import.meta.url), 'utf8')
-  assert.ok(source.startsWith(`<!-- 本 PR 正文按 ${skillPath} 填写。 -->\n`), 'the template points to the skill')
+  assert.ok(source.startsWith(`<!-- Follow ${skillPath} to write this PR description. -->\n`), 'the template points to the skill')
   assert.deepEqual(source.match(/^## .+$/gm), [
     '## Motivation',
     '## Changes',
@@ -237,9 +236,9 @@ test('keeps the pull request template aligned with the orbit-pr-description skil
   const skillStages = [...stagesSection.matchAll(/^\*\*(.+?)\*\*:/gm)].map(([, stage]) => stage)
   assert.ok(skillStages.length > 0, 'the skill lists stages')
   for (const stage of skillStages) {
-    assert.match(stage, /^[a-z]+ [\u4e00-\u9fff]+$/, `stage name pairs one English word with a Chinese name: ${stage}`)
+    assert.match(stage, /^[a-z]+$/, `stage name uses one English word: ${stage}`)
   }
-  const reviewStage = 'review 评审处理'
+  const reviewStage = 'review'
   assert.equal(skillStages.at(-1), reviewStage, 'review is the last stage')
 
   const skillProse = skill.replace(/```[\s\S]*?```/g, '')
@@ -256,7 +255,7 @@ test('keeps the pull request template aligned with the orbit-pr-description skil
     ['auto', 'ede9fe'],
   ]) {
     assert.ok(
-      badgeSection.includes(`https://img.shields.io/badge/䷼%20AI--DECLARATION-${level}-${color}?labelColor=${color}`),
+      badgeSection.includes(`https://img.shields.io/badge/AI--DECLARATION-${level}-${color}?labelColor=${color}`),
       `the skill has the ${level} badge URL`,
     )
   }
@@ -277,10 +276,10 @@ test('keeps the pull request template aligned with the orbit-pr-description skil
     assert.match(markdown, /^## AI Usage$/m, `the ${label} uses the AI Usage heading`)
     assert.match(markdown, /^<!-- ai-declaration:start -->$/m, `the ${label} starts the declaration block`)
     assert.match(markdown, /^<!-- ai-declaration:end -->$/m, `the ${label} ends the declaration block`)
-    assert.ok(markdown.includes('| 阶段 | 级别 | AI 参与度 | 决策记录 |'), `the ${label} shows the stage table header`)
+    assert.ok(markdown.includes('| Stage | Level | AI involvement | Decisions |'), `the ${label} shows the stage table header`)
     assert.ok(markdown.includes(versionLink), `the ${label} uses the pinned specification version`)
   }
-  const exampleRows = [...example.matchAll(/^\| .+? \| ([a-z]+) [^|]+ \| (\d+)% \| .+$/gm)]
+  const exampleRows = [...example.matchAll(/^\| .+? \| ([a-z]+) \| (\d+)% \| .+$/gm)]
   assert.ok(exampleRows.length > 0, 'the example has stage rows')
   const levelOrder = ['hint', 'assist', 'pair', 'copilot', 'auto']
   const highestExampleLevel = exampleRows
@@ -294,29 +293,29 @@ test('keeps the pull request template aligned with the orbit-pr-description skil
   assert.equal(source.match(/<!-- ai-declaration:end -->/g)?.length, 1)
   assert.ok(
     declarationBlock.includes(
-      '[![AI-DECLARATION: 待填级别](https://img.shields.io/badge/䷼%20AI--DECLARATION-待填级别-e5e7eb?labelColor=e5e7eb)](https://ai-declaration.md)',
+      '[![AI-DECLARATION: pending](https://img.shields.io/badge/AI--DECLARATION-pending-e5e7eb?labelColor=e5e7eb)](https://ai-declaration.md)',
     ),
     'the block has the placeholder badge link',
   )
   assert.ok(
-    declarationBlock.includes(`**AI declaration** (${versionLink}): \`待填级别\``),
+    declarationBlock.includes(`**AI declaration** (${versionLink}): \`pending\``),
     'the block pins the declaration',
   )
 
   const usageSection = source.slice(source.indexOf('## AI Usage'))
   assert.ok(usageSection.includes('<!-- ai-declaration:start -->'), 'the AI declaration block is in AI Usage')
-  assert.ok(usageSection.includes('| 阶段 | 级别 | AI 参与度 | 决策记录 |'), 'the stage table is in AI Usage')
+  assert.ok(usageSection.includes('| Stage | Level | AI involvement | Decisions |'), 'the stage table is in AI Usage')
   assert.ok(source.includes('|:--|:--|--:|:--|'), 'the template right-aligns AI involvement')
   assert.deepEqual(
-    [...source.matchAll(/^\| (.+?) \| (?:待填级别|n\/a 暂不适用) \| (?:\?%|—) \| .+$/gm)].map(([, stage]) => stage),
+    [...source.matchAll(/^\| (.+?) \| (?:pending|n\/a) \| (?:\?%|—) \| .+$/gm)].map(([, stage]) => stage),
     skillStages,
     'the template has one row per skill stage, in skill order',
   )
   for (const stage of skillStages.slice(0, -1)) {
-    assert.ok(source.includes(`| ${stage} | 待填级别 | ?% | 待填说明 |`), `${stage} has a placeholder row`)
+    assert.ok(source.includes(`| ${stage} | pending | ?% | Describe the decisions. |`), `${stage} has a placeholder row`)
   }
   assert.ok(
-    source.includes(`| ${reviewStage} | n/a 暂不适用 | — | 尚无已处理的评审意见。 |`),
+    source.includes(`| ${reviewStage} | n/a | — | No review comments have been handled yet. |`),
     'the review row starts as n/a, as the skill requires at PR creation',
   )
   for (const [label, text] of [
@@ -356,7 +355,7 @@ test('reserves PR kind and legacy labels for pull requests', () => {
   ]) {
     assert.ok(
       validateIssue({ ...legalIssue, labels: [label] }).some((error) =>
-        error.startsWith('Issue 不得使用 PR kind 或旧版标签：'),
+        error.startsWith('Issues cannot use PR kind labels or legacy labels: '),
       ),
       label,
     )
@@ -473,7 +472,7 @@ test('keeps terminal Status aligned with the native close reason', () => {
     }),
     [],
   )
-  assert.ok(validateIssue({ ...legalIssue, status: 'Done' }).includes('Done 必须对应 Completed 关闭原因'))
+  assert.ok(validateIssue({ ...legalIssue, status: 'Done' }).includes('Done requires the Completed close reason'))
 })
 
 test('separates resolving and informational references', () => {
@@ -489,7 +488,7 @@ test('separates resolving and informational references', () => {
 test('converts PR creation timestamps to Shanghai Project dates', () => {
   assert.equal(projectDate('2026-08-27T15:59:59Z', 'Asia/Shanghai'), '2026-08-27')
   assert.equal(projectDate('2026-08-27T16:00:00Z', 'Asia/Shanghai'), '2026-08-28')
-  assert.throws(() => projectDate('invalid', 'Asia/Shanghai'), /无效的 PR 创建时间/)
+  assert.throws(() => projectDate('invalid', 'Asia/Shanghai'), /Invalid PR creation time/)
 })
 
 test('initializes every referenced Issue only for a PR opened event', async () => {
@@ -616,13 +615,13 @@ test('rejects a missing, non-Date, or Issue-level Start Date field', async (t) =
   let response = projectGraphqlData({ startDateField: false })
   const requests = mockGraphql(t, () => response)
 
-  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /Project 缺少 Start Date 字段/)
+  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /The project is missing the Start Date field/)
   response = projectGraphqlData({ startDateType: 'TEXT' })
-  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /Start Date 字段必须为 Date/)
+  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /Start Date must be a date field/)
   response = projectGraphqlData({ startDateIsIssueField: true })
   await assert.rejects(
     initializeIssueStartDate(42, '2026-08-28'),
-    /Start Date 字段必须为 Project Date 字段/,
+    /Start Date must be a project date field/,
   )
   assert.equal(requests.length, 3)
 })
@@ -631,16 +630,16 @@ test('rejects a missing, non-select, or Issue-level Priority field', async (t) =
   let response = projectGraphqlData({ priorityField: false })
   const requests = mockGraphql(t, () => response)
 
-  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /Project 缺少 Priority 字段/)
+  await assert.rejects(initializeIssueStartDate(42, '2026-08-28'), /The project is missing the Priority field/)
   response = projectGraphqlData({ priorityType: 'TEXT' })
   await assert.rejects(
     initializeIssueStartDate(42, '2026-08-28'),
-    /Priority 字段必须为 Single Select/,
+    /Priority must be a single-select field/,
   )
   response = projectGraphqlData({ priorityIsIssueField: true })
   await assert.rejects(
     initializeIssueStartDate(42, '2026-08-28'),
-    /Priority 字段必须为 Project custom field/,
+    /Priority must be a project custom field/,
   )
   assert.equal(requests.length, 3)
 })
@@ -692,7 +691,7 @@ test('enforces highest resolving Priority without Type or area synchronization',
   assert.deepEqual(validatePullRequest(pull), [])
   assert.ok(
     validatePullRequest({ ...pull, labels: ['kind/cleanup', 'p2', 'area/web'] }).includes(
-      'PR Priority 应为 p0',
+      'PR priority should be p0',
     ),
   )
 })
@@ -838,8 +837,8 @@ test('requires repository PR labels in the enforcement scope', () => {
     references: { all: [2], resolving: [], related: [2] },
     issues: new Map([[2, { priority: null }]]),
   })
-  assert.ok(errors.includes('PR 必须恰好有一个允许的 kind/*，当前为 0'))
-  assert.ok(errors.includes('PR 必须至少有一个 area/*'))
+  assert.ok(errors.includes('A PR needs exactly one allowed kind/* label. Found 0'))
+  assert.ok(errors.includes('A PR needs at least one area/* label'))
 })
 
 test('accepts exactly the canonical kinds with extensible areas', () => {
@@ -852,17 +851,17 @@ test('rejects multiple, unknown, legacy, and Issue-source PR labels', () => {
   assert.ok(
     validatePullRequest(
       reviewedPull(['kind/feature', 'kind/doc', 'area/web']),
-    ).includes('PR 必须恰好有一个允许的 kind/*，当前为 2'),
+    ).includes('A PR needs exactly one allowed kind/* label. Found 2'),
   )
   assert.ok(
     validatePullRequest(reviewedPull(['kind/experimental', 'area/web'])).includes(
-      'PR 含不支持的 kind/*：kind/experimental',
+      'Unsupported kind/* labels on the PR: kind/experimental',
     ),
   )
   for (const label of legacyLabels) {
     assert.ok(
       validatePullRequest(reviewedPull(['kind/feature', 'area/web', label])).some((error) =>
-        error.startsWith('PR 含旧版标签：'),
+        error.startsWith('Legacy labels on the PR: '),
       ),
       label,
     )
@@ -870,7 +869,7 @@ test('rejects multiple, unknown, legacy, and Issue-source PR labels', () => {
   assert.ok(
     validatePullRequest(
       reviewedPull(['kind/feature', 'area/web', 'source/internal-pr']),
-    ).includes('source/* 仅用于 Issue：source/internal-pr'),
+    ).includes('Only issues can use source/* labels: source/internal-pr'),
   )
 })
 
@@ -946,9 +945,9 @@ test('validates informational Issues and ignores PR numbers without Project read
 
 test('requires a real Issue and explains why stacked PR references do not qualify', async (t) => {
   const fixture = mockPolicyApi(t, { pull: { body: 'Fixes #3' }, issues: { 3: { pull_request: {} } } })
-  await assert.rejects(runPullRequestCheck({ pull_request: { number: 10 } }), /Issue policy 未通过/)
+  await assert.rejects(runPullRequestCheck({ pull_request: { number: 10 } }), /Issue policy failed/)
   assert.equal(fixture.requests.length, 4)
-  assert.match(fixture.output.join(''), /PR 编号（包括堆叠依赖 PR）不算 Issue 引用/)
+  assert.match(fixture.output.join(''), /PR numbers, including dependencies in a stack, do not count as issue references/)
 })
 
 test('fetches Project Priority only for resolving Issues and enforces mismatch', async (t) => {
@@ -958,17 +957,17 @@ test('fetches Project Priority only for resolving Issues and enforces mismatch',
   assert.equal(fixture.requests.length, 6)
   assert.equal(fixture.workflowOutput(), 'eligible=true\nexempt=false\nneeds-project=true\n')
   assert.ok(!fixture.requests.includes('/graphql'))
-  await assert.rejects(runPullRequestCheck(event), /Issue policy 未通过/)
+  await assert.rejects(runPullRequestCheck(event), /Issue policy failed/)
   assert.equal(fixture.requests.length, 13)
   assert.equal(fixture.requests.filter((path) => path === '/graphql').length, 1)
-  assert.match(fixture.output.join(''), /PR Priority 应为 p1/)
+  assert.match(fixture.output.join(''), /PR priority should be p1/)
 })
 
 test('enforces current metadata on title edits and prior reviews without requested reviewers', async (t) => {
   const fixture = mockPolicyApi(t, { requested: false, reviews: [{}], pull: { labels: [] }, issues: { 2: {} } })
-  await assert.rejects(runPullRequestCheck({ action: 'edited', changes: { title: { from: 'old' } }, pull_request: { number: 10 } }), /Issue policy 未通过/)
+  await assert.rejects(runPullRequestCheck({ action: 'edited', changes: { title: { from: 'old' } }, pull_request: { number: 10 } }), /Issue policy failed/)
   assert.equal(fixture.requests.length, 4)
-  assert.match(fixture.output.join(''), /PR 必须至少有一个 area/)
+  assert.match(fixture.output.join(''), /A PR needs at least one area/)
 })
 
 test('fails closed on missing referenced numbers and unavailable Project access', async (t) => {
@@ -999,85 +998,16 @@ test('performs no lifecycle requests for removed signals or title-only edits', a
   assert.deepEqual(fixture.requests, [])
 })
 
-test('keeps trusted preflight before token minting and required policy unconditional', () => {
-  const source = readFileSync(new URL('../workflows/issue-policy.yml', import.meta.url), 'utf8')
-  const job = source.slice(source.indexOf('  policy:'))
-  assert.ok(job.includes('    name: Issue policy'))
-  assert.ok(!job.slice(0, job.indexOf('    steps:')).includes('    if:'))
-  assert.ok(source.includes('types: [opened, edited, synchronize, reopened, labeled, unlabeled, ready_for_review, review_requested]'))
-  const steps = job.split('      - name: ').slice(1)
-  assert.equal(steps.length, 4)
-  assert.ok(steps[0].includes('ref: ${{ github.event.repository.default_branch }}'))
-  assert.ok(steps[0].includes('persist-credentials: false'))
-  assert.doesNotMatch(source, /pull_request\.head|pull_request_target/)
-  assert.ok(steps[1].includes('id: preflight'))
-  assert.ok(steps[1].includes('GITHUB_TOKEN: ${{ github.token }}'))
-  assert.ok(steps[1].includes('node .github/issue-management/policy.mjs pr-preflight'))
-  assert.ok(steps[1].includes('if [ -f .github/issue-management/selective-preflight.json ]; then'))
-  assert.doesNotMatch(steps[1], /secrets\.|PROJECT_TOKEN|if:/)
-  assert.ok(steps[2].includes("if: ${{ steps.preflight.outputs.needs-project == 'true' }}"))
-  assert.ok(steps[2].includes('permission-organization-projects: read'))
-  assert.ok(steps[3].includes('PROJECT_TOKEN: ${{ steps.app-token.outputs.token }}'))
-  assert.ok(steps[3].includes('run: node .github/issue-management/policy.mjs pr'))
-  assert.ok(steps[3].includes("if: ${{ steps.preflight.outputs.legacy-automated != 'true' }}"))
-})
-
-test('runs trusted rollout selection with absent and present capability markers', { skip: process.platform === 'win32' ? 'The policy workflow executes under hosted Ubuntu bash' : false }, (t) => {
-  const directory = mkdtempSync(join(tmpdir(), 'orbit-policy-rollout-'))
-  t.after(() => rmSync(directory, { recursive: true, force: true }))
-  const source = readFileSync(new URL('../workflows/issue-policy.yml', import.meta.url), 'utf8')
-  const script = source.split('        run: |\n')[1].split('      - name: Create Project read token')[0]
-    .split('\n').map((line) => line.slice(10)).join('\n')
-  assert.deepEqual(JSON.parse(readFileSync(new URL('./selective-preflight.json', import.meta.url), 'utf8')), { version: 1 })
-  const cases = [
-    { name: 'legacy human draft', type: 'User', draft: true, marker: false, expected: 'legacy-automated=false\nneeds-project=true\n' },
-    { name: 'legacy human ready', type: 'User', draft: false, marker: false, expected: 'legacy-automated=false\nneeds-project=true\n' },
-    { name: 'legacy bot', type: 'Bot', marker: false, expected: 'legacy-automated=true\nneeds-project=false\n' },
-    { name: 'legacy app', type: 'App', marker: false, expected: 'legacy-automated=true\nneeds-project=false\n' },
-    { name: 'modern exempt', type: 'Bot', marker: true, expected: 'exempt=true\nneeds-project=false\n' },
-    { name: 'modern failure', type: 'User', marker: true, failure: true, expected: '' },
-  ]
-  for (const [index, fixture] of cases.entries()) {
-    const cwd = join(directory, String(index))
-    const policyDirectory = join(cwd, '.github', 'issue-management')
-    mkdirSync(policyDirectory, { recursive: true })
-    const eventPath = join(cwd, 'event.json')
-    const outputPath = join(cwd, 'output')
-    writeFileSync(eventPath, JSON.stringify({ pull_request: { user: { type: fixture.type }, draft: fixture.draft } }))
-    writeFileSync(outputPath, '')
-    if (fixture.marker) writeFileSync(join(policyDirectory, 'selective-preflight.json'), '{"version":1}\n')
-    writeFileSync(join(policyDirectory, 'policy.mjs'), fixture.marker && !fixture.failure
-      ? "import fs from 'node:fs'; if (process.argv[2] !== 'pr-preflight') throw Error('wrong command'); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'exempt=true\\nneeds-project=false\\n')\n"
-      : "throw new Error('preflight unavailable or failed')\n")
-    const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
-      cwd,
-      env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: outputPath },
-      encoding: 'utf8',
-      timeout: 30_000,
-    })
-    assert.equal(result.error, undefined, fixture.name)
-    assert.equal(result.signal, null, fixture.name)
-    assert.equal(result.status, fixture.failure ? 1 : 0, fixture.name + ': ' + result.stderr)
-    assert.equal(readFileSync(outputPath, 'utf8'), fixture.expected, fixture.name)
-    if (fixture.marker) assert.doesNotMatch(result.stdout, /preserving legacy/)
-    else assert.match(result.stdout, /preserving legacy policy enforcement/)
+test('keeps issue updates out of untrusted pull request jobs', () => {
+  const directory = new URL('../workflows/', import.meta.url)
+  const workflows = readdirSync(directory).filter(file => /\.ya?ml$/u.test(file))
+  assert.ok(workflows.includes('ci.yml'))
+  for (const file of workflows) {
+    const source = readFileSync(new URL(file, directory), 'utf8')
+    if (!/^  pull_request:/mu.test(source)) continue
+    assert.doesNotMatch(source, /issues:\s*write|repository-projects:\s*write/u, file)
+    assert.doesNotMatch(source, /issue-management\/(?:policy|lifecycle)\.mjs/u, file)
   }
-})
-
-test('allocates lifecycle runners only for relevant reviews and PR body edits', () => {
-  const source = readFileSync(new URL('../workflows/issue-lifecycle.yml', import.meta.url), 'utf8')
-  const issues = source.split('  issues:')[1].split('  pull_request:')[0]
-  const pulls = source.split('  pull_request:')[1].split('  pull_request_review:')[0]
-  const actions = (block) => [...block.matchAll(/^      - (\w+)$/gm)].map((match) => match[1])
-  assert.deepEqual(actions(issues), ['opened', 'edited', 'labeled', 'unlabeled', 'closed', 'reopened', 'typed', 'untyped', 'field_added', 'field_removed'])
-  assert.deepEqual(actions(pulls), ['opened', 'edited', 'reopened', 'review_requested'])
-  const job = source.slice(source.indexOf('  lifecycle:'))
-  const beforeSteps = job.slice(0, job.indexOf('    steps:'))
-  assert.ok(beforeSteps.includes('    if: >-'))
-  assert.ok(beforeSteps.includes("(github.event_name != 'pull_request_review' || github.event.review.state == 'changes_requested') &&"))
-  assert.ok(beforeSteps.includes("(github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.body != null)"))
-  assert.ok(source.includes('ref: ${{ github.event.repository.default_branch }}'))
-  assert.ok(source.includes('persist-credentials: false'))
 })
 
 test('keeps REST headers, null responses, and transport errors unchanged', async (t) => {
@@ -1174,12 +1104,12 @@ test('allows missing Priority only when resolving Issues are also unprioritized'
   assert.deepEqual(validatePullRequest(pull), [])
   assert.ok(
     validatePullRequest({ ...pull, issues: new Map([[2, { priority: 'P2' }]]) }).includes(
-      'PR Priority 应为 p2',
+      'PR priority should be p2',
     ),
   )
   assert.ok(
     validatePullRequest({ ...pull, labels: [...pull.labels, 'p2'] }).includes(
-      '有 Priority 的解决型 PR 要求每个被解决 Issue 都设置 Priority',
+      'Every issue resolved by a prioritized PR must have a priority',
     ),
   )
 })

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/text-to-speech-hosted
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This provider registers `hosted-tts` with `text-to-speech` and sends each text to the Hosted speech synthesis API, `POST /v1/tools/tts`, which streams 24 kHz 16-bit mono PCM back. [`ctx.hostedAuth`](../../account/hosted-auth/README.md) authenticates each request with the Hosted account sign-in or, without one, the Hosted API key. Activation sends no text and contacts no service.

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/cli-account
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 CLI app plugins such as Feishu and WeCom register their vendor CLI and its account once with `ctx.cliAccounts`. The model then reads the CLI's absolute path in runtime context, and the Plugins page shows the account with the plugin's own text. The Service runs the plugin's account operations one at a time, gives each command a deadline and an output limit, and passes authorization links to the page only from the hosts the plugin trusts. Each plugin keeps its own commands, parsing, and account states. The base bundle loads the Service, which does nothing until a plugin registers.
@@ -58,7 +56,6 @@ interface Account { readonly state: 'unchecked' | 'out' | 'in' }
 
 const dictionaries = {
   en: { title: 'Vendor account', hint: 'The account vendor-cli keeps.', connect: 'Connect', in: 'Connected', out: 'Not connected' },
-  zh: { title: 'Vendor 账号', hint: 'vendor-cli 保管的账号。', connect: '连接', in: '已连接', out: '未连接' },
 }
 
 const registration: CliAccountRegistration<Account, 'check', never, 'status', keyof typeof dictionaries.en> = {

@@ -570,11 +570,11 @@ it('refreshes a consumed card in place on language changes without another list 
     await vi.advanceTimersByTimeAsync(0)
     controller.shown('first' as AccountNotificationId)
     await vi.advanceTimersByTimeAsync(0)
-    const actions = [{ label: '知道了', style: 'secondary', target: { type: 'dismiss' } }] as const
-    readContent.mockResolvedValue(notification('first', { title: '通知', body: '新的中文内容', actions }))
+    const actions = [{ label: 'Got it', style: 'secondary', target: { type: 'dismiss' } }] as const
+    readContent.mockResolvedValue(notification('first', { title: 'Notifications', body: 'New text', actions }))
     await controller.setLocale('zh')
     expect(readContent).toHaveBeenCalledExactlyOnceWith('first', 'zh')
-    expect(latest()).toMatchObject({ id: 'first', title: '通知', body: '新的中文内容', actions })
+    expect(latest()).toMatchObject({ id: 'first', title: 'Notifications', body: 'New text', actions })
     expect(read).toHaveBeenCalledTimes(1)
     controller.shown('first' as AccountNotificationId)
     await vi.advanceTimersByTimeAsync(0)
@@ -596,7 +596,7 @@ it('ignores an earlier language response after a later language change', async (
     const changing = controller.setLocale('zh')
     readContent.mockResolvedValueOnce(notification('first', { body: 'Latest English content' }))
     await controller.setLocale('en')
-    first.resolve(notification('first', { body: '过时的中文内容' }))
+    first.resolve(notification('first', { body: 'Obsolete content' }))
     await changing
     expect(latest()?.body).toBe('Latest English content')
   } finally { first.resolve(null); controller.end() }
@@ -620,7 +620,7 @@ it.each(['dismiss', 'sign-out', 'account-change'] as const)('does not restore co
       controller.begin()
       await Promise.resolve()
     }
-    response.resolve(notification('first', { body: '迟到的内容' }))
+    response.resolve(notification('first', { body: 'Late content' }))
     await changing
     expect(latest()?.id ?? null).toBe(change === 'account-change' ? 'second' : null)
   } finally { response.resolve(null); controller.end() }
@@ -651,11 +651,11 @@ it('localizes notifications returned by a list request started before the langua
     controller.begin()
     await controller.setLocale('zh')
     expect(readContent).not.toHaveBeenCalled()
-    readContent.mockResolvedValueOnce(notification('first', { body: '当前语言内容' }))
+    readContent.mockResolvedValueOnce(notification('first', { body: 'Current content' }))
     response.resolve(batch('first', null))
     await vi.advanceTimersByTimeAsync(0)
     expect(readContent).toHaveBeenCalledExactlyOnceWith('first', 'zh')
-    expect(latest()?.body).toBe('当前语言内容')
+    expect(latest()?.body).toBe('Current content')
   } finally { response.resolve(null); controller.end() }
 })
 
@@ -669,13 +669,13 @@ it('keeps localized copy while an older list response refreshes other notificati
     await vi.advanceTimersByTimeAsync(0)
     read.mockReturnValueOnce(response.promise)
     const refreshing = controller.refresh()
-    readContent.mockResolvedValue(notification('first', { body: '新的中文内容' }))
+    readContent.mockResolvedValue(notification('first', { body: 'New text' }))
     await controller.setLocale('zh')
     const count = published.length
     response.resolve(batch('first', null))
     await refreshing
-    expect(latest()?.body).toBe('新的中文内容')
-    expect(published.slice(count).every(notice => notice?.body === '新的中文内容')).toBe(true)
+    expect(latest()?.body).toBe('New text')
+    expect(published.slice(count).every(notice => notice?.body === 'New text')).toBe(true)
   } finally { response.resolve(null); controller.end() }
 })
 

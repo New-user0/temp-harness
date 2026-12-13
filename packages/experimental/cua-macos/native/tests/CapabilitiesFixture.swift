@@ -83,7 +83,7 @@ final class CapabilitiesFixture: NSObject, NSApplicationDelegate, NSWindowDelega
         text.isRichText = true
         text.isEditable = true
         text.font = .systemFont(ofSize: 18)
-        text.string = "第一😀 target，第二😀 target."
+        text.string = "One😀 target, Two😀 target."
         text.setAccessibilityIdentifier("orbit-cua-rich-text")
         text.setAccessibilityLabel("Rich text fixture")
         text.delegate = self

@@ -2,15 +2,13 @@
 
 Status: implemented
 
-English | [中文](2026-11-18-weighted-approval-as-review.zh.md)
-
 ## Problem
 
 This note records the pilot, when the status still enforced the score. Its ruleset settings, credential grants and observations below describe that stage, not current configuration. The [retirement decision](2026-12-03-retire-weighted-approval-checks.md) supersedes status and check publication; the machine identity and credential separation remain in use.
 
 The required `weighted approval` commit status keeps the approval decision inside the CI check group. It stays `pending` until the policy holds, so an approval wait looks like running CI, and it duplicates the repository's native review requirement. Issue #6719 records that a later `pull_request_target` run can leave the merge box at `Expected` while the API reports `success`.
 
-The earlier [decision about the commit status](../../archived/process/2026-10-20-weighted-approval-status-gate-with-check-run-label.md) kept the status because a required check run could not be associated reliably with the pull-request head. Replacing the status directly would remove the only enforcement of the two-point policy before a review-based requirement is verified. A GitHub App identity cannot satisfy a team-based required reviewer, because an App installation is not a team member, so the review must come from a user account.
+The earlier decision about the commit status kept the status because a required check run could not be associated reliably with the pull-request head. Replacing the status directly would remove the only enforcement of the two-point policy before a review-based requirement is verified. A GitHub App identity cannot satisfy a team-based required reviewer, because an App installation is not a team member, so the review must come from a user account.
 
 ## Decision
 

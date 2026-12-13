@@ -1,7 +1,5 @@
 # @orbit/libreoffice-kit
 
-English | [中文](README.zh.md)
-
 Convert, recalculate, and directly render local Office documents with prebuilt LibreOffice engines. Use the same API in a server, desktop application, or document-processing job, with configurable fonts, cancellation, and resource limits.
 
 The conversion and native preview entry points can run together in one process, in either initialization order.

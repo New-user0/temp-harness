@@ -58,13 +58,13 @@ exit $process.ExitCode
 // macOS packaged-application coverage is manual; the POSIX form needs no output capture workaround.
 it.skipIf(process.platform !== 'win32' || process.env.ORBIT_HARNESS_EXAMPLE_MODE !== 'lib')('reads archived documentation through the PowerShell form', { retry: 0 }, async () => {
   const electron = require('electron') as string
-  const root = await mkdtemp(join(tmpdir(), 'orbit 文档 asar-'))
+  const root = await mkdtemp(join(tmpdir(), 'orbit Docs📘 asar-'))
   try {
     const source = join(root, 'source')
     await mkdir(join(source, 'docs', 'upgrade-guide'), { recursive: true })
     await writeFile(join(source, 'package.json'), '{"name":"@orbit/cli"}\n')
-    await writeFile(join(source, 'docs', 'upgrade-guide', 'README.md'), '# 升级指南\n\n第二行\n第三行\n')
-    const archive = join(root, '安装 目录', 'app.asar')
+    await writeFile(join(source, 'docs', 'upgrade-guide', 'README.md'), '# Upgrade guide\n\nSecond line\nThird line\n')
+    const archive = join(root, 'Install directory', 'app.asar')
     await mkdir(join(archive, '..'))
     await finished(await createPackageWithOptions(source, archive, {}))
     const probe = join(root, 'probe.ps1')
@@ -81,7 +81,7 @@ it.skipIf(process.platform !== 'win32' || process.env.ORBIT_HARNESS_EXAMPLE_MODE
 
     const read = run('docs/upgrade-guide/README.md', '1', '2')
     expect(read.status, read.stderr).toBe(0)
-    expect(read.stdout).toBe('1\t# 升级指南\n2\t\n[3 more lines]\n')
+    expect(read.stdout).toBe('1\t# Upgrade guide\n2\t\n[3 more lines]\n')
 
     const missing = run('docs/upgrade-guide/missing.md', '1', '2')
     expect(missing.status).toBe(1)

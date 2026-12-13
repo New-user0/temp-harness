@@ -171,9 +171,8 @@ describe('model-facing image access', () => {
 
   it('bridges a provider host object only through the mounted filesystem mapping', () => {
     const attachment = image(1).attachment
-    const attachments = {
-      imageHostPath: () => '/host/.orbit-harness/attachments/object',
-    } as unknown as AttachmentStore
+    const imageHostPath: AttachmentStore['imageHostPath'] = () => '/host/.orbit-harness/attachments/object'
+    const attachments = { imageHostPath } as AttachmentStore
     const mapped = (hostPath: string): string | undefined => hostPath === '/host/.orbit-harness/attachments/object'
       ? '/workspace/.attachments/object'
       : undefined

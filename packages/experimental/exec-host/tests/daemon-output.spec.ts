@@ -46,8 +46,8 @@ it.each([
   },
   {
     name: 'keeps a stream that fills its capacity exactly, decoding a character split across chunks',
-    stdout: ['abcde', Buffer.from([0xc3]), Buffer.from([0xa9]), 'f'], stderr: [],
-    expected: { stdout: 'abcdeéf', stdoutTruncated: false, stderr: '', stderrTruncated: false },
+    stdout: ['abcde', Buffer.from([0xc2]), Buffer.from([0xa2]), 'f'], stderr: [],
+    expected: { stdout: 'abcde¢f', stdoutTruncated: false, stderr: '', stderrTruncated: false },
   },
   {
     name: 'keeps a chunk exactly as long as its capacity, reporting truncation only when it replaced held bytes',
@@ -71,8 +71,8 @@ it.each([
   },
   {
     name: 'starts the retained text at a character boundary when the cut splits a character',
-    stdout: ['😀😀a'], stderr: ['ééé', 'éa'],
-    expected: { stdout: '😀a', stdoutTruncated: true, stderr: 'éééa', stderrTruncated: true },
+    stdout: ['😀😀a'], stderr: ['¢¢¢', '¢a'],
+    expected: { stdout: '😀a', stdoutTruncated: true, stderr: '¢¢¢a', stderrTruncated: true },
   },
   {
     // No character has more than three continuation bytes, so a fourth one is not part of a cut character.
@@ -82,8 +82,8 @@ it.each([
   },
   {
     name: 'returns no text when every retained byte continues a discarded character',
-    kept: 2, stdout: [Buffer.from([0x41, 0x80, 0x80])], stderr: ['é'],
-    expected: { stdout: '', stdoutTruncated: true, stderr: 'é', stderrTruncated: false },
+    kept: 2, stdout: [Buffer.from([0x41, 0x80, 0x80])], stderr: ['¢'],
+    expected: { stdout: '', stdoutTruncated: true, stderr: '¢', stderrTruncated: false },
   },
 ])('$name, and runs the command to its own exit', async ({ kept = 8, stdout, stderr, expected }) => {
   const actual = await vi.importActual<typeof import('node:child_process')>('node:child_process')

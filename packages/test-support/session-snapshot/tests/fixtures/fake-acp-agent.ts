@@ -25,7 +25,7 @@ import { createInterface } from 'node:readline'
 
 /** One scripted session log: a transcript path under the sessions root plus its JSONL lines. */
 interface ScriptedLog {
-  /** Path relative to `$ORBIT_HARNESS_SNAPSHOT_SESSIONS_ROOT`, e.g. `project/session/session.jsonl`. */
+  /** Path relative to `$ORBIT_HARNESS_SNAPSHOT_SESSIONS_ROOT`, e.g. `project/session/orbit-session.jsonl`. */
   file: string
   /**
    * The JSONL records. String templates `{{CWD}}` and `{{SID}}` are replaced
@@ -125,7 +125,7 @@ function instantiate(value: unknown): unknown {
 
 /** Persist an open turn so cancellation tests wait on agent state, not presentation output. */
 function persistParkedTurnStart(): void {
-  parkedTurnLog = join(sessionsRoot, 'ready', sessionId, 'session.jsonl')
+  parkedTurnLog = join(sessionsRoot, 'ready', sessionId, 'orbit-session.jsonl')
   mkdirSync(dirname(parkedTurnLog), { recursive: true })
   writeFileSync(parkedTurnLog, [
     JSON.stringify({ type: 'session', version: 0, id: sessionId, createdAt: 1, cwd: sessionCwd, delegationDepth: 0 }),

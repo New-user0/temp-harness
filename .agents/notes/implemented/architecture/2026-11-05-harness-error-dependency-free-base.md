@@ -2,11 +2,9 @@
 
 Status: implemented
 
-English | [中文](2026-11-05-harness-error-dependency-free-base.zh.md)
-
 ## Problem
 
-The tool registry records a failed result's `error.name` and `error.code` only when the thrown value is `instanceof OrbitError`, so every expected failure must extend the one shared class; copying its `code` field is not enough. The [archived structured-error-taxonomy note](../../archived/architecture/2026-06-11-structured-error-taxonomy.md) placed the base in `orbit-llm` because `orbit-llm` was then a leaf that every package already imported, so the base added no dependency edge.
+The tool registry records a failed result's `error.name` and `error.code` only when the thrown value is `instanceof OrbitError`, so every expected failure must extend the one shared class; copying its `code` field is not enough. The archived structured-error-taxonomy note placed the base in `orbit-llm` because `orbit-llm` was then a leaf that every package already imported, so the base added no dependency edge.
 
 `orbit-llm` stopped being a leaf. `ImageBlock` references `ImageAttachmentRef` from `orbit-attachment`, and `orbit-llm` depends on `orbit-typert-protocol`. A class in either lower package cannot extend a base defined in `orbit-llm` without a TypeScript project-reference cycle, so `AttachmentError` and `RemoteError` re-implement the `code` field on plain `Error`, and tool failures that carry them persist without structured identity.
 

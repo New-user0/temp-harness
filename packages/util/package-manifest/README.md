@@ -5,8 +5,6 @@ kind: "package-library"
 
 # @orbit/package-manifest
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Use `OrbitPackageManifest` for package metadata, `OrbitManifest` for the public fields under `orbit`, and member types such as `OrbitClientManifest` for one domain. Each reader owns JSON parsing, validation, and default resolution.

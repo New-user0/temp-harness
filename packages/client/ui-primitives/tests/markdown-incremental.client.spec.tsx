@@ -349,24 +349,24 @@ describe('freeze dynamics around frontier-sensitive constructs', () => {
 
 describe('multibyte content', () => {
   const CJK_DOC = [
-    '# 标题 🎉',
+    '# Title 🎉',
     '',
-    '这是一段包含 **加粗**、`行内代码` 与表情 😀🚀 的中文段落。',
+    'This contains **bold**, `inline code` and emoji 😀🚀 paragraph.',
     '',
-    '- 列表项一 ✅',
-    '- 列表项二',
+    '- First item ✅',
+    '- Second item',
     '',
-    '> 引用一行,带表情 🐟',
+    '> Quoted line,With emoji 🐟',
     '',
     '```',
-    '中文代码 🎯',
+    'Code 🎯',
     '```',
     '',
-    '| 键 | 值 |',
+    '| key | value |',
     '| --- | --- |',
-    '| 甲 | 乙 |',
+    '| Alpha | Beta |',
     '',
-    '结尾段落,足够多的块让前面全部冻结。🌊',
+    'Final paragraph,Enough blocks to freeze earlier text.🌊',
   ].join('\n')
 
   it('code-unit chunking (splitting surrogate pairs mid-stream) matches fresh renders', () => {

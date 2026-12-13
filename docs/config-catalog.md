@@ -5,7 +5,7 @@
 
 Every `config:` block a `cordis.yml` entry can set: for each loadable harness package, the verbatim config declaration (JSDoc included) its `apply` function or service constructor receives, with every referenced type pasted alongside (package-local types) or linked (everything else). The paste is the plugin's full declared config type — a field the runtime schema deliberately excludes is a runtime-only seam (its own JSDoc says so) and is not settable from `cordis.yml`. This is the **deployment**-axis reference — the wiring a plugin author works against is the generated Cordis API region on each [subsystem page](subsystems/core.md), the model-facing tool schemas are the [tool catalog](tool-catalog.md), and [subsystems/](subsystems/core.md) documents the types these declarations reference.
 
-Both language versions of this file are GENERATED from source (`scripts/gen-config-catalog.ts`) and verified fresh by `pnpm run verify-config-catalog` (part of `doc-sync`) — do not edit them by hand. Declaration blocks use a `ts config-catalog` fence (skipped by doc-typecheck, since a lone declaration referencing imports is not standalone-compilable). The generator also cross-checks the runtime schemastery schema against the pasted declaration — every schema-validated key, nested keys included, must be locatable on the declared config type — so the paste cannot hide a loader-accepted field.
+This file is generated from source (`scripts/gen-config-catalog.ts`) and verified fresh by `pnpm run verify-config-catalog` (part of `doc-sync`) — do not edit it by hand. Declaration blocks use a `ts config-catalog` fence (skipped by doc-typecheck, since a lone declaration referencing imports is not standalone-compilable). The generator also cross-checks the runtime schemastery schema against the pasted declaration — every schema-validated key, nested keys included, must be locatable on the declared config type — so the paste cannot hide a loader-accepted field.
 
 Each package entry labels its data with three identifiers: `inject` lists the service keys the plugin injects, so its `cordis.yml` tree must also load providers for those services; `refs` lists the referenced types that are not pasted here; `source` links the file that declares the config. Scope is the harness tier (`packages/`); the vendored cordis plugins a config tree may also load (the console logger, …) are pinned upstream source ([vendoring policy](../vendor/README.md)) and not catalogued here.
 
@@ -462,13 +462,17 @@ export interface AppCastClientConfig {
 
 ## `@orbit/attachment-local`
 
-- `source`: [`packages/attachment/attachment-local/src/index.ts:70`](../packages/attachment/attachment-local/src/index.ts)
+- `source`: [`packages/attachment/attachment-local/src/index.ts:49`](../packages/attachment/attachment-local/src/index.ts)
 
 ```ts config-catalog
 /** Local attachment backend configuration. */
-export interface Config {
+export interface Config extends ImageConfig {
   /** Explicit harness home; omitted follows `ORBIT_HARNESS_HOME`, then `~/.orbit-harness`. */
   orbitHome?: string
+}
+
+/** Admission and compression options shared by attachment stores. */
+export interface ImageConfig {
   /** Maximum encoded bytes accepted for one submitted image. Default: 50 MiB. */
   maxImageBytes?: number
   /** Maximum image count accepted in one submitted message. Default: 20. */
@@ -546,6 +550,20 @@ export interface Config {
 export type Config = LocalConfig
 ```
 <!-- END GENERATED config-catalog:@orbit/bash-sandbox -->
+
+<!-- BEGIN GENERATED config-catalog:@orbit/blob-mongo -->
+<a id="orbitblob-mongo"></a>
+
+## `@orbit/blob-mongo`
+
+- `inject`: `orbitMongo` · `tools`
+- `source`: [`packages/attachment/blob-mongo/src/index.ts:23`](../packages/attachment/blob-mongo/src/index.ts)
+
+```ts config-catalog
+/** Resolved image and spill settings. */
+export type Config = ReturnType<typeof Config>
+```
+<!-- END GENERATED config-catalog:@orbit/blob-mongo -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/cli-account -->
 <a id="orbitcli-account"></a>
@@ -1303,6 +1321,34 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@orbit/dingtalk -->
+
+<!-- BEGIN GENERATED config-catalog:@orbit/domain-mcp -->
+<a id="orbitdomain-mcp"></a>
+
+## `@orbit/domain-mcp`
+
+- `inject`: `domainSources`
+- `source`: [`packages/mcp/domain-mcp/src/index.ts:28`](../packages/mcp/domain-mcp/src/index.ts)
+
+```ts config-catalog
+/** Validated connector options. */
+export type Config = ReturnType<typeof Config>
+```
+<!-- END GENERATED config-catalog:@orbit/domain-mcp -->
+
+<!-- BEGIN GENERATED config-catalog:@orbit/domain-orchestrator -->
+<a id="orbitdomain-orchestrator"></a>
+
+## `@orbit/domain-orchestrator`
+
+- `inject`: `tools` · `subagents` · `agentPresets` · `agents` · `systemPrompt`
+- `source`: [`packages/preset/domain-orchestrator/src/index.ts:44`](../packages/preset/domain-orchestrator/src/index.ts)
+
+```ts config-catalog
+/** Validated deployment configuration. */
+export type Config = ReturnType<typeof configSchema>
+```
+<!-- END GENERATED config-catalog:@orbit/domain-orchestrator -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/exec-host -->
 <a id="orbitexec-host"></a>
@@ -2801,7 +2847,7 @@ export interface SessionCommandsConfig {
   passthrough: string[]
   /** Session owners `/clear` and `/new` may reset (the default dispatch session is owned by `dispatcher`). */
   resettable: string[]
-  /** Reply language; `zh` by default. */
+  /** English replies. Legacy settings remain readable. */
   locale: SessionCommandsLocale
   /** How long recorded command receipts (`done` and `pending`) are kept before pruning (ms). */
   retentionMs: number
@@ -2810,10 +2856,7 @@ export interface SessionCommandsConfig {
 /** Who may run a privileged command (`/stop`, `/clear`, `/new`, passthrough). */
 export type SessionCommandAllow = 'all' | 'admins'
 
-/**
- * Reply strings of the session-commands plugin: every reply the plugin publishes goes through one table so an operator
- * can switch language with `config.locale` (`zh` by default).
- */
+/** English replies for built-in session commands. */
 
 export type SessionCommandsLocale = 'zh' | 'en'
 ```
@@ -2859,7 +2902,7 @@ export interface Config {
 ```ts config-catalog
 /** Reminder language and fallback zone. Invalid values fail plugin load. */
 export interface Config {
-  /** Language of the weekday and language segments. Omit to use the Host process language, or English when it has no entry. */
+  /** Language of the weekday and language segments. Defaults to English independently of the Host locale. */
   language?: ReminderLanguage
   /** Zone of the date when the user input reports no browser zone. Omit to use the process zone. */
   timeZone?: string
@@ -2931,7 +2974,7 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 ## `@orbit/llm-mock`
 
 - `inject`: `llm`
-- `source`: [`packages/experimental/llm-mock/src/index.ts:17`](../packages/experimental/llm-mock/src/index.ts)
+- `source`: [`packages/llm/llm-mock/src/index.ts:17`](../packages/llm/llm-mock/src/index.ts)
 
 ```ts config-catalog
 /** Mock route settings. */
@@ -3405,6 +3448,20 @@ export interface ReplayModelConfig {
 export type Config = Readonly<Record<string, never>>
 ```
 <!-- END GENERATED config-catalog:@orbit/llm-retry -->
+
+<!-- BEGIN GENERATED config-catalog:@orbit/llm-tachyon -->
+<a id="orbitllm-tachyon"></a>
+
+## `@orbit/llm-tachyon`
+
+- `inject`: `llm`
+- `source`: [`packages/llm/llm-tachyon/src/config.ts:48`](../packages/llm/llm-tachyon/src/config.ts)
+
+```ts config-catalog
+/** Parsed connection settings with schema defaults applied. */
+export type Config = ReturnType<typeof Config>
+```
+<!-- END GENERATED config-catalog:@orbit/llm-tachyon -->
 
 <!-- BEGIN GENERATED config-catalog:@orbit/lsp-stdio -->
 <a id="orbitlsp-stdio"></a>
@@ -4425,6 +4482,19 @@ export type JsonlCompression = 'zstd' | 'none'
 ```
 <!-- END GENERATED config-catalog:@orbit/session-persistence-jsonl -->
 
+<!-- BEGIN GENERATED config-catalog:@orbit/session-persistence-mongo -->
+<a id="orbitsession-persistence-mongo"></a>
+
+## `@orbit/session-persistence-mongo`
+
+- `source`: [`packages/session/session-persistence-mongo/src/index.ts:23`](../packages/session/session-persistence-mongo/src/index.ts)
+
+```ts config-catalog
+/** Resolved provider settings. */
+export type Config = ReturnType<typeof Config>
+```
+<!-- END GENERATED config-catalog:@orbit/session-persistence-mongo -->
+
 <!-- BEGIN GENERATED config-catalog:@orbit/session-persistence-sqlite -->
 <a id="orbitsession-persistence-sqlite"></a>
 
@@ -4710,7 +4780,7 @@ export interface Config {
   includeDefaultRoots?: boolean
   /** Orbit config root. Defaults to `$ORBIT_HARNESS_HOME` or `~/.orbit-harness`. */
   orbitHome?: string
-  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.agents`. */
+  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.orbit-harness/agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
   customSkillDirs?: string[]
@@ -6694,6 +6764,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@orbit/cordis-client-runner` | — | [`packages/extensions/cordis-client-runner/src/index.ts`](../packages/extensions/cordis-client-runner/src/index.ts) |
 | `@orbit/creation-recommendations` | `tools` · `pluginManager` · `agents` · `subagents` · `profileContext` · `skills` · `actionCards` | [`packages/extensions/creation-recommendations/src/index.ts`](../packages/extensions/creation-recommendations/src/index.ts) |
 | `@orbit/deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
+| `@orbit/enterprise-app` | `agentDefaultModel` · `agents` · `sessionPersistence` · `sessions` · `cmdlineArgs` | [`packages/bundle/enterprise-app/src/index.ts`](../packages/bundle/enterprise-app/src/index.ts) |
 | `@orbit/experimental-auto-review` | `approval` · `llm` · `permissionPresets` · `sessions` · `tools` · `workingDirectory` | [`packages/experimental/auto-review/src/index.ts`](../packages/experimental/auto-review/src/index.ts) |
 | `@orbit/experimental-client-ui-claude-code-mods` | — | [`packages/experimental/client-ui-claude-code-mods/src/index.ts`](../packages/experimental/client-ui-claude-code-mods/src/index.ts) |
 | `@orbit/experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
@@ -6720,6 +6791,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@orbit/mcp-resources` | `tools` | [`packages/mcp/mcp-resources/src/index.ts`](../packages/mcp/mcp-resources/src/index.ts) |
 | `@orbit/message-quotes` | — | [`packages/session/message-quotes/src/index.ts`](../packages/session/message-quotes/src/index.ts) |
 | `@orbit/plugin-recommendations` | `pluginManager` · `agents` · `skills` · `actionCards` | [`packages/extensions/plugin-recommendations/src/index.ts`](../packages/extensions/plugin-recommendations/src/index.ts) |
+| `@orbit/portal-auth` | `cmdlineArgs` | [`packages/bundle/portal-auth/src/index.ts`](../packages/bundle/portal-auth/src/index.ts) |
 | `@orbit/sandbox-policy-git` | `fs` · `sandboxPolicy` · `workingDirectory` | [`packages/experimental/sandbox-policy-git/src/index.ts`](../packages/experimental/sandbox-policy-git/src/index.ts) |
 | `@orbit/sandbox-ssh` | `ssh` | [`packages/ssh/sandbox-ssh/src/index.ts`](../packages/ssh/sandbox-ssh/src/index.ts) |
 | `@orbit/session-checkpoint-policy` | `llm` · `sessionPersistence` · `sessions` · `tools` | [`packages/session/session-checkpoint-policy/src/index.ts`](../packages/session/session-checkpoint-policy/src/index.ts) |
@@ -6732,6 +6804,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@orbit/shared-texture` | — | [`packages/shared-texture/shared-texture/src/index.ts`](../packages/shared-texture/shared-texture/src/index.ts) |
 | `@orbit/skill-badge` | `skills` | [`packages/experimental/skill-badge/src/index.ts`](../packages/experimental/skill-badge/src/index.ts) |
 | `@orbit/storage` | — | [`packages/storage/storage/src/index.ts`](../packages/storage/storage/src/index.ts) |
+| `@orbit/storage-mongo` | `storage` · `orbitMongo` | [`packages/storage/storage-mongo/src/index.ts`](../packages/storage/storage-mongo/src/index.ts) |
 | `@orbit/subprocess-local` | — | [`packages/subprocess/subprocess-local/src/index.ts`](../packages/subprocess/subprocess-local/src/index.ts) |
 | `@orbit/subprocess-ssh` | `ssh` | [`packages/ssh/subprocess-ssh/src/index.ts`](../packages/ssh/subprocess-ssh/src/index.ts) |
 | `@orbit/terminal` | — | [`packages/terminal/terminal/src/index.ts`](../packages/terminal/terminal/src/index.ts) |
@@ -6785,6 +6858,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@orbit/base` | — | [`packages/bundle/base/src/index.ts`](../packages/bundle/base/src/index.ts) |
 | `@orbit/brand` | — | [`packages/util/brand/src/index.ts`](../packages/util/brand/src/index.ts) |
 | `@orbit/chunked-list` | — | [`packages/util/chunked-list/src/index.ts`](../packages/util/chunked-list/src/index.ts) |
+| `@orbit/client-portal` | — | [`packages/client/portal/src/index.ts`](../packages/client/portal/src/index.ts) |
 | `@orbit/client-store` | — | [`packages/client/store/src/index.ts`](../packages/client/store/src/index.ts) |
 | `@orbit/client-test-runtime` | — | [`packages/test-support/client-runtime/src/index.ts`](../packages/test-support/client-runtime/src/index.ts) |
 | `@orbit/client-web` | — | [`packages/client/web/src/index.ts`](../packages/client/web/src/index.ts) |

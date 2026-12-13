@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-12-cua-program-tool-without-presets.zh.md)
-
 ## Problem
 
 The SDK, headless, and ACP applications create Agents without joining an Agent preset, and their profiles mount no preset registry. A native CUA provider configured with a preset ID registered no tool for those Agents, so its default configuration and the Computer Use bundle had no effect there. `agentPreset: false` supplied only the raw `cua` tool. A Host whose model calls ordinary tools directly had no configuration that supplied `cua_run_code`.
@@ -28,4 +26,4 @@ This partially supersedes [CUA programs outside the PTC preset](2026-11-09-cua-p
 
 ## Consequences
 
-Hosts without presets obtain `cua_run_code` from the default configuration; Web and Desktop sessions always join a preset and are unaffected. On a Host without presets, Agent creation waits for the dedicated program runtime and rejects while its services are unavailable. A PTC root mounted on such a Host binds the included `cua_run_code` registry and exposes `tools.cua_run_code` inside `run_code` ([composable tool registries](2026-11-19-composable-tool-registries.md)) unless the provider sets `agentPreset: false`. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.2/cua-agents-without-preset/guide.md) lists the migration. Unit tests cover compositions with and without the registry and the registry's loading and unloading; recorded SDK and headless Sessions cover the assembled request and program execution, the headless one through the PTC root registry.
+Hosts without presets obtain `cua_run_code` from the default configuration; Web and Desktop sessions always join a preset and are unaffected. On a Host without presets, Agent creation waits for the dedicated program runtime and rejects while its services are unavailable. A PTC root mounted on such a Host binds the included `cua_run_code` registry and exposes `tools.cua_run_code` inside `run_code` ([composable tool registries](2026-11-19-composable-tool-registries.md)) unless the provider sets `agentPreset: false`. The `v0.2.2-rc.2/cua-agents-without-preset` upgrade guide lists the migration. Unit tests cover compositions with and without the registry and the registry's loading and unloading; recorded SDK and headless Sessions cover the assembled request and program execution, the headless one through the PTC root registry.

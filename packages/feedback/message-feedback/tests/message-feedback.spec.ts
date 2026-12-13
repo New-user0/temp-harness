@@ -262,7 +262,7 @@ describe('messageFeedback.put on a live Session', () => {
 
     await expect(ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', note: ' \n\t ', ifVersion: null }))
       .resolves.toEqual({ ok: false, error: { code: 'note-blank' } })
-    await expect(ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', note: 'ééé', ifVersion: null }))
+    await expect(ctx.messageFeedback.put({ sessionId: session.id, messageId, rating: 'positive', note: '£££', ifVersion: null }))
       .resolves.toEqual({ ok: false, error: { code: 'note-too-large', maxBytes: 4, actualBytes: 6 } })
     expect(session.snapshotEvents()).toHaveLength(before)
     expect(persistence.openCalls).toEqual([])

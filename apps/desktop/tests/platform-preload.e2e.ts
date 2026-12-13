@@ -27,7 +27,7 @@ function load(mainFrame: boolean, response: unknown, origin = 'https://unconfigu
   return { bridge: bridges.get('orbit'), invoke, ipc }
 }
 it('provides a synchronous getter immediately after exactly one bootstrap IPC', () => {
-  const { bridge, invoke } = load(true, { origin: 'https://unconfigured.invalid', token: 'fixture-secret', locale: 'zh_CN' })
+  const { bridge, invoke } = load(true, { origin: 'https://unconfigured.invalid', token: 'fixture-secret', locale: 'en_US' })
   expect(bridge!.displayMode).toBe('embedded')
   expect(bridge!.getAuthToken()).toBe('fixture-secret')
   expect(bridge!.getAuthToken()).toBe('fixture-secret')
@@ -40,7 +40,7 @@ it('does not expose the credential bridge to subframes', () => {
   expect(invoke).not.toHaveBeenCalled()
 })
 it('rejects a mismatched issuer before exposing credentials', () => {
-  const { bridge } = load(true, { origin: 'https://other.example', token: 'fixture-secret', locale: 'zh_CN' })
+  const { bridge } = load(true, { origin: 'https://other.example', token: 'fixture-secret', locale: 'en_US' })
   expect(bridge!.displayMode).toBe('embedded')
   expect(() => bridge!.getAuthToken()).toThrow()
 })
@@ -57,17 +57,17 @@ it('exposes no bridge when the document leaves the allowed origin', () => {
 })
 
 
-it('caches language changes before subscription and removes disposed listeners', () => {
-  const { bridge, ipc, invoke } = load(true, { origin: 'https://unconfigured.invalid', token: 'fixture-secret', locale: 'zh_CN' })
-  expect(bridge!.getLocale()).toBe('zh_CN')
+it('rejects other languages and removes disposed listeners', () => {
+  const { bridge, ipc, invoke } = load(true, { origin: 'https://unconfigured.invalid', token: 'fixture-secret', locale: 'en_US' })
+  expect(bridge!.getLocale()).toBe('en_US')
   ipc.emit('orbit-platform:locale-changed', {}, 'en_US')
   expect(bridge!.getLocale()).toBe('en_US')
   const listener = vi.fn()
   const dispose = bridge!.onLocaleChange(listener)
+  ipc.emit('orbit-platform:locale-changed', {}, 'en_US')
+  expect(listener).toHaveBeenCalledWith('en_US')
   ipc.emit('orbit-platform:locale-changed', {}, 'zh_CN')
-  expect(listener).toHaveBeenCalledWith('zh_CN')
-  ipc.emit('orbit-platform:locale-changed', {}, 'invalid')
-  expect(bridge!.getLocale()).toBe('zh_CN')
+  expect(bridge!.getLocale()).toBe('en_US')
   expect(listener).toHaveBeenCalledOnce()
   dispose()
   ipc.emit('orbit-platform:locale-changed', {}, 'en_US')

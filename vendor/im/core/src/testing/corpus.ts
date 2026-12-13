@@ -70,7 +70,7 @@ export function corpusCases(): CorpusCase[] {
     {
       name: 'text',
       title: 'plain text with CJK and emoji',
-      content: h('p', 'Hello world, 你好，世界 🚀 — plain text stays plain.'),
+      content: h('p', 'Hello world, hello again 🚀 — plain text stays plain.'),
     },
     {
       name: 'inline-marks',
@@ -283,10 +283,10 @@ export function corpusCases(): CorpusCase[] {
       content: envelope(undefined, undefined, [h('raw', { platform: 'fake', type: 'card' }, 'raw fallback text')]),
     },
     {
-      name: 'long-cjk',
-      title: 'long CJK text with punctuation and emoji',
-      content: h('p', '这是一段很长的中文内容，用来验证换行、标点符号（包括全角括号）以及 emoji 😀🎉 在处理过程中不会丢失。'
-        + '第二句话继续说明：表格、列表、代码块等元素在平台不支持时应当降级为文本，而不是被丢弃。'),
+      name: 'long-unicode',
+      title: 'long Unicode text with punctuation and emoji',
+      content: h('p', 'This longer text checks that line wrapping, punctuation (including parentheses), and emoji 😀🎉 survive rendering. '
+        + 'Unsupported tables, lists, and code blocks should remain readable as plain text.'),
     },
     {
       name: 'everything',

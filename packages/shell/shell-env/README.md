@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/shell-env
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-shell-env` provides the trusted `ORBIT_HARNESS_*` environment that every model shell call — bash or pwsh — runs with: built-in facts such as `ORBIT_HARNESS_HOME`, `ORBIT_HARNESS_SHELL=1`, the agent's `ORBIT_HARNESS_SESSION_ID`, and the launched profile's `ORBIT_HARNESS_PROFILE` and `ORBIT_HARNESS_PROFILE_DIR`. Plugin authors can register their own facts with declared keys, collected per execution and disposed with their plugin; duplicate ownership or undeclared runtime keys fail loudly instead of silently overwriting. The registry changes nothing else the model sees — the shell tools own their own schemas and prompts. Choose it in any composition that mounts a model shell tool; configuration only picks the Harness home directory.

@@ -1,1 +1,1 @@
-- status: 正在应用 自动电脑操作 的更改
+- status: Applying changes to Computer use

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-01-session-data-service.zh.md)
-
 ## Problem
 
 The [Session Store split](2026-12-01-session-definitions-and-session-store.md) left `@orbit/session` as definitions only and moved `Session` and `SessionStore` into `@orbit/session-store`, which provides `ctx.sessions`. The class still held three responsibilities at once: it owned one Session's durable log and write handle, it folded the message surface, and it kept hand-written incremental caches for request state (`headerFold` and `contextFold`).

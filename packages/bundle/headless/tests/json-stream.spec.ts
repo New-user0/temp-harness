@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Context } from '@orbit/cordis'
 import type { Agent } from '@orbit/agent'
-import type { Session, SessionEvent } from '@orbit/session'
+import { brandString } from '@orbit/brand'
+import type { ToolCallId } from '@orbit/llm'
+import { SessionSeq, type Session, type SessionEvent } from '@orbit/session'
 import { boundJsonLine, MAX_STRING_BYTES, projectJsonRun, type JsonProjectionOptions } from '../src/json-stream.ts'
 
 interface ProjectionHarness {
@@ -207,25 +209,27 @@ describe('--json projection', () => {
     const test = harness({ maxStringBytes: 11 }, 's1')
     test.emitSession({
       type: 'tool/call',
-      data: { turn: 1, step: 1, callId: 'raw', name: 'bash', arguments: 'not json' },
-    } as unknown as SessionEvent)
+      seq: SessionSeq(0), time: 1,
+      data: { turn: 1, step: 1, callId: brandString<ToolCallId>('raw'), name: 'bash', arguments: 'not json' },
+    })
     test.emitSession({
       type: 'tool/call',
+      seq: SessionSeq(1), time: 2,
       data: {
         turn: 1,
         step: 1,
-        callId: 'nested',
+        callId: brandString<ToolCallId>('nested'),
         name: 'bash',
-        arguments: JSON.stringify({ items: ['éééééé', null, true], n: 1 }),
+        arguments: JSON.stringify({ items: ['££££££', null, true], n: 1 }),
       },
-    } as unknown as SessionEvent)
+    })
     const events = test.parsed()
     expect(events[1]).toEqual({ type: 'tool_call', callId: 'raw', tool: 'bash', input: 'not json' })
     expect(events[2]).toEqual({
       type: 'tool_call',
       callId: 'nested',
       tool: 'bash',
-      input: { items: ['ééééé', null, true], n: 1 },
+      input: { items: ['£££££', null, true], n: 1 },
       truncated: true,
     })
   })
@@ -273,8 +277,8 @@ describe('--json projection', () => {
 
   it('drops a split trailing multibyte character when truncating', () => {
     const test = harness({ maxStringBytes: 5 }, 's1')
-    test.emitSession(assistantMessage([{ type: 'text', text: 'ééé' }]))
-    expect(test.parsed()[1]).toEqual({ type: 'text', text: 'éé', truncated: true })
+    test.emitSession(assistantMessage([{ type: 'text', text: '£££' }]))
+    expect(test.parsed()[1]).toEqual({ type: 'text', text: '££', truncated: true })
   })
 
   it('normalizes empty tool arguments to an empty object like the executor', () => {

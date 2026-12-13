@@ -44,9 +44,10 @@ afterEach(() => {
 })
 
 describe('release families', () => {
-  it('publishes all current experimental packages', () => {
+  it('publishes all public experimental packages', () => {
     const members = releaseFamily('orbit').members(resolve(import.meta.dirname, '../..'))
 
+    expect(members.find(member => member.name === '@orbit/llm-mock')?.directory).toBe('packages/llm/llm-mock')
     expect(members
       .filter(member => member.directory.startsWith('packages/experimental/'))
       .map(member => member.name)).toEqual([
@@ -104,7 +105,6 @@ describe('release families', () => {
       '@orbit/experimental-inspector',
       '@orbit/experimental-liveshare-protocol',
       '@orbit/experimental-liveshare',
-      '@orbit/llm-mock',
       '@orbit/office-frame-forwarding-bundle',
       '@orbit/experimental-plugin-market-bundle',
       '@orbit/experimental-ralph-bundle',
@@ -117,13 +117,11 @@ describe('release families', () => {
       '@orbit/session-title-all-prompts-llm',
       '@orbit/experimental-session-titles-bundle',
       '@orbit/skill-badge',
-      '@orbit/speech-to-text-hosted',
       '@orbit/experimental-speech-to-text-sensevoice',
       '@orbit/experimental-speech-to-text',
       '@orbit/experimental-subagent-oar',
       '@orbit/experimental-terminal-bundle',
       '@orbit/terminal-panel',
-      '@orbit/text-to-speech-hosted',
       '@orbit/text-to-speech',
       '@orbit/timeline',
       '@orbit/tool-exec-host',

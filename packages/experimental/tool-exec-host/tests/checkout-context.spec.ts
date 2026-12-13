@@ -159,7 +159,7 @@ async function boot(allowHostSwitch = false): Promise<Booted> {
   // The local daemon reads its home from the environment it inherits, so it never sees the real home of this user.
   const remoteHome = join(root, 'remote-home')
   await write(join(remoteHome, '.orbit-harness/AGENTS.md'), 'Home instructions on the build host.\n')
-  await write(join(remoteHome, '.agents/skills/home-skill/SKILL.md'), [
+  await write(join(remoteHome, '.orbit-harness/agents/skills/home-skill/SKILL.md'), [
     '---', 'name: home-skill', 'description: Installed in the build host home', '---', '', 'Home skill body.',
   ].join('\n'))
   vi.stubEnv('HOME', remoteHome)

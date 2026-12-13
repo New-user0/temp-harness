@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-15-session-retain-facets-and-recent-views.zh.md)
-
 ## Problem
 
 When the Web Client main view switched away from a Session, it released that Session's `mainView` reference. Once the reference count reached zero, the Client disposed the Session's binding, event window, and Conversation assembly state, so returning to it pulled history again.
@@ -122,7 +120,7 @@ Its state records only what the user did: the order in which Sessions left the m
 - A Session evicted from the recent views with draft attachments keeps its composer but not its window, so returning to it requests history again.
 - The attention-protected recent views have no upper bound: an unread completion stays protected until the user reads it, so each Session that finishes unread while the user is elsewhere keeps its generation, loaded event window, and history follow stream until it is read, marked read, removed, or archived.
 - A rendering owner that omits `conversation: true` sees an unretained stale or empty snapshot without an error.
-- `SessionRetainOptions` and `SessionRetainInfo` gain optional fields only; a third-party Client plugin that renders a Session it retains under its own source must add `facets: { conversation: true }`, and a plugin that only needs local state may pass `connection: false`, which the [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.3/session-retain-conversation-facet/guide.md) describes.
+- `SessionRetainOptions` and `SessionRetainInfo` gain optional fields only; a third-party Client plugin that renders a Session it retains under its own source must add `facets: { conversation: true }`, and a plugin that only needs local state may pass `connection: false`, which the `v0.2.2-rc.3/session-retain-conversation-facet` upgrade guide describes.
 
 ## Testing
 

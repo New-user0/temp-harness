@@ -13,7 +13,7 @@ import { connectFreshWorkspace, newEnglishPage, saveFailureShot, writeComposerDr
 const DIR = fileURLToPath(new URL('../../../snapshots/web/mention-path-presence', import.meta.url))
 const FIXTURE = join(DIR, 'session.v4.jsonl')
 const MODE = webSnapshotMode()
-const PROMPT = '@ceshi @随便写点文字 @LICENSE @docs/ mail@host'
+const PROMPT = '@ceshi @sampleText @LICENSE @docs/ mail@host'
 
 describe.skipIf(MODE === 'record')('web e2e: mention path presence', () => {
   let scaffold: WebScaffold
@@ -69,7 +69,7 @@ describe.skipIf(MODE === 'record')('web e2e: mention path presence', () => {
       // the Host's `workspaceFiles/stat` answer for its path.
       await bubble.waitFor()
       await expect.poll(() => bubble.locator('[data-ref-chip]').allTextContents(), { timeout: 10_000 }).toEqual(['LICENSE', 'docs'])
-      expect(await bubble.textContent()).toContain('@ceshi @随便写点文字 ')
+      expect(await bubble.textContent()).toContain('@ceshi @sampleText ')
       expect(await bubble.textContent()).toContain(' mail@host')
       await bubble.getByRole('button', { name: 'LICENSE', exact: true }).click()
       await page.getByText('Reference fixture license.', { exact: true }).waitFor()

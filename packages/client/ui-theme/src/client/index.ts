@@ -27,7 +27,7 @@ import { createAppearanceRowStore, createFontRowStore } from './settings-store.t
 import { ICON_SYMBOLS, type IconSymbolId } from '@orbit/client-ui-primitives/client'
 import { installIconSprite, type IconReplacements } from './icon-sprite.ts'
 import { installThemeStyles } from './styles.ts'
-import { en, ja, es, fr, de, ru, pt, zh, type ThemeKey } from './locales.ts'
+import { en, type ThemeKey } from './locales.ts'
 import {
   DEFAULT_FONT_SIZES, DEFAULT_PREFERENCE, FONT_FAMILY_FIELDS, FONT_ROLES, FONT_SIZE_SPECS,
   fontFamilyVariable, isFontSize, isThemePreference, normalizeFontFamily, sectionFontSizes,
@@ -394,7 +394,7 @@ export class ThemeRuntime {
    * that source's whole layer and restacks it on top (effect re-registration
    * semantics). Emits `theme/change` with the recomposed snapshot.
    * @param source - layer identity; one layer per source (dynamic packages
-   * pass their package id — the façade pins it, so it also names the layer's
+   * pass their package id — the facade pins it, so it also names the layer's
    * origin for inspection).
    * @param tokens - token-name → `{ light, dark }` value pairs. Validated at
    * runtime (model-authored callers reach this boundary with untyped JS);
@@ -504,7 +504,7 @@ function durableFontFamilies(section: ThemeSettings): FontFamilies {
 
 /**
  * Runtime shape check for one override layer (model-authored callers pass
- * untyped JS through the dynamic-package façade, so the static type cannot
+ * untyped JS through the dynamic-package facade, so the static type cannot
  * enforce the pair shape there). Returns a defensive per-token copy so later
  * caller mutation cannot reach the stored layer.
  */function validateOverrides(source: string, tokens: ThemeTokenOverrides): ThemeTokenOverrides {
@@ -621,7 +621,7 @@ export const inject = ['slots', 'locale', 'remote', 'configForms']
  */
 export function apply(ctx: ClientContext): void {
   installThemeStyles(ctx)
-  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-theme: settings row dictionaries')
+  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { en }), 'ui-theme: settings row dictionaries')
   const host = ctx.configForms.get<ThemeSettings>(THEME_SETTINGS_NAMESPACE)
   const theme = new ThemeRuntime(ctx, host)
   // Published before the service, so a plugin that injects `theme` always finds `useTheme`.

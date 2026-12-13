@@ -347,7 +347,7 @@ describe('fetch formatting', () => {
 
   it('converts html via turndown and drops active or hidden content', () => {
     expect(renderHtml('<style>.x{}</style><script>bad()</script><noscript>ns</noscript><template>template</template><iframe>frame</iframe><object>object</object><embed src="hidden"><p hidden>hidden</p><p aria-hidden="true">aria</p><p style="display: none !important">display</p><p style="visibility:collapse">visibility</p><input type="hidden" value="secret"><p style="color red">Tom &amp; Jerry &copy; R&eacute;sum&eacute;</p><a href="https://a.test">link</a>'))
-      .toBe('Tom & Jerry © Résumé\n\n[link](https://a.test)')
+      .toBe('Tom & Jerry © R\u00e9sum\u00e9\n\n[link](https://a.test)')
     expect(renderHtml('<h2>Heading</h2><ul><li>one</li><li>two</li></ul>'))
       .toBe('## Heading\n\n-   one\n-   two')
     expect(renderHtml('<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>'))
@@ -824,12 +824,15 @@ describe('tool-web execution through the real registry', () => {
   })
 
   it.each([
-    ['Messages search for a model request on a Hosted model route', 'hosted-account', 'hosted-official'],
-    ['the Search API for a model request on another route', 'openai', 'hosted-search-api'],
-    ['the Search API for a Session that has made no model request', undefined, 'hosted-search-api'],
-  ])('with no provider configured, searches through %s', async (_label, route, expected) => {
+    ['hosted-account', 'hosted-search-api'],
+    ['openai', 'hosted-official'],
+    [undefined, 'hosted-search-api'],
+  ] as const)('forwards the %s route to the explicitly selected %s provider', async (route, expected) => {
     const requests: unknown[] = []
-    const { ctx, fiber, call } = await mountTools(route === undefined ? {} : { route })
+    const { ctx, fiber, call } = await mountTools({
+      webConfig: { searchProvider: expected },
+      ...route === undefined ? {} : { route },
+    })
     for (const id of ['hosted-search-api', 'hosted-official']) {
       ctx.web.registerSearchProvider({
         id, available: () => available,
@@ -1031,7 +1034,7 @@ describe('searchSummaryMaxChars is plugin config', () => {
 
   it('does not split a surrogate pair at the cut', async () => {
     expect(await boundedValue('ab😀cd', { searchSummaryMaxChars: 4 })).toEqual(withSummary('ab…'))
-    expect(await boundedValue('一二三四五六', { searchSummaryMaxChars: 4 })).toEqual(withSummary('一二三…'))
+    expect(await boundedValue('123456', { searchSummaryMaxChars: 4 })).toEqual(withSummary('123…'))
   })
 
   it.each([['zero', 0], ['fractional', 2.5]])('rejects a %s searchSummaryMaxChars at load', async (_label, value) => {

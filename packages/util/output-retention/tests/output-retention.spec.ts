@@ -148,14 +148,14 @@ describe('TextRetainer — headTail (prefix + suffix, omit the middle)', () => {
 
   it('does not drop a codepoint that spans the head|tail split when nothing is omitted', () => {
     // Regression: with head+tail covering the whole stream, the split is
-    // artificial — a multibyte codepoint may straddle it. 'éab' is C3 A9 61 62
+    // artificial — a multibyte codepoint may straddle it. '£ab' is C2 A3 61 62
     // (4 bytes); headBytes 1 + tailBytes 3 covers all 4 with omitted === 0, but
-    // the split falls INSIDE 'é'. The bytes are contiguous, so the full 'éab'
+    // the split falls INSIDE '£'. The bytes are contiguous, so the full '£ab'
     // must survive — not be trimmed to 'ab'.
     const r = new TextRetainer({ kind: 'headTail', headBytes: 1, tailBytes: 3 })
-    r.push('éab')
+    r.push('£ab')
     const result = r.finish()
-    expect(result.text).toBe('éab')
+    expect(result.text).toBe('£ab')
     expect(result.truncated).toBe(false)
     expect(result.omittedBytes).toEqual<Omitted>({ kind: 'none' })
   })
@@ -268,10 +268,10 @@ describe('TextRetainer — UTF-8 boundary handling', () => {
   })
 
   it('trims a partial 2-byte codepoint at the head cut', () => {
-    // 'é' is 2 bytes (C3 A9). A 2-byte head cap over 'aé' keeps 'a' (61) + the
-    // lead byte of 'é' (C3) — an incomplete 2-byte sequence to trim.
+    // '£' is 2 bytes (C3 A9). A 2-byte head cap over 'a£' keeps 'a' (61) + the
+    // lead byte of '£' (C3) — an incomplete 2-byte sequence to trim.
     const r = new TextRetainer({ kind: 'head', maxBytes: 2 })
-    r.push('aé') // bytes: 61 C3 A9
+    r.push('a£') // bytes: 61 C3 A9
     const result = r.finish()
     expect(result.text).toBe('a')
     expect(result.text).not.toContain('�')

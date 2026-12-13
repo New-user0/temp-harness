@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-23-environment-transport-process-ownership.zh.md)
-
 ## Problem
 
 The environment protocol sends self-contained functions and origin callbacks over a byte channel. Starting, stopping and retaining a process depend on the transport. A common resident Unix listener adds socket naming, permissions, startup locking and worker replacement even when a provider only needs one process for one channel. No function state survives between connections, and sent runs cannot resume or replay.

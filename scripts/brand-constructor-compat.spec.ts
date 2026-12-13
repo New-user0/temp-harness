@@ -91,7 +91,7 @@ describe('External compatibility API: retained string constructors', () => {
     ['workflow.WorkflowRunId', WorkflowRunId],
     ['workspace.WorkspaceId', WorkspaceId],
   ])('%s preserves the supplied string without validation or generation', (_name, constructor) => {
-    for (const value of ['', 'external-id:42', ' \t untrimmed \r\n', '标识/🔑:\u0000value']) {
+    for (const value of ['', 'external-id:42', ' \t untrimmed \r\n', 'identifier/🔑:\u0000value']) {
       expect(constructor(value)).toBe(value)
     }
   })

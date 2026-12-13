@@ -11,7 +11,7 @@ import { absoluteFileAddress, sessionFileAddress } from '@orbit/util-workspace-p
 import { SourceBody } from '../src/client/source/SourceBody.tsx'
 import { PreviewEditor } from '../src/client/source/editor.ts'
 import type { SourceBodyProps } from '../src/client/source/SourceBody.tsx'
-import { en, zh } from '../src/client/source/locales.ts'
+import { en } from '../src/client/source/locales.ts'
 import { installCodeMirrorGeometry } from './codemirror-geometry.ts'
 
 const SESSION = 'code-preview' as SessionId
@@ -125,7 +125,7 @@ describe('SourceBody', () => {
       expect(unrelated.defaultPrevented).toBe(false)
     }
     // The physical key decides on any layout.
-    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'а', code: 'KeyF', [modifier]: true })
+    const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: '\u0430', code: 'KeyF', [modifier]: true })
     fireEvent(view.getByRole('button', { name: 'Copy' }), event)
     expect(event.defaultPrevented).toBe(true)
     expect(document.activeElement).toBe(view.getByRole('textbox', { name: 'Find' }))
@@ -180,13 +180,13 @@ describe('SourceBody', () => {
     fireEvent.click(view.getByRole('checkbox', { name: 'Regular expression' }))
     fireEvent.click(view.getByRole('button', { name: 'Next' }))
     expect(view.getByText('Search includes loaded content only')).toBeTruthy()
-    view.rerender(<SourceBody {...initial} t={key => zh[key as keyof typeof zh]} />)
-    expect(view.getByRole('textbox', { name: '查找' }).getAttribute('placeholder')).toBe('查找')
-    expect(view.getByRole('button', { name: '下一处' })).toBeTruthy()
-    expect(view.getByRole('checkbox', { name: '正则表达式' })).toBeTruthy()
+    view.rerender(<SourceBody {...initial} t={key => en[key as keyof typeof en]} />)
+    expect(view.getByRole('textbox', { name: 'Find' }).getAttribute('placeholder')).toBe('Find')
+    expect(view.getByRole('button', { name: 'Next' })).toBeTruthy()
+    expect(view.getByRole('checkbox', { name: 'Regular expression' })).toBeTruthy()
     expect(getSearchQuery(editor(view.container).state).search).toBe('alpha|beta')
-    fireEvent.click(view.getByRole('button', { name: '关闭查找' }))
-    expect(view.queryByRole('textbox', { name: '查找' })).toBeNull()
+    fireEvent.click(view.getByRole('button', { name: 'Close search' }))
+    expect(view.queryByRole('textbox', { name: 'Find' })).toBeNull()
   })
 
   it('retains multiline grammar state as pages arrive and never executes source markup', async () => {

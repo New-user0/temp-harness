@@ -10,7 +10,7 @@
  * scattered across a long sentence is noise. Every key may carry several
  * values, such as every language of a localized title. Both key kinds ignore
  * case, width (NFKC), U+0300–U+036F diacritics, and the stroke of letters such
- * as `ł` and `ø`. Matching requires every whitespace-separated query term to
+ * as stroked letters. Matching requires every whitespace-separated query term to
  * match some key of the item.
  *
  * Each term scores by its best tier: a fuzzy-key prefix, then a fuzzy-key
@@ -85,9 +85,9 @@ const DIACRITIC = /[\u0300-\u036f]/gu
 
 /** Letters with a built-in stroke that decomposition leaves intact, mapped to their base letter. */
 const STROKED: Readonly<Record<string, string>> = {
-  'ø': 'o', 'Ø': 'O', 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ı': 'i', 'ħ': 'h', 'Ħ': 'H', 'ŧ': 't', 'Ŧ': 'T',
+  '\u00f8': 'o', '\u00d8': 'O', '\u0142': 'l', '\u0141': 'L', '\u0111': 'd', '\u0110': 'D', '\u00f0': 'd', '\u00d0': 'D', '\u0131': 'i', '\u0127': 'h', '\u0126': 'H', '\u0167': 't', '\u0166': 'T',
 }
-const STROKED_CHAR = /[øØłŁđĐðÐıħĦŧŦ]/gu
+const STROKED_CHAR = /[\u00f8\u00d8\u0142\u0141\u0111\u0110\u00f0\u00d0\u0131\u0127\u0126\u0167\u0166]/gu
 
 /** Width- and diacritic-insensitive form that keeps case, so camel-case humps survive for word starts. */
 function strip(value: string): string {

@@ -1,5 +1,6 @@
 /** Verify the pinned prerelease archive without Git, network access, or source extraction. */
 
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -8,6 +9,7 @@ import { classifyPersistenceChange, parseHistoricalPersistenceSnapshot } from '.
 import type { PersistenceTypeChange } from './persistence-changes.ts'
 import { canonicalizeSchema, schemaDigest } from './persistence-schema-model.ts'
 import type { PersistenceRoot, PersistenceSchemaInventory } from './persistence-schema-model.ts'
+import { loadPersistenceFormats, type PersistenceFormatEntry } from './persistence-formats.ts'
 import { persistenceReleaseFactArtifacts } from './persistence-release-facts.ts'
 
 const ARCHIVE_DIRECTORY = 'docs/persistence-changes/releases'
@@ -29,6 +31,18 @@ export interface PersistenceReleaseManifest {
   readonly releases: readonly PersistenceRelease[]
 }
 
+interface FormatCheckpoint {
+  readonly tag: string
+  readonly sessionFormatVersion: number
+  readonly schemaSha256: string
+}
+
+interface FormatManifest {
+  readonly schemaVersion: 2
+  readonly source: 'historical-formats'
+  readonly releases: readonly FormatCheckpoint[]
+}
+
 /** One changed root between consecutive archived releases. */
 export interface PersistenceReleaseChange {
   readonly root: string
@@ -36,7 +50,7 @@ export interface PersistenceReleaseChange {
   readonly after: string | null
 }
 
-/** Machine declaration shared byte-for-byte by a release's bilingual documents. */
+/** Machine declaration for a release. */
 export interface PersistenceReleaseRecord {
   readonly schemaVersion: 1
   readonly tag: string
@@ -47,7 +61,7 @@ export interface PersistenceReleaseRecord {
 
 /** Validated release, changed after schemas, and complete reconstructed root state. */
 export interface PersistenceReleaseEntry {
-  readonly release: PersistenceRelease
+  readonly release: PersistenceRelease | FormatCheckpoint
   readonly record: PersistenceReleaseRecord
   readonly snapshot: PersistenceSchemaInventory
   readonly roots: ReadonlyMap<string, PersistenceRoot>
@@ -56,7 +70,7 @@ export interface PersistenceReleaseEntry {
 
 /** Complete validated archive; classifications describe modern rules, not historical migration obligations. */
 export interface PersistenceReleases {
-  readonly manifest: PersistenceReleaseManifest
+  readonly manifest: PersistenceReleaseManifest | FormatManifest
   readonly entries: readonly PersistenceReleaseEntry[]
 }
 
@@ -100,7 +114,24 @@ function compareTags(left: string, right: string): number {
   return before.map((value, index) => value - (after[index] as number)).find(value => value !== 0) ?? 0
 }
 
-function parseManifest(value: unknown): PersistenceReleaseManifest {
+function parseManifest(value: unknown): PersistenceReleaseManifest | FormatManifest {
+  if (value !== null && typeof value === 'object' && 'schemaVersion' in value && value.schemaVersion === 2 && 'source' in value) {
+    const input = object(value, ['schemaVersion', 'source', 'releases'], 'format manifest')
+    if (input.source !== 'historical-formats') throw new Error('unsupported format manifest source')
+    let previous: string | undefined
+    const releases = array(input.releases, 'releases').map((item) => {
+      const checkpoint = object(item, ['tag', 'sessionFormatVersion', 'schemaSha256'], 'format checkpoint')
+      const tag = string(checkpoint.tag, TAG_PATTERN, 'release tag')
+      if (previous !== undefined && compareTags(previous, tag) >= 0) throw new Error('expected unique tags in semantic-version order')
+      previous = tag
+      return {
+        tag, sessionFormatVersion: version(checkpoint.sessionFormatVersion, tag),
+        schemaSha256: string(checkpoint.schemaSha256, DIGEST_PATTERN, tag),
+      }
+    })
+    if (releases.length === 0) throw new Error('format manifest: releases must not be empty')
+    return { schemaVersion: 2, source: 'historical-formats', releases }
+  }
   const input = object(value, ['schemaVersion', 'capturedAt', 'releases'], 'release manifest')
   if (input.schemaVersion !== 1) throw new Error('unsupported persistence release manifest schema version')
   const date = string(input.capturedAt, /^\d{4}-\d{2}-\d{2}$/u, 'capture date')
@@ -134,7 +165,7 @@ function machineBlock(source: string, label: string): string {
   return (blocks[0] as RegExpMatchArray)[1] as string
 }
 
-function parseRecord(source: string, release: PersistenceRelease, previous: string | null): PersistenceReleaseRecord {
+function parseRecord(source: string, release: PersistenceRelease | FormatCheckpoint, previous: string | null): PersistenceReleaseRecord {
   const input = object(load(source, { schema: JSON_SCHEMA }), ['schemaVersion', 'tag', 'previous', 'sessionFormatVersion', 'changes'], release.tag)
   if (input.schemaVersion !== 1) throw new Error(`${release.tag}: unsupported persistence release record schema version`)
   for (const field of ['tag', 'sessionFormatVersion'] as const) {
@@ -159,14 +190,15 @@ function validateTypes(snapshot: PersistenceSchemaInventory, tag: string): void 
   }
   const listed = new Set<string>()
   for (const type of snapshot.types) {
-    if (listed.has(type.digest)) throw new Error(`${tag}: duplicate schema type ${type.digest}`)
-    listed.add(type.digest)
-    if (!reachable.has(type.digest)) throw new Error(`${tag}: unreferenced schema type ${type.digest}`)
+    const digest = schemaDigest(type.schema)
+    if (listed.has(digest)) throw new Error(`${tag}: duplicate schema type ${type.digest}`)
+    listed.add(digest)
+    if (!reachable.has(digest)) throw new Error(`${tag}: unreferenced schema type ${type.digest}`)
   }
   if (listed.size !== reachable.size) throw new Error(`${tag}: schema types must cover every reachable type`)
 }
 
-function validateVersion(roots: ReadonlyMap<string, PersistenceRoot>, release: PersistenceRelease): void {
+function validateVersion(roots: ReadonlyMap<string, PersistenceRoot>, release: PersistenceRelease | FormatCheckpoint): void {
   for (const key of ['SessionHeader', 'JsonlHeaderLine', 'SessionEventEnvelope']) {
     if (!roots.has(key)) throw new Error(`${release.tag}: reconstructed state is missing ${key}`)
   }
@@ -180,6 +212,20 @@ function validateVersion(roots: ReadonlyMap<string, PersistenceRoot>, release: P
   }
 }
 
+function checkpointSnapshot(
+  root: string, formats: readonly PersistenceFormatEntry[], release: FormatCheckpoint,
+): PersistenceSchemaInventory {
+  const entry = formats.find(candidate => candidate.version === release.sessionFormatVersion)
+  if (entry?.source === undefined || !('tag' in entry.source) || entry.source.tag !== release.tag) {
+    throw new Error(`${release.tag}: no matching tagged format reference`)
+  }
+  const schema = readFileSync(join(root, entry.schemaPath), 'utf8').replaceAll('\r\n', '\n')
+  if (createHash('sha256').update(schema).digest('hex') !== release.schemaSha256) {
+    throw new Error(`${release.tag}: format snapshot checksum mismatch`)
+  }
+  return entry.inventory
+}
+
 /** Read and validate every pinned prerelease and reconstruct adjacent type changes.
  * @param root - repository directory containing the committed release archive.
  * @returns verified records and informational classifications, without enforcing modern version-bump rules.
@@ -188,10 +234,16 @@ export function loadPersistenceReleases(root: string): PersistenceReleases {
   const directory = join(root, ARCHIVE_DIRECTORY)
   const manifest = parseManifest(JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8')))
   const files = new Set(readdirSync(directory))
-  const expected = new Set(['manifest.json', 'README.md', 'README.zh.md', 'README.i18n.yaml'])
+  const expected = new Set(['manifest.json', 'README.md'])
   for (const filename of expected) if (!files.has(filename)) throw new Error(`missing release artifact ${filename}`)
+  const formats = manifest.schemaVersion === 2
+    ? loadPersistenceFormats(root).entries.filter(entry => entry.source !== undefined && 'tag' in entry.source)
+    : []
+  if (manifest.schemaVersion === 2 && formats.length !== manifest.releases.length) {
+    throw new Error('format manifest must cover every tagged format reference')
+  }
   for (const release of manifest.releases) {
-    for (const suffix of ['.md', '.zh.md', '.i18n.yaml', '.schema.json']) {
+    for (const suffix of 'schemaSha256' in release ? ['.md'] : ['.md', '.schema.json']) {
       const filename = release.tag + suffix
       expected.add(filename)
       if (!files.has(filename)) throw new Error(`${release.tag}: missing release artifact ${filename}`)
@@ -203,12 +255,15 @@ export function loadPersistenceReleases(root: string): PersistenceReleases {
   for (const release of manifest.releases) {
     const read = (suffix: string): string => readFileSync(join(directory, release.tag + suffix), 'utf8').replaceAll('\r\n', '\n')
     const english = machineBlock(read('.md'), `${release.tag}.md`)
-    const chinese = machineBlock(read('.zh.md'), `${release.tag}.zh.md`)
-    if (english !== chinese) throw new Error(`${release.tag}: bilingual machine records differ`)
     const record = parseRecord(english, release, entries.at(-1)?.release.tag ?? null)
-    const snapshot = parseHistoricalPersistenceSnapshot(read('.schema.json'))
+    const snapshot = 'schemaSha256' in release
+      ? checkpointSnapshot(root, formats, release)
+      : parseHistoricalPersistenceSnapshot(read('.schema.json'))
     validateTypes(snapshot, release.tag)
-    const afterRoots = new Map(snapshot.roots.map(root => [root.key, root]))
+    const changed = 'schemaSha256' in release
+      ? snapshot.roots.filter(item => roots.get(item.key)?.digest !== item.digest || roots.get(item.key)?.surface !== item.surface)
+      : snapshot.roots
+    const afterRoots = new Map(changed.map(item => [item.key, item]))
     const expectedRoots = record.changes.filter(change => change.after !== null).map(change => change.root).sort()
     if (JSON.stringify([...afterRoots.keys()].sort()) !== JSON.stringify(expectedRoots)) throw new Error(`${release.tag}: snapshot roots do not match changed after schemas`)
     const differences: (PersistenceTypeChange & { readonly root: string })[] = []
@@ -223,6 +278,10 @@ export function loadPersistenceReleases(root: string): PersistenceReleases {
       if (after === null) roots.delete(change.root)
       else roots.set(change.root, after)
     }
+    if ('schemaSha256' in release && (roots.size !== snapshot.roots.length
+      || snapshot.roots.some(item => roots.get(item.key)?.digest !== item.digest || roots.get(item.key)?.surface !== item.surface))) {
+      throw new Error(`${release.tag}: reconstructed roots do not match the complete format reference`)
+    }
     validateVersion(roots, release)
     entries.push({ release, record, snapshot, roots: new Map(roots), differences })
   }
@@ -230,7 +289,7 @@ export function loadPersistenceReleases(root: string): PersistenceReleases {
 }
 
 /** Validate the archive and check or refresh its bounded factual Markdown regions.
- * @param args - CLI arguments; --write refreshes facts and pairing sidecars after complete validation.
+ * @param args - CLI arguments; --write refreshes release facts after complete validation.
  * @param root - default repository directory, overridden by --root when provided.
  * @returns the verified release counts and optional number of refreshed artifacts.
  */

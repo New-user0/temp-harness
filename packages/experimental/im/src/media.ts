@@ -3,7 +3,7 @@
  * through the core resource fetcher (`bot` resources and platform URLs) into attachments.
  *
  * Identifiers are per chat and stable for the lifetime of the stored message: `#<seq>.<n>` names the *n*-th media
- * element of the message stored with that `seq`, so a model that saw `[图片 #12.1]` can ask for it later with
+ * element of the message stored with that `seq`, so a model that saw `[Image #12.1]` can ask for it later with
  * `im_read_image { id: '12.1' }` even after the record was paged out of the transcript.
  *
  * Images are admitted as normalized image blocks; every other kind (`file`, `audio`, `video`) is admitted as the exact
@@ -62,7 +62,7 @@ const MEDIA_KINDS: Readonly<Partial<Record<Element['type'], ImMediaKind>>> = {
 
 /** Model-facing noun of each kind. */
 const KIND_LABELS: Readonly<Record<ImMediaKind, string>> = {
-  image: '图片', file: '文件', audio: '语音', video: '视频',
+  image: 'Image', file: 'File', audio: 'Audio', video: 'Video',
 }
 
 /** Attribute bag of any element (`TypedElement` attrs are a union of per-tag shapes). */
@@ -151,7 +151,7 @@ function cleanName(name: string | undefined): string | undefined {
 }
 
 /**
- * Stable model-facing label: `[图片 #12.1]`, `[文件 #12.2 report.pdf]` …
+ * Stable model-facing label: `[Image #12.1]`, `[File #12.2 report.pdf]` …
  * @param ref - the media reference to label.
  * @returns the label the transcript shows and the model later quotes back to read the element.
  */
@@ -275,7 +275,7 @@ export class ImMediaStore {
 
   /**
    * Resolve one stable id within a chat as a stored file (`im_read_file`): every kind is kept verbatim, so an image
-   * label resolves to its original bytes as well as a `[文件 #12.1]` label does.
+   * label resolves to its original bytes as well as a `[File #12.1]` label does.
    * @param chat - the chat the id was shown in.
    * @param id - `#12.1`, `12.1` or `12` (the first media element of message 12).
    * @param signal - cancellation of the calling turn.

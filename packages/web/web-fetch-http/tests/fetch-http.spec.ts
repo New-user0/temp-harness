@@ -182,10 +182,10 @@ describe('HttpFetchProvider caps', () => {
   })
 
   it('decodes a non-UTF-8 declared charset', async () => {
-    // 0xE9 is "é" in ISO-8859-1; decoded as UTF-8 it would be a replacement char.
+    // 0xE9 is "\u00e9" in ISO-8859-1; decoded as UTF-8 it would be a replacement char.
     handler = (_req, res) => { res.writeHead(200, { 'content-type': 'text/plain; charset=iso-8859-1' }); res.end(Buffer.from([0x63, 0x61, 0x66, 0xE9])) }
     const result = await provider().fetch({ url: base })
-    expect(result.body.content).toBe('café')
+    expect(result.body.content).toBe('caf\u00e9')
   })
 
   it('rejects an unsupported declared charset', async () => {
@@ -199,10 +199,10 @@ describe('HttpFetchProvider charset recovery', () => {
   it.each(['utf-8,gbk', 'gbk,utf8', 'not-a-charset, utf-8'])('decodes UTF-8 HTML declared as %s', async (charset) => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': `text/html; charset=${charset}` })
-      res.end('<meta charset="UTF-8"><p>你好</p>')
+      res.end('<meta charset="UTF-8"><p>Hello</p>')
     }
     const result = await provider().fetch({ url: base })
-    expect(result.body).toEqual({ kind: 'html', content: '<meta charset="UTF-8"><p>你好</p>' })
+    expect(result.body).toEqual({ kind: 'html', content: '<meta charset="UTF-8"><p>Hello</p>' })
     expect(result.truncated).toBe(false)
   })
 
@@ -227,7 +227,7 @@ describe('HttpFetchProvider charset recovery', () => {
   it.each(['gb2312,gbk', 'windows-1252,gbk'])('rejects a legacy-only compound declaration: %s', async (charset) => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': `text/plain; charset=${charset}` })
-      res.end(Buffer.from([0xD6, 0xD0, 0xCE, 0xC4]))
+      res.end(Buffer.from([0xA3, 0xC1, 0xA3, 0xC2]))
     }
     await expect(provider().fetch({ url: base })).rejects.toThrow(expect.objectContaining({
       code: 'WEB_UNSUPPORTED_CONTENT_TYPE', message: `unsupported charset "${charset}"`,
@@ -237,9 +237,9 @@ describe('HttpFetchProvider charset recovery', () => {
   it('keeps single-label GBK decoding', async () => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk' })
-      res.end(Buffer.from([0xD6, 0xD0, 0xCE, 0xC4]))
+      res.end(Buffer.from([0xA3, 0xC1, 0xA3, 0xC2]))
     }
-    expect((await provider().fetch({ url: base })).body.content).toBe('中文')
+    expect((await provider().fetch({ url: base })).body.content).toBe('\uFF21\uFF22')
   })
 
   it('keeps replacement decoding for a single declared charset', async () => {
@@ -251,16 +251,16 @@ describe('HttpFetchProvider charset recovery', () => {
   })
 
   it.each([
-    ['中文', 5, true],
-    ['中文', 3, true],
-    ['中', 3, false],
+    ['€€', 5, true],
+    ['€€', 3, true],
+    ['€', 3, false],
   ] as const)('returns complete UTF-8 characters for %j with byte cap %i (truncated: %s)', async (body, maxResponseBytes, truncated) => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk,utf-8' })
       res.end(body)
     }
     const result = await provider({ maxResponseBytes }).fetch({ url: base })
-    expect(result.body.content).toBe('中')
+    expect(result.body.content).toBe('€')
     expect(result.truncated).toBe(truncated)
   })
 
@@ -287,7 +287,7 @@ describe('HttpFetchProvider charset recovery', () => {
   })
 
   it('uses UTF-8 even when a long body also forms valid GBK', async () => {
-    // C2 A9 represents © in UTF-8 and 漏 in GBK; length cannot disambiguate it.
+    // C2 A9 represents © in UTF-8 and Leak in GBK; length cannot disambiguate it.
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'text/plain; charset=gbk,utf-8' })
       res.end('©'.repeat(1000))

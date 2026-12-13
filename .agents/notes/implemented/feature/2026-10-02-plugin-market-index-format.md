@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-02-plugin-market-index-format.zh.md)
-
 ## Problem
 
 ORBIT_HARNESS installs third-party bundles only from a spec the user already knows: an npm name, a Git URL, a tarball, or a local path. Nothing lets a user browse installable bundles. No official market exists, and one may be added later, so a market mechanism must work with indexes that third parties publish.
@@ -23,25 +21,25 @@ The market reuses npm's package names, versions, ranges, distribution tags, and 
 ```json
 {
   "format": 1,
-  "title": { "en": "Example Market", "zh": "示例市场" },
-  "description": { "en": "Community ORBIT_HARNESS bundles", "zh": "社区 ORBIT_HARNESS bundle" },
+  "title": { "en": "Example Market" },
+  "description": { "en": "Community ORBIT_HARNESS bundles" },
   "metadata": {
     "categories": {
-      "productivity": { "title": { "en": "Productivity", "zh": "效率" } }
+      "productivity": { "title": { "en": "Productivity" } }
     },
     "labels": {
-      "official": { "title": { "en": "Official", "zh": "官方" } }
+      "official": { "title": { "en": "Official" } }
     },
     "sortKeys": {
-      "downloads": { "title": { "en": "Downloads", "zh": "下载量" }, "order": "desc" },
-      "rating": { "title": { "en": "Rating", "zh": "评分" }, "order": "desc" }
+      "downloads": { "title": { "en": "Downloads" }, "order": "desc" },
+      "rating": { "title": { "en": "Rating" }, "order": "desc" }
     }
   },
   "plugins": [
     {
       "name": "@example/orbit-auto-review",
-      "title": { "en": "Auto Review", "zh": "自动审查" },
-      "description": { "en": "Per-tool LLM authorization review", "zh": "逐工具 LLM 授权审查" },
+      "title": { "en": "Auto Review" },
+      "description": { "en": "Per-tool LLM authorization review" },
       "icon": "icons/auto-review.svg",
       "author": "Example Labs",
       "homepage": "https://example.com/orbit-auto-review",

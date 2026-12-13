@@ -189,7 +189,7 @@ it('never consumes a ticket on malformed or cross-origin exchanges', async () =>
     expect((await exchange(route, credential(ticket), headers)).status).toBe(403)
   }
   expect((await exchange(route, credential(ticket), { 'content-type': 'application/json' })).status).toBe(400)
-  for (const invalid of ['', 'short', 'é'.repeat(20)]) expect((await exchange(route, invalid)).status).toBe(400)
+  for (const invalid of ['', 'short', '\u00e9'.repeat(20)]) expect((await exchange(route, invalid)).status).toBe(400)
   expect((await exchange(route, 'x'.repeat(43))).status).toBe(410)
   expect(service.status(ticket.id).ticket).toBe('pending')
   expect((await exchange(route, credential(ticket), { host: 'login.example:443' })).status).toBe(204)

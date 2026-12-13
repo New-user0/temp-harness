@@ -250,7 +250,7 @@ describe('SessionTitleService Provider lifecycle', () => {
     })
     const session = await createLiveSession(ctx, { id: brandString<SessionId>('underivable-fallback') })
     session.append('turn/start', { turn: 1 })
-    appendHumanPrompt(session, '番')
+    appendHumanPrompt(session, '€')
     await settle()
     appendRoute(session)
     await settle()

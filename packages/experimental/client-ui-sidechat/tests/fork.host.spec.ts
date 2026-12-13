@@ -551,7 +551,7 @@ describe('sidechat.fork', () => {
 
     // An unrelated conversation's side child or title never shifts this source's numbering.
     const unrelated = await liveAgent(ctx, 'session-other', 1)
-    unrelated.append('session/title', { title: '侧边对话', messageSeqs: [], source: { kind: 'user' } })
+    unrelated.append('session/title', { title: 'Side chat', messageSeqs: [], source: { kind: 'user' } })
     await liveAgent(ctx, 'session-other-side', 1, 'none', { origin: 'side', parentSession: unrelated.id })
 
     const source = await liveAgent(ctx, 'session-titled', 1)
@@ -566,8 +566,8 @@ describe('sidechat.fork', () => {
     })
 
     const [first, second] = await Promise.all([
-      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: ' 侧边对话 ' }),
-      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' }),
+      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: ' Side chat ' }),
+      ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side chat' }),
     ])
     expect(capturedOptions).toMatchObject({
       provider: 'default-provider', model: 'default-model', reasoningEffort: 'medium',
@@ -578,25 +578,25 @@ describe('sidechat.fork', () => {
     })
     expect(ctx.sessions.get(first.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话', messageSeqs: [], source: { kind: 'user' } },
+      data: { title: 'Side chat', messageSeqs: [], source: { kind: 'user' } },
     })
     expect(ctx.sessions.get(second.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (1)', messageSeqs: [], source: { kind: 'user' } },
+      data: { title: 'Side chat (1)', messageSeqs: [], source: { kind: 'user' } },
     })
 
     // Archiving an unused resident side conversation frees its title slot.
     archivedByCtx.get(ctx)!.push(second.sessionId)
-    const afterUnusedSecondClosed = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const afterUnusedSecondClosed = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side chat' })
     expect(ctx.sessions.get(afterUnusedSecondClosed.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (1)', source: { kind: 'user' } },
+      data: { title: 'Side chat (1)', source: { kind: 'user' } },
     })
     archivedByCtx.get(ctx)!.push(first.sessionId, afterUnusedSecondClosed.sessionId)
-    const reclaimedBase = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const reclaimedBase = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side chat' })
     expect(ctx.sessions.get(reclaimedBase.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话', source: { kind: 'user' } },
+      data: { title: 'Side chat', source: { kind: 'user' } },
     })
     archivedByCtx.get(ctx)!.length = 0
 
@@ -623,14 +623,14 @@ describe('sidechat.fork', () => {
         target.append('session/title', { title: raw.trim(), messageSeqs: [], source: { kind: 'user' } })
       },
     } as never)
-    const viaService = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
-    expect(renameCalls).toEqual(['侧边对话 (6)'])
+    const viaService = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side chat' })
+    expect(renameCalls).toEqual(['Side chat (6)'])
     expect(ctx.sessions.get(viaService.sessionId)!.snapshotEvents().at(-1)).toMatchObject({
       type: 'session/title',
-      data: { title: '侧边对话 (6)', source: { kind: 'user' } },
+      data: { title: 'Side chat (6)', source: { kind: 'user' } },
     })
     rejectNextRename = true
-    const rejectedTitleChild = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: '侧边对话' })
+    const rejectedTitleChild = await ctx.sidechat.fork({ sessionId: source.id, titlePrefix: 'Side chat' })
     expect(ctx.sessions.get(rejectedTitleChild.sessionId)).toBeDefined()
     expect(warnings.some(entry => entry.includes('initial title for') && entry.includes('empty normalized title'))).toBe(true)
   })

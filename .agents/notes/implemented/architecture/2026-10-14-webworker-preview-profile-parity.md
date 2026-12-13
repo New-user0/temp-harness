@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-14-webworker-preview-profile-parity.zh.md)
-
 ## Problem
 
 The browser Preview ([webworker-runtime](../../../../packages/experimental/webworker-runtime/README.md), [webworker-packer](../../../../packages/experimental/webworker-packer/README.md)) can receive its boot configuration at pack time: the packer runs `orbit-harness --profile web --dump-config` against a temporary home and writes the output to the image's `config/cordis.yml`; the Worker then inserts the whole configuration back as the profile's own patch (one `insert`). Measured on such an image, this has three consequences:
@@ -27,7 +25,7 @@ The served launch path (apps/cli, app-boot) carries no Preview-specific code; th
   - The image carries a manifest-only `node_modules/@orbit/cli/package.json` (a verbatim copy of `apps/cli/package.json`) as the installation anchor, and the image manifest names it in `installation`.
   - The image carries no composed configuration and no `config/cordis.yml`; the image manifest records the `profile` the Worker boots.
   - The image carries a home patch, `home/cordis.patch.yml`: for each row the runtime's `PLATFORM_ENTRY_CONFIG` names (`session-persistence-jsonl`), the config the template's bundle layers compose with the required fields over it (`compression: none`). A patch replaces a row's whole config, so the composed fields stay; the bundle files read at pack time are the ones in the image.
-  - The image seeds the profile patch, `home/profiles/<profile>/cordis.patch.yml`, with the Preview's keyless model defaults: it inserts the [`llm-mock`](../../../../packages/experimental/llm-mock/README.md) row, sets `agent-default-model` to the `mock` route, and sets `credentialOnboarding: false` on `ui-settings-models`. App-boot keeps an existing profile patch when it initializes the profile, and ConfigEditor writes that layer, so users can still select and save another model and add a provider key in Models settings. A profile recovery that moves the patch aside also drops these defaults.
+  - The image seeds the profile patch, `home/profiles/<profile>/cordis.patch.yml`, with the Preview's keyless model defaults: it inserts the [`llm-mock`](../../../../packages/llm/llm-mock/README.md) row, sets `agent-default-model` to the `mock` route, and sets `credentialOnboarding: false` on `ui-settings-models`. App-boot keeps an existing profile patch when it initializes the profile, and ConfigEditor writes that layer, so users can still select and save another model and add a provider key in Models settings. A profile recovery that moves the patch aside also drops these defaults.
 - **Worker**
   - The image's app-boot `loadProfile` initializes `home/profiles/<profile>` from the template, the Worker writes an empty root `cordis.yml`, and `readProfilePatches` composes the layers.
   - profileContext is filled the way `runProfile` fills it: name, dir, patchPath, installAnchor, startedBundles, cwd, home, and an empty overlay list, so the Worker calls `readProfilePatches` once, as the launcher does without `--patch`.

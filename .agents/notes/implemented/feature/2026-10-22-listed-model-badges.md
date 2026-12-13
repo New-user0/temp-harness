@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-22-listed-model-badges.zh.md)
-
 ## Problem
 
 The Web model selector showed `1017` beside `Hosted-V4.1-Flash` through a dedicated client package that matched two Hosted providers, one model id, and one exact catalog name. Changing or retiring that release marker, or labeling another model, required a client release, while both Hosted routes already read model metadata from the service's `GET /models` listing.
@@ -44,4 +42,4 @@ The Web model selector showed `1017` beside `Hosted-V4.1-Flash` through a dedica
 - A condition that older builds must enforce belongs in `client_requirements`; every field under `client_metadata` must be safe for a build that does not read it.
 - `hosted-flash` shows no badge until the service declares one and a listing loads. Customized catalogs and non-official endpoints on the API-key route do not receive listed badges.
 - The `/model` popup, the trigger's accessible name, and the Models settings page keep plain names.
-- A profile patch that still targets `ui-hosted-model-label-1017` matches no row and boots with a warning ([upgrade guide](../../../../docs/upgrade-guide/v0.2.1-rc.2/model-badge-package-removal/guide.md)).
+- A profile patch that still targets `ui-hosted-model-label-1017` matches no row and boots with a warning (`v0.2.1-rc.2/model-badge-package-removal` upgrade guide).

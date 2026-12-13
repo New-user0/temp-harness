@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-04-session-construction-over-data.zh.md)
-
 ## Problem
 
 Session construction mixed header and seed validation, storage ownership, fork derivation, and Store publication behind several overlapping entry points. `Session.create` and `Session.fromRestore` built detached instances directly from borrowed or adopted arrays; the Store's construction and fork methods repeated parts of that work and minted ids implicitly. The data service already created, opened, and forked the same material, so callers had two construction models with different validation, ownership, and lifecycle rules. Tests could bypass the provider, and a Store-ready Session could not be built from data without a second construction path.
@@ -41,7 +39,7 @@ Session data does not carry a construction mode, lifecycle state, or destination
 - Host extensions construct through data and publish through their owning fiber effect or the Agent Loop; tests use shared fixtures or the same public primitives. The data package must be loaded for the augmented Store method and `Session.readonlyView`.
 - Explicit modes, ids, seeds, and fork points replace implicit defaults. Stored logs, headers, events, and persistence format remain unchanged.
 - The old constructor acceptance suites are deleted with their APIs; tests of retained engine behavior construct their Sessions over public Session data primitives.
-- The externally visible break is documented by the [session construction upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/session-construction-data/guide.md).
+- The externally visible break is documented by the session construction `v0.2.3-alpha.3/session-construction-data` upgrade guide.
 
 ## Related
 

@@ -275,8 +275,8 @@ describe('parseAnsiLines: erase and column arithmetic', () => {
   })
 
   it('counts a wide character as the two columns a terminal advances', () => {
-    // `中` occupies two cells, so a two-character redraw covers exactly it.
-    expect(onlySpan('中x\rab')).toEqual({ text: 'abx', style: undefined })
+    // `Medium` occupies two cells, so a two-character redraw covers exactly it.
+    expect(onlySpan('inx\rab')).toEqual({ text: 'abx', style: undefined })
   })
 
   it('does not accumulate a cursor or erase sequence into a cell style', () => {
@@ -308,7 +308,7 @@ describe('parseAnsiLines: line-end state and column widths', () => {
   })
 
   it('gives a combining mark no column of its own', () => {
-    // Verified in a real terminal: `é` (e + U+0301) then `x`, redrawn with `YZ`,
+    // Verified in a real terminal: `\u00e9` (e + U+0301) then `x`, redrawn with `YZ`,
     // shows `YZ`. Counting the mark as a column left the `x` standing.
     expect(onlySpan('e\u0301x\rYZ')).toEqual({ text: 'YZ', style: undefined })
   })
@@ -335,12 +335,12 @@ describe('parseAnsiLines: line-end state and column widths', () => {
   })
 
   it('blanks a wide character\'s spacer once its lead cell is overwritten', () => {
-    // Verified in a real terminal: `中x` redrawn with `A` shows `A x` — the wide
+    // Verified in a real terminal: `inx` redrawn with `A` shows `A x` — the wide
     // glyph's second cell becomes a blank rather than closing the gap, so the
     // `x` keeps column 3.
-    expect(onlySpan('中x\rA')).toEqual({ text: 'A x', style: undefined })
+    expect(onlySpan('\uFF21x\rA')).toEqual({ text: 'A x', style: undefined })
     // Covering both of its columns leaves no spacer behind.
-    expect(onlySpan('中x\rab')).toEqual({ text: 'abx', style: undefined })
+    expect(onlySpan('inx\rab')).toEqual({ text: 'abx', style: undefined })
   })
 
   it('replays an erase whose parameters carry a semicolon', () => {
@@ -442,18 +442,18 @@ describe('parseAnsiLines: bounded state and true widths', () => {
   })
 
   it('clears the lead when the write lands on the spacer itself', () => {
-    // Two backspaces from after `中x` stop ON the wide glyph's second cell;
+    // Two backspaces from after `inx` stop ON the wide glyph's second cell;
     // writing there blanks the lead through the spacer side of the pair clear,
     // so the glyph cannot survive as half a character.
-    expect(onlySpan(`中x${BS}${BS}A`)).toEqual({ text: ' Ax', style: undefined })
+    expect(onlySpan(`\uFF21x${BS}${BS}A`)).toEqual({ text: ' Ax', style: undefined })
   })
 
   it('keeps a surviving spacer as a blank when its lead was replaced by a spacer', () => {
-    // `好` written over the first glyph's spacer puts its own spacer on the
+    // `OK` written over the first glyph's spacer puts its own spacer on the
     // second glyph's lead cell — a write that goes down without a pair clear.
     // The second glyph's spacer survives with a dead lead and must emit a
     // blank, or everything after it shifts one column left.
-    expect(onlySpan(`中中${BS}${BS}${BS}好`)).toEqual({ text: ' 好 ', style: undefined })
+    expect(onlySpan(`\uFF21\uFF22${BS}${BS}${BS}\uFF2F`)).toEqual({ text: ' \uFF2F ', style: undefined })
   })
 
   it('blanks both halves of a wide pair when either is overwritten', () => {

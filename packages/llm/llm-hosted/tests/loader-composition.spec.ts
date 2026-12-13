@@ -216,13 +216,13 @@ describe('llm-hosted real dynamic composition', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const messages = { api_capabilities: { anthropic_messages: {} } }
     vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ data: [
-      { id: 'hosted-flash', ...messages, client_metadata: { 'orbit-harness': { badge: { text: { en: 'New', zh: '新' }, tone: 'info' } } } },
+      { id: 'hosted-flash', ...messages, client_metadata: { 'orbit-harness': { badge: { text: { en: 'New' }, tone: 'info' } } } },
       { id: 'hosted-v4-pro', ...messages, client_metadata: { 'orbit-harness': { badge: { text: 'far too long a badge' } } } },
     ] }))))
     const { ctx } = await loadComposition({ withDynamic: true, baseURL: 'https://unconfigured.invalid/anthropic' })
     const badges = async () => (await ctx.llm.listModels('hosted-official')).map(model => [model.id, model.badge])
     expect(await badges()).toEqual([
-      ['hosted-flash', { text: { en: 'New', zh: '新' }, tone: 'info' }],
+      ['hosted-flash', { text: { en: 'New' }, tone: 'info' }],
       ['hosted-v4-pro', undefined],
     ])
     expect(warn).toHaveBeenCalledWith('[llm-hosted-api-key]', expect.stringMatching(/^model "hosted-v4-pro" shows no badge: /))

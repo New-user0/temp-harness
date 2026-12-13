@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-23-slot-module-boundaries-for-css-scope.zh.md)
-
 ## Problem
 
 Package A uses the `Tree` Component Factory from B and supplies a button for `tail`. A wants its button rules to stop at B's tree but apply again to its own button inside the tree. Package C can fill the same `Tree:tail` with its own button. The position is the same in both calls; the package that supplied the content is not.
@@ -102,4 +100,4 @@ Styles follow the [module's lifetime and dependency order](2026-11-05-client-mod
 
 **Renderer and installer regressions.** The [DOM ownership tests](../../../../packages/client/ui-renderer/tests/module-anchors.client.spec.tsx) cover retained list controls across `only`, HOC forwarding and crash fallback, different callers of the same Factory local, and neutral error elements. The [stylesheet tests](../../../../packages/client/ui-renderer/tests/module-styles.client.spec.ts) cover producer caching, global dependency styles, same-path conflicts and sheets that cannot be scoped.
 
-These checks do not establish cross-browser behavior, restyle cost or host layout for every package. When opting in a host, measure the control, not its boxless [list item](../../../../docs/upgrade-guide/v0.2.3-alpha.2/list-item-roots/guide.md): for example, the [Session panel dot](../../../../packages/client/ui-session-panel/src/client/SessionPanelToggle.module.css) is 6px, the [last settings row separator](../../../../packages/client/ui-settings-general/src/client/GeneralSection.module.css) depends on which rows have content, and an [empty files action row](../../../../packages/client/ui-sidebar-files/src/client/FilesBody.module.css) must not open a gap.
+These checks do not establish cross-browser behavior, restyle cost or host layout for every package. When opting in a host, measure the control, not its boxless list item: for example, the [Session panel dot](../../../../packages/client/ui-session-panel/src/client/SessionPanelToggle.module.css) is 6px, the [last settings row separator](../../../../packages/client/ui-settings-general/src/client/GeneralSection.module.css) depends on which rows have content, and an [empty files action row](../../../../packages/client/ui-sidebar-files/src/client/FilesBody.module.css) must not open a gap.

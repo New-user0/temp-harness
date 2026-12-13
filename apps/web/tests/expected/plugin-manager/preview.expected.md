@@ -1,24 +1,24 @@
-- button "返回 实验性插件": 实验性插件
+- button "Back to Experimental plugins": Experimental plugins
 - status
-- switch "启用 ORBIT_HARNESS 徽章技能"
-- heading "ORBIT_HARNESS 徽章技能" [level=3]
-- text: v{{version}} 实验性
+- switch "Enable ORBIT_HARNESS badge skill"
+- heading "ORBIT_HARNESS badge skill" [level=3]
+- text: v{{version}} Experimental
 - paragraph:
   - code: "@orbit/experimental-badge-skill-bundle"
-- paragraph: 让 Agent 为文档、PR 等产出添加「powered by orbit」徽章。
-- region "详细介绍":
+- paragraph: Let agents add a “powered by orbit” badge to documents, pull requests, and other outputs.
+- region "Details":
   - paragraph:
-    - img "ORBIT_HARNESS 徽章技能功能预览"
-- heading "包含的组件" [level=4]
-- text: 共 1 个 · 1 已停用
+    - img "Orbit badge skill preview"
+- heading "Components" [level=4]
+- text: 1 total · 1 Disabled
 - list:
   - listitem:
-    - text: ORBIT_HARNESS 提供官方 powered-by-ORBIT_HARNESS 徽章技能。
+    - text: ORBIT_HARNESS Provide the official powered-by-ORBIT_HARNESS badge skill.
     - code: skill-badge
     - code: "@orbit/skill-badge"
-    - text: 已关闭
-- heading "来源信息" [level=4]
-- term: 代码来源
-- definition: 内置
-- term: 当前版本
+    - text: Closed
+- heading "Source" [level=4]
+- term: Code source
+- definition: Built-in
+- term: Current version
 - definition: {{version}}

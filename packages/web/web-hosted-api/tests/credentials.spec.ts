@@ -85,7 +85,7 @@ describe('web-hosted-api API-key resolution', () => {
     captureAuthorization()
     const ctx = new Context()
     try {
-      ctx.provide('credentials', { resolve: async () => ({ value: '非法密钥' }), describe: async () => ({ configured: true }) } as never)
+      ctx.provide('credentials', { resolve: async () => ({ value: 'invalid€key' }), describe: async () => ({ configured: true }) } as never)
       await mount(ctx, {}, {})
       await expect(ctx.web.search({ query: 'q' })).rejects.toThrow(
         'Hosted web credential resolution failed: HostedAuthError: web-hosted-api: the API key resolved from HOSTED_API_KEY'
@@ -94,7 +94,7 @@ describe('web-hosted-api API-key resolution', () => {
     } finally { await ctx.fiber.dispose() }
   })
 
-  it.each(['', 'bad key', '非法密钥'])('rejects malformed stored key %j before dispatch', async (value) => {
+  it.each(['', 'bad key', 'invalid€key'])('rejects malformed stored key %j before dispatch', async (value) => {
     const authorization = captureAuthorization()
     const ctx = new Context()
     try {

@@ -18,6 +18,7 @@ import {
   render,
   tierExternalDeps,
   VENDORED_TREES,
+  vendoredLicense,
   virtualManifest,
 } from './gen-third-party-notices.ts'
 
@@ -38,6 +39,9 @@ describe('THIRD_PARTY_NOTICES.md', () => {
     expect(generated).not.toContain('https://github.com/git@')
     expect(generated).toContain(`| [\`numpy\`](https://github.com/numpy/numpy) | ${primaryRuntimeLock.pythonPackages.numpy} | BSD-3-Clause |`)
     expect(generated).toContain('## LibreOffice conversion kit')
+    expect(generated).toContain('| [vendor/libreoffice-kit](vendor/libreoffice-kit/) | MPL-2.0 |')
+    expect(generated).toContain('[NOTICE](vendor/libreoffice-kit/NOTICE)')
+    expect(generated).toContain('| [vendor/cordis](vendor/cordis/) | MIT |')
     expect(generated).toContain('Recipients must have access to those corresponding sources and notices.')
     expect(generated.split('## Development-only npm dependencies')[0]).toContain('| [`chrome-devtools-frontend`]')
     expect(generated.split('## Development-only npm dependencies')[0]).toContain('| [`@botiverse/oar`]')
@@ -108,7 +112,7 @@ describe('tierExternalDeps', () => {
     }
     for (const dependency of [
       { name: 'unrelated-library', license: 'MPL-2.0' },
-      { name: '@orbit/libreoffice-kit', license: 'MPL-2.0' },
+      { name: '@other/libreoffice-kit', license: 'MPL-2.0' },
       { name: '@orbit/libreoffice-kit-unreviewed', license: 'MPL-2.0' },
       { name: '@orbit/libreoffice-kit', license: 'GPL-3.0-only' },
       { name: '@orbit/libreoffice-kit', license: 'UNKNOWN' },
@@ -307,6 +311,12 @@ describe('parseVendoredRows', () => {
     expect(onDisk.length).toBeGreaterThan(0)
     expect([...onDisk].sort()).toEqual([...parsed].sort())
   })
+
+  it('checks the vendored wrapper separately from the MIT packages', () => {
+    expect(() => vendoredLicense('@orbit/libreoffice-kit', 'MIT')).toThrow('expected MPL-2.0')
+    expect(() => vendoredLicense('@other/libreoffice-kit', 'MPL-2.0')).toThrow('expected MIT')
+    expect(() => vendoredLicense('@orbit/cordis', undefined)).toThrow('expected MIT')
+  })
 })
 
 describe('parsePyprojectRequirements', () => {
@@ -388,10 +398,10 @@ describe('collectPythonDependencies', () => {
   it('excludes normalized local project names without exempting a third-party prefix', () => {
     const pyprojects = [
       '[project]\nname = "orbit-harness-runtime-bin"\ndependencies = ["pydantic"]\n',
-      '[project]\nname = "orbit-harness-sdk"\ndependencies = ["Hosted.Harness_Runtime-Bin", "hosted-unrelated"]\n',
+      '[project]\nname = "orbit-harness-sdk"\ndependencies = ["Orbit.Harness_Runtime-Bin", "orbit-unrelated"]\n',
     ]
     expect(() => collectPythonDependencies(pyprojects)).toThrow(
-      'python dependency hosted-unrelated is missing from PYTHON_METADATA',
+      'python dependency orbit-unrelated is missing from PYTHON_METADATA',
     )
   })
 })

@@ -167,7 +167,7 @@ describe('ImIntake admission', () => {
     // A card reaches an API client as the placeholder; a read with user_card_content returns the card itself.
     bot.getMessage = async () => ({
       ...inbound({ id: 'm-card' }),
-      content: h('message', h.text('balance-alerter 1 条 CRITICAL 用户的 C 余额低于阈值')),
+      content: h('message', h.text('balance-alerter 1 CRITICAL user balance below threshold')),
     })
     await deliver(bot, 'evt-card', inbound({
       id: 'm-card',
@@ -324,12 +324,12 @@ describe('ImIntake admission', () => {
     await vi.waitFor(() => { expect(reads).toBe(1) })
 
     // The next message of the same chat arrives while that read is open: it waits, so it cannot take the smaller seq.
-    const next = deliver(bot, 'evt-next', inbound({ id: 'm-next', content: h('message', h.text('算了，不用了')) }))
+    const next = deliver(bot, 'evt-next', inbound({ id: 'm-next', content: h('message', h.text('Never mind')) }))
     held.resolve(undefined)
     await Promise.all([slow, next])
     await intake.idle()
 
-    expect(store.after(CHAT, 0, 10).map(message => message.text)).toEqual(['card body', '算了，不用了'])
+    expect(store.after(CHAT, 0, 10).map(message => message.text)).toEqual(['card body', 'Never mind'])
   })
 
   it('finishes a frame that is still reading the platform before it stops', async () => {
@@ -365,11 +365,11 @@ describe('ImIntake admission', () => {
     // An event hands the container alone; the platform answers a read of it with the entries.
     bot.getMessage = async () => ({
       ...inbound({ id: 'm-forward' }),
-      content: h('message', h('forward', { id: 'm-forward' }, h.text('user-1: 早上好'), h('br'), h.text('user-1: 400 是哪个接口'))),
+      content: h('message', h('forward', { id: 'm-forward' }, h.text('user-1: Good morning'), h('br'), h.text('user-1: 400 Which endpoint?'))),
     })
     await deliver(bot, 'evt-forward', inbound({ id: 'm-forward', content: h('message', h('forward', { id: 'm-forward' })) }))
     await intake.idle()
-    expect(store.get(ImMessageKey('fake:bot', 'm-forward'))?.text).toBe('user-1: 早上好\nuser-1: 400 是哪个接口')
+    expect(store.get(ImMessageKey('fake:bot', 'm-forward'))?.text).toBe('user-1: Good morning\nuser-1: 400 Which endpoint?')
   })
 
   it('keeps the reference when the entries would push the message past maxInputBytes', async () => {
@@ -533,9 +533,9 @@ describe('ImIntake admission', () => {
     const shaped = (length: number) => inbound({
       id: `om_${'e5f6a7b8'.repeat(4)}`,
       chat,
-      sender: { id: `ou_${'c9d0e1f2'.repeat(4)}`, name: '张三' },
+      sender: { id: `ou_${'c9d0e1f2'.repeat(4)}`, name: 'Alex' },
       mentions: { self: true, all: false, users: [] },
-      content: h('message', h.text('字'.repeat(length))),
+      content: h('message', h.text('€'.repeat(length))),
     })
     // The longest body the intake still admits: one more character and it is acknowledged without dispatching.
     let length = 0

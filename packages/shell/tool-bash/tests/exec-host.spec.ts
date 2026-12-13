@@ -304,7 +304,7 @@ describe.each(['in process', 'through a daemon'] as const)('exec-host bash %s', 
 
   it('keeps the tail of each stream within the output cap at a character boundary', async () => {
     ctx = await setup(registry, { maxOutputBytes: 3 })
-    const result = await callOnExecHost(ctx, { command: 'printf "abcdéfg"; printf ok >&2' }, dir)
+    const result = await callOnExecHost(ctx, { command: 'printf "abcd£fg"; printf ok >&2' }, dir)
     expect(result.value).toMatchObject({ stdout: { text: 'fg', truncated: true }, stderr: { text: 'ok', truncated: false } })
     expect(text(result)).toBe('fg\n[output truncated; full output: (unavailable)]\n[stderr]\nok')
   })
@@ -321,10 +321,10 @@ describe.each(['in process', 'through a daemon'] as const)('exec-host bash %s', 
 
   it('reports a stream truncated when the exec host discarded its front, even though the rest fits the result', async () => {
     ctx = await setup(registry)
-    // `exec` keeps the last bytes of the é run, the first of them the second byte of a cut é; without that byte the rest
+    // `exec` keeps the last bytes of the £ run, the first of them the second byte of a cut £; without that byte the rest
     // fits what a result beside the working directory `/` leaves each stream.
-    const result = await callOnExecHost(ctx, { command: 'yes é | head -n 8000 | tr -d "\\n"; printf x' }, '/')
-    const kept = `${'é'.repeat(execHostTail / 2 - 1)}x`
+    const result = await callOnExecHost(ctx, { command: 'yes £ | head -n 8000 | tr -d "\\n"; printf x' }, '/')
+    const kept = `${'£'.repeat(execHostTail / 2 - 1)}x`
     expect(Buffer.byteLength(kept)).toBe(resultTail('/'))
     expect(result.value).toMatchObject({ exitCode: 0, stdout: { text: kept, truncated: true }, stderr: { text: '', truncated: false } })
     expect(text(result)).toBe(`${kept}\n[output truncated; full output: (unavailable)]`)
@@ -503,7 +503,7 @@ describe('exec-host background bash', () => {
 
   it('marks the output a stream lost to the output cap', async () => {
     ctx = await setup('through a daemon', { jobs: true, maxOutputBytes: 3 })
-    const jobId = await startOnExecHost(ctx, 'printf "abcdéfg"; printf ok >&2')
+    const jobId = await startOnExecHost(ctx, 'printf "abcd£fg"; printf ok >&2')
     expect(await settledOutput(ctx, jobId)).toBe('fg\n[stderr]\nok\n'
       + '[some output was dropped from memory; full output: (unavailable)]\n[status: completed, exit code: 0]')
   })

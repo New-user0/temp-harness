@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/speech-to-text-hosted
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This provider registers `hosted-asr` with `speech-to-text` and sends each complete recording to the Hosted speech recognition API, `/v1/tools/asr`. [`ctx.hostedAuth`](../../account/hosted-auth/README.md) authenticates each request with the Hosted account sign-in or, without one, the Hosted API key, so recordings are accepted while either is configured. Activation contacts no service.

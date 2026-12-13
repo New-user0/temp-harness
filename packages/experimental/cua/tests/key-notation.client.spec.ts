@@ -12,7 +12,7 @@ it.each([
   ['kp_7', 'windows', 'Numpad 7'], ['kp_add', 'macos', 'Numpad +'], ['kp_clear', 'macos', 'Numpad Clear'], ['kp_tab', 'macos', 'Numpad Tab'],
   ['shift', 'macos', '⇧'], ['shift', 'windows', 'Shift'], ['cmd', 'macos', '⌘'], ['control', 'macos', '⌃'], ['alt', 'macos', '⌥'],
   ['win', 'windows', 'Win'], ['ctrl', 'windows', 'Ctrl'], ['fn', 'macos', 'Fn'],
-  ['volumeup', 'macos', 'Volumeup'], ['ß', 'windows', 'ß'], ['', 'macos', ''],
+  ['volumeup', 'macos', 'Volumeup'], ['\u00df', 'windows', '\u00df'], ['', 'macos', ''],
 ] as const)('labels the key %j on %s as %j', (name, platform, label) => {
   expect(keyName(name, platform)).toBe(label)
 })

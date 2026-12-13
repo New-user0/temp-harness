@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-01-desktop-public-develop-and-opt-in-nightly.zh.md)
-
 ## Problem
 
 Users need a visible choice between stable releases and development releases without opting into daily builds. Reusing `nightly` for both development releases and daily experiments makes that choice ambiguous. Legacy installations also used `nightly` as an implicit default, so treating every old nightly request as a development opt-in would move ordinary users away from stable releases.
@@ -32,7 +30,7 @@ Keep retained-package publication independent of the package's embedded channel.
 
 The visible selector separates development releases from nightly experiments, at the cost of another feed and publication choice. The nightly confirmation warns about instability and session or local-data incompatibility. Switching channels still neither downgrades nor installs immediately.
 
-The settings and publication guides remain the operational reference: [Desktop settings](../../../../apps/desktop/README.md#local-desktop-settings) and the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/desktop-three-channels/guide.md). Existing settings, main-process, provider, publisher, and browser tests cover the channel and eligibility combinations and the website restriction.
+The settings and publication guides remain the operational reference: [Desktop settings](../../../../apps/desktop/README.md#local-desktop-settings) and the `v0.2.3-alpha.3/desktop-three-channels` upgrade guide. Existing settings, main-process, provider, publisher, and browser tests cover the channel and eligibility combinations and the website restriction.
 
 ## Deferred
 

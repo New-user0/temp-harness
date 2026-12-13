@@ -2,8 +2,8 @@
  * The registration boundary between a sandboxed host half and the real runtime: ParameterSchemaSpec
  * normalization + validation with teaching errors, the marker-guarded `harness.defineTool` /
  * `harness.registerTool` pair, the `harness.handle` invoke-handler normalizer, the SANDBOX CONTEXT
- * FAÇADE a running plugin's `apply` receives in place of the real `ctx`, and the plugin-shape
- * helpers the run lifecycle narrows sandbox return values with. The façade is a whitelist of
+ * FACADE a running plugin's `apply` receives in place of the real `ctx`, and the plugin-shape
+ * helpers the run lifecycle narrows sandbox return values with. The facade is a whitelist of
  * lifecycle-safe verbs and declared services; framework internals and context-valued service
  * returns are denied.
  *
@@ -704,7 +704,7 @@ export function sandboxRegisterTool(ctx: Context, tool: unknown): () => void {
 }
 
 /**
- * The verbs a running host half may reach through the sandbox `ctx` façade, beyond its injected
+ * The verbs a running host half may reach through the sandbox `ctx` facade, beyond its injected
  * services. `on`/`once` observe events, `provide` exposes a service to other packages, and the
  * timer helpers schedule work — each a fiber effect that unwinds when the package stops.
  */
@@ -712,7 +712,7 @@ const CTX_VERBS = new Set(['effect', 'on', 'once', 'provide', 'timeout', 'interv
 const TIMER_VERBS = new Set(['timeout', 'interval', 'setTimeout', 'setInterval', 'throttle', 'debounce'])
 
 /**
- * The tool-registry façade: `register` (marker-guarded) plus READ-ONLY
+ * The tool-registry facade: `register` (marker-guarded) plus READ-ONLY
  * metadata (`schemas`, and `get` returning a schema view, never the live
  * `ToolDefinition`). Exposing the raw definition would hand package code the
  * tool's `execute` function, letting it call another tool directly and bypass
@@ -735,10 +735,10 @@ function sandboxTools(ctx: Context): Record<string, unknown> {
 /**
  * Reject any injected-service return that is a cordis `Context`. Harness
  * services return data, never a context; a value that is one would be a
- * fresh, unguarded handle back into the runtime — the exact escape the façade
+ * fresh, unguarded handle back into the runtime — the exact escape the facade
  * exists to close — so it fails loud instead of reaching sandbox code.
  */
-// Twinned with the browser half's guard for the same reason as the ctx façade
+// Twinned with the browser half's guard for the same reason as the ctx facade
 // below: this is the rule "a service must never hand sandboxed code a Context",
 // and each half must test against the Context class of ITS OWN face. Moving the
 // rule into a shared package would move a security invariant out of the halves
@@ -812,7 +812,7 @@ function sandboxContext(ctx: Context, reportFailure: (error: Error) => void): Co
     )
   }
   // `get` is optional lookup; property access requires a declaration. `tools`
-  // is the façade's own API on either path.
+  // is the facade's own API on either path.
   const readService = (name: string, requireDeclaration: boolean): unknown => {
     if (name === 'tools') return tools
     if (requireDeclaration && !declared.has(name)) return denyRead(name)
@@ -821,7 +821,7 @@ function sandboxContext(ctx: Context, reportFailure: (error: Error) => void): Co
     return guardedService(service, name, reportFailure)
   }
   const get = (name: string): unknown => readService(name, false)
-  // The browser half builds the same façade over its own Context
+  // The browser half builds the same facade over its own Context
   // (`@orbit/cordis-client-runner`, whose CTX_VERBS names this one its
   // twin), and the sameness is the point: a package author meets ONE contract on
   // both halves. Folding them together is not available — the two halves compile
@@ -844,12 +844,12 @@ function sandboxContext(ctx: Context, reportFailure: (error: Error) => void): Co
       }
       return readService(prop, true)
     },
-    // A façade is not the real ctx; block writes rather than let package code
+    // A facade is not the real ctx; block writes rather than let package code
     // stash state on a throwaway object and think it persisted.
     set(_target, prop) {
       return rejectGuard(reportFailure, `sandbox ctx is read-only; cannot assign "${String(prop)}"`)
     },
-    // `in` reflects reachability: the façade API plus DECLARED services
+    // `in` reflects reachability: the facade API plus DECLARED services
     // (whether or not currently live). Does not resolve/wrap — no throw.
     has: (_target, prop) => prop === 'tools' || prop === 'get'
       || (typeof prop === 'string'
@@ -875,7 +875,7 @@ export function isPlugin(value: unknown): value is Plugin {
  * Wrap a plugin so `apply` receives the sandbox context while preserving injection metadata.
  * @param plugin - the plugin the host half returned.
  * @param reportFailure - reports a guard rejection to the owning Agent.
- * @returns an equivalent plugin whose `apply` sees the sandbox context façade.
+ * @returns an equivalent plugin whose `apply` sees the sandbox context facade.
  */
 export function guardedPlugin(plugin: Plugin, reportFailure: (error: Error) => void): Plugin {
   if (typeof plugin === 'function') {

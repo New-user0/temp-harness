@@ -30,6 +30,7 @@ from orbit_harness.client import UserQuestionHandler
 
 _WAIT_SECONDS = 30
 _SESSION_ID = "commands-runtime"
+_PROVIDER = "hosted-official"
 _MODEL = "hosted-v4-flash"
 _HISTORY_MARKER = "ORBIT_HARNESS_COMMANDS_OLD_USER_INPUT"
 _FIRST_REPLY = "SDK_COMPACT_READY"
@@ -110,7 +111,7 @@ class _ModelServer:
                         self.close_connection = True
                     return
                 payload = self.rfile.read(int(self.headers["Content-Length"]))
-                assert self.path == "/v1/messages", f"unexpected model endpoint: {self.path}"
+                assert self.path.partition("?")[0] == "/v1/messages", f"unexpected model endpoint: {self.path}"
                 body = json.loads(payload)
                 assert isinstance(body, dict) and isinstance(body.get("model"), str)
                 with owner.lock:
@@ -159,6 +160,23 @@ class _ModelServer:
             self.server.server_close()
             raise
         return self
+
+    def write_patch(self, logs: Path, model: str, max_goal_rounds: int | None = None) -> Path:
+        """Use the bundled Messages adapter on loopback and raw JSONL for durability checks."""
+        entries = [
+            {"id": "session-persistence-jsonl", "config": {"root": str(logs), "compression": "none"}},
+            {"id": "llm-pi-ai", "config": {"providers": {_PROVIDER: {
+                "api": "anthropic-messages", "baseURL": self.url, "apiKeyEnv": "ORBIT_HARNESS_API_KEY",
+                # Plan changes stay in system messages, and image blocks carry no transport cache markers.
+                "compat": {"supportsMidConvoSystemMessages": True}, "cacheRetention": "none",
+                "models": [{"id": model, "input": ["text", "image"]}],
+            }}}},
+        ]
+        if max_goal_rounds is not None:
+            entries.append({"id": "goal", "config": {"defaultMaxGoalRounds": max_goal_rounds}})
+        patch = logs.parent / "commands.patch.yml"
+        patch.write_text(json.dumps(entries) + "\n", encoding="utf-8")
+        return patch
 
     def release_all(self) -> None:
         for completion in self.completions:
@@ -273,23 +291,14 @@ def _runtime(
     workspace.mkdir(exist_ok=True)
     home = tmp_path / "home"
     logs = tmp_path / "sessions"
-    patch = tmp_path / "commands.patch.yml"
-    # Raw JSONL permits an independent read at the compaction durability boundary.
-    patch.write_text(
-        "- id: session-persistence-jsonl\n  config:\n    root: " + json.dumps(str(logs))
-        + "\n    compression: none\n",
-        encoding="utf-8",
-    )
-    if max_goal_rounds is not None:
-        with patch.open("a", encoding="utf-8") as extra:
-            extra.write(f"- id: goal\n  config:\n    defaultMaxGoalRounds: {max_goal_rounds}\n")
-    patches = (patch,) if capture_patch is None else (patch, capture_patch.resolve())
     orbit_bin = _orbit_bin()
     with _ModelServer(completions) as model_server, ThreadPoolExecutor(max_workers=2) as workers:
+        patch = model_server.write_patch(logs, model, max_goal_rounds)
+        patches = (patch,) if capture_patch is None else (patch, capture_patch.resolve())
         harness = Orbit(
             cwd=str(workspace), runtime_cwd=str(workspace), orbit_home=str(home),
             orbit_bin=orbit_bin, profile="sdk", patches=tuple(str(item) for item in patches), model=model,
-            base_url=model_server.url, api_key="keyless-commands-runtime",
+            provider=_PROVIDER, api_key="keyless-commands-runtime",
             initialize_timeout_seconds=60, request_timeout_seconds=20, shutdown_timeout_seconds=20,
             on_user_question=on_user_question,
             env={"ORBIT_HARNESS_PERMISSION_MODE": initial_permission,
@@ -306,7 +315,7 @@ def _runtime(
 
 def _read_events(root: Path, *, live: bool = False, session_id: str = _SESSION_ID) -> list[dict]:
     paths = []
-    for path in root.rglob("session*.jsonl"):
+    for path in root.rglob("orbit-session*.jsonl"):
         with path.open(encoding="utf-8") as log:
             header = json.loads(log.readline())
         if header.get("id") == session_id:
@@ -382,7 +391,7 @@ def test_compact_without_history_returns_without_a_model_turn(tmp_path: Path) ->
         session = runtime.harness.start_session(_SESSION_ID)
         observer = runtime.harness.client.subscribe_session_notifications(_SESSION_ID)
         try:
-            execution = runtime.call(session.run, " \n/压缩\t ")
+            execution = runtime.call(session.run, " \n/compact\t ")
             done = runtime.call(_wait_command_done, observer.next)
         except BaseException:
             # Wake a timed-out observer before unregistering its otherwise blocking queue.
@@ -502,7 +511,7 @@ def run_compaction_scenario(tmp_path: Path, *, capture_patch: Path | None = None
     assert len(_of_type(events, "turn/start")) == len(_of_type(events, "turn/end")) == 2
     assert len(_of_type(events, "step/start")) == len(_of_type(events, "step/end")) == 2
     assert _HISTORY_MARKER in json.dumps(events), "compaction erased the original stored input"
-    return next(runtime.logs.rglob("session*.jsonl"))
+    return next(runtime.logs.rglob("orbit-session*.jsonl"))
 
 
 def test_compact_checkpoints_history_before_continuing_the_same_session(tmp_path: Path) -> None:

@@ -59,13 +59,13 @@ it.each(lanes)('installs a daemon and preserves binary stdin and stdout through 
   const root = await mkdtemp(join(tmpdir(), 'orbit-win-launch-'))
   onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
   await writeFile(join(root, 'package.json'), '{"type":"commonjs"}')
-  const directory = join(root, "spaces and 'quote’ & punctuation Ω")
+  const directory = join(root, "spaces and 'quote’ & punctuation €")
   await mkdir(directory)
   const daemonPath = join(directory, 'daemon.js')
   const metadata = { version: '1.2.3', protocol: { major: 1, minor: 1 }, capabilities: [], node: process.versions.node }
   const target = `${process.platform}-${process.arch}`
   const ripgrep = join(directory, `rg-${metadata.version}-${target}`)
-  const source = `// orbit-exec-host-daemon ${JSON.stringify(metadata)}\n` + `/* ${'large É\n'.repeat(3000)} */\n` + `
+  const source = `// orbit-exec-host-daemon ${JSON.stringify(metadata)}\n` + `/* ${'large ¢\n'.repeat(3000)} */\n` + `
     import { stdin, stdout } from 'node:process';
     stdout.write(JSON.stringify(process.argv.slice(1)) + '\\n');
     stdin.pipe(stdout);

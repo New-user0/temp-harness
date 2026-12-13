@@ -81,7 +81,7 @@ describe('WebRuntime provider listing', () => {
     expect(web.listProviders()).toEqual({ search: [], fetch: [] })
     web.registerSearchProvider({ ...makeSearchProvider('b', available, () => Promise.resolve(searchResult('b'))), title: 'B search' })
     const disposeA = web.registerSearchProvider(makeSearchProvider('a', unavailable, () => Promise.resolve(searchResult('a'))))
-    const description = { en: 'Fetches from this machine.', zh: '本机获取' }
+    const description = { en: 'Fetches from this machine.' }
     web.registerFetchProvider({ ...makeFetchProvider('http', available, fetchResult('http')), title: 'Direct fetch', description })
     expect(web.listProviders()).toEqual({
       search: [{ id: 'b', title: 'B search' }, { id: 'a' }],
@@ -209,19 +209,15 @@ describe('WebRuntime execution resolution', () => {
       return web
     }
 
-    it.each(['hosted-official', 'hosted-account'])('runs Messages search for a model request on the %s route', async (llmProvider) => {
-      const web = await mountHosted()
-      await expect(web.search({ query: 'q', llmProvider })).resolves.toMatchObject({ content: 'messages' })
-    })
-
-    it.each([['another route', 'openai'], ['a search that serves no model request', undefined]])(
-      'runs the Search API for %s', async (_label, llmProvider) => {
+    it.each(['hosted-official', 'hosted-account', 'openai', undefined])(
+      'reports ambiguous search providers for the %s model route', async (llmProvider) => {
         const web = await mountHosted()
-        await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } })).resolves.toMatchObject({ content: 'api' })
+        await expect(web.search({ query: 'q', ...llmProvider === undefined ? {} : { llmProvider } }))
+          .rejects.toMatchObject({ code: 'WEB_PROVIDER_AMBIGUOUS' })
       },
     )
 
-    it('runs the one usable provider when the preferred one is unavailable', async () => {
+    it('runs the only usable provider regardless of the model route', async () => {
       await expect((await mountHosted({ messages: unavailable })).search({ query: 'q', llmProvider: 'hosted-official' }))
         .resolves.toMatchObject({ content: 'api' })
       await expect((await mountHosted({ api: unavailable })).search({ query: 'q', llmProvider: 'openai' }))
@@ -233,12 +229,12 @@ describe('WebRuntime execution resolution', () => {
       await expect(web.search({ query: 'q', llmProvider: 'hosted-official' })).resolves.toMatchObject({ content: 'api' })
     })
 
-    it('still fails as ambiguous when the preferred provider is not registered', async () => {
+    it('reports ambiguity across independently registered providers', async () => {
       const { web } = await mountWeb()
       web.registerSearchProvider(makeSearchProvider('hosted-search-api', available, () => Promise.resolve(searchResult('api'))))
       web.registerSearchProvider(makeSearchProvider('exa', available, () => Promise.resolve(searchResult('exa'))))
       await expect(web.search({ query: 'q', llmProvider: 'hosted-official' })).rejects.toThrow(expect.objectContaining({ code: 'WEB_PROVIDER_AMBIGUOUS' }))
-      await expect(web.search({ query: 'q', llmProvider: 'openai' })).resolves.toMatchObject({ content: 'api' })
+      await expect(web.search({ query: 'q', llmProvider: 'openai' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_AMBIGUOUS' })
     })
   })
 
@@ -302,17 +298,17 @@ describe('WebRuntime search readiness', () => {
     await expect(web.searchReady(undefined)).resolves.toBe(false)
   })
 
-  it('asks the provider preferred for the request route when none is configured', async () => {
+  it('leaves ambiguous searches visible without probing a provider for credentials', async () => {
     const { web } = await mountWeb()
     const legacyAsked: (string | undefined)[] = []
     const apiAsked: (string | undefined)[] = []
     web.registerSearchProvider(readyProvider('hosted-official', available, false, legacyAsked))
     web.registerSearchProvider(readyProvider('hosted-search-api', available, true, apiAsked))
-    await expect(web.searchReady('hosted-official')).resolves.toBe(false)
+    await expect(web.searchReady('hosted-official')).resolves.toBe(true)
     await expect(web.searchReady('other')).resolves.toBe(true)
     await expect(web.searchReady(undefined)).resolves.toBe(true)
-    expect(legacyAsked).toEqual(['hosted-official'])
-    expect(apiAsked).toEqual(['other', undefined])
+    expect(legacyAsked).toEqual([])
+    expect(apiAsked).toEqual([])
   })
 
   it('treats a selected provider without ready() as ready', async () => {

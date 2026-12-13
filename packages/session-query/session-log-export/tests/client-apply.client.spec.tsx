@@ -139,7 +139,7 @@ describe('session-log-download browser plugin', () => {
     expect(face.hooks.sessionMarkdownCopy.getSnapshot().notice?.kind).toBe('preparationFailed')
     expect(b.failed).not.toHaveBeenCalled()
     b.ctx.locale.setLocale('zh')
-    expect(menu.source.getSnapshot()[0]?.label).not.toBe('Copy Session as Markdown')
+    expect(menu.source.getSnapshot()[0]?.label).toBe('Copy Session as Markdown')
   })
 
   it('downloads only for an export execution acknowledged by this browser client', async () => {

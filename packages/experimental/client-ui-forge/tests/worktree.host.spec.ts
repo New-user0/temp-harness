@@ -405,7 +405,7 @@ describe('creating a requested worktree', () => {
     expect(opened.changes.map(change => change?.phase ?? null)).toEqual(['prepare', 'prepare', 'checkout', null])
     expect(opened.records).toEqual([{ action: 'request', from: null }])
     expect(opened.ctx.workingDirectory.get(opened.session)).toBe(repo)
-    expect(await branches(repo)).toEqual([branch, 'main'])
+    expect(await branches(repo)).toEqual(['main', branch])
   })
 
   it('creates the branch a request names on every attempt', async () => {
@@ -518,7 +518,7 @@ describe('worktree creation at the first step proposal', () => {
     expect(opened.agent.inbox.nextStep).toEqual([notice(path)])
     expect(opened.records).toEqual([{ action: 'request', from: null }])
     expect(opened.created).toHaveLength(1)
-    expect(await branches(repo)).toEqual([worktreeOf(opened)?.branch, 'main'])
+    expect(await branches(repo)).toEqual(['main', worktreeOf(opened)?.branch])
   })
 
   it('enters the worktree and keeps the proposal when the directory notice cannot be queued', async () => {
@@ -569,7 +569,7 @@ describe('worktree creation at the first step proposal', () => {
     expect(opened.records).toEqual([{ action: 'request', from: null }])
     expect(opened.created).toHaveLength(1)
     expect(opened.ctx.workingDirectory.get(opened.session)).toBe(created.path)
-    expect(await branches(repo)).toEqual([created.branch, 'main'])
+    expect(await branches(repo)).toEqual(['main', created.branch])
   })
 
   it('ends the turn with the failure and keeps the request open for the next turn', async () => {

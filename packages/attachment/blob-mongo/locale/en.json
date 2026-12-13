@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MongoDB attachments",
+    "description": "Store attachments and retrieve large text results with per-user access controls."
+  }
+}

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/agent-tool-presentation
 
-English | [中文](README.zh.md)
-
 > **Deprecated:** For new configurations, mount `@orbit/tool-registry-native` or `@orbit/tool-registry-ptc` directly. Existing configurations remain supported. To migrate, replace this selector row with the corresponding root registry row and remove `config.mode`; do not load both in the same scope.
 
 ## Summary

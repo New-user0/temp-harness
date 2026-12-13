@@ -22,15 +22,14 @@ function transfer(token = ''): DataTransfer {
   })
 }
 
-async function bench(language: 'zh' | 'en' | 'ja' = 'zh') {
+async function bench() {
   revokeUrl.mockReset()
   vi.stubGlobal('File', NodeFile)
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:transfer'), revokeObjectURL: revokeUrl }))
   const runtime = await SlotTestRuntime.create()
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
-  onTestFinished(locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' }))
-  locale.setLocale(language)
+  locale.setLocale('en')
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   const owner = await runtime.mount(plugin)
@@ -44,7 +43,7 @@ it('keeps the Host entry empty', () => { applyHost() })
 
 it('retains bytes after source unmount and releases on the detached node dragend', async () => {
   const { service, owner, runtime } = await bench()
-  const file = new File(['pdf-original'], '报告.pdf', { type: 'application/pdf' })
+  const file = new File(['pdf-original'], 'Report.pdf', { type: 'application/pdf' })
   const source = render(<DraggableImage fileDrag={service.actions} src="blob:original" name={file.name} original={file} alt="original" />)
   const node = source.getByRole('img')
   const data = transfer()
@@ -55,7 +54,7 @@ it('retains bytes after source unmount and releases on the detached node dragend
   const received = service.read(data)!
   expect(received.name).toBe(file.name)
   expect(await received.text()).toBe('pdf-original')
-  expect(data.getData('DownloadURL')).toBe('application/pdf:报告.pdf:blob:transfer')
+  expect(data.getData('DownloadURL')).toBe('application/pdf:Report.pdf:blob:transfer')
   expect(service.read(transfer('foreign'))).toBeUndefined()
   node.dispatchEvent(new Event('dragend'))
   expect(service.read(data)).toBeUndefined()
@@ -65,18 +64,15 @@ it('retains bytes after source unmount and releases on the detached node dragend
   expect(runtime.slots.entries('shell.overlay')).toHaveLength(0)
 })
 
-it.each([
-  ['zh', '拖放失败，请重试'],
-  ['en', 'Drag failed. Try again.'],
-  ['ja', 'ドラッグ＆ドロップに失敗しました。もう一度お試しください。'],
-] as const)('reports a late native failure after source unmount in %s', async (language, message) => {
+it('reports a late native failure after source unmount', async () => {
+  const message = 'Drag failed. Try again.'
   const pending = Promise.withResolvers<boolean>()
   const handle = 'handle' as FileDragHandle
   const desktop: DesktopFileDrag = {
     prepare: vi.fn(async () => handle), cancel: vi.fn(), start: vi.fn(() => pending.promise), release: vi.fn(),
   }
   vi.stubGlobal('orbitDesktop', { protocolVersion: 1, fileDrag: desktop })
-  const { service } = await bench(language)
+  const { service } = await bench()
   vi.stubGlobal('orbitDesktop', { protocolVersion: 2 })
   const file = new File(['image'], 'image.png', { type: 'image/png' })
   const source = render(<DraggableImage fileDrag={service.actions} src="blob:original" name={file.name} original={file} alt="original" />)

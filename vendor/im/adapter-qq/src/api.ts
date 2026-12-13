@@ -16,7 +16,7 @@ import { PlatformError } from '@orbit/cordis-plugin-im-core'
 import { DEFAULT_BASE_URL } from './config.ts'
 import { QqApiError } from './errors.ts'
 
-/** Whether an address is a group (群聊) or a C2C (单聊) conversation. */
+/** Whether an address is a group or a C2C conversation. */
 export type ChatKind = 'group' | 'user'
 
 /** A parsed `group:<id>` / `user:<id>` target. */
@@ -103,8 +103,8 @@ export interface QqKeyboardButton {
 /**
  * One row of a custom keyboard: an object with a `buttons` array, at most 5 buttons per row and 5 rows in total.
  *
- * The platform takes `content.rows[].buttons[]` (QQ 消息按钮: `"rows": [{"buttons": […]}…]`); a bare button array per
- * row is refused with `40011000 请求数据异常`, which is why the row is an object and not `QqKeyboardButton[]`.
+ * The platform takes `content.rows[].buttons[]` (QQ message buttons: `"rows": [{"buttons": […]}…]`); a bare button array per
+ * row is refused with `40011000 Invalid request data`, which is why the row is an object and not `QqKeyboardButton[]`.
  */
 export interface QqKeyboardRow {
   /** Buttons of this row, left to right (max 5). */
@@ -150,7 +150,7 @@ export interface QqMessageRequest {
   msg_seq?: number
   /** Passive context of `INTERACTION_CREATE`. */
   event_id?: string
-  /** C2C 互动召回; unused. */
+  /** C2C interaction recall; unused. */
   is_wakeup?: boolean
   /** C2C typing state; unused. */
   input_notify?: { input_type?: number; input_second?: number }
@@ -295,11 +295,11 @@ function platformMessageOf(body: unknown): string | undefined {
  * The platform's own code and sentence of an answer body, as the detail a request failure carries.
  *
  * The taxonomy names the codes it knows (`errors.ts`), but a code it does not must still reach the operator: dropping
- * it left `40034105 主动消息失败, 无权限`, `40034128 被动回复时间或者次数超过限制` and `40034025 event_id 无效` behind one
+ * it left `40034105 Proactive message denied`, `40034128 Reply time or count limit exceeded` and `40034025 Invalid event_id` behind one
  * anonymous sentence.
  *
  * @param body - decoded answer body.
- * @returns ` (code 40034105: 主动消息失败, 无权限)`, or `''` when the body names no code.
+ * @returns ` (code 40034105: Proactive message denied)`, or `''` when the body names no code.
  */
 function detailOf(body: unknown): string {
   const code = codeOf(body)

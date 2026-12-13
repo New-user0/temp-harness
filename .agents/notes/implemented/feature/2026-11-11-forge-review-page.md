@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-11-forge-review-page.zh.md)
-
 ## Problem
 
 The [forge panel](2026-10-09-forge-panel.md) shows the change requests one Session created or pushed. A reviewer also needs the change requests that ask for their review, that they created, or that involve them, read and reviewed without first finding or creating the Session that owns them, and a conversation with the Agent about one of them that does not mix into an unrelated existing conversation.
@@ -30,4 +28,4 @@ A left-navigation Code review page in [`orbit-experimental-client-ui-forge`](../
 
 ## Consequences
 
-The forge registry gains a fifth optional capability family and a `rate-limited` failure code, recorded in the [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.4/forge-rate-limited-failure/guide.md). A Host restart before the chat's first message forgets the staged binding.
+The forge registry gains a fifth optional capability family and a `rate-limited` failure code, recorded in the `v0.2.2-rc.4/forge-rate-limited-failure` upgrade guide. A Host restart before the chat's first message forgets the staged binding.

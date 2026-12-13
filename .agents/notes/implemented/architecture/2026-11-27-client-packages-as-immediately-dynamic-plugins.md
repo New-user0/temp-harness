@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-27-client-packages-as-immediately-dynamic-plugins.zh.md)
-
 > The [Client shell layering note](2026-08-15-client-shells-and-dynamic-packages.md) owns build forms, shared module requests, and dependency declarations for every Client package. This note owns why `ui-slots`, `ui-primitives`, and `ui-dockkit` are `immediately` dynamic plugin packages while `client-store` stays statically linked, the compatibility adjustments to their package root, which specifier names them, and the compatibility commitments to code outside the repository.
 
 ## Problem
@@ -75,7 +73,7 @@ A dynamic bundle that imports either specifier emits a module-table `require` an
 
 ## Consequences
 
-- The Web shell no longer bundles the three packages, KaTeX, Shiki, or the Markdown parser, and still bundles `client-store`, Zustand, and Immer; a composition that replaces the Web client must list the three rows ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.2/client-packages-dynamic-plugins/guide.md)).
+- The Web shell no longer bundles the three packages, KaTeX, Shiki, or the Markdown parser, and still bundles `client-store`, Zustand, and Immer; a composition that replaces the Web client must list the three rows (`v0.2.3-alpha.2/client-packages-dynamic-plugins` upgrade guide).
 - Repository code and external code share one recommended specifier, and code written against the package root keeps compiling and loading.
 - In Node the package root yields only the Host entry, so tests and tools that run these packages' browser code import `/client`.
 - Gates that resolve configured row names, such as [`verify-cordis-config`](../../../../scripts/verify-cordis-config.ts), reach the Host entry `src/index.js` under `src/`.

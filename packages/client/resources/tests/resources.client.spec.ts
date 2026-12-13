@@ -95,7 +95,7 @@ function bench() {
 describe('protocolOf', () => {
   it('reads the orbit-resource host, lower-cased, and reports none for any other address', () => {
     expect(protocolOf('orbit-resource://file/session/s1/home/ys/b.txt')).toBe('file')
-    expect(protocolOf('ORBIT_HARNESS-RESOURCE://File/session/s1/a')).toBe('file')
+    expect(protocolOf('ORBIT-RESOURCE://File/session/s1/a')).toBe('file')
     expect(protocolOf('orbit-resource://chat/node/1')).toBe('chat')
     // A navigation address is not a resource.
     expect(protocolOf('sidebar://guide')).toBeUndefined()

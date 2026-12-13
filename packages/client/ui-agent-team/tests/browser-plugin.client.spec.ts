@@ -85,8 +85,8 @@ describe('task-board browser plugin', () => {
     expect(initial[0]).toMatchObject({ id: 'task-1', status: 'running', text: 'Build', action: { kind: 'expand' } })
     expect(snapshot.getSnapshot()).toBe(initial)
     b.ctx.locale.setLocale('zh')
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(activity.title()).toBe('共享任务')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(activity.title()).toBe('Shared tasks')
     off()
 
     await b.fiber.dispose()

@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-23-apply-patch-follows-edit.zh.md)
-
 ## Problem
 
 [Shipped filesystem mutation defaults](2026-10-29-shipped-fs-mutation-defaults.md) enabled `apply_patch` by stating `applyPatch: true` on the `orbit-base` `tool-fs` row and the Web `standard` preset, while the `ptc` and `cordis` presets and the PTC overlay stated `false` and the `tool-fs` schema defaulted to `false`. Agent presets list complete plugin declarations with no shared parent, so every shipped default had to be repeated on each row, and the shipped coding presets offered different file-editing tools for the same workspace.
@@ -22,7 +20,7 @@ English | [中文](2026-11-23-apply-patch-follows-edit.zh.md)
 
 ## Consequences
 
-Every `tool-fs` row that keeps `edit` and states no `applyPatch` registers `apply_patch`, including rows in third-party profiles, presets, and plugins; the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.md) names the one-key opt-out. `orbit-harness --dump-config` renders only stated keys, so the derived value is visible in model requests, not in the dump. Recorded expectations whose `tool-fs` rows enable `edit` without `applyPatch` carry the tool's guidance and schema.
+Every `tool-fs` row that keeps `edit` and states no `applyPatch` registers `apply_patch`, including rows in third-party profiles, presets, and plugins; the `v0.2.3-alpha.2/apply-patch-default-on` upgrade guide names the one-key opt-out. `orbit-harness --dump-config` renders only stated keys, so the derived value is visible in model requests, not in the dump. Recorded expectations whose `tool-fs` rows enable `edit` without `applyPatch` carry the tool's guidance and schema.
 
 ## Testing
 

@@ -20,8 +20,8 @@ function rendered(terminal: Terminal): string[] {
 
 describe('renderLines', () => {
   it('applies carriage-return rewrites, joins wrapped rows and keeps wide characters', async () => {
-    const terminal = await screen('$ make\r\nprogress 10%\rprogress 100%\r\n0123456789012345678901234\r\n终端输出\r\n$ ', 20)
-    expect(rendered(terminal)).toEqual(['$ make', 'progress 100%', '0123456789012345678901234', '终端输出', '$'])
+    const terminal = await screen('$ make\r\nprogress 10%\rprogress 100%\r\n0123456789012345678901234\r\nOutput\r\n$ ', 20)
+    expect(rendered(terminal)).toEqual(['$ make', 'progress 100%', '0123456789012345678901234', 'Output', '$'])
   })
 
   it('renders the alternate screen without the normal scrollback', async () => {
@@ -69,6 +69,6 @@ describe('pageLines', () => {
   })
 
   it('cuts one oversized line at a code point boundary from its start', () => {
-    expect(pageLines(['前缀终端'], { offset: 0, count: 1, maxBytes: 7 })).toEqual({ text: '终端', totalLines: 1, lineBegin: 0, lineEnd: 1, truncated: true })
+    expect(pageLines(['€€€'], { offset: 0, count: 1, maxBytes: 7 })).toEqual({ text: '€€', totalLines: 1, lineBegin: 0, lineEnd: 1, truncated: true })
   })
 })

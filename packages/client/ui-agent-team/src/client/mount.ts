@@ -14,7 +14,7 @@ import { TeamDisableConfirmation, type TeamDisableConfirmationInjected, type Tea
 import { TeamModePane, TeamModeToggle, type TeamModePaneInjected } from './TeamModeToggle.tsx'
 import { teamActivities, TeamTaskContent } from './TeamBoard.tsx'
 import { TeamCommandRow } from './TeamCommandRow.tsx'
-import { en, ja, es, fr, de, ru, pt, NS, zh, type TeamKey } from './locales.ts'
+import { en, NS, type TeamKey } from './locales.ts'
 
 declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap {
@@ -32,7 +32,7 @@ export const inject = ['slots', 'locale']
  * @param ctx - Client Context carrying the injected locale and slot services.
  */
 export function registerAgentTeamUi(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'client-ui-agent-team: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en }), 'client-ui-agent-team: dictionaries')
   const t = ctx.locale.bind(NS)
   ctx.slots.inject('conversation.chat.commandview', () => ctx.slots.register({
     name: 'conversation.chat.commandview', key: 'team', locale: NS,

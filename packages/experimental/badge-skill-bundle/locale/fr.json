@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Compétence du badge ORBIT_HARNESS",
-    "description": "Laissez les agents ajouter un badge « propulsé par orbit » aux documents, demandes d'extraction et autres sorties.",
-    "detail": "docs/DETAIL.md"
-  }
-}

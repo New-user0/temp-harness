@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-03-message-feedback-live-sessions.zh.md)
-
 ## Problem
 
 The [canonical feedback log decision](2026-09-05-canonical-feedback-log.md) made the Session log the sole authority for message feedback. Its original write path also let the feedback service mutate a stored Session directly: a cold write held a persistence handle, assigned sequence numbers and timestamps, appended, flushed, and broadcast `feedback/committed` so the [OTel decision](2026-09-05-nonofficial-feedback-otel.md) could rebuild a detached Session from the borrowed log prefix. Cold `list` opened the log and folded it again with a private scan.
@@ -36,4 +34,4 @@ The [canonical-log decision](2026-09-05-canonical-feedback-log.md) still owns lo
 - Stored feedback remains in the canonical log and becomes visible through `list` as soon as the Session is live; the first list or rating of a stored Session performs that resume. Feedback can still be viewed and recorded offline only where a composition can resume the Session, and each resumed Session consumes Host resources until exit.
 - Persistence honesty moves to `session/flush` listeners: a listener that resolves without actually persisting is accepted without detection. Failures are reported, including a missing participant.
 - Telemetry loses cold upload of feedback that was never appended live. Historical feedback is not backfilled by `list` or restore; only new explicit feedback authorizes a prefix, which can still contain earlier canonical context. Deployments needing historical telemetry must export it separately.
-- The [message-feedback tests](../../../../packages/feedback/message-feedback/tests/message-feedback.spec.ts) cover live and resolved-Session reads, missing lookups, strict versions, fork isolation, and flush failures; [projection tests](../../../../packages/feedback/message-feedback/tests/projection.spec.ts) cover the fold; [OTel tests](../../../../packages/session/session-telemetry-otel/tests/otel.spec.ts) cover live-only capture. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/message-feedback-live-sessions/guide.md) records the caller-visible migration.
+- The [message-feedback tests](../../../../packages/feedback/message-feedback/tests/message-feedback.spec.ts) cover live and resolved-Session reads, missing lookups, strict versions, fork isolation, and flush failures; [projection tests](../../../../packages/feedback/message-feedback/tests/projection.spec.ts) cover the fold; [OTel tests](../../../../packages/session/session-telemetry-otel/tests/otel.spec.ts) cover live-only capture. The `v0.2.3-alpha.3/message-feedback-live-sessions` upgrade guide records the caller-visible migration.

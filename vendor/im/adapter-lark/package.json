@@ -1,6 +1,6 @@
 {
   "name": "@orbit/cordis-plugin-im-adapter-lark",
-  "description": "Lark (飞书) Adapter for Satorijs",
+  "description": "Lark (Feishu) Adapter for Satorijs",
   "version": "4.0.1",
   "type": "module",
   "exports": {

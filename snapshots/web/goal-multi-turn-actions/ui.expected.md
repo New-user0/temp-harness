@@ -11,8 +11,8 @@
 - navigation "Turn navigation":
   - button "Jump to turn 1"
   - button "Jump to turn 2"
-- group "Command input": /goal 做两个turn，每个turn输出随机一个包的文件结构。注意你做完一个turn之后，直接输出内容，停止，我们的系统会帮你再开一个turn，你看着做一个类似的
-- 'button "goal Goal created Status: active Objective: 做两个turn，每个turn输出随机一个包的文件结构。注意你做完一个turn之后，直接输出内容，停止，我们的系统会帮你再开一个turn，你看着做一个类似的 Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"'
+- group "Command input": /goal In each of two turns, show the file structure of a random package. After the first turn, output the result and stop. The system will start the next turn automatically.
+- 'button "goal Goal created Status: active Objective: In each of two turns, show the file structure of a random package. After the first turn, output the result and stop. The system will start the next turn automatically. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"'
 - button "Continuing goal {{clock}}":
   - text: Continuing goal
   - time: {{clock}}
@@ -20,7 +20,7 @@
 - button "Completed in {{duration}}"
 - paragraph:
   - strong: Turn 1 / 2
-  - text: — 随机选中的包：
+  - text: — Random package
   - code: packages/context/session-reference
   - text: 📦
 - text: Code block
@@ -30,8 +30,8 @@
 - text: Code block
 - button "Wrap lines" [pressed]
 - button "Copy"
-- code: "session-reference/ ├── README.md # 包说明文档 ├── package.json # 包元数据与依赖声明 ├── src/ │ ├── index.ts # 入口，导出公共 API │ └── uri.ts # 会话引用 URI 相关实现 └── tests/ └── session-reference.spec.ts # 单元测试"
-- paragraph: 这是一个很典型的轻量 TypeScript 包结构：入口 + 实现 + 测试。这一轮到此结束，等系统开启下一个 turn。
+- code: "session-reference/ ├── README.md # Package documentation ├── package.json # Package metadata and dependencies ├── src/ │ ├── index.ts # Entry point and public API exports │ └── uri.ts # Session reference URI implementation └── tests/ └── session-reference.spec.ts # Unit tests"
+- paragraph: This TypeScript package has an entry point, implementation and tests. This turn is complete. The system will start the next one.
 - button "Copy"
 - button "Good response"
 - button "Bad response"
@@ -44,7 +44,7 @@
 - button "Completed in {{duration}}"
 - paragraph:
   - strong: Turn 2 / 2
-  - text: — 随机选中的包：
+  - text: — Random package
   - code: packages/llm/token-meter
   - text: 📦
 - text: Code block
@@ -54,64 +54,64 @@
 - text: Code block
 - button "Wrap lines" [pressed]
 - button "Copy"
-- code: "token-meter/ ├── README.md # 包说明文档 ├── package.json # 包元数据与依赖声明 ├── src/ │ └── index.ts # 入口，导出公共 API（token 计量逻辑） └── tests/ └── token-meter.spec.ts # 单元测试"
+- code: "token-meter/ ├── README.md # Package documentation ├── package.json # Package metadata and dependencies ├── src/ │ └── index.ts # Entry point and public API exports (token metering) └── tests/ └── token-meter.spec.ts # Unit tests"
 - paragraph:
-  - text: 两个 turn 都完成了（turn 1：
+  - text: Both turns are complete (turn 1:
   - code: session-reference
-  - text: ，turn 2：
+  - text: , turn 2:
   - code: token-meter
-  - text: ）。这一轮到此结束。
-- paragraph: 两个 turn 均已完成，目标达成，标记 goal 为完成。
-- paragraph: 两个 turn 都完成了 ✅
+  - text: ). This turn is complete.
+- paragraph: Both turns are complete. Mark the goal complete.
+- paragraph: Both turns are complete ✅
 - paragraph:
-  - strong: 总结：
+  - strong: Summary:
 - list:
   - listitem:
     - strong: Turn 1
-    - text: — 随机选中
+    - text: — Selected
     - code: packages/context/session-reference
-    - text: ，输出了文件结构： Code block
+    - text:  at random and listed its files. Code block
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: session-reference/ ├── README.md ├── package.json ├── src/ │ ├── index.ts │ └── uri.ts └── tests/ └── session-reference.spec.ts
   - listitem:
     - strong: Turn 2
-    - text: — 随机选中
+    - text: — Selected
     - code: packages/llm/token-meter
-    - text: ，输出了文件结构： Code block
+    - text:  at random and listed its files. Code block
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: token-meter/ ├── README.md ├── package.json ├── src/ │ └── index.ts └── tests/ └── token-meter.spec.ts
 - paragraph:
-  - strong: 验证方式：
-  - text: 两个包的随机选择都通过
+  - strong: Verification
+  - text: Both packages were selected with
   - code: python3 random.choice
-  - text: 从工作区的
+  - text: from four candidates in the workspace
   - code: packages/
-  - text: 目录下实际枚举的 4 个候选包中抽取（
+  - text: directory  (
   - code: ui-conversation
-  - text: 、
+  - text: ,
   - code: session-reference
-  - text: 、
+  - text: ,
   - code: token-meter
-  - text: 、
+  - text: ,
   - code: skill-filesystem
-  - text: ），文件结构则用
+  - text: ). I used
   - code: find
-  - text: 实际列出文件后整理输出，均已排除
+  - text: to list files, excluding
   - code: node_modules
-  - text: 和
+  - text: and
   - code: .git
-  - text: 。第二次随机抽到了与 turn 1 相同的包，为避免重复换抽了另一个。
+  - text: . The second draw repeated the first package, so I drew another.
 - paragraph:
-  - strong: 说明：
-  - text: 本轮没有产生任何文件修改或提交——任务本身就是"输出文件结构"，所有产物都在上面的消息文本里。
+  - strong: Note.
+  - text: No files or commits changed. The task was to "list package files". The results are above.
 - paragraph:
-  - text: 如果你还想看剩下两个包（
+  - text: I can also show the remaining packages  (
   - code: ui-conversation
-  - text: 、
+  - text: ,
   - code: skill-filesystem
-  - text: ）的结构，或者其他格式的输出（比如带文件大小的树形图），随时告诉我。
+  - text: ) or include the file sizes.
 - button "Copy"
 - button "Good response"
 - button "Bad response"

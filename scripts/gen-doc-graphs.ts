@@ -5,6 +5,7 @@
  * `--check` verifies the generated set.
  */
 
+import { renderGeneratedRegion } from './generated-region.ts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import ts from 'typescript'
@@ -17,14 +18,7 @@ import {
   graphNodeId as nodeId,
   type PackageGraphNode,
 } from './package-graph.ts'
-import { rewriteTranslationLinkLocales } from './translation-links.ts'
-import {
-  generatedRegions,
-  parseTranslationPairingManifest,
-  renderGeneratedRegion,
-  spliceGeneratedRegion,
-  translationPairSourcePredicate,
-} from './translation-pairing.ts'
+
 import { TypeScriptProject } from './ts-project.ts'
 
 const root = resolve(import.meta.dirname, '..')
@@ -412,7 +406,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'attachment',
     title: 'Durable binary attachment storage',
     mode: 'seam',
-    implementations: ['attachment-local'],
+    implementations: ['attachment-local', 'blob-mongo'],
     consumers: ['api-session-controller', 'tool-fs', 'llm-pi-ai', 'llm-hosted'],
     note: 'The host commits accepted images before session events; provider adapters resolve authorized durable references into provider-native content.',
   },
@@ -429,7 +423,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'llm',
     title: 'LLM adapter registry',
     mode: 'seam',
-    implementations: ['llm-hosted', 'llm-pi-ai', 'llm-replay'],
+    implementations: ['llm-hosted', 'llm-mock', 'llm-pi-ai', 'llm-replay', 'llm-tachyon'],
     consumers: ['agent-loop', 'compaction-basic'],
     note: 'Adapters register provider implementations; the loop and compaction call the provider-neutral stream service.',
   },
@@ -623,7 +617,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'session-persistence',
     title: 'Durable session persistence seam',
     mode: 'seam',
-    implementations: ['session-persistence-jsonl'],
+    implementations: ['session-persistence-jsonl', 'session-persistence-mongo'],
     consumers: [
       'agent-loop', 'session-data-persisted', 'tool-bash', 'hooks-claude-code', 'hooks-codex', 'session-query', 'session-query-sqlite',
       'message-feedback',
@@ -736,7 +730,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'storage',
     title: 'Non-session storage hub',
     mode: 'seam',
-    implementations: ['storage-json', 'storage-sqlite'],
+    implementations: ['storage-json', 'storage-mongo', 'storage-sqlite'],
     consumers: ['storage-domain'],
     note: 'Backends register side by side under names; data forms (domain first) mount on the hub and translate typed operations into opaque KV-unit primitives.',
   },
@@ -840,6 +834,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Per-session agent composition',
     mode: 'core',
     note: 'Eagerly mounts YAML-declared preset revisions, binds Agents and cold readers to scoped contributions, and retains retired revisions until their last user releases them.',
+  },
+  {
+    key: 'domainSources',
+    pkg: 'domain-orchestrator',
+    title: 'Read-only investigation sources',
+    mode: 'seam',
+    implementations: ['domain-mcp'],
+    consumers: ['domain-orchestrator'],
+    note: 'Each connector authorizes queries for one source. The investigate tool passes approved excerpts to an analyst and returns citations to the parent agent.',
   },
   {
     key: 'commands',
@@ -1118,7 +1121,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'spill',
     title: 'Spill storage seam',
     mode: 'seam',
-    implementations: ['spill-local'],
+    implementations: ['spill-local', 'blob-mongo'],
     consumers: ['spill-policy'],
     note: 'The backend saves oversized tool text and returns a model-facing locator plus retrieval hint; spill-policy is the tools/post-execute consumer that decides when to spill.',
   },
@@ -2020,29 +2023,7 @@ function renderDocs(): GraphDoc[] {
     { rel: 'docs/tool-execution-pipeline.md', content: renderToolPipeline() },
   ]
   docs.unshift({ rel: 'docs/graph-atlas.md', content: renderIndex(docs) })
-  const events = docs.find(doc => doc.rel === 'docs/event-producer-consumer.md')
-  if (events !== undefined) docs.push(spliceChineseRegions(events))
   return docs
-}
-
-/**
- * Splice a generated page's regions into its authored Chinese counterpart,
- * localizing paired-document links; the surrounding Chinese prose stays authored.
- */
-function spliceChineseRegions(doc: GraphDoc): GraphDoc {
-  const rel = doc.rel.replace(/\.md$/, '.zh.md')
-  const context = {
-    repoRoot: root,
-    sourcePath: rel,
-    isTranslationPairSource: translationPairSourcePredicate(parseTranslationPairingManifest(
-      readFileSync(resolve(root, 'scripts/translation-pairing.manifest.json'), 'utf8'),
-    )),
-  }
-  let content = readFileSync(resolve(root, rel), 'utf8')
-  for (const region of generatedRegions(doc.content)) {
-    content = spliceGeneratedRegion(content, rewriteTranslationLinkLocales(region.text, context).content)
-  }
-  return { rel, content }
 }
 
 function renderIndex(docs: GraphDoc[]): string {

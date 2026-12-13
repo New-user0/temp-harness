@@ -74,10 +74,10 @@ describe('plugin reference context', () => {
     writeFileSync(join(dir, 'README.md'), '# Acme\n')
     const rows = [row('live', 'live'), row('off', 'off'), row('declared')]
     const source = reader([bundle('@acme/plugin', {
-      meta: { title: { en: 'Acme', zh: '插件' } }, version: '1.2.3', source: 'link:/src/acme', rows,
+      meta: { title: { en: 'Acme' } }, version: '1.2.3', source: 'link:/src/acme', rows,
     })], [entry('live'), entry('off', false)], { '@acme/plugin': dir })
     expect(await render(['@acme/plugin'], source, join(root, 'workspace'))).toEqual([{
-      packageName: '@acme/plugin', label: '@acme/plugin', title: { en: 'Acme', zh: '插件' }, version: '1.2.3',
+      packageName: '@acme/plugin', label: '@acme/plugin', title: { en: 'Acme' }, version: '1.2.3',
       availability: 'profile', installed: true, selected: true,
       packageDir: dir, manifestPath: join(dir, 'package.json'), readmePath: join(dir, 'README.md'), insideWorkspace: true,
       rowCount: 3,

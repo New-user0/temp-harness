@@ -1,7 +1,5 @@
 # Storage
 
-English | [中文](storage.zh.md)
-
 The storage subsystem persists everything that is not a session event log (session logs have their own seam — [persistence.md](persistence.md)). It is one optional capability, not part of the agent-loop spine, split as a [capability seam](../../.agents/notes/implemented/architecture/2026-06-13-capability-seams.md): the hub and Service Definition ([orbit-storage](../../packages/storage/storage), `ctx.storage`), the Service Providers ([orbit-storage-json](../../packages/storage/storage-json), registered as `json`, and [orbit-storage-sqlite](../../packages/storage/storage-sqlite), registered as `sqlite`), and the Consumer data form ([orbit-storage-domain](../../packages/storage/storage-domain), `ctx.storageDomain`, also reachable as `ctx.storage.domain`) — the backend contract's only Consumer and the typed API everything else uses. The hub performs no IO itself: backends own media, data forms own semantics, and product packages never touch backends directly. Design record: [domain KV storage Agent Note](../../.agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.md).
 
 Source: [`packages/storage/storage/src/backend.ts`](../../packages/storage/storage/src/backend.ts) · [`packages/storage/storage-domain/src/spec.ts`](../../packages/storage/storage-domain/src/spec.ts) · [`packages/storage/storage-domain/src/events.ts`](../../packages/storage/storage-domain/src/events.ts)
@@ -273,4 +271,42 @@ A domain record or the global singleton changed, emitted once per write strictly
 ```
 
 Source: [`packages/storage/storage-domain/src/events.ts`](../../packages/storage/storage-domain/src/events.ts)
+
+<a id="domainevidence--emit"></a>
+
+#### `domain/evidence` — emit
+
+An approved source returned an attributable passage.
+
+```ts cordis-catalog
+/**
+ * An approved source returned an attributable passage.
+ * @param event - parent session and citation without the passage.
+ * @mode emit
+ */
+'domain/evidence'(event: { sessionId: Agent['id']; evidence: Omit<Evidence, 'excerpt'> }): void
+```
+
+Types: [Agent](core.md) · [Evidence](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/index.ts`](../../packages/preset/domain-orchestrator/src/index.ts)
+
+<a id="domainprogress--emit"></a>
+
+#### `domain/progress` — emit
+
+A source's status changed.
+
+```ts cordis-catalog
+/**
+ * A source's status changed.
+ * @param event - parent session, domain and current stage.
+ * @mode emit
+ */
+'domain/progress'(event: Progress): void
+```
+
+Types: [Progress](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/index.ts`](../../packages/preset/domain-orchestrator/src/index.ts)
 <!-- END GENERATED cordis-surface -->

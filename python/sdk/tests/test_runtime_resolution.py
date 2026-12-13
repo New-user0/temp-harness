@@ -23,24 +23,14 @@ from orbit_harness_runtime import (
 )
 
 
-def _resource_sidecars(executable: Path, native_targets: tuple[str, ...] = ("darwin-arm64", "darwin-x64", "win32-x64")) -> Path:
-    office = executable.with_name(f"{executable.name.removesuffix('.exe')}-office")
+def _resource_sidecars(executable: Path) -> None:
     tag = executable.name.removeprefix("orbit-harness-sdk-runtime-").removesuffix(".exe")
     native = tag.replace("win-", "win32-").replace("macos-", "darwin-")
-    engine = native if native in native_targets else "wasm"
-    for required in ("@orbit/libreoffice-kit/package.json", f"@orbit/libreoffice-kit-{engine}/prebuilds.json"):
-        path = office / "node_modules" / required
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("{}")
-    adapter = office / "node_modules/@orbit/libreoffice-kit/package.json"
-    adapter.write_text(json.dumps({"optionalDependencies": {
-        f"@orbit/libreoffice-kit-{target}": "0.0.1" for target in (*native_targets, "wasm")
-    }}), encoding="utf-8")
     resources = executable.with_name(tag)
     resources.mkdir(parents=True, exist_ok=True)
     (resources / "downloads.json").write_text(json.dumps({
         "target": tag.replace("macos-", "mac-"), "identity": "a" * 64,
-        "office": [{"name": "fixture"}], "pnpm": {},
+        "pnpm": {},
     }))
     manifest = resources / "primary-runtime/runtime.json"
     manifest.parent.mkdir(parents=True)
@@ -56,7 +46,6 @@ def _resource_sidecars(executable: Path, native_targets: tuple[str, ...] = ("dar
     node.chmod(0o755)
     packages = python.parent if tag.startswith("win-") else python.parent.parent
     (packages / ("Lib/site-packages" if tag.startswith("win-") else "lib/python3.12/site-packages")).mkdir(parents=True)
-    return office
 
 
 def test_unknown_explicit_mode_fails_loud() -> None:
@@ -209,9 +198,7 @@ def test_runtime_requires_complete_resource_sidecars(
 
     with pytest.raises(FileNotFoundError, match="downloads.json"):
         runtime.bundled_runtime_path()
-    office = _resource_sidecars(executable)
-    assert runtime.bundled_runtime_path() == executable
-    (office / "node_modules/@orbit/libreoffice-kit-wasm/prebuilds.json").unlink()
+    _resource_sidecars(executable)
     assert runtime.bundled_runtime_path() == executable
     shutil.rmtree(executable.with_name("linux-x64") / "primary-runtime")
     assert runtime.bundled_runtime_path() == executable
@@ -266,7 +253,7 @@ def test_python_orbit_command_executes_the_bundled_cli(
 @pytest.mark.parametrize("returncode", [0, 37, 513])
 def test_windows_console_waits_and_forwards_runtime_status(monkeypatch: pytest.MonkeyPatch, returncode: int) -> None:
     monkeypatch.setenv("ORBIT_HARNESS_HOME", "/explicit/home")
-    monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="win32", argv=["orbit", "plugin", "argument with spaces", "中文"]))
+    monkeypatch.setattr(runtime, "sys", SimpleNamespace(platform="win32", argv=["orbit", "plugin", "argument with spaces", "Sample €"]))
     monkeypatch.setattr(runtime, "resolve_bundled_launch_args", lambda: ("runtime.exe",))
     called = []
 
@@ -282,7 +269,7 @@ def test_windows_console_waits_and_forwards_runtime_status(monkeypatch: pytest.M
     with pytest.raises(SystemExit) as result:
         main()
     assert result.value.code == returncode
-    assert called == [(("runtime.exe", "plugin", "argument with spaces", "中文"), {"env": os.environ})]
+    assert called == [(("runtime.exe", "plugin", "argument with spaces", "Sample €"), {"env": os.environ})]
 
 
 @pytest.mark.parametrize("returncode", [0, 37, pytest.param(513, marks=pytest.mark.skipif(sys.platform != "win32", reason="POSIX truncates process exit codes to eight bits"))])
@@ -292,32 +279,28 @@ def test_windows_console_branch_preserves_real_child_io_and_completion(tmp_path:
     child.write_text(
         "import pathlib,sys\n"
         "assert sys.argv[1] == 'argument with spaces'\n"
-        "assert sys.argv[2] == '中文'\n"
-        "print('stdout-中文', flush=True)\n"
-        "print('stderr-中文', file=sys.stderr, flush=True)\n"
+        "assert sys.argv[2] == 'Sample €'\n"
+        "print('stdout-Sample €', flush=True)\n"
+        "print('stderr-Sample €', file=sys.stderr, flush=True)\n"
         f"pathlib.Path({str(sentinel)!r}).write_text('done')\n"
         f"raise SystemExit({returncode})\n", encoding="utf-8",
     )
     driver = (
         "import orbit_harness_runtime as runtime; from types import SimpleNamespace; "
-        f"runtime.sys = SimpleNamespace(platform='win32', argv=['orbit', 'argument with spaces', '中文']); "
+        f"runtime.sys = SimpleNamespace(platform='win32', argv=['orbit', 'argument with spaces', 'Sample €']); "
         f"runtime.resolve_bundled_launch_args = lambda: ({sys.executable!r}, {str(child)!r}); runtime.main()"
     )
     result = subprocess.run([sys.executable, "-c", driver], capture_output=True, text=True, encoding="utf-8",
                             env={**os.environ, "ORBIT_HARNESS_HOME": str(tmp_path), "PYTHONIOENCODING": "utf-8"}, timeout=15)
     assert result.returncode == returncode, result.stderr
-    assert result.stdout == "stdout-中文\n"
-    assert result.stderr == "stderr-中文\n"
+    assert result.stdout == "stdout-Sample €\n"
+    assert result.stderr == "stderr-Sample €\n"
     assert sentinel.read_text() == "done"
 
 
-@pytest.mark.parametrize("target,native_targets", [
-    ("linux-x64", ()), ("linux-arm64", ()),
-    ("macos-arm64", ("darwin-arm64",)), ("macos-x64", ("darwin-x64",)), ("win-x64", ("win32-x64",)),
-    ("linux-x64", ("linux-x64",)), ("macos-arm64", ()),
-])
-def test_runtime_starts_independently_of_office_engine(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, native_targets: tuple[str, ...],
+@pytest.mark.parametrize("target", ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64", "win-x64"])
+def test_runtime_starts_with_platform_resources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str,
 ) -> None:
     extension = ".exe" if target.startswith("win-") else ""
     executable = tmp_path / "runtime" / f"orbit-harness-sdk-runtime-{target}{extension}"
@@ -326,51 +309,41 @@ def test_runtime_starts_independently_of_office_engine(
     executable.with_name(f"{executable.stem}-rg{extension}").touch()
     if target.startswith("macos-"):
         Path(f"{executable}-spawn-helper").touch()
-    office = _resource_sidecars(executable, native_targets)
+    _resource_sidecars(executable)
     monkeypatch.setattr(runtime, "bundled_package_dir", lambda: tmp_path)
     monkeypatch.setattr(runtime, "_current_platform_tag", lambda: target)
     assert runtime.bundled_runtime_path() == executable
-    engine = next(office.glob("node_modules/@orbit/libreoffice-kit-*/prebuilds.json"))
-    engine.unlink()
-    foreign = office / "node_modules/@orbit" / ("libreoffice-kit-darwin-arm64" if engine.parent.name == "libreoffice-kit-wasm" else "libreoffice-kit-wasm") / "prebuilds.json"
-    foreign.parent.mkdir(parents=True, exist_ok=True)
-    foreign.write_text("{}")
-    assert runtime.bundled_runtime_path() == executable
 
 
-@pytest.mark.parametrize("function,resource", [
-    (runtime.download_office, "office"),
-    (runtime.download_primary_runtime, "primary"),
-])
 def test_explicit_download_uses_runtime_without_a_harness_home(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, function, resource: str,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = tmp_path / "中文缓存"
+    root = tmp_path / "Example cache ★"
     root.mkdir()
     target = "win-x64" if os.name == "nt" else "linux-x64"
     _resource_sidecars(root / f"orbit-harness-sdk-runtime-{target}")
     monkeypatch.setattr(runtime, "_current_platform_tag", lambda: target)
     script = tmp_path / "download.py"
-    destination = root / target / "primary-runtime" if resource == "primary" else root
-    script.write_text("import json,os,sys\n" + f"assert os.environ['ORBIT_HARNESS_RUNTIME_DOWNLOAD'] == {resource!r}\n"
+    destination = root / target / "primary-runtime"
+    script.write_text("import json,os,sys\nassert os.environ['ORBIT_HARNESS_RUNTIME_DOWNLOAD'] == 'primary'\n"
                       + f"sys.stdout.buffer.write(json.dumps({str(destination)!r}, ensure_ascii=False).encode('utf-8'))\n", encoding="utf-8")
     monkeypatch.delenv("ORBIT_HARNESS_HOME", raising=False)
     monkeypatch.setattr(runtime, "resolve_bundled_launch_args", lambda: (sys.executable, str(script)))
-    assert function() == destination
-    script.write_text("import sys\nsys.stderr.buffer.write('下载失败'.encode('utf-8'))\nsys.exit(2)\n", encoding="utf-8")
-    with pytest.raises(RuntimeError, match="下载失败"):
-        function()
+    assert runtime.download_primary_runtime() == destination
+    script.write_text("import sys\nsys.stderr.buffer.write('Download failed — retry'.encode('utf-8'))\nsys.exit(2)\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Download failed — retry"):
+        runtime.download_primary_runtime()
 
 
 @pytest.mark.skipif(os.name == "nt", reason="LC_ALL=C is a POSIX locale fixture")
 def test_download_decodes_utf8_in_an_ascii_locale(tmp_path: Path) -> None:
     script = tmp_path / "download.py"
-    destination = tmp_path / "中文缓存"
+    destination = tmp_path / "Example cache ★"
     script.write_text("import sys\nsys.stdout.buffer.write(" + json.dumps(str(destination), ensure_ascii=False).encode('utf-8').__repr__() + ")\n", encoding="utf-8")
     code = ("import sys,locale,orbit_harness_runtime as r; "
             "assert locale.getpreferredencoding(False).lower() not in ('utf-8','utf8'); "
             f"r.resolve_bundled_launch_args=lambda:(sys.executable,{str(script)!a}); "
-            f"assert str(r.download_office())=={str(destination)!a}")
+            f"assert str(r._download('primary'))=={str(destination)!a}")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, encoding="utf-8", env={
         **os.environ, "LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0",
         "PYTHONPATH": str(Path(runtime.__file__).resolve().parents[1]),
@@ -390,35 +363,19 @@ def test_primary_download_rejects_an_incomplete_payload(tmp_path: Path, monkeypa
         runtime.download_primary_runtime()
 
 
-def test_office_resolution_requires_explicit_download(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from orbit_harness_runtime._resources import office_launch_args
-
-    executable = tmp_path / "orbit-harness-sdk-runtime-linux-x64"
-    _resource_sidecars(executable)
-    cache = tmp_path / "cache"
-    monkeypatch.setenv("ORBIT_HARNESS_RESOURCE_CACHE", str(cache))
+def test_office_requires_an_absolute_local_installation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ORBIT_HARNESS_OFFICE_SIDECAR", raising=False)
-    with pytest.raises(FileNotFoundError, match=r"download_office\(\)"):
-        office_launch_args(tmp_path / "linux-x64", "linux-x64")
-    office = cache / ("a" * 64) / "office"
-    node = office / "node/bin/node"
-    cli = office / "node_modules/@orbit/libreoffice-kit/runtime/cli.js"
-    for path in (node, cli):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-    with pytest.raises(FileNotFoundError, match="incomplete"):
-        office_launch_args(tmp_path / "linux-x64", "linux-x64")
-    (office / "complete").write_text("wrong", encoding="utf-8")
-    with pytest.raises(ValueError, match="identity mismatch"):
-        office_launch_args(tmp_path / "linux-x64", "linux-x64")
-    (office / "complete").write_text("a" * 64, encoding="utf-8")
-    assert office_launch_args(tmp_path / "linux-x64", "linux-x64") == (str(node), str(cli))
-    (office / "complete").unlink()
-    monkeypatch.setenv("ORBIT_HARNESS_OFFICE_SIDECAR", str(office))
-    assert office_launch_args(tmp_path / "linux-x64", "linux-x64") == (str(node), str(cli))
+    with pytest.raises(FileNotFoundError, match="ORBIT_HARNESS_OFFICE_SIDECAR"):
+        runtime.resolve_office_launch_args()
+    monkeypatch.setenv("ORBIT_HARNESS_OFFICE_SIDECAR", "relative")
+    with pytest.raises(ValueError, match="absolute directory"):
+        runtime.resolve_office_launch_args()
+    monkeypatch.setenv("ORBIT_HARNESS_OFFICE_SIDECAR", str(tmp_path))
+    with pytest.raises(FileNotFoundError, match="Office resource is missing"):
+        runtime.resolve_office_launch_args()
 
 
-@pytest.mark.parametrize("invalid", ["target", "identity", "office", "pnpm"])
+@pytest.mark.parametrize("invalid", ["target", "identity", "pnpm"])
 def test_download_manifest_rejects_invalid_wheel_resources(tmp_path: Path, invalid: str) -> None:
     from orbit_harness_runtime._resources import validate_downloads
 
@@ -426,7 +383,7 @@ def test_download_manifest_rejects_invalid_wheel_resources(tmp_path: Path, inval
     root = tmp_path / "linux-x64"
     path = root / "downloads.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    manifest[invalid] = {"target": "win-x64", "identity": "z" * 64, "office": [], "pnpm": []}[invalid]
+    manifest[invalid] = {"target": "win-x64", "identity": "z" * 64, "pnpm": []}[invalid]
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="invalid runtime download manifest"):
         validate_downloads(root, "linux-x64")

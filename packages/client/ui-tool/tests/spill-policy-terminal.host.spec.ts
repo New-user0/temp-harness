@@ -122,7 +122,7 @@ describe.each([
       { outcome: 'terminating signal', marker: '\n[killed by signal: SIGTERM]' },
       { outcome: 'markerless output', marker: '' },
     ])('replaces a spilled $outcome result with a bounded preview and saves the original', async ({ marker }) => {
-      const original = 'HEAD 雪\n'.repeat(200) + marker
+      const original = 'HEAD Snow\n'.repeat(200) + marker
       const { content, callId: spilledCallId, saves } = await executeShell(original, nested, name)
       expect(saves).toHaveLength(1)
       expect(saves[0]!.input).toMatchObject({
@@ -141,7 +141,7 @@ describe.each([
     })
 
     it('emits only the formatted spill notice when no preview fits', async () => {
-      const original = '雪'.repeat(1_000) + '\n[exit code: 9]'
+      const original = 'Snow'.repeat(1_000) + '\n[exit code: 9]'
       const notice = formatSpillNotice({ kind: 'exact', count: Buffer.byteLength(original, 'utf8') }, spillReference)
       const { content, callId: spilledCallId, saves } = await executeShell(original, nested, name, estimateContent([{ type: 'text', text: notice }]))
       expect(content).toEqual([{ type: 'text', text: notice }])

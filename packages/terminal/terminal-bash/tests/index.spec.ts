@@ -102,7 +102,7 @@ function spec(owner: Agent, signal?: AbortSignal) {
 }
 
 function stubLocalSession(initialize: () => Promise<void> = () => Promise.resolve()): LocalPtySession {
-  return {
+  const session: Pick<LocalPtySession, 'motd' | 'initialize' | 'startSend' | 'read' | 'signal' | 'status' | 'close'> = {
     motd: '',
     initialize,
     startSend: () => { throw new Error('unused') },
@@ -110,7 +110,18 @@ function stubLocalSession(initialize: () => Promise<void> = () => Promise.resolv
     signal: () => Promise.resolve({ delivered: true, targetPgid: 1 }),
     status: () => ({ kind: 'running' as const }),
     close: () => Promise.resolve(),
-  } as unknown as LocalPtySession
+  }
+  return session as LocalPtySession
+}
+
+function pwshSession(onSend: (request: TerminalSendRequest) => { viewport: string; waitReason: TerminalWaitReason }): LocalPtySession {
+  const session = stubLocalSession()
+  session.startSend = request => ({
+    done: Promise.resolve({ ...onSend(request), sessionStatus: { kind: 'running' as const }, truncated: false }),
+    readOutput: () => ({ delta: '', truncated: false }),
+    cancel: () => false,
+  })
+  return session
 }
 
 function registerStubLocalBackend(ctx: Context, createSession: () => LocalPtySession) {
@@ -457,21 +468,10 @@ describe('BashTerminalBackend startup rollback', () => {
     await ctx.plugin(SandboxPolicyService, { mode: 'danger-full-access', workspaceRoot: '/workspace' })
     let spawned: SubprocessTerminalSpawnSpec | undefined
     let sent: TerminalSendRequest | undefined
-    const session = {
-      motd: '',
-      startSend: (request: TerminalSendRequest) => {
-        sent = request
-        return {
-          done: Promise.resolve({
-            viewport: 'setup-echo orbit> ', waitReason: 'stdin_read' as const,
-            sessionStatus: { kind: 'running' as const }, truncated: false,
-          }),
-          readOutput: () => ({ delta: '', truncated: false }),
-          cancel: () => false,
-        }
-      },
-      read: () => ({ text: '', totalLines: 0, lineBegin: 0, lineEnd: 0, truncated: false }),
-    } as unknown as LocalPtySession
+    const session = pwshSession((request) => {
+      sent = request
+      return { viewport: 'setup-echo orbit> ', waitReason: 'stdin_read' }
+    })
     const backend = new BashTerminalBackend(
       ctx,
       { ...config(), shellDialect: 'pwsh', shellPath: 'pwsh' },
@@ -496,23 +496,12 @@ describe('BashTerminalBackend startup rollback', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SandboxPolicyService, { mode: 'danger-full-access', workspaceRoot: '/workspace' })
     const sends: TerminalSendRequest[] = []
-    const session = {
-      motd: '',
-      startSend: (request: TerminalSendRequest) => {
-        sends.push(request)
-        const second = sends.length > 1
-        return {
-          done: Promise.resolve({
-            viewport: second ? 'orbit> ' : "function prompt { 'orbit> ' }\n",
-            waitReason: second ? 'stdin_read' as const : 'inferred_idle' as const,
-            sessionStatus: { kind: 'running' as const }, truncated: false,
-          }),
-          readOutput: () => ({ delta: '', truncated: false }),
-          cancel: () => false,
-        }
-      },
-      read: () => ({ text: '', totalLines: 0, lineBegin: 0, lineEnd: 0, truncated: false }),
-    } as unknown as LocalPtySession
+    const session = pwshSession((request) => {
+      sends.push(request)
+      return sends.length > 1
+        ? { viewport: 'orbit> ', waitReason: 'stdin_read' }
+        : { viewport: "function prompt { 'orbit> ' }\n", waitReason: 'inferred_idle' }
+    })
     const backend = new BashTerminalBackend(
       ctx,
       { ...config(), shellDialect: 'pwsh', shellPath: 'pwsh' },
@@ -617,21 +606,10 @@ describe('BashTerminalBackend startup rollback', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SandboxPolicyService, { mode: 'danger-full-access', workspaceRoot: '/workspace' })
     const sends: TerminalSendRequest[] = []
-    const session = {
-      motd: '',
-      startSend: (request: TerminalSendRequest) => {
-        sends.push(request)
-        return {
-          done: Promise.resolve({
-            viewport: 'orbit> ', waitReason: 'stdin_read' as const,
-            sessionStatus: { kind: 'running' as const }, truncated: false,
-          }),
-          readOutput: () => ({ delta: '', truncated: false }),
-          cancel: () => false,
-        }
-      },
-      read: () => ({ text: '', totalLines: 0, lineBegin: 0, lineEnd: 0, truncated: false }),
-    } as unknown as LocalPtySession
+    const session = pwshSession((request) => {
+      sends.push(request)
+      return { viewport: 'orbit> ', waitReason: 'stdin_read' }
+    })
     const backend = new BashTerminalBackend(
       ctx,
       { ...config(), shellDialect: 'pwsh', shellPath: 'pwsh' },

@@ -358,7 +358,7 @@ describe('Todo update reminder scheduling', () => {
       { content: 'just finished', status: 'completed' },
       { content: 'working now', status: 'in_progress' },
       { content: 'next', status: 'pending' },
-      { content: '界'.repeat(100), status: 'pending' },
+      { content: '€'.repeat(100), status: 'pending' },
     ] })
     appendAssistant(session, 1)
 
@@ -407,7 +407,7 @@ describe('Todo update reminder scheduling', () => {
     const session = await createUnpublishedSession(ctx, { id: SessionId('no-completed-boundary') })
     session.append('todo/write', { todos: [
       { content: 'working now', status: 'in_progress' },
-      { content: '界'.repeat(100), status: 'pending' },
+      { content: '€'.repeat(100), status: 'pending' },
     ] })
     appendAssistant(session, 1)
 
@@ -435,7 +435,7 @@ describe('Todo update reminder scheduling', () => {
       { content: 'earlier', status: 'completed' },
       { content: 'just finished', status: 'completed' },
       { content: 'working now', status: 'in_progress' },
-      { content: '界'.repeat(100), status: 'pending' },
+      { content: '€'.repeat(100), status: 'pending' },
     ] })
     appendAssistant(session, 1)
 
@@ -451,7 +451,7 @@ describe('Todo update reminder scheduling', () => {
     const ctx = await directHarness({ enabled: true, intervalSteps: 1, maxReminderChars })
     const session = await createUnpublishedSession(ctx, { id: SessionId('minimum-limit') })
     session.append('todo/write', { todos: [
-      { content: '界'.repeat(100), status: 'in_progress' },
+      { content: '€'.repeat(100), status: 'in_progress' },
     ] })
     appendAssistant(session, 1)
 

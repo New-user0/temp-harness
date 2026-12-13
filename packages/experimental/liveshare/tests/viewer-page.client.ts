@@ -44,7 +44,7 @@ const READ_TIMEOUT_MS = 30_000
 
 /** Host-face module that writes the generated Remote faces; see viewer-remote-faces.ts. */
 interface RemoteFaceGenerator {
-  readonly generateViewerRemoteFaces: (workspaceRoot: string, dir: string) => ReadonlyMap<string, string>
+  readonly generateViewerRemoteFaces: (workspaceRoot: string, dir: string, packages: string[]) => ReadonlyMap<string, string>
 }
 
 let preparing: Promise<void> | undefined
@@ -56,7 +56,7 @@ afterAll(() => {
 })
 
 /**
- * Generate every Host package's `./remote` face from source, then answer the Remote assembly
+ * Generate the viewer's Host `./remote` imports from source, then answer the Remote assembly
  * (`@orbit/api-remotes/client`) and the self-mounting remote-access Client plugin
  * (`@orbit/api-remote-access/client`) with their own sources whose `/remote` imports name
  * the generated faces.
@@ -69,13 +69,15 @@ async function generateRemoteFaces(): Promise<void> {
   // static import the client program would have to type.
   const generatorModule = join(testsDir, 'viewer-remote-faces.ts')
   const { generateViewerRemoteFaces } = await import(/* @vite-ignore */ generatorModule) as RemoteFaceGenerator
-  const faces = generateViewerRemoteFaces(workspaceRoot, dir)
-  const assembly = readFileSync(join(workspaceRoot, 'packages/api/remotes/src/client/index.ts'), 'utf8')
-    .replace(/^(import \w+ from )'(@orbit\/[^']+)\/remote'$/gmu, (_line, head: string, name: string) => {
-      const file = faces.get(name)
-      if (file === undefined) throw new Error(`viewer page: no generated Remote face for ${name}`)
-      return `${head}${JSON.stringify(file)}`
-    })
+  const source = readFileSync(join(workspaceRoot, 'packages/api/remotes/src/client/index.ts'), 'utf8')
+  const remoteImport = /^(import \w+ from )'(@orbit\/[^']+)\/remote'$/gmu
+  const packages = Array.from(source.matchAll(remoteImport), match => match[2]!)
+  const faces = generateViewerRemoteFaces(workspaceRoot, dir, [...packages, REMOTE_ACCESS_PACKAGE])
+  const assembly = source.replace(remoteImport, (_line, head: string, name: string) => {
+    const file = faces.get(name)
+    if (file === undefined) throw new Error(`viewer page: no generated Remote face for ${name}`)
+    return `${head}${JSON.stringify(file)}`
+  })
   const assemblyFile = join(dir, 'api-remotes-client.ts')
   writeFileSync(assemblyFile, assembly)
   vi.doMock('@orbit/api-remotes/client', () => import(/* @vite-ignore */ assemblyFile))

@@ -63,7 +63,7 @@ it('relabels the menu in the current locale and ignores relabel after disposal',
   const f = setup()
   f.setLocale('zh')
   f.tray.relabel()
-  expect(labels(native.menus[1]!)).toEqual(['打开 Orbit', 'separator', '退出 Orbit'])
+  expect(labels(native.menus[1]!)).toEqual(['Open Orbit', 'separator', 'Quit Orbit'])
   f.tray.dispose()
   f.tray.dispose()
   expect(f.native.destroy).toHaveBeenCalledOnce()

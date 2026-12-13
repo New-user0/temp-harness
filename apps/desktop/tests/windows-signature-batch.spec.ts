@@ -39,7 +39,7 @@ test.skipIf(process.platform !== 'win32')('long Unicode paths retain the same Wi
   const shortPath = join(root, 'short.exe')
   const directory = join(root, 'nested-'.repeat(15), 'nested-'.repeat(15))
   await mkdir(directory, { recursive: true })
-  const path = join(directory, "验证 ' 文件.exe")
+  const path = join(directory, "Verify ' File🚀.exe")
   assert.ok(path.length > 260)
   await copyFile(join(process.env.SystemRoot!, 'System32', 'cmd.exe'), shortPath)
   await copyFile(shortPath, path)

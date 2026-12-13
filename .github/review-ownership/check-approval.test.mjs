@@ -462,7 +462,7 @@ test('counts merged history through the production API path', async () => {
     readApi: async (path, options) => {
       if (path.includes('/comments?')) return []
       if (path === '/graphql') {
-        assert.equal(options.body.variables.owner, 'orbit-harness')
+        assert.equal(options.body.variables.owner, 'New-user0')
         return { data: { repository: { pullRequests: {
           nodes: Array.from({ length: 25 }, (_, i) => ({
             number: i + (options.body.variables.after ? 200 : 100), author: { id: event.pull_request.user.node_id },

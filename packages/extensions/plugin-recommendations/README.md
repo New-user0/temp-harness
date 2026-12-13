@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/plugin-recommendations
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Users discover a relevant built-in plugin when they discuss a need or ask how to do something in ORBIT_HARNESS, and an app's official connector, such as Feishu's, when a task needs that app. The Agent answers first, then offers one card after the completed Turn: open details, Enable, or Not now; for a connector the profile lacks, Install and enable. Enabling changes the whole profile and persists across restarts. The Agent learns the result with the next request; a click starts no model turn. An enabled connector's card offers Connect account, which opens its page in Plugins.
@@ -81,7 +79,7 @@ The existing `skill` tool loads `official-plugins` when the user asks how to do 
 
 #### Token effect
 
-With recommendations enabled, the skill catalog contains one entry composed from the profile's state: 408 characters when no connector can be offered and up to 498 with all seven apps named, within its 500-character limit. A change to the entry, such as the one enabling a connector causes, appends one replacement catalog, as [tool-skill](../../skill/tool-skill/README.md#model-experience) documents. The Creator preset excludes this entry. A skill load appends a body of about 10.4K characters: a 4,258-character policy plus the catalog, about 6.2K characters on macOS for 18 eligible plugins and the seven connectors with English titles and descriptions only; the connector entries take 1.3K, and the catalog grows with the number of plugins. A recommendation needs one skill load, and the `action-card` block in its final answer is part of that answer; the replayed block is 237 characters, about 59 tokens at four characters per token. A changed card appends one short status notice to the next request.
+With recommendations enabled, the skill catalog contains one entry composed from the profile's state: 391 characters when no connector can be offered and up to 481 with all seven apps named, within its 500-character limit. A change to the entry, such as the one enabling a connector causes, appends one replacement catalog, as [tool-skill](../../skill/tool-skill/README.md#model-experience) documents. The Creator preset excludes this entry. A skill load appends a body of about 10.4K characters: a 4,258-character policy plus the catalog, about 6.2K characters on macOS for 18 eligible plugins and the seven connectors with English titles and descriptions only; the connector entries take 1.3K, and the catalog grows with the number of plugins. A recommendation needs one skill load, and the `action-card` block in its final answer is part of that answer; the replayed block is 237 characters, about 59 tokens at four characters per token. A changed card appends one short status notice to the next request.
 
 #### KV Cache effect
 

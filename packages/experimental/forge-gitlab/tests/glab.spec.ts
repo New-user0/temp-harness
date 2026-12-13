@@ -38,7 +38,7 @@ async function fakeGlab(): Promise<string> {
 describe.skipIf(process.platform === 'win32')('glab runner', () => {
   it('delivers request JSON through stdin without interpreting shell syntax', async () => {
     const run = glabRunner({ glabCommand: await fakeGlab(), timeoutMs: 5_000, maxOutputBytes: 10_000 })
-    const body = JSON.stringify({ query: 'query { currentUser { username } }', note: '`$(secret)` 检查' })
+    const body = JSON.stringify({ query: 'query { currentUser { username } }', note: '`$(secret)` Check' })
     await expect(run(['input'], new AbortController().signal, body)).resolves.toEqual({ exitCode: 0, stdout: body, stderr: '' })
   })
 

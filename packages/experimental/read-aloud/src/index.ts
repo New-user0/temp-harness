@@ -39,14 +39,8 @@ export interface Config {
 const FRAME_MS = 200
 /** Bytes per sample of 16-bit mono PCM. */
 const SAMPLE_BYTES = 2
-/** The sentence `sample` speaks, by language. The Host owns the text, so a Client cannot have other text spoken. */
-const SAMPLE_TEXT: ReadonlyMap<string, string> = new Map([
-  ['zh', '你好，这是语音朗读的试听。'],
-  ['en', 'Hello, this is how read aloud sounds.'],
-  ['ja', 'こんにちは、読み上げの試聴です。'],
-])
-/** Spoken for a language without a sentence of its own. */
-const FALLBACK_SAMPLE = 'Hello, this is how read aloud sounds.'
+/** The host owns the sample sentence so clients cannot submit arbitrary speech. */
+const SAMPLE_TEXT = 'Hello, this is how read aloud sounds.'
 
 function selected(snapshot: SynthesisSnapshot): SynthesisProviderView | undefined {
   return snapshot.providers.find(provider => provider.id === snapshot.selected)
@@ -153,7 +147,7 @@ export default class ReadAloudController extends TypertRemoteService {
   @Remote({ mode: 'stream' })
   async *sample(request: SampleRequest, signal: AbortSignal): AsyncIterable<AudioFrame> {
     signal.throwIfAborted()
-    yield* this.speak(this.provider(), SAMPLE_TEXT.get(request.language) ?? FALLBACK_SAMPLE, request.voice, signal)
+    yield* this.speak(this.provider(), SAMPLE_TEXT, request.voice, signal)
   }
 
   /** One synthesis as frames; every failure but the caller's cancellation is reported as a synthesis failure. */

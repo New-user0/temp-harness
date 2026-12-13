@@ -1,6 +1,6 @@
 /** Plugin locale resources resolve independently of entry execution and package display fields. */
 
-import fs, { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import fs, { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -78,14 +78,13 @@ describe('plugin locale display metadata', () => {
     expect(readPluginMeta('localized', parentURL)).toBeUndefined()
   })
 
-  it('reads direct fields, retains per-field translations, and ignores other locale content', () => {
+  it('reads English fields', () => {
     dictionary('en', { meta: { title: 'Team', description: 'Work together', ignored: false }, other: { nested: [1] } })
-    dictionary('zh', { meta: { title: '团队' } })
     dictionary('pt-BR', { meta: { description: 'Trabalhar juntos' } })
     file(join(dir, 'locale', 'ignored.txt'), 'not JSON')
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'Team', zh: '团队' },
-      description: { en: 'Work together', 'pt-br': 'Trabalhar juntos' },
+      title: { en: 'Team' },
+      description: { en: 'Work together' },
     })
   })
 
@@ -93,15 +92,6 @@ describe('plugin locale display metadata', () => {
     dictionary('en', { meta: { title: '%title%', description: 'Plugin %name%' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: { en: '%title%' }, description: { en: 'Plugin %name%' },
-    })
-  })
-
-  it('accepts description-only metadata and supplies the module name when a translated title has no English value', () => {
-    dictionary('en', { meta: { description: 'About it' } })
-    expect(readPluginMeta('localized', parentURL)).toEqual({ description: { en: 'About it' } })
-    dictionary('zh', { meta: { title: '标题' } })
-    expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'localized', zh: '标题' }, description: { en: 'About it' },
     })
   })
 
@@ -122,28 +112,24 @@ describe('plugin locale display metadata', () => {
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: 'localized', description: 'Package introduction' })
   })
 
-  it('falls back per field without replacing available locale translations', () => {
+  it('falls back per field without replacing available English text', () => {
     manifest({ './locale/*.json': './locale/*.json', './package.json': './package.json' }, { description: 'Package introduction' })
     dictionary('en', { meta: { title: 'English title' } })
-    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'English title' }, description: { en: 'Package introduction', zh: '中文介绍' },
+      title: { en: 'English title' }, description: 'Package introduction',
     })
     dictionary('en', { meta: { description: 'English introduction' } })
-    dictionary('zh', { meta: { title: '中文标题' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'localized', zh: '中文标题' }, description: { en: 'English introduction' },
+      title: 'localized', description: { en: 'English introduction' },
     })
     dictionary('en', {})
-    dictionary('zh', {})
     expect(readPluginMeta('localized', parentURL)).toEqual({ title: 'localized', description: 'Package introduction' })
   })
 
-  it('retains non-English descriptions with an empty final English fallback', () => {
+  it('omits absent English descriptions', () => {
     dictionary('en', { meta: { title: 'Plugin' } })
-    dictionary('zh', { meta: { description: '中文介绍' } })
     expect(readPluginMeta('localized', parentURL)).toEqual({
-      title: { en: 'Plugin' }, description: { en: '', zh: '中文介绍' },
+      title: { en: 'Plugin' },
     })
   })
 
@@ -389,9 +375,8 @@ describe('plugin locale display metadata', () => {
     file(join(dir, 'lib', 'review.js'), 'throw new Error("must not execute review")\n')
     dictionary('en', { meta: { title: 'Whole package' } })
     dictionary('en', { meta: { title: 'Search' } }, join(dir, 'resources', 'search'))
-    dictionary('zh', { meta: { title: '搜索' } }, join(dir, 'resources', 'search'))
     dictionary('en', { meta: { title: 'Review' } }, join(dir, 'resources', 'review'))
-    expect(readPluginMeta('localized/search', parentURL)).toEqual({ title: { en: 'Search', zh: '搜索' } })
+    expect(readPluginMeta('localized/search', parentURL)).toEqual({ title: { en: 'Search' } })
     expect(readPluginMeta('localized/review', parentURL)).toEqual({ title: { en: 'Review' } })
     expect(readPluginMeta('localized/private', parentURL)).toBeUndefined()
   })
@@ -418,16 +403,7 @@ describe('plugin locale display metadata', () => {
   it('does not read unexported language files directly from the resolved English directory', () => {
     manifest({ './locale/en.json': './locale/en.json' })
     dictionary('en', { meta: { title: 'English' } })
-    dictionary('zh', { meta: { title: '中文' } })
-    expect(readPluginMeta('localized', parentURL)?.error).toContain('./locale/zh.json')
-  })
-
-  it('reports language resources mapped outside their English directory', () => {
-    manifest({ './locale/*.json': './locale/*.json', './locale/zh.json': './separate/zh.json' })
-    dictionary('en', { meta: { title: 'English' } })
-    dictionary('zh', { meta: { title: 'Local Chinese' } })
-    dictionary('zh', { meta: { title: 'Mapped Chinese' } }, join(dir, 'separate'))
-    expect(readPluginMeta('localized', parentURL)?.error).toContain('must share the English locale directory')
+    expect(readPluginMeta('localized', parentURL)).toEqual({ title: { en: 'English' } })
   })
 
   it('resolves same-named packages independently under each importing parent', () => {
@@ -456,13 +432,12 @@ describe('plugin locale display metadata', () => {
     expect(readPluginMeta('localized', parentURL)?.error).toContain('en.json must be an object')
   })
 
-  it('reports malformed JSON and invalid language filenames', () => {
-    dictionary('en', { meta: { title: 'Title' } })
-    file(join(dir, 'locale', 'zh.json'), '{')
-    expect(readPluginMeta('localized', parentURL)?.error).toContain('zh.json')
-    rmSync(join(dir, 'locale', 'zh.json'))
-    dictionary('not_a_language', { meta: { title: 'Title' } })
-    expect(readPluginMeta('localized', parentURL)?.error).toContain('not_a_language.json must use a language id')
+  it('ignores unrelated malformed files and rejects invalid English JSON', () => {
+    dictionary('en', { meta: { title: 'English' } })
+    file(join(dir, 'locale', 'other.json'), '{')
+    expect(readPluginMeta('localized', parentURL)).toEqual({ title: { en: 'English' } })
+    file(join(dir, 'locale', 'en.json'), '{')
+    expect(readPluginMeta('localized', parentURL)?.error).toContain('en.json')
   })
 
   it('reports invalid export targets instead of treating them as absent metadata', () => {
@@ -495,46 +470,10 @@ describe('plugin locale display metadata', () => {
     expect(readPluginMeta('localized', parentURL)).toEqual({
       title: { en: 'Resolved resource' }, description: { en: 'Resolved introduction' },
     })
-    const requests = ['localized/locale/en.json', 'localized/locale/en.json', 'localized/package.json', 'localized/icon']
+    const requests = ['localized/locale/en.json', 'localized/package.json', 'localized/icon']
     expect(resolveSync.mock.calls).toEqual(requests.map(specifier => version === 'v1'
       ? [specifier, parentURL, {}]
       : [parentURL, { specifier, attributes: {} }]))
-  })
-
-  it('rejects case-equivalent language names in a directory listing', () => {
-    dictionary('en', { meta: { title: 'Title' } })
-    const localeDir = dirname(resolvePluginResource('localized/locale/en.json', parentURL))
-    const original = fs.readdirSync
-    const english = original(localeDir, { withFileTypes: true })[0]!
-    const duplicate = original(localeDir, { withFileTypes: true })[0]!
-    duplicate.name = 'EN.json'
-    // Case-insensitive filesystems cannot store both names in the same directory.
-    const listing = vi.spyOn(fs, 'readdirSync')
-    try {
-      listing.mockImplementation(new Proxy(original, {
-        apply(target, receiver: unknown, args: unknown[]): unknown {
-          if (args[0] === localeDir) return [english, duplicate]
-          return Reflect.apply(target, receiver, args)
-        },
-      }))
-      syncBuiltinESMExports()
-      expect(fs.readdirSync(dir, { withFileTypes: true })).toEqual(original(dir, { withFileTypes: true }))
-      expect(readPluginMeta('localized', parentURL)?.error).toContain('localized/locale/EN.json duplicates locale en')
-    } finally {
-      listing.mockRestore()
-      syncBuiltinESMExports()
-    }
-    expect(fs.readdirSync).toBe(original)
-    expect(readdirSync).toBe(original)
-    expect(readPluginMeta('localized', parentURL)).toEqual({ title: { en: 'Title' } })
-  })
-
-  it('rejects case-equivalent language files on case-sensitive filesystems', (context) => {
-    dictionary('en', { meta: { title: 'Title' } })
-    dictionary('EN', { meta: { title: 'Other' } })
-    // Case-insensitive filesystems cannot hold both filenames.
-    if (readdirSync(join(dir, 'locale')).length !== 2) context.skip()
-    expect(readPluginMeta('localized', parentURL)?.error).toContain('duplicates locale en')
   })
 })
 

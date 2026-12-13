@@ -325,7 +325,7 @@ describe('skill roots in a non-local execution host', () => {
     const remoteHome = join(await tempDir(), 'remote-home')
     await writeSkill(join(remoteHome, '.orbit-harness/skills'), 'remote-user-skill', 'In the remote ORBIT_HARNESS home', 'Remote user body.')
     await writeSkill(join(remoteHome, '.orbit-harness/skills/.system'), 'remote-system-skill', 'Remote system skill', 'System body.')
-    await writeSkill(join(remoteHome, '.agents/skills'), 'remote-agents-skill', 'In the remote agents home', 'Remote agents body.')
+    await writeSkill(join(remoteHome, '.orbit-harness/agents/skills'), 'remote-agents-skill', 'In the remote agents home', 'Remote agents body.')
     const { ctx, registry } = await countingSetup(home, { home: remoteHome })
     try {
       const hostSwitch: { allowHostSwitch: ToolExecHostService['allowHostSwitch'] } = { allowHostSwitch: false }
@@ -347,7 +347,7 @@ describe('skill roots in a non-local execution host', () => {
         projectCwd: workspace,
         roots: [
           { source: 'user-orbit', path: join(remoteHome, '.orbit-harness', 'skills'), skipSystem: true },
-          { source: 'user-agents', path: join(remoteHome, '.agents', 'skills') },
+          { source: 'user-agents', path: join(remoteHome, '.orbit-harness', 'agents', 'skills') },
         ],
       })
       const runs = registry.rpcCount
@@ -364,8 +364,8 @@ describe('skill roots in a non-local execution host', () => {
   }, 30_000)
 
   it.each([
-    ['win32', 'C:\\Users\\builder', ['C:\\Users\\builder\\.orbit-harness\\skills', 'C:\\Users\\builder\\.agents\\skills']],
-    ['linux', '/home/builder', ['/home/builder/.orbit-harness/skills', '/home/builder/.agents/skills']],
+    ['win32', 'C:\\Users\\builder', ['C:\\Users\\builder\\.orbit-harness\\skills', 'C:\\Users\\builder\\.orbit-harness\\agents\\skills']],
+    ['linux', '/home/builder', ['/home/builder/.orbit-harness/skills', '/home/builder/.orbit-harness/agents/skills']],
   ] as const)('joins the home roots of a %s execution host with its own separators', async (platform, remoteHome, paths) => {
     const { home, workspace } = await checkouts()
     const { ctx, registry } = await countingSetup(home, { home: remoteHome, platform })
@@ -424,9 +424,9 @@ describe('skill roots in a non-local execution host', () => {
       expect(skills.map(s => [s.name, s.source, s.description])).toEqual([
         ['agents-one', 'project-agents', 'Agents skill one'],
         ['agents-two', 'project-agents', 'Agents skill two'],
-        ['orbit-one', 'project-orbit', 'ORBIT_HARNESS skill one'],
         ['flat-orbit', 'project-orbit', 'Flat ORBIT_HARNESS skill'],
         ['linked-skill', 'project-orbit', 'Linked directory skill'],
+        ['orbit-one', 'project-orbit', 'ORBIT_HARNESS skill one'],
         ['shared-name', 'project-orbit', 'ORBIT_HARNESS wins over agents'],
       ])
       const linked = skills.find(s => s.name === 'linked-skill')

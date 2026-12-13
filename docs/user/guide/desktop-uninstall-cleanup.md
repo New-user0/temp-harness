@@ -1,7 +1,5 @@
 # Uninstall ORBIT_HARNESS Desktop
 
-English | [中文](desktop-uninstall-cleanup.zh.md)
-
 Use this guide to uninstall Orbit Desktop on macOS or Windows. Local data cleanup is optional.
 
 ## 1. Uninstall the app

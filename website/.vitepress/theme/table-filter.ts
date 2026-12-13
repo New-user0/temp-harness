@@ -1,7 +1,6 @@
 /** Client-only filtering and page-scroll headers for original Markdown tables. */
 const messages = {
   en: { placeholder: 'Search...', filter: 'Filter table', clear: 'Clear', empty: 'No matching rows.' },
-  zh: { placeholder: 'Search...', filter: '筛选表格', clear: '清空', empty: '没有匹配的行。' },
 }
 
 class FilterableTable {
@@ -109,9 +108,9 @@ export class DocumentTables {
 
   /**
    * @param doc Browser document containing the rendered VitePress article.
-   * @param language Current VitePress language, read again on content refresh.
+   * @param _language - Legacy caller argument. Current VitePress language, read again on content refresh.
    */
-  constructor(private readonly doc: Document, private readonly language: () => string) {
+  constructor(private readonly doc: Document, _language: () => string) {
     this.#sizes = new ResizeObserver(() => { this.#schedule() })
     const content = doc.querySelector('#VPContent')
     if (content) this.#sizes.observe(content)
@@ -130,7 +129,7 @@ export class DocumentTables {
       this.#sizes.unobserve(table)
       this.#tables.delete(table)
     }
-    const copy = this.language().startsWith('zh') ? messages.zh : messages.en
+    const copy = messages.en
     for (const table of tables) {
       const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows))
       const existing = this.#tables.get(table)

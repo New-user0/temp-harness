@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.zh.md)
-
 ## Problem
 
 A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a ORBIT_HARNESS package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@orbit/base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and ORBIT_HARNESS still starts (#8476).
@@ -91,7 +89,7 @@ A recomputed resolution binds again. `publish()` compares `bundlePlugins` with t
 
 - A package name has one binding. Two bundles cannot load different versions of one plugin package: every row of that name loads what an import of the first bundle loads.
 - A row loads the package its bundle depends on, whatever a third-party plugin hoists into the profile. An incompatible copy in `<profile>/node_modules` no longer disables a built-in row or a row of a built-in agent preset.
-- Another copy of a bound package installed into the profile no longer replaces the bundle's row. A row in the profile's own patch file that names a bound package resolves from the bundle too. A row that names a copy by path loads that copy ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.2/bundle-row-package-selection/guide.md)).
+- Another copy of a bound package installed into the profile no longer replaces the bundle's row. A row in the profile's own patch file that names a bound package resolves from the bundle too. A row that names a copy by path loads that copy (`v0.2.3-alpha.2/bundle-row-package-selection` upgrade guide).
 - A third-party bundle listed before the installation's bundles that inserts and declares a row of the same name binds it. A newly installed bundle is appended to the list, so this needs a hand-edited order.
 - A profile bundle that keeps a declared package in its own `node_modules` runs its row from that copy. The existing lookup starts at the profile directory and never reads that copy.
 - A name that no bundle declares keeps the existing lookup, which reads a copy that another plugin hoisted into the profile before the package the installation ships. This covers a row whose bundle declares the package as a peer or not at all, a bundle's own row, a row of the profile's own patch file, and a row that a plugin lists under a configuration key other than `config.plugins`.

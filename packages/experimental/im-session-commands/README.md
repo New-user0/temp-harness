@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/im-session-commands
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Execute slash commands in IM chats without sending the command text to the model. `/stop` cancels running turns bound to the chat, `/clear` and `/new` reset the session whose home is the chat to a fresh context, `/status` reports session identity, model, run state, queued messages, and last activity age, `/help` lists available commands, and configured passthrough commands such as `/compact` run against the `orbit` command registry. The plugin registers at the head of the `im/message` waterfall, replies directly in the chat, and forwards non-command messages to the next listener. Privileged commands can be restricted to configured administrator user ids.
@@ -35,7 +33,7 @@ Mount `@orbit/im-session-commands` alongside `@orbit/im`. Because it registers i
     admins: []
     passthrough: [compact]
     resettable: [dispatcher]
-    locale: zh
+    locale: en
     retentionMs: 604800000
 ```
 
@@ -45,23 +43,23 @@ Mount `@orbit/im-session-commands` alongside `@orbit/im`. Because it registers i
 | `admins` | `[]` | Sender ids allowed when `allow: 'admins'`: a platform user id (`ou_xxx`) or `botId\|userId` |
 | `passthrough` | `['compact']` | Command names forwarded to `ctx.commands` |
 | `resettable` | `['dispatcher']` | Session `owner` names that `/clear` and `/new` are allowed to reset |
-| `locale` | `'zh'` | Reply language (`'zh'` or `'en'`) |
+| `locale` | `'en'` | Replies are in English, including for saved Chinese settings. |
 | `retentionMs` | 7 days | Minimum age before recorded command receipts expire |
 
 See the generated [configuration catalog](../../../docs/config-catalog.md#orbitim-session-commands) for the complete schema.
 
 ### Commands
 
-| Command | Behavior | Default `zh` reply |
+| Command | Behavior | English reply |
 |---|---|---|
-| `/stop` | Cancel running sessions bound to the chat (or bound to the message's thread when any session is confined to that thread) | `已停止 {count} 个会话。` |
-| `/clear` | Reset the chat's `home` sessions whose `owner` is listed in `resettable` | `已重置 {count} 个会话，下一轮对话将使用新的上下文。` |
-| `/new` | Alias for `/clear` | `已重置 {count} 个会话，下一轮对话将使用新的上下文。` |
-| `/status` | Report the `home` session's id, model, run state, queued inbox count, and time since last activity | Five `标签：值` lines |
-| `/help` | List the built-in commands followed by registered `passthrough` commands | `可用命令：` plus one line per command |
-| `<passthrough>` | Execute the named command in `ctx.commands` against the chat's `home` session | The command's output text, or `已完成。` |
+| `/stop` | Cancel running sessions bound to the chat (or bound to the message's thread when any session is confined to that thread) | `Stopped {count} session(s).` |
+| `/clear` | Reset the chat's `home` sessions whose `owner` is listed in `resettable` | `Reset {count} session(s); the next turn starts from a fresh context.` |
+| `/new` | Alias for `/clear` | `Reset {count} session(s); the next turn starts from a fresh context.` |
+| `/status` | Report the `home` session's id, model, run state, queued inbox count, and time since last activity | Five `Label: value` lines |
+| `/help` | List the built-in commands followed by registered `passthrough` commands | `Commands:` plus one line per command |
+| `<passthrough>` | Execute the named command in `ctx.commands` against the chat's `home` session | The command's output text, or `Done.` |
 
-When no matching session is active or present, the plugin replies with `没有正在运行的会话。`, `没有可重置的会话。`, or `当前聊天还没有会话。`. Senders rejected by `allow: 'admins'` receive `你没有权限执行这个命令。`. If a side-effecting command was interrupted before its receipt could settle, a replayed retry replies with `该命令此前已开始执行，但结果未能落盘（结果未知，未重复执行）。`. `/status` and `/help` are always permitted for all senders because they do not modify session state.
+When no matching session is active or present, the plugin replies with `No session is running.`, `No session to reset.`, or `This chat has no session yet.`. Senders rejected by `allow: 'admins'` receive `You are not allowed to run this command.`. If a side-effecting command was interrupted before its receipt could settle, a replayed retry replies with `This command was already started before its result could be recorded (outcome unknown; not re-run).`. `/status` and `/help` are always permitted for all senders because they do not modify session state.
 
 ### Command matching rules
 
@@ -85,7 +83,7 @@ Target sessions are selected from `ctx.im.sessions.forChat(chat)`: if the messag
 |---|---|
 | [`src/index.ts`](src/index.ts) | Plugin entry; registers the prepended `im/message` listener, opens `im_session_commands`, and aborts in-flight passthrough calls on dispose |
 | [`src/commands.ts`](src/commands.ts) | Permission checks, target session selection, durable command receipts, built-in command handlers, and passthrough execution |
-| [`src/locale.ts`](src/locale.ts) | `zh` and `en` reply templates, `{count}` substitution, and relative time formatting |
+| [`src/locale.ts`](src/locale.ts) | English reply templates, `{count}` substitution, and relative time formatting |
 | [`src/config.ts`](src/config.ts) | Configuration schema and defaults |
 
 </details>
@@ -122,9 +120,8 @@ The following constraints apply to `@orbit/im-session-commands`:
 - **`/clear` and `/new` are identical** — both reset the session generation immediately without archiving or exporting the prior transcript.
 - **Only `resettable` owners are reset** — with the default `resettable: ['dispatcher']`, sessions owned by other plugins are not reset by `/clear` or `/new`. The shared dispatcher session's home is the first chat it heard, so only that chat can reset it.
 - **Resetting a session changes its `sessionId`** — any background tasks started by the previous `sessionId` remain linked to the old id and will not appear in the new session's `task_list`.
-- **`/status` requires a `home` session** — if no session has `home: true` for the chat, `/status` replies `当前聊天还没有会话。`; for a session whose agent is not currently loaded in memory, `queued` reports `0`.
+- **`/status` requires a `home` session** — if no session has `home: true` for the chat, `/status` replies `This chat has no session yet.`; for a session whose agent is not currently loaded in memory, `queued` reports `0`.
 - **Unregistered `passthrough` names fall through** — if a command name in `passthrough` is not registered in `ctx.commands`, the message is passed to downstream routing strategies as regular text.
-- **Built-in replies support `zh` and `en` only** — `locale` selects between the two built-in string tables.
 - **`admins` matches user ids only** — administrator checks compare `message.sender.id` and `${bot}|${message.sender.id}`, never display names.
 
 <a id="dev-note"></a>
@@ -133,6 +130,6 @@ The following constraints apply to `@orbit/im-session-commands`:
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-`/status` and `/help` are intentionally unprivileged. Adding a built-in command requires updating `BUILTIN_ORDER`, `describe`, and both locale tables in [`src/locale.ts`](src/locale.ts).
+`/status` and `/help` are intentionally unprivileged. Adding a built-in command requires updating `BUILTIN_ORDER`, `describe`, and the English reply table in [`src/locale.ts`](src/locale.ts).
 
 </details>

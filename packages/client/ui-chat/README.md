@@ -4,8 +4,6 @@ kind: "package-reference"
 ---
 # @orbit/client-ui-chat
 
-English | [中文](README.zh.md)
-
 Desktop product events use the optional [product analytics service](../product-analytics/README.md); ordinary Web interactions are excluded.
 
 ## Summary

@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { JSON_SCHEMA, load } from 'js-yaml'
+import { acceptedRecordFingerprint } from './persistence-archive-integrity.ts'
+import { schemaDigest } from './persistence-schema-model.ts'
 import type { PersistenceHistory, PersistenceHistoryEntry } from './persistence-changes.ts'
 import type { PersistenceRoot, PersistenceSchemaInventory } from './persistence-schema-model.ts'
 
@@ -74,10 +76,11 @@ export function createPersistenceFinalizationCheckpoint(
   history: PersistenceHistory, current: PersistenceSchemaInventory,
 ): PersistenceFinalizationCheckpoint {
   const recorded = [...history.tips.values()].flatMap(tip => tip.root === null ? [] : [tip.root])
-  if (JSON.stringify(rootMap(recorded)) !== JSON.stringify(rootMap(current.roots))) {
+  const equivalent = recorded.map(root => ({ ...root, digest: schemaDigest(root.schema) }))
+  if (JSON.stringify(rootMap(equivalent)) !== JSON.stringify(rootMap(current.roots))) {
     throw new Error('persistence finalization requires current schemas to match acknowledged history')
   }
-  return { schemaVersion: 1, sessionFormatVersion: writerVersion(current.roots), roots: rootMap(current.roots),
+  return { schemaVersion: 1, sessionFormatVersion: writerVersion(current.roots), roots: rootMap(recorded),
     acceptedRecords: Object.fromEntries([...history.entries].sort((a, b) => compare(a.record.id, b.record.id))
       .map(entry => [entry.record.id, recordDigest(entry)])) }
 }
@@ -113,9 +116,8 @@ export function loadPersistenceFinalization(root: string, history: Pick<Persiste
   const directory = join(root, DIRECTORY)
   const files = existsSync(directory) ? readdirSync(directory).filter(file => file.endsWith('.json')).sort() : []
   const version = status(root, 'docs/session-format-status.md')
-  const translated = status(root, 'docs/session-format-status.zh.md')
-  if (version === undefined && translated === undefined && files.length === 0) return undefined
-  if (version === undefined || translated !== version) throw new Error('persistence finalization status is missing or differs between languages')
+  if (version === undefined && files.length === 0) return undefined
+  if (version === undefined) throw new Error('persistence finalization status is missing')
   if (!files.includes(`v${version}.json`)) throw new Error(`missing persistence finalization checkpoint v${version}.json`)
   const entries = new Map(history.entries.map(entry => [entry.record.id, entry]))
   const acceptedRecords = new Set<string>()
@@ -123,7 +125,8 @@ export function loadPersistenceFinalization(root: string, history: Pick<Persiste
     const match = /^v(0|[1-9]\d*)\.json$/u.exec(file)
     const capturedVersion = match === null ? NaN : Number(match[1])
     if (!Number.isSafeInteger(capturedVersion) || capturedVersion > version) throw new Error(`unexpected persistence finalization checkpoint ${file}`)
-    const checkpoint = object(JSON.parse(readFileSync(join(directory, file), 'utf8')), file)
+    const text = readFileSync(join(directory, file), 'utf8').replaceAll('\r\n', '\n')
+    const checkpoint = object(JSON.parse(text), file)
     if (Object.keys(checkpoint).sort().join(',') !== 'acceptedRecords,roots,schemaVersion,sessionFormatVersion'
       || checkpoint.schemaVersion !== 1 || checkpoint.sessionFormatVersion !== capturedVersion) {
       throw new Error(`${file}: invalid persistence finalization checkpoint metadata`)
@@ -133,7 +136,9 @@ export function loadPersistenceFinalization(root: string, history: Pick<Persiste
     for (const [id, expected] of Object.entries(locked)) {
       if (!RECORD_ID.test(id) || typeof expected !== 'string' || !DIGEST.test(expected)) throw new Error(`${file}: invalid accepted record ${id}`)
       const entry = entries.get(id)
-      if (entry === undefined || recordDigest(entry) !== expected) throw new Error(`${file}: finalized acknowledgement ${id} was removed or changed`)
+      if (entry === undefined || recordDigest(entry) !== acceptedRecordFingerprint(text, expected)) {
+        throw new Error(`${file}: finalized acknowledgement ${id} was removed or changed`)
+      }
       selected.push(entry)
       acceptedRecords.add(id)
     }

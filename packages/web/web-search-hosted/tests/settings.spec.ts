@@ -73,7 +73,6 @@ describe('web-search-hosted settings section', () => {
     expect(listed).not.toHaveProperty('title')
     expect(listed?.description).toMatchObject({
       en: 'No per-search charge, but every search uses extra model tokens. Requires a Hosted account or API key.',
-      zh: '搜索不按次收费，每次搜索都会额外消耗模型 token。需要 Hosted 账号或 API Key。',
     })
     await bench.ctx.fiber.dispose()
   })

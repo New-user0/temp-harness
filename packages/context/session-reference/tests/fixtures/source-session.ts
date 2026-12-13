@@ -26,7 +26,7 @@ export async function apply(ctx: Context): Promise<void> {
     meta: { cwd: process.cwd(), createdAt: 1_000 },
   })
   source.append('user/message', createUserMessage({
-    content: [{ type: 'text', text: 'EARLY_SOURCE_FACT\n' + 'Historical detail 界.\n'.repeat(30)
+    content: [{ type: 'text', text: 'EARLY_SOURCE_FACT\n' + 'Historical detail €.\n'.repeat(30)
       + 'x'.repeat(4096) + 'GIANT_LINE_MIDDLE_FACT' + 'y'.repeat(4096) }],
     source: { kind: 'user' },
   }), { surfaceOp: 'append' })

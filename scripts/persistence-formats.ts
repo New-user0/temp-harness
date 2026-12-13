@@ -107,11 +107,12 @@ function validateInventory(inventory: PersistenceSchemaInventory, version: numbe
   const remaining = new Set(reachable)
   const listed = new Set<string>()
   for (const type of inventory.types) {
-    if (listed.has(type.digest)) throw new Error(`${label}: duplicate schema type ${type.digest}`)
-    listed.add(type.digest)
+    const digest = schemaDigest(type.schema)
+    if (listed.has(digest)) throw new Error(`${label}: duplicate schema type ${type.digest}`)
+    listed.add(digest)
     // The current extractor can retain types erased by normalization; its generator gate checks that inventory.
-    if (!current && !reachable.has(type.digest)) throw new Error(`${label}: unreferenced schema type ${type.digest}`)
-    remaining.delete(type.digest)
+    if (!current && !reachable.has(digest)) throw new Error(`${label}: unreferenced schema type ${type.digest}`)
+    remaining.delete(digest)
   }
   if (remaining.size > 0) throw new Error(`${label}: schema types must cover every reachable type`)
   return reachable
@@ -139,12 +140,11 @@ export function loadPersistenceFormats(root: string): PersistenceFormats {
   const files = new Set(existsSync(directory) ? readdirSync(directory) : [])
   const expected = new Set<string>()
   for (let version = 0; version < currentVersion; version += 1) {
-    for (const suffix of ['.md', '.zh.md', '.schema.json']) {
+    for (const suffix of ['.md', '.schema.json']) {
       const name = `v${version}${suffix}`
       expected.add(name)
       if (!files.has(name)) throw new Error(`v${version}: missing persistence format artifact ${name}`)
     }
-    expected.add(`v${version}.i18n.yaml`)
   }
   for (const file of files) {
     if (file.startsWith('v') && !expected.has(file)) throw new Error(`unexpected persistence format artifact ${file}`)
@@ -159,11 +159,9 @@ export function loadPersistenceFormats(root: string): PersistenceFormats {
     const document = current ? CURRENT_DOCUMENT : `${DIRECTORY}/v${version}.md`
     const schemaPath = current ? CURRENT_SCHEMA : `${DIRECTORY}/v${version}.schema.json`
     const english = read(document)
-    const chinese = read(document.replace(/\.md$/u, '.zh.md'))
     let record: PersistenceFormatRecord | undefined
     if (!current) {
       const block = machineBlock(english, document)
-      if (block !== machineBlock(chinese, document.replace(/\.md$/u, '.zh.md'))) throw new Error(`v${version}: bilingual machine records differ`)
       record = parseRecord(block, version)
     }
     const inventory = (current ? parsePersistenceSnapshot : parseHistoricalPersistenceSnapshot)(read(schemaPath))
@@ -175,7 +173,6 @@ export function loadPersistenceFormats(root: string): PersistenceFormats {
     }
     const schemaName = current ? 'persistence-schema.json' : `v${version}.schema.json`
     validateDocument(english, schemaName, inventory, document, current)
-    validateDocument(chinese, schemaName, inventory, document.replace(/\.md$/u, '.zh.md'), current)
     entries.push({ version, document, schemaPath, inventory, ...(record === undefined ? {} : { source: record.source }) })
   }
   return { currentVersion, entries }

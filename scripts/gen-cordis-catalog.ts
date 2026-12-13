@@ -2,10 +2,7 @@
  * Generate the per-subsystem Cordis service/event reference regions from the
  * Typert catalog projection. Every harness `ctx.<key>` service and event scope
  * maps to exactly one `docs/subsystems/` page through the curated tables below;
- * the generator injects each page's Cordis API reference between its GENERATED markers —
- * into both language sides of the pair, localizing paired document paths for
- * the Chinese side while retaining every other byte — and re-records a pair's
- * `.i18n.yaml` only when nothing outside the region changed. The
+ * each generated region contains the service and event reference. The
  * projection enforces event modes, JSDoc parameter/return completeness, and
  * signature type-link coverage; the inherited (vendor) tier renders to
  * `docs/cordis-api/inherited.md`. `--check` verifies every generated artifact.
@@ -30,11 +27,6 @@ import {
 import type { CordisCatalogPolicy } from '@orbit/typert-generator'
 import { renderCordisCoreApiPages } from './cordis-core-api.ts'
 import { contextKeyMap, contextMergeFiles, eventNameList } from './cordis-walk.ts'
-import {
-  parseTranslationPairingManifest,
-  translationPairSourcePredicate,
-} from './translation-pairing.ts'
-import { rewriteTranslationLinkLocales } from './translation-links.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const SUBSYSTEMS_DIR = 'docs/subsystems'
@@ -82,6 +74,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   mcpAccounts: 'mcp.md',
   agentDefaultModel: 'core.md',
   agentPresets: 'core.md',
+  domainSources: 'core.md',
   agents: 'core.md',
   approval: 'approval.md',
   officeKit: 'office-kit.md',
@@ -213,6 +206,7 @@ export const SERVICE_PAGE: Record<string, string> = {
  * subsystems page nor the model-visible runtime catalog publishes it.
  */
 export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
+  orbitMongo: 'host-only database handle and owner for trusted storage plugins — packages/session/session-persistence-mongo/README.md owns access and isolation',
   cuaInputPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and precedence',
   cuaPreviewPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and the plugins it stops',
   cuaAnimationPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and the animation plugin it configures',
@@ -360,6 +354,11 @@ export const EVENT_WALK_EXEMPTIONS: Record<string, string> = {
  * appear on more than one page.
  */
 export const LINK_MAP: Readonly<Record<string, string>> = {
+  Source: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Search: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  SourceRequest: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Evidence: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Progress: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
   DeviceAttributeKey: '../../packages/host/device-hub/README.md#add-device-attributes',
   DeviceAttributeMap: '../../packages/host/device-hub/README.md#add-device-attributes',
   DeviceAttributeOptions: '../../packages/host/device-hub/README.md#add-device-attributes',
@@ -1541,7 +1540,6 @@ export const CORDIS_CATALOG_POLICY: CordisCatalogPolicy = {
   ],
 }
 
-
 /**
  * Splice a page's generated Cordis API region into its Markdown content.
  * The page must contain exactly one `cordis-surface` marker region (the markers are
@@ -1587,19 +1585,6 @@ export interface WalkPartitionMaps {
   readonly serviceWalkExemptions: Readonly<Record<string, string>>
   readonly eventScopePage: Readonly<Record<string, string>>
   readonly eventWalkExemptions: Readonly<Record<string, string>>
-}
-
-/** Project paired Markdown destinations in one generated region to the page's locale. */
-export function localizePageRegion(region: string, pageRel: string, scanRoot: string = root): string {
-  if (!pageRel.endsWith('.zh.md')) return region
-  const manifest = parseTranslationPairingManifest(
-    readFileSync(resolve(scanRoot, 'scripts/translation-pairing.manifest.json'), 'utf8'),
-  )
-  return rewriteTranslationLinkLocales(region, {
-    repoRoot: scanRoot,
-    sourcePath: pageRel,
-    isTranslationPairSource: translationPairSourcePredicate(manifest),
-  }).content
 }
 
 /**
@@ -1723,23 +1708,18 @@ export function computeOutputs(): [string, string][] {
       events.filter(e => EVENT_SCOPE_PAGE[e.scope] === page),
       CORDIS_CATALOG_POLICY,
     )
-    for (const side of [page, page.replace(/\.md$/, '.zh.md')]) {
-      const rel = `${SUBSYSTEMS_DIR}/${side}`
-      const localizedRegion = localizePageRegion(region, rel)
-      let current: string
-      try {
-        current = readFileSync(resolve(root, rel), 'utf8')
-      } catch {
-        // Both pair sides must exist before a region can be injected; the
-        // pairing gate owns pair completeness, this generator names the miss.
-        problems.push(`${rel}: mapped subsystems page does not exist.`)
-        continue
-      }
-      try {
-        outputs.push([rel, spliceRegion(current, localizedRegion)])
-      } catch (error) {
-        problems.push(`${rel}: ${error instanceof Error ? error.message : String(error)}`)
-      }
+    const rel = `${SUBSYSTEMS_DIR}/${page}`
+    let current: string
+    try {
+      current = readFileSync(resolve(root, rel), 'utf8')
+    } catch {
+      problems.push(`${rel}: mapped subsystems page does not exist.`)
+      continue
+    }
+    try {
+      outputs.push([rel, spliceRegion(current, region)])
+    } catch (error) {
+      problems.push(`${rel}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
   if (problems.length > 0) throw new Error(`gen-cordis-catalog: ${problems.length} page violation(s):\n${problems.map(p => `  ${p}`).join('\n')}`)

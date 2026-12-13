@@ -518,12 +518,26 @@ export const VENDORED_TREES = [
 ] as const
 
 /**
+ * Check the declared license before listing a vendored package.
+ * @param name - Package name from the matched source manifest.
+ * @param license - SPDX license declared by the package.
+ * @returns The reviewed license for this package.
+ */
+export function vendoredLicense(name: string, license: string | undefined): string {
+  const expected = name === LIBREOFFICE_KIT_PACKAGE ? 'MPL-2.0' : 'MIT'
+  if (license !== expected) {
+    throw new Error(`gen-third-party-notices: vendored ${name} declares license ${JSON.stringify(license)}, expected ${expected}.`)
+  }
+  return license
+}
+
+/**
  * Parse the vendored manifest tables and confirm they account for every
  * vendored directory. The vendored trees — not the tables — are the set that
  * must be disclosed, so a row that stops matching the table format is a hard
  * error rather than a package that quietly vanishes from the notices.
  */
-function collectVendored(): (VendoredRow & { sourceDirectory: string })[] {
+function collectVendored(): (VendoredRow & { sourceDirectory: string; license: string })[] {
   return VENDORED_TREES.flatMap(({ directory, readme }) => {
     const rows = parseVendoredRows(readFileSync(resolve(root, readme), 'utf8'))
     const onDisk = new Map<string, string>()
@@ -542,11 +556,8 @@ function collectVendored(): (VendoredRow & { sourceDirectory: string })[] {
     return rows.map((row) => {
       const dir = onDisk.get(row.npmName)
       if (dir === undefined) throw new Error(`gen-third-party-notices: vendored package ${row.npmName} from ${readme} has no ${directory}/ directory.`)
-      const license = readManifest(`${directory}/${dir}/package.json`).license
-      if (license !== 'MIT') {
-        throw new Error(`gen-third-party-notices: vendored ${row.npmName} declares license ${JSON.stringify(license)}; the vendored section assumes MIT throughout.`)
-      }
-      return { ...row, sourceDirectory: `${directory}/${dir}` }
+      const license = vendoredLicense(row.npmName, readManifest(`${directory}/${dir}/package.json`).license)
+      return { ...row, sourceDirectory: `${directory}/${dir}`, license }
     })
   })
 }
@@ -812,7 +823,6 @@ export async function render(): Promise<string> {
   const npm = collectNpmDeps(manifests, names, browser)
   const runtimeDeps = npm.filter(dep => dep.runtime)
   const devDeps = npm.filter(dep => !dep.runtime)
-  const kitRuntime = runtimeDeps.some(dep => dep.name === LIBREOFFICE_KIT_PACKAGE)
   const vendored = collectVendored()
   const python = collectPython()
   const bundledPython = collectBundledPythonDependencies(primaryRuntimeLock.pythonPackages)
@@ -840,11 +850,11 @@ The complete npm transitive closure, including the Landlock launcher workspace, 
 
 ## Vendored source (\`vendor/\`, \`vendor/im/\`)
 
-The Cordis framework and its foundation libraries are source-vendored into this repository rather than consumed from npm, and republished under the \`@orbit\` scope. All are MIT-licensed; each directory preserves its upstream \`LICENSE\` file. Exact upstream commits and local modifications are recorded in [\`vendor/README.md\`](vendor/README.md) and, for the IM packages derived from Satori, [\`vendor/im/README.md\`](vendor/im/README.md).
+The vendored packages retain their individual licenses. See [\`vendor/README.md\`](vendor/README.md) and [\`vendor/im/README.md\`](vendor/im/README.md) for source versions and local modifications.
 
 | Package | Upstream name | Source | License |
 | --- | --- | --- | --- |
-${vendored.map(row => `| \`${row.npmName}\` | ${row.upstreamName === undefined ? '—' : `\`${row.upstreamName}\``} | [${row.sourceDirectory}](${row.sourceDirectory}/) | MIT |`).join('\n')}
+${vendored.map(row => `| \`${row.npmName}\` | ${row.upstreamName === undefined ? '—' : `\`${row.upstreamName}\``} | [${row.sourceDirectory}](${row.sourceDirectory}/) | ${row.license} |`).join('\n')}
 
 ## Runtime npm dependencies
 
@@ -861,12 +871,12 @@ ${patchedLines.join('\n')}
 The optional experimental Inspector distributes a locally compiled copy of [chrome-devtools-frontend ${DEVTOOLS_NPM_VERSION}](https://www.npmjs.com/package/chrome-devtools-frontend/v/${DEVTOOLS_NPM_VERSION}), from upstream revision [${DEVTOOLS_SOURCE_REVISION}](https://chromium.googlesource.com/devtools/devtools-frontend/+/${DEVTOOLS_SOURCE_REVISION}). The build includes the Chromium [BSD-3-Clause license](packages/experimental/inspector/assets/devtools/LICENSE) and the third-party license and notice files supplied by the npm source. The Chromium root license does not replace those dependencies' licenses.
 
 ${renderClaudeDistribution(claudeDistribution)}
-${kitRuntime ? `
+${vendored.some(row => row.npmName === LIBREOFFICE_KIT_PACKAGE) ? `
 ## LibreOffice conversion kit
 
-${[...LIBREOFFICE_PACKAGES].map(name => `\`${name}\``).join(', ')} declare MPL-2.0, which remains outside the permissive-license allowlist; the notices check accepts only these package identities at those terms. The [distribution decision](.agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md) records the source obligations.
+The vendored [Office wrapper](vendor/libreoffice-kit/) retains its [MPL-2.0 license](vendor/libreoffice-kit/LICENSE) and [NOTICE](vendor/libreoffice-kit/NOTICE). Its frame-forwarding SDK retains its separate [MIT license](vendor/libreoffice-kit/frame-forwarding/LICENSE).
 
-The [kit repository](https://github.com/hosted-ai/orbit-libreoffice-kit) supplies the corresponding LibreOffice source pin, modifications, build instructions, Node API, and artifact validation. Its engine packages retain their license and third-party notices; the Node API retains its MPL-2.0 declaration and NOTICE. Recipients must have access to those corresponding sources and notices.
+Orbit does not bundle a LibreOffice engine. Separately supplied engines have their own licenses and third-party notices. Recipients must have access to those corresponding sources and notices.
 ` : ''}
 
 ## Development-only npm dependencies

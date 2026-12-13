@@ -16,7 +16,7 @@ import { FloatLayer } from './FloatLayer.tsx'
 import { CastFloats, type CastFloatsState } from './floats.ts'
 import type { FloatBounds, FloatRect } from './float-geometry.ts'
 import { AppCastClient } from './runtime.ts'
-import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
+import { en } from './locales.ts'
 
 declare module '@orbit/client-ui-slots/client' {
   interface LocaleNamespaceMap { appCast: import('./locales.ts').AppCastKey }
@@ -79,7 +79,7 @@ function register(ctx: Context, reconnectDelay: () => number): void {
     window.addEventListener('resize', resized)
     return () => { window.removeEventListener('resize', resized) }
   })
-  ctx.effect(() => ctx.locale.register('appCast', { zh, en, ja, es, fr, de, ru, pt }))
+  ctx.effect(() => ctx.locale.register('appCast', { en }))
   const layer: CastLayerInjected = {
     hooks: { windows: runtime.windows, floats: floats.state },
     raise: (id) => { floats.raise(id) },

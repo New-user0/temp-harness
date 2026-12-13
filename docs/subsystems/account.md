@@ -1,7 +1,5 @@
 # Hosted Account
 
-English | [中文](account.zh.md)
-
 The account service of [orbit-hosted-account](../../packages/account/hosted-account) signs the user in through the system browser, stores the resulting grant as a credential record of the [credential seam](credentials.md), and releases per-request account credentials to Host consumers. Consumers name the destination of one request and receive the headers that request carries; they never read the stored token, choose its header, or decide which origin may receive it. Clients observe account state through the `account` Remote namespace, which carries no credential.
 
 Source: [`packages/account/hosted-account/src/index.ts`](../../packages/account/hosted-account/src/index.ts)
@@ -59,7 +57,7 @@ Account login, credentials, and client-safe Remote operations.
 
 /**
  * Query unconsumed account notifications in server order without reading profile data.
- * @param client - identity of the requesting UI for this call; its language selects the server-authored message.
+ * @param client - identity of the requesting UI for this call.
  * @returns notifications with their next query delay, or null if signed out or the grant changed during the query.
  */
 @Remote async getNotifications(client: AccountClientMetadata): Promise<AccountNotificationBatch | null>
@@ -67,7 +65,7 @@ Account login, credentials, and client-safe Remote operations.
 /**
  * Query localized content of a notification, including one already consumed.
  * @param id - notification whose content is requested.
- * @param client - identity of the requesting UI; its language selects the localized content.
+ * @param client - identity of the requesting UI.
  * @returns content without changing consumption, or null if signed out or the grant changed.
  */
 @Remote async getNotificationContent(id: AccountNotificationId, client: AccountClientMetadata): Promise<AccountNotification | null>

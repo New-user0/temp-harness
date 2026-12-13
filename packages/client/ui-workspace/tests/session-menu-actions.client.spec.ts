@@ -6,7 +6,7 @@ import { LocaleRuntime } from '@orbit/client-locale/client'
 import type { WorkspaceSnapshot } from '@orbit/api-workspace-controller/client'
 import type { SessionId } from '@orbit/session/types'
 import { registerSessionMenus } from '../src/client/session-actions/context-menus.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import { brandString } from '@orbit/brand'
 import { provideSessionStatus } from './session-status.client.ts'
 
@@ -18,7 +18,7 @@ function bench() {
   ctx.provide('contextMenus', { register: registry.register.bind(registry) } as never)
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  locale.register('workspace', { en, zh }); locale.setLocale('en')
+  locale.register('workspace', { en }); locale.setLocale('en')
   const list = createSnapshotStore<WorkspaceSnapshot>({
     items: [], pinnedSessionIds: [], archivedSessionIds: [], state: 'idle', phase: 'ready', error: null,
   })
@@ -89,9 +89,9 @@ it('reacts to permission and locale updates, prevents withdrawn actions, and dis
   menu.select('session.rename/rename')
   expect(b.actions.requestSessionRename).not.toHaveBeenCalled()
   b.locale.setLocale('zh')
-  expect(menu.source.getSnapshot()[0]?.label).toBe('复制 Session ID')
+  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy Session ID')
   b.access('session/rename').set(true)
-  expect(menu.source.getSnapshot()[0]?.label).toBe('重命名')
+  expect(menu.source.getSnapshot()[0]?.label).toBe('Rename')
   await b.fiber.dispose()
   expect(menu.source.getSnapshot()).toEqual([])
   b.access('session/rename').set(false)
@@ -143,7 +143,7 @@ it('offers Copy Session ID in the Session Header menu for the captured Session',
   expect(menu.source.getSnapshot().map(({ id, label, separatorBefore }) => [id, label, separatorBefore]))
     .toEqual([['session.id/copy', 'Copy Session ID', false]])
   b.locale.setLocale('zh')
-  expect(menu.source.getSnapshot()[0]?.label).toBe('复制 Session ID')
+  expect(menu.source.getSnapshot()[0]?.label).toBe('Copy Session ID')
   menu.select('session.id/copy')
   expect(b.actions.copySessionId).toHaveBeenCalledExactlyOnceWith('header')
   const later = open()

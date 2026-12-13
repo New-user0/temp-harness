@@ -1,13 +1,20 @@
 /** Real Web composition: keyboard routing, inline editing, and localized system feedback. */
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import { chromium, type Browser } from 'playwright'
+import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { openSettings } from './support.ts'
 import { captureStableAria, compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
 
 const expected = fileURLToPath(new URL('./expected/shortcuts', import.meta.url))
 const mode = webSnapshotMode()
+
+/** Hosted profiles open Settings from the account menu. Other profiles expose it directly. */
+function settingsLauncher(page: Page) {
+  const account = page.getByRole('button', { name: 'Account menu', exact: true })
+  const direct = page.getByRole('button', { name: 'Settings', exact: true })
+  return { account, direct, trigger: account.or(direct).first() }
+}
 
 describe('web e2e: shortcut reference', () => {
   let scaffold: WebScaffold
@@ -19,9 +26,9 @@ describe('web e2e: shortcut reference', () => {
   afterAll(async () => { await browser?.close(); await scaffold?.close() })
 
   it.each([
-    { locale: 'zh-CN', platform: 'MacIntel', title: '快捷键', accountMenu: '账号菜单', settings: '设置', view: '编辑快捷键', search: '搜索快捷键', key: 'Meta' },
-    { locale: 'en-US', platform: 'Win32', title: 'Keyboard shortcuts', accountMenu: 'Account menu', settings: 'Settings', view: 'Edit shortcuts', search: 'Search shortcuts', key: 'Control' },
-  ])('opens, searches, and restores nested focus in $locale', async ({ locale, platform, title, accountMenu, settings, view, search, key }) => {
+    { locale: 'zh-CN', platform: 'MacIntel', title: 'Keyboard shortcuts', settings: 'Settings', view: 'Edit shortcuts', search: 'Search shortcuts', key: 'Meta' },
+    { locale: 'en-US', platform: 'Win32', title: 'Keyboard shortcuts', settings: 'Settings', view: 'Edit shortcuts', search: 'Search shortcuts', key: 'Control' },
+  ])('opens, searches, and restores nested focus in $locale', async ({ locale, platform, title, settings, view, search, key }) => {
     const referenceKey = platform === 'Win32' ? 'Control+Slash' : 'Meta+Slash'
     const context = await browser.newContext({ locale, colorScheme: 'light', viewport: { width: 1440, height: 1000 } })
     try {
@@ -31,11 +38,20 @@ describe('web e2e: shortcut reference', () => {
       const console = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
-      const trigger = page.getByRole('button', { name: accountMenu, exact: true })
-      await trigger.click()
-      const settingsItem = page.getByRole('menuitem', { name: settings, exact: true })
-      expect(await settingsItem.getAttribute('aria-keyshortcuts')).toBe(key === 'Meta' ? 'Alt+Meta+,' : 'Control+Alt+,')
-      expect(await settingsItem.innerText()).toMatch(key === 'Meta' ? /⌥\s*⌘\s*,$/ : /Ctrl\s*\+\s*Alt\s*\+\s*,$/)
+      const { account, direct, trigger } = settingsLauncher(page)
+      await trigger.waitFor()
+      const usesMenu = await account.isVisible()
+      const settingsItem = usesMenu ? page.getByRole('menuitem', { name: settings, exact: true }) : direct
+      async function checkSettingsShortcut(aria: string, visible?: RegExp) {
+        if (usesMenu) await account.click()
+        expect(await settingsItem.getAttribute('aria-keyshortcuts')).toBe(aria)
+        if (!visible) return
+        if (!usesMenu) await direct.hover()
+        const hint = usesMenu ? settingsItem : page.getByRole('tooltip')
+        expect(await hint.innerText({ timeout: 5000 })).toMatch(visible)
+      }
+      await checkSettingsShortcut(key === 'Meta' ? 'Alt+Meta+,' : 'Control+Alt+,',
+        key === 'Meta' ? /⌥\s*⌘\s*,$/ : /Ctrl\s*\+\s*Alt\s*\+\s*,$/)
       await settingsItem.click()
       await page.getByRole('button', { name: view, exact: true }).click()
       const dialog = page.getByRole('dialog', { name: title, exact: true })
@@ -43,14 +59,14 @@ describe('web e2e: shortcut reference', () => {
       const referenceNode = await dialog.elementHandle()
       expect(await page.getByRole('dialog').count()).toBe(2)
       expect(await dialog.locator('footer').count()).toBe(1)
-      const resetAll = dialog.getByRole('button', { name: locale === 'zh-CN' ? '恢复全部默认' : 'Restore all defaults', exact: true })
+      const resetAll = dialog.getByRole('button', { name: 'Restore all defaults', exact: true })
       expect(await resetAll.isDisabled()).toBe(true)
       expect(await dialog.boundingBox()).toMatchObject({ width: 480, height: 600 })
       expect(await dialog.getByRole('search').boundingBox()).toMatchObject({ width: 440, height: 36 })
       const rows = dialog.getByRole('listitem')
-      const stopRow = dialog.getByRole('region', { name: locale === 'zh-CN' ? '消息输入' : 'Message input', exact: true })
+      const stopRow = dialog.getByRole('region', { name: 'Message input', exact: true })
         .getByRole('listitem').last()
-      await stopRow.getByText(locale === 'zh-CN' ? '停止生成' : 'Stop generating', { exact: true }).waitFor()
+      await stopRow.getByText('Stop generating', { exact: true }).waitFor()
       const stopButtons = stopRow.getByRole('button')
       expect(await stopButtons.count()).toBe(0)
       expect(new Set(await rows.evaluateAll(items => items.map(row => row.getBoundingClientRect().height))))
@@ -69,19 +85,19 @@ describe('web e2e: shortcut reference', () => {
       const focusedSearchSurface = await searchSurfaceStyle()
       expect(focusedSearchSurface).toMatchObject({ outline: 'none', shadow: 'none' })
       const dialogShadow = await dialog.evaluate(element => getComputedStyle(element).boxShadow)
-      await compareOrRefreshGolden(join(expected, `${locale}.expected.md`),
+      await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}.expected.md`),
         await captureStableAria(page, '[data-shortcut-modal="shortcuts"]', scaffold.workspaceCwd), mode)
       const fixedBackground = await stopRow.evaluate(element => getComputedStyle(element).backgroundColor)
       await stopRow.hover()
       expect(await stopRow.evaluate(element => getComputedStyle(element).backgroundColor)).toBe(fixedBackground)
-      const editLabel = locale === 'zh-CN' ? '修改展开／收起左侧栏快捷键' : 'Edit shortcut for Toggle left sidebar'
+      const editLabel = 'Edit shortcut for Toggle left sidebar'
       const row = dialog.getByRole('listitem').filter({ has: page.getByRole('button', { name: editLabel, exact: true }) })
       const editButton = page.getByRole('button', { name: editLabel, exact: true })
       expect(await row.locator('[class*="rowActions"]').evaluate(element => getComputedStyle(element).opacity)).toBe('0')
       const boundRow = dialog.getByRole('listitem').filter({ has: page.getByText(
-        locale === 'zh-CN' ? '快捷键速查' : 'Open keyboard shortcuts', { exact: true },
+        'Open keyboard shortcuts', { exact: true },
       ) })
-      const badge = boundRow.getByRole('button', { name: locale === 'zh-CN' ? '修改快捷键速查快捷键' : 'Edit shortcut for Open keyboard shortcuts', exact: true })
+      const badge = boundRow.getByRole('button', { name: 'Edit shortcut for Open keyboard shortcuts', exact: true })
       const restingColor = await boundRow.evaluate(element => getComputedStyle(element).backgroundColor)
       await badge.hover({ position: { x: 12, y: 12 } })
       expect(await boundRow.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(restingColor)
@@ -92,7 +108,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await searchSurfaceStyle()).toEqual(focusedSearchSurface)
       expect(new Set(await rows.evaluateAll(items => items.map(row => row.getBoundingClientRect().height))))
         .toEqual(new Set([42]))
-      expect(await boundRow.getByRole('button', { name: locale === 'zh-CN' ? '移除' : 'Remove', exact: true }).count()).toBe(1)
+      expect(await boundRow.getByRole('button', { name: 'Remove', exact: true }).count()).toBe(1)
       await page.keyboard.press('Escape')
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
       await dialog.getByRole('heading', { name: title, exact: true }).hover()
@@ -105,7 +121,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await dialog.getByRole('button', { disabled: false }).last().evaluate(element => element === document.activeElement)).toBe(true)
       expect(await dialog.getByRole('button', { disabled: false }).last().evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none')
       await badge.click()
-      await boundRow.getByRole('button', { name: locale === 'zh-CN' ? '恢复默认' : 'Restore default', exact: true }).click()
+      await boundRow.getByRole('button', { name: 'Restore default', exact: true }).click()
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
       await dialog.getByRole('heading', { name: title, exact: true }).hover()
       expect(await boundActionsOpacity()).toBe('0')
@@ -113,9 +129,9 @@ describe('web e2e: shortcut reference', () => {
       expect(await row.locator('[class*="rowActions"]').evaluate(element => getComputedStyle(element).opacity)).toBe('1')
       expect(await row.getByRole('button').count()).toBe(1)
       await editButton.click()
-      const inline = dialog.getByRole('group', { name: locale === 'zh-CN' ? '展开／收起左侧栏' : 'Toggle left sidebar', exact: true })
-      const recorder = inline.getByRole('button', { name: locale === 'zh-CN' ? '按下快捷键' : 'Press a shortcut', exact: true })
-      expect(await inline.getByRole('button', { name: locale === 'zh-CN' ? '移除' : 'Remove', exact: true }).count()).toBe(1)
+      const inline = dialog.getByRole('group', { name: 'Toggle left sidebar', exact: true })
+      const recorder = inline.getByRole('button', { name: 'Press a shortcut', exact: true })
+      expect(await inline.getByRole('button', { name: 'Remove', exact: true }).count()).toBe(1)
       expect(await page.getByRole('dialog').count()).toBe(2)
       expect(await recorder.evaluate(element => ({
         color: getComputedStyle(element).color, border: getComputedStyle(element).borderColor,
@@ -125,10 +141,10 @@ describe('web e2e: shortcut reference', () => {
         focused: element === document.activeElement,
         outline: getComputedStyle(element).outlineStyle, shadow: getComputedStyle(element).boxShadow,
       }))).toEqual({ focused: true, outline: 'none', shadow: 'none' })
-      await compareOrRefreshGolden(join(expected, `${locale}-inline.expected.md`),
+      await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}-inline.expected.md`),
         await captureStableAria(page, '[data-shortcut-modal="shortcut-edit"]', scaffold.workspaceCwd), mode)
       await page.keyboard.press(referenceKey)
-      const errorToast = page.getByRole('alert').filter({ hasText: locale === 'zh-CN' ? '已被「快捷键速查」占用' : 'Already used by “Open keyboard shortcuts”' })
+      const errorToast = page.getByRole('alert').filter({ hasText: 'Already used by “Open keyboard shortcuts”' })
       await errorToast.waitFor()
       expect(await errorToast.evaluate(element => ({
         background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color,
@@ -139,10 +155,9 @@ describe('web e2e: shortcut reference', () => {
         color: getComputedStyle(element).borderColor, width: getComputedStyle(element).borderWidth,
       })))
         .toEqual({ color: 'rgb(236, 19, 19)', width: '1px' })
-      await compareOrRefreshGolden(join(expected, `${locale}-conflict.expected.md`), await errorToast.ariaSnapshot(), mode)
+      await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}-conflict.expected.md`), await errorToast.ariaSnapshot(), mode)
       await page.keyboard.press('i')
-      await page.getByRole('alert').filter({ hasText: locale === 'zh-CN'
-        ? '请同时按下 Command、Ctrl 或 Alt 修饰键。' : 'Include Command, Ctrl, or Alt in the combination.' }).waitFor()
+      await page.getByRole('alert').filter({ hasText: 'Include Command, Ctrl, or Alt in the combination.' }).waitFor()
       await page.keyboard.press(`${key}+Shift+.`)
       await inline.waitFor({ state: 'hidden' })
       expect(await dialog.evaluate(element => element === document.activeElement)).toBe(true)
@@ -154,9 +169,9 @@ describe('web e2e: shortcut reference', () => {
       await page.keyboard.press('Shift+Tab')
       expect(await resetAll.evaluate(element => element === document.activeElement)).toBe(true)
       expect(await resetAll.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none')
-      const successToast = page.getByRole('alert').filter({ hasText: locale === 'zh-CN' ? '已修改' : 'Modified' })
+      const successToast = page.getByRole('alert').filter({ hasText: 'Modified' })
       await successToast.waitFor()
-      await compareOrRefreshGolden(join(expected, `${locale}-saved.expected.md`), await successToast.ariaSnapshot(), mode)
+      await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}-saved.expected.md`), await successToast.ariaSnapshot(), mode)
       await page.emulateMedia({ colorScheme: 'dark' })
       await expect.poll(() => successToast.evaluate(element => ({
         background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color,
@@ -164,15 +179,15 @@ describe('web e2e: shortcut reference', () => {
       await page.emulateMedia({ colorScheme: 'light' })
       await expect.poll(() => successToast.evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(53, 54, 56)')
       await editButton.click()
-      await inline.getByRole('button', { name: locale === 'zh-CN' ? '移除' : 'Remove', exact: true }).click()
+      await inline.getByRole('button', { name: 'Remove', exact: true }).click()
       await inline.waitFor({ state: 'hidden' })
-      const unbound = row.getByText(locale === 'zh-CN' ? '暂无快捷键' : 'No shortcut', { exact: true })
+      const unbound = row.getByText('No shortcut', { exact: true })
       await unbound.waitFor()
       expect(await unbound.evaluate(element => getComputedStyle(element).color)).toBe('rgb(129, 133, 140)')
       expect(await row.getByRole('button').count()).toBe(1)
       await editButton.click({ position: { x: 12, y: 12 } })
       await inline.waitFor()
-      expect(await inline.getByRole('button', { name: locale === 'zh-CN' ? '移除' : 'Remove', exact: true }).count()).toBe(0)
+      expect(await inline.getByRole('button', { name: 'Remove', exact: true }).count()).toBe(0)
       await page.keyboard.press('Escape')
       await inline.waitFor({ state: 'hidden' })
       expect(await dialog.evaluate(element => element === document.activeElement)).toBe(true)
@@ -184,14 +199,14 @@ describe('web e2e: shortcut reference', () => {
       for (const query of ['abc', 'sendEnter']) {
         await page.getByRole('searchbox').fill(query)
         expect(await dialog.getByRole('listitem').count()).toBe(0)
-        expect(await dialog.getByRole('status').textContent()).toBe(locale === 'zh-CN' ? '没有匹配的快捷键' : 'No matching shortcuts')
-        if (query === 'abc') await compareOrRefreshGolden(join(expected, `${locale}-empty.expected.md`),
+        expect(await dialog.getByRole('status').textContent()).toBe('No matching shortcuts')
+        if (query === 'abc') await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}-empty.expected.md`),
           await captureStableAria(page, '[data-shortcut-modal="shortcuts"]', scaffold.workspaceCwd), mode)
       }
-      for (const query of [locale === 'zh-CN' ? '左侧栏' : 'toggle left', 'tgllft', 'toggle left sidebar']) {
+      for (const query of ['toggle left', 'tgllft', 'toggle left sidebar']) {
         await page.getByRole('searchbox').fill(query)
         expect(await dialog.getByRole('listitem').count()).toBe(1)
-        expect(await dialog.getByRole('listitem').textContent()).toContain(locale === 'zh-CN' ? '展开／收起左侧栏' : 'Toggle left sidebar')
+        expect(await dialog.getByRole('listitem').textContent()).toContain('Toggle left sidebar')
       }
       await page.keyboard.press(`${key}+Alt+Comma`)
       expect(await referenceNode!.evaluate(element => element.isConnected)).toBe(true)
@@ -240,16 +255,16 @@ describe('web e2e: shortcut reference', () => {
         return event.defaultPrevented
       }), key)).toEqual(Array<boolean>(6).fill(false))
       await page.setViewportSize({ width: 1440, height: 1000 })
-      await openSettings(page, locale === 'zh-CN' ? 'zh' : 'en')
+      await openSettings(page, 'en')
       const viewButton = page.getByRole('button', { name: view, exact: true })
-      const viewHint = `${locale === 'zh-CN' ? '全局唤起查看' : 'Open from anywhere'} ${key === 'Meta' ? '⌘ /' : 'Ctrl + /'}`
+      const viewHint = `Open from anywhere ${key === 'Meta' ? '⌘ /' : 'Ctrl + /'}`
       await viewButton.hover()
       expect(await page.getByRole('tooltip').getAttribute('aria-label')).toBe(viewHint)
       await viewButton.click()
       await badge.click()
-      await boundRow.getByRole('button', { name: locale === 'zh-CN' ? '移除' : 'Remove', exact: true }).click()
+      await boundRow.getByRole('button', { name: 'Remove', exact: true }).click()
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
-      await boundRow.getByText(locale === 'zh-CN' ? '暂无快捷键' : 'No shortcut', { exact: true }).waitFor()
+      await boundRow.getByText('No shortcut', { exact: true }).waitFor()
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
       expect(await viewButton.evaluate(element => element === document.activeElement)).toBe(true)
@@ -260,7 +275,7 @@ describe('web e2e: shortcut reference', () => {
       expect(await viewButton.getAttribute('aria-keyshortcuts')).toBeNull()
       await viewButton.click()
       await badge.click()
-      await boundRow.getByRole('button', { name: locale === 'zh-CN' ? '恢复默认' : 'Restore default', exact: true }).click()
+      await boundRow.getByRole('button', { name: 'Restore default', exact: true }).click()
       await boundRow.getByRole('group').waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
@@ -269,51 +284,51 @@ describe('web e2e: shortcut reference', () => {
       await viewButton.click()
       await page.getByRole('searchbox').fill('abc')
       expect(await dialog.getByRole('listitem').count()).toBe(0)
-      expect(await dialog.locator('footer').textContent()).toContain(locale === 'zh-CN' ? '1 项已自定义' : '1 customized')
+      expect(await dialog.locator('footer').textContent()).toContain('1 customized')
       await resetAll.click()
-      const confirm = page.getByRole('dialog', { name: locale === 'zh-CN' ? '恢复全部默认快捷键？' : 'Restore all default shortcuts?', exact: true })
-      const cancel = confirm.getByRole('button', { name: locale === 'zh-CN' ? '取消' : 'Cancel', exact: true })
+      const confirm = page.getByRole('dialog', { name: 'Restore all default shortcuts?', exact: true })
+      const cancel = confirm.getByRole('button', { name: 'Cancel', exact: true })
       expect(await cancel.evaluate(element => element === document.activeElement)).toBe(true)
       expect(await cancel.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none')
-      await compareOrRefreshGolden(join(expected, `${locale}-reset-confirm.expected.md`), await confirm.ariaSnapshot(), mode)
+      await compareOrRefreshGolden(join(expected, `${platform === 'MacIntel' ? 'macos' : 'en-US'}-reset-confirm.expected.md`), await confirm.ariaSnapshot(), mode)
       await cancel.click()
       expect(await resetAll.evaluate(element => element === document.activeElement)).toBe(true)
       expect(await resetAll.getAttribute('data-orbit-automatic-focus')).toBe('')
       expect(await resetAll.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none')
-      expect(await dialog.locator('footer').textContent()).toContain(locale === 'zh-CN' ? '1 项已自定义' : '1 customized')
+      expect(await dialog.locator('footer').textContent()).toContain('1 customized')
       await resetAll.click()
-      await confirm.getByRole('button', { name: locale === 'zh-CN' ? '恢复默认' : 'Restore default', exact: true }).click()
+      await confirm.getByRole('button', { name: 'Restore default', exact: true }).click()
       await confirm.waitFor({ state: 'hidden' })
       expect(await resetAll.isDisabled()).toBe(true)
-      expect(await dialog.locator('footer').textContent()).toBe(locale === 'zh-CN' ? '恢复全部默认' : 'Restore all defaults')
+      expect(await dialog.locator('footer').textContent()).toBe('Restore all defaults')
       expect(await page.getByRole('searchbox').evaluate(element => element === document.activeElement)).toBe(true)
       expect(await searchInput.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none')
       expect(await searchSurfaceStyle()).toEqual(focusedSearchSurface)
       await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await page.keyboard.press(referenceKey)
-      const settingsCommand = locale === 'zh-CN' ? '打开设置' : 'Open settings'
-      await dialog.getByRole('button', { name: locale === 'zh-CN' ? `修改${settingsCommand}快捷键` : `Edit shortcut for ${settingsCommand}`, exact: true }).click()
+      const settingsCommand = 'Open settings'
+      await dialog.getByRole('button', { name: `Edit shortcut for ${settingsCommand}`, exact: true }).click()
       await page.keyboard.press(`${key}+Shift+Comma`)
       await dialog.getByRole('group').waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')
-      await trigger.click()
-      expect(await settingsItem.getAttribute('aria-keyshortcuts')).toBe(key === 'Meta' ? 'Shift+Meta+,' : 'Control+Shift+,')
-      expect(await settingsItem.innerText()).toMatch(key === 'Meta' ? /⇧\s*⌘\s*,$/ : /Ctrl\s*\+?\s*Shift\s*\+?\s*,$/)
+      await checkSettingsShortcut(key === 'Meta' ? 'Shift+Meta+,' : 'Control+Shift+,',
+        key === 'Meta' ? /⇧\s*⌘\s*,$/ : /Ctrl\s*\+?\s*Shift\s*\+?\s*,$/)
       await settingsItem.click()
       await page.getByRole('dialog', { name: settings, exact: true }).waitFor()
       await page.keyboard.press('Escape')
       expect(await trigger.evaluate(element => element === document.activeElement)).toBe(true)
       await page.keyboard.press(referenceKey)
-      await dialog.getByRole('button', { name: locale === 'zh-CN' ? `修改${settingsCommand}快捷键` : `Edit shortcut for ${settingsCommand}`, exact: true }).click()
-      await dialog.getByRole('button', { name: locale === 'zh-CN' ? '恢复默认' : 'Restore default', exact: true }).click()
+      await dialog.getByRole('button', { name: `Edit shortcut for ${settingsCommand}`, exact: true }).click()
+      await dialog.getByRole('button', { name: 'Restore default', exact: true }).click()
       await dialog.getByRole('group').waitFor({ state: 'hidden' })
       await page.keyboard.press('Escape')
-      await trigger.click()
-      expect(await settingsItem.getAttribute('aria-keyshortcuts')).toBe(key === 'Meta' ? 'Alt+Meta+,' : 'Control+Alt+,')
-      await page.keyboard.press('Escape')
-      await settingsItem.waitFor({ state: 'detached' })
-      const sidebar = page.getByRole('button', { name: locale === 'zh-CN' ? '收起侧边栏' : 'Collapse sidebar', exact: true })
+      await checkSettingsShortcut(key === 'Meta' ? 'Alt+Meta+,' : 'Control+Alt+,')
+      if (usesMenu) {
+        await page.keyboard.press('Escape')
+        await settingsItem.waitFor({ state: 'detached' })
+      }
+      const sidebar = page.getByRole('button', { name: 'Collapse sidebar', exact: true })
       expect(await sidebar.getAttribute('aria-keyshortcuts')).toBe(key === 'Meta' ? 'Alt+Meta+B' : 'Control+Alt+B')
       await page.reload({ waitUntil: 'load' })
       await sidebar.waitFor()
@@ -392,7 +407,7 @@ describe('web e2e: shortcut reference', () => {
       await context.addInitScript((value) => { Object.defineProperty(navigator, 'platform', { value }) }, platform)
       const page = await context.newPage()
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      await page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+      await settingsLauncher(page).trigger.waitFor()
       const referenceKey = `${modifier}+Slash`
       const open = async () => {
         await page.keyboard.press(referenceKey)
@@ -414,7 +429,7 @@ describe('web e2e: shortcut reference', () => {
       await page.keyboard.press(sidebarKey)
       await page.getByRole('button', { name: 'Open sidebar', exact: true }).waitFor()
       await page.reload({ waitUntil: 'load' })
-      await page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+      await settingsLauncher(page).trigger.waitFor()
       const toggleAfterReload = page.getByRole('button', { name: /^(Open|Collapse) sidebar$/ })
       await expect.poll(() => toggleAfterReload.getAttribute('aria-keyshortcuts'))
         .toBe(modifier === 'Meta' ? 'Shift+Meta+.' : 'Control+Shift+.')
@@ -429,7 +444,7 @@ describe('web e2e: shortcut reference', () => {
       await editor.getByRole('button', { name: 'Press a shortcut', exact: true }).focus()
       const other = await context.newPage()
       await other.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-      await other.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+      await settingsLauncher(other).trigger.waitFor()
       await other.keyboard.press(referenceKey)
       await other.getByRole('button', { name: 'Edit shortcut for Toggle left sidebar', exact: true }).click()
       await other.getByRole('button', { name: 'Remove', exact: true }).click()

@@ -12,13 +12,13 @@
       "username": "",
       "bot": false
     },
-    "content": "这个建议很有帮助，谢谢你！",
+    "content": "That was helpful, thank you!",
     "message_type": 103,
     "msg_elements": [
       {
         "msg_idx": "REFIDX_aaaaaaaaaaaaaaa==",
         "message_type": 103,
-        "content": "每天坚持阅读半小时，一个月后你会发现自己的变化"
+        "content": "Read for thirty minutes every day for a month and track your progress"
       }
     ],
     "message_scene": {

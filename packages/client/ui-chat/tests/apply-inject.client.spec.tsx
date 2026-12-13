@@ -33,7 +33,7 @@ import { CHAT_SETTINGS_NAMESPACE, type ChatSettings } from '../src/chat-settings
 import type { LinkOpeningRowInjected } from '../src/client/settings/LinkOpeningRow.tsx'
 import type { TranscriptViewRowInjected } from '../src/client/settings/TranscriptViewRow.tsx'
 
-usePinnedBrowserLanguages('zh-CN')
+usePinnedBrowserLanguages('en-US')
 
 const ROOT = 'root-1' as SessionId
 const ATTACHMENT = {
@@ -513,14 +513,14 @@ describe('Chat inject API', () => {
           { summary: [{ type: 'image' }, { type: 'text', text: ' ' }] }].map(data => ({ ...event, data }))]
       for (const invalid of records) {
         b.events.mockResolvedValueOnce({ ok: true, value: { cursor: 42, hasMore: false, records: [{ type: 'event', event: invalid }] } })
-        expect(await row.openCompaction(42, signal)).toContain('摘要不可用')
+        expect(await row.openCompaction(42, signal)).toContain('Summary unavailable')
       }
       b.events.mockRejectedValueOnce(new Error('offline'))
-      expect(await row.openCompaction(42, signal)).toBe('无法读取摘要')
+      expect(await row.openCompaction(42, signal)).toBe('Unable to read the summary')
       b.events.mockResolvedValueOnce({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
-      expect(await row.openCompaction(42, signal)).toBe('无法读取摘要')
+      expect(await row.openCompaction(42, signal)).toBe('Unable to read the summary')
       b.events.mockResolvedValueOnce({ ok: true, value: { cursor: 42, hasMore: false, records: [] } })
-      expect(await row.openCompaction(42, signal)).toContain('摘要不可用')
+      expect(await row.openCompaction(42, signal)).toContain('Summary unavailable')
       expect(await row.openCompaction(42, AbortSignal.abort())).toBeNull()
       const pending = new AbortController()
       b.events.mockImplementationOnce(async () => {

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/latest-reminder
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-latest-reminder` tells the model the date, weekday, platform, and language of the person it is talking to, in the one-line format the Hosted chat application calls the latest reminder. Each step that admits a person's message appends one durable, source-attributed line behind it. The shipped Web composition carries no Host row for it; the `chat` preset declares it.
@@ -38,19 +36,19 @@ The minimal mount needs no configuration.
 ```yaml
 - name: '@orbit/latest-reminder'
   config:
-    language: zh
+    language: en
 ```
 
 | Field | Default | Meaning |
 |---|---|---|
-| `language` | Host process language, or `en` when it has no entry | Language of the weekday and language segments: `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, or `pt` |
+| `language` | `en` | Language of the weekday and language segments: `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, or `pt` |
 | `timeZone` | process zone | Zone of the date when the person's message reports no browser zone |
 
 The generated [configuration catalog](../../../docs/config-catalog.md#orbitlatest-reminder) is the exhaustive source for every accepted field and its JSDoc.
 
 ### Choosing the date and language
 
-The date is the calendar date in the `clientTimeZone` that the latest entering message from a person carries: the Web Host records the validated browser zone there. A message without one uses the configured `timeZone`; omitting it resolves the Node process zone once at plugin load, and an explicit value is validated at load: a zone the platform does not accept fails the load with a `OrbitError` whose `code` is `LATEST_REMINDER_INVALID_CONFIG`. The language is fixed at plugin load: the configured value, otherwise the language subtag of the Node process locale, otherwise English. The Host does not receive the interface language of the browser.
+The date is the calendar date in the `clientTimeZone` that the latest entering message from a person carries: the Web Host records the validated browser zone there. A message without one uses the configured `timeZone`; omitting it resolves the Node process zone once at plugin load, and an explicit value is validated at load: a zone the platform does not accept fails the load with a `OrbitError` whose `code` is `LATEST_REMINDER_INVALID_CONFIG`. The reminder uses English unless the preset explicitly requests a different language.
 
 -----
 
@@ -99,7 +97,7 @@ Read these pages when the package-level contract is not enough.
 
 #### What the model sees
 
-Each injected message wraps one line in a `<system-reminder>` block. `<date>` is `YYYY-MM-DD`; `<weekday>` and `<language>` are written in the reminder language, as in `2026-11-25,星期三,,Web,中文`.
+Each injected message wraps one line in a `<system-reminder>` block. `<date>` is `YYYY-MM-DD`; `<weekday>` and `<language>` are written in the reminder language, as in `2026-11-25,Wednesday,,Web,English`.
 
 ##### Reminder line
 
@@ -126,8 +124,7 @@ These limits define when this reminder is a poor fit. They are current package c
 
 - **Carrier differs from the chat application** — the Hosted API accepts this line as a `latest_reminder` message ahead of the user message; this plugin sends it as a `<system-reminder>` user message behind it, so every model route receives the same text.
 - **No location** — the location segment is always empty.
-- **Language is a Host fact** — the language follows the Host process or the row configuration, not the interface language of each browser. A Host started without a locale environment reports English.
-- **Eight languages** — a process language outside `zh`, `en`, `ja`, `es`, `fr`, `de`, `ru`, and `pt` uses English.
+- The reminder defaults to English regardless of the system language. Presets can request a different language for the model context.
 - **Date only** — the line carries no time of day.
 
 <a id="dev-note"></a>

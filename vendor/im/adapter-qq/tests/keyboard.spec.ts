@@ -68,7 +68,7 @@ describe('QQ keyboard', () => {
         }],
       },
     ])
-    // Regression (live 40011000 请求数据异常): a row is a `{"buttons": […]}` object, never a bare button array.
+    // Regression (live 40011000 Invalid request data): a row is a `{"buttons": […]}` object, never a bare button array.
     for (const row of payload.keyboard.content.rows) {
       expect(Array.isArray(row)).toBe(false)
       expect(Array.isArray(row.buttons)).toBe(true)

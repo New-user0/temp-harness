@@ -2,11 +2,22 @@ import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findConcreteTermViolations, readTrackedSource } from './verify-concrete-terms.ts'
+import { assertTrackedAreas, findConcreteTermViolations, readTrackedSource } from './verify-concrete-terms.ts'
 
 const blockedTerm = 'prove' + 'nance'
 
 describe('concrete terminology policy', () => {
+  it('requires the maintained notes and any frozen archive present in the checkout', () => {
+    const base = ['AGENTS.md', 'packages/README.md', 'docs/README.md', 'vendor/README.md']
+    const maintained = [...base, '.agents/notes/implemented/process/example.md']
+    const archive = '.agents/notes/archived/manifest.json'
+    expect(() => { assertTrackedAreas(maintained, false) }).not.toThrow()
+    expect(() => { assertTrackedAreas([...maintained, archive], true) }).not.toThrow()
+    expect(() => { assertTrackedAreas(maintained, true) }).toThrow('omitted a required repository area')
+    expect(() => { assertTrackedAreas(base, false) }).toThrow('omitted a required repository area')
+    expect(() => { assertTrackedAreas([...base, archive], true) }).toThrow('omitted a required repository area')
+  })
+
   it('rejects case variants in paths, prose, and identifiers', () => {
     expect(findConcreteTermViolations(`docs/${blockedTerm}-notes.md`, [
       'origin metadata',
@@ -73,7 +84,6 @@ describe('concrete terminology policy', () => {
     }
     for (const file of [
       'docs/persistence-changes/releases/orbit-v0.1.2-alpha.1.md',
-      'docs/persistence-changes/releases/orbit-v0.1.2-alpha.1.zh.md',
       'docs/persistence-changes/releases/README.md',
       'docs/persistence-changes/releases/manifest.json',
       'docs/persistence-changes/releases/other.schema.json',
@@ -97,9 +107,7 @@ describe('concrete terminology policy', () => {
     'docs/persistence-changes/historical-formats/v00.schema.json',
     'docs/persistence-changes/historical-formats/v01.schema.json',
     'docs/persistence-changes/historical-formats/v-1.schema.json',
-    'docs/persistence-changes/historical-formats/v1.zh.schema.json',
     'docs/persistence-changes/historical-formats/v1.schema.json.backup',
-    'docs/persistence-changes/historical-formats/v1.zh.i18n.yaml',
     'docs/persistence-changes/historical-formats/V1.schema.json',
     'docs/persistence-changes/historical-formats/versions/v1.schema.json',
     'docs/persistence-changes/historical-formats-extra/v1.schema.json',
@@ -109,7 +117,7 @@ describe('concrete terminology policy', () => {
     expect(findConcreteTermViolations(file, blockedTerm)).toEqual([{ file, line: 1 }])
   })
 
-  it.each(['md', 'zh.md'])('exempts only generated historical schema lines in %s references', (suffix) => {
+  it.each(['md'])('exempts only generated historical schema lines in %s references', (suffix) => {
     const file = `docs/persistence-changes/historical-formats/v2.${suffix}`
     for (const newline of ['\n', '\r\n']) {
       expect(findConcreteTermViolations(file, [
@@ -125,16 +133,12 @@ describe('concrete terminology policy', () => {
 
   it.each([
     'docs/persistence-changes/historical-formats/v00.md',
-    'docs/persistence-changes/historical-formats/v01.zh.md',
     'docs/persistence-changes/historical-formats/v-1.md',
-    'docs/persistence-changes/historical-formats/v1.zh.zh.md',
     'docs/persistence-changes/historical-formats/v1.md.backup',
     'docs/persistence-changes/historical-formats/V1.md',
     'docs/persistence-changes/historical-formats/README.md',
     'docs/persistence-changes/historical-formats-extra/v1.md',
-    'docs/other/persistence-changes/historical-formats/v1.zh.md',
     'docs/persistence-catalog.md',
-    'docs/persistence-catalog.zh.md',
     'docs/persistence-schema.json',
   ])('keeps generated-looking content strict outside canonical historical reference path %s', (file) => {
     expect(findConcreteTermViolations(file, [

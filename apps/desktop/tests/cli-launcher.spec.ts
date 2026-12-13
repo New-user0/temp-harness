@@ -19,7 +19,7 @@ function fixture() {
     await Promise.allSettled(exits)
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   })
-  const application = join(root, 'Application 中文 with spaces.app')
+  const application = join(root, 'Application Test🚀 with spaces.app')
   const platform = process.platform
   if (platform !== 'darwin' && platform !== 'linux' && platform !== 'win32') throw new Error(`unsupported test host ${platform}`)
   const resources = join(application, ...platform === 'darwin' ? ['Contents', 'Resources'] : ['resources'])
@@ -41,7 +41,7 @@ function fixture() {
     'process.exitCode = 23',
     '',
   ].join('\n'))
-  const command = join(cli, 'bin', platform === 'win32' ? 'orbit.cmd' : 'orbit')
+  const command = join(cli, 'bin', platform === 'win32' ? 'orbit-harness.cmd' : 'orbit-harness')
   function start(args: string[], executable = command) {
     // cmd fixture inputs contain no metacharacters; POSIX cases exercise literal expansion characters separately.
     const child = platform === 'win32'
@@ -66,7 +66,7 @@ function fixture() {
 
 it('preserves common arguments, cwd, environment, binary input, stderr and exit status', async () => {
   const f = fixture()
-  const args = ['plugin', '--profile', 'desktop', 'hello world', '中文 🚀', '']
+  const args = ['plugin', '--profile', 'desktop', 'hello world', 'Test🚀 🚀', '']
   const run = f.start(args)
   const input = Buffer.from([0, 1, 10, 255])
   run.child.stdin.end(input)

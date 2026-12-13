@@ -54,13 +54,15 @@ describe('spill-local real Loader composition through cordis.yml', () => {
     context.baseUrl = pathToFileURL(root).href + '/'
     await context.plugin(Loader)
     context.loader.builtins.include = Include
+    const unexpected = (): never => { throw new Error('Unexpected module loader operation') }
     context.loader.internal = {
-      version: 'v2',
+      version: 'v2', loadCache: new Map(),
+      register: unexpected, getOrCreateModuleJob: unexpected, resolveSync: unexpected, load: unexpected,
       async import(specifier: string) {
         if (specifier !== '@orbit/spill-local') throw new Error(`unexpected Loader import: ${specifier}`)
         return LocalSpillStore
       },
-    } as unknown as NonNullable<typeof context.loader.internal>
+    }
     await context.loader.create({
       name: 'cordis:include',
       config: { path: pathToFileURL(configPath).href },

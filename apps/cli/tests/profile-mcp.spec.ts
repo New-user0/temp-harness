@@ -12,7 +12,7 @@ const installAnchor = fileURLToPath(new URL('../package.json', import.meta.url))
 const resourcePackage = '@orbit/mcp-resources'
 
 describe('shipped MCP resource composition', () => {
-  it.each(Object.keys(PROFILE_TEMPLATES))('%s carries one shared resource consumer without a server', (name) => {
+  it.each(Object.keys(PROFILE_TEMPLATES))('%s uses the resource consumer from its base layer without a server', (name) => {
     const home = mkdtempSync(join(tmpdir(), 'orbit-profile-mcp-'))
     try {
       const profile = loadProfile('orbit', name, installAnchor, home)
@@ -22,9 +22,9 @@ describe('shipped MCP resource composition', () => {
         profile.patches,
       ], message => warnings.push(message))
 
-      expect(rows.filter(row => row.name === resourcePackage)).toEqual([
-        { id: 'mcp-resources', name: resourcePackage },
-      ])
+      const managed = name === 'enterprise' || name === 'enterprise-session'
+      const consumers = managed ? [] : [{ id: 'mcp-resources', name: resourcePackage }]
+      expect(rows.filter(row => row.name === resourcePackage)).toEqual(consumers)
       expect(rows.filter(row => row.name === '@orbit/mcp-client')).toEqual([])
       expect(warnings).toEqual([])
 
@@ -34,9 +34,8 @@ describe('shipped MCP resource composition', () => {
         }
         return manifest.dependencies?.[resourcePackage] !== undefined
       })
-      expect(owners.map(owner => owner.packageName)).toEqual([
-        name === 'sdk-minimal' ? '@orbit/sdk-minimal' : '@orbit/base',
-      ])
+      const owner = name === 'sdk-minimal' ? '@orbit/sdk-minimal' : '@orbit/base'
+      expect(owners.map(layer => layer.packageName)).toEqual(managed ? [] : [owner])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

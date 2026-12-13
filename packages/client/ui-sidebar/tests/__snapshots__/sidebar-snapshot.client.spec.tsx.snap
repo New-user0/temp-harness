@@ -150,10 +150,10 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="092a5c13"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
+                  height="24"
+                  viewBox="0 0 24 24"
                   width="24"
                 />
               </span>
@@ -317,10 +317,10 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
           >
             <svg
               aria-hidden="true"
-              data-content="965fe321"
+              data-content="092a5c13"
               fill="none"
-              height="17.6580310880829"
-              viewBox="0 0 23.16 17.04"
+              height="24"
+              viewBox="0 0 24 24"
               width="24"
             />
           </div>
@@ -455,10 +455,10 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="092a5c13"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
+                  height="24"
+                  viewBox="0 0 24 24"
                   width="24"
                 />
               </span>
@@ -591,7 +591,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
 </div>
 `;
 
-exports[`sidebar shell snapshots > renders the expanded column in the default locale (zh, no setLocale) 1`] = `
+exports[`sidebar shell snapshots > renders the expanded column in English by default 1`] = `
 <div
   data-plugin=""
   data-slot="sidebar"
@@ -606,7 +606,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
       data-window-drag="true"
     >
       <button
-        aria-label="新建会话"
+        aria-label="New session"
         class="brand wide"
         type="button"
       >
@@ -628,10 +628,10 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               >
                 <svg
                   aria-hidden="true"
-                  data-content="965fe321"
+                  data-content="092a5c13"
                   fill="none"
-                  height="17.6580310880829"
-                  viewBox="0 0 23.16 17.04"
+                  height="24"
+                  viewBox="0 0 24 24"
                   width="24"
                 />
               </span>
@@ -652,7 +652,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
                 <span
                   class="localBuildTitle"
                 >
-                  ORBIT_HARNESS 本地构建
+                  Orbit
                 </span>
                 <span
                   class="buildVersion"
@@ -665,7 +665,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
         </span>
       </button>
       <button
-        aria-label="收起侧边栏"
+        aria-label="Collapse sidebar"
         class="iconButton toggle"
         data-sidebar-toggle="true"
         type="button"
@@ -689,7 +689,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
         style="display: contents;"
       >
         <button
-          aria-label="新建会话"
+          aria-label="New session"
           class="newSession"
           type="button"
         >
@@ -709,7 +709,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               <span
                 class="newSessionLabel wide"
               >
-                新会话
+                New Session
               </span>
             </span>
           </span>

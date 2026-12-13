@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/client-ui-connector-account
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Connector plugins register their account on the Host with `ctx.connectorAccounts` to show it on the Plugins page: CLI app plugins register the account their vendor CLI keeps, and MCP connectors their OAuth server's account. The Host decides what the page shows and does: each registrant maps its account to a display, and the registry starts or cancels only the operations the account lists. The browser half renders each bundle's section, title tag, and activation prompt, and opens authorization pages and reports notices only in the browser that started the operation. The Web and Desktop compositions load both halves through [`orbit-web-app`](../../bundle/web-app/README.md).
@@ -40,7 +38,7 @@ export function apply(ctx: Context): void {
   ctx.inject(['connectorAccounts'], (scope) => {
     scope.effect(() => scope.connectorAccounts.register({
       key: '@acme/cli', packageName: '@acme/cli', source: account, copy,
-      operations: [{ kind: 'check' }, { kind: 'connect', notice: { en: 'Acme connected', zh: 'Acme 已连接' } }],
+      operations: [{ kind: 'check' }, { kind: 'connect', notice: { en: 'Acme connected' } }],
       present: presentAccount,
     }), 'acme: Plugins page account')
   })
@@ -135,6 +133,6 @@ None; registering or removing an account changes no model-visible text.
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-Host specs drive the registry with fake account sources. Client specs drive `BrowserAccounts` with a fake Remote stream, render the surfaces with the Chinese dictionary and a fake Remote, and mount the browser half against a real slot registry and locale runtime.
+Host specs drive the registry with fake account sources. Client specs drive `BrowserAccounts` with a fake Remote stream, render the surfaces with the English dictionary and a fake Remote, and mount the browser half against a real slot registry and locale runtime.
 
 </details>

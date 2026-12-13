@@ -13,7 +13,7 @@ const APP_B = 'b'.repeat(64) as CuaApplicationId
 const APP_C = 'c'.repeat(64) as CuaApplicationId
 const SESSION = 'session-apps' as SessionId
 const EN = { active: 'Active', idle: 'Idle', finished: 'Finished' }
-const ZH = { active: '操作中', idle: '空闲', finished: '已结束' }
+const ALTERNATE = { active: 'Running', idle: 'Inactive', finished: 'Complete' }
 
 it('sorts newest-first, maps status text and trailing values, and includes icon only when resolved', () => {
   const input: readonly CuaSessionApp[] = [
@@ -109,14 +109,14 @@ it('observes session apps, per-app icon resources, and locale changes with memoi
   ])
 
   // Locale change refreshes localized labels while keeping resolved icons intact.
-  labels = ZH
+  labels = ALTERNATE
   locale.set({ revision: 1 })
   expect(observed.getSnapshot()).toEqual([
     {
       id: String(APP_B), status: 'running', text: 'Safari', icon: 'data:image/png;base64,BBBB',
-      time: '操作中', details: { statusText: '操作中' },
+      time: 'Running', details: { statusText: 'Running' },
     },
-    { id: String(APP_A), status: 'done', text: 'Notes', time: 1000, details: { statusText: '空闲' } },
+    { id: String(APP_A), status: 'done', text: 'Notes', time: 1000, details: { statusText: 'Inactive' } },
   ])
 
   // Removing APP_A releases its icon subscription while keeping APP_B's subscription alive.

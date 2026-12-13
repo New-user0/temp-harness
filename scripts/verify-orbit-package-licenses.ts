@@ -4,7 +4,8 @@
  */
 
 import { globSync, readFileSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
+import { posix, resolve } from 'node:path'
+import { isIndependentPackageDirectory } from './workspace-package-family.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const ORBIT_HARNESS_PACKAGE_NAME = /^@orbit\/[a-z0-9-]+$/
@@ -39,7 +40,7 @@ function workspaceManifestPaths(root: string): string[] {
   const files = new Set(['package.json'])
   for (const pattern of workspaces) {
     for (const file of globSync(`${pattern}/package.json`, { cwd: root })) {
-      files.add(file)
+      files.add(file.replaceAll('\\', '/'))
     }
   }
   return [...files].sort()
@@ -50,7 +51,7 @@ function printable(value: unknown): string {
 }
 
 /**
- * Check every ORBIT_HARNESS npm package declared by the repository workspace.
+ * Check repository-owned Orbit packages. Native and vendor workspaces retain their own licenses.
  * @param root - absolute repository root containing the workspace package.json.
  * @returns the checked package count and every non-MIT declaration.
  */
@@ -59,15 +60,15 @@ export function inspectOrbitPackageLicenses(root: string): OrbitPackageLicenseRe
   const failures: string[] = []
 
   for (const file of workspaceManifestPaths(root)) {
+    if (isIndependentPackageDirectory(posix.dirname(file))) continue
     const manifest = readManifest(root, file)
     const name = manifest.name
     if (typeof name !== 'string' || !ORBIT_HARNESS_PACKAGE_NAME.test(name)) continue
 
     packageCount++
     if (manifest.license !== 'MIT') {
-      const normalizedFile = file.split(sep).join('/')
       failures.push(
-        `${normalizedFile}: ${name} must declare "license": "MIT"; found ${printable(manifest.license)}.`,
+        `${file}: ${name} must declare "license": "MIT"; found ${printable(manifest.license)}.`,
       )
     }
   }

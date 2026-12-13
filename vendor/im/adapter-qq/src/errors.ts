@@ -88,16 +88,16 @@ export const QQ_ERRORS: Readonly<Record<number, QqErrorRule>> = {
   /** Passive window gone: the `msg_id` is no longer usable; a retry cannot succeed. */
   304103: { kind: 'invalid', message: 'the passive message id expired' },
   40034005: { kind: 'invalid', message: 'the passive message id expired' },
-  /** Message still in the platform's audit queue (频道 only, but the code is shared). */
+  /** Message still in the platform's audit queue (channel only, but the code is shared). */
   304023: { kind: 'invalid', message: 'the message is pending platform audit' },
   /** ark template not applied for. */
   304004: { kind: 'invalid', message: 'the ark template is not available to this bot' },
-  /** 主动消息 quota. */
+  /** proactive message quota. */
   22009: { kind: 'rate-limit', message: 'message quota exceeded' },
-  /** 主动消息 frequency limit. */
+  /** proactive message frequency limit. */
   40034100: { kind: 'rate-limit', message: 'active-message frequency limit exceeded' },
   /**
-   * The chat grants no 主动消息 permission, and the reply could not answer an inbound event: nothing was being
+   * The chat grants no proactive message permission, and the reply could not answer an inbound event: nothing was being
    * answered, or the passive window of the event it answers is spent.
    */
   40034105: { kind: 'permission', message: 'this chat does not allow active messages' },
@@ -203,7 +203,7 @@ export function classify(error: unknown): PlatformError {
     init.published = error.published
       ?? (error.code !== undefined || (error.status !== undefined && error.status < 500) ? 'no' : 'unknown')
  // A code the table does not list keeps the platform's own sentence, which the client put into the error
- // (`… answered 400 (code 40034105: 主动消息失败, 无权限)`); a bare HTTP status takes the status rule's sentence.
+ // (`… answered 400 (code 40034105: Proactive message denied)`); a bare HTTP status takes the status rule's sentence.
     const message = rule === undefined && error.code !== undefined ? error.message : fallback?.message ?? error.message
     return new PlatformError(kind, message, init)
   }

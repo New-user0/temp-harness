@@ -266,7 +266,7 @@ describe('HostedSearchProvider availability', () => {
 })
 
 describe('HostedSearchProvider request mapping', () => {
-  it.each(['bad key', '非法密钥'])('rejects malformed referenced keys before a legacy request: %s', async (value) => {
+  it.each(['bad key', 'invalid€key'])('rejects malformed referenced keys before a legacy request: %s', async (value) => {
     const ctx = new Context()
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)

@@ -1387,6 +1387,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'domainSources',
+    summary: 'A connector registration belongs to its supplying plugin.',
+    description: 'A connector registration belongs to its supplying plugin.',
+    methods: [
+      {
+        signature: 'register(source: Source, search: Search): () => void',
+        description: 'Bind a read-only connector to a single known source.',
+        parameters: [{ name: 'source', description: 'approved source identifier.' }, { name: 'search', description: 'authorization and retrieval implementation.' }],
+        returns: 'a disposer that also cancels pending reads.',
+      },
+      {
+        signature: 'async read(source: Source, request: SourceRequest, excerptChars: number): Promise<Evidence[] | undefined>',
+        description: 'Read new evidence under the current caller\'s permissions.',
+        parameters: [{ name: 'source', description: 'approved source identifier.' }, { name: 'request', description: 'trusted caller identity and model query.' }, { name: 'excerptChars', description: 'maximum characters in a single passage.' }],
+        returns: 'validated evidence, or undefined when the source has no connector.',
+      },
+    ],
+  },
+  {
     key: 'execHostOption',
     summary: 'Serves the New Session execution-host option.',
     description: 'Serves the New Session execution-host option. The execution hosts and the Session\'s selection come from `ctx.toolExecHosts`, whose `set()` validates the host and its directory and appends the Session\'s `workspace-root/change`; the directory menu reads the host through ExecHostFiles.',
@@ -2570,13 +2589,13 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       {
         signature: '@Remote async getNotifications(client: AccountClientMetadata): Promise<AccountNotificationBatch | null>',
         description: 'Query unconsumed account notifications in server order without reading profile data.',
-        parameters: [{ name: 'client', description: 'identity of the requesting UI for this call; its language selects the server-authored message.' }],
+        parameters: [{ name: 'client', description: 'identity of the requesting UI for this call.' }],
         returns: 'notifications with their next query delay, or null if signed out or the grant changed during the query.',
       },
       {
         signature: '@Remote async getNotificationContent(id: AccountNotificationId, client: AccountClientMetadata): Promise<AccountNotification | null>',
         description: 'Query localized content of a notification, including one already consumed.',
-        parameters: [{ name: 'id', description: 'notification whose content is requested.' }, { name: 'client', description: 'identity of the requesting UI; its language selects the localized content.' }],
+        parameters: [{ name: 'id', description: 'notification whose content is requested.' }, { name: 'client', description: 'identity of the requesting UI.' }],
         returns: 'content without changing consumption, or null if signed out or the grant changed.',
       },
       {
@@ -2995,8 +3014,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'inspector',
-    summary: 'Shared Host/Client service façade over the realm\'s source publisher.',
-    description: 'Shared Host/Client service façade over the realm\'s source publisher.',
+    summary: 'Shared Host/Client service facade over the realm\'s source publisher.',
+    description: 'Shared Host/Client service facade over the realm\'s source publisher.',
     methods: [
       {
         signature: 'publish(topic: string, payload: InspectorJsonValue, monotonicMs?: number): void',
@@ -6818,6 +6837,22 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'change', description: 'domain, table (`\'\'` for global), key (`\'\'` for global), operation discriminant, and on `put` the new snapshot.' }],
   },
   {
+    name: 'domain/evidence',
+    mode: 'emit',
+    signature: '\'domain/evidence\'(event: { sessionId: Agent[\'id\']; evidence: Omit<Evidence, \'excerpt\'> }): void',
+    summary: 'An approved source returned an attributable passage.',
+    description: 'An approved source returned an attributable passage.',
+    parameters: [{ name: 'event', description: 'parent session and citation without the passage.' }],
+  },
+  {
+    name: 'domain/progress',
+    mode: 'emit',
+    signature: '\'domain/progress\'(event: Progress): void',
+    summary: 'A source\'s status changed.',
+    description: 'A source\'s status changed.',
+    parameters: [{ name: 'event', description: 'parent session, domain and current stage.' }],
+  },
+  {
     name: 'exec-hosts/change',
     mode: 'emit',
     signature: '\'exec-hosts/change\'(): void',
@@ -8816,6 +8851,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EveryScheduleRecord',
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
+  },
+  {
+    name: 'Evidence',
+    declaration: 'export interface Evidence {\n    source: Source;\n    title: string;\n    url: string;\n    excerpt: string;\n    updatedAt?: string;\n}',
   },
   {
     name: 'ExecHostCapabilities',
@@ -10934,6 +10973,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface PaneOpenResult {\n    id: string;\n    isPlaced: boolean;\n    reason?: string;\n}',
   },
   {
+    name: 'Passage',
+    declaration: 'export type Passage = z.infer<typeof passageSchema>;',
+  },
+  {
     name: 'PatchHunk',
     declaration: 'export interface PatchHunk {\n    lineNumber: number;\n    context?: string;\n    oldLines: string[];\n    newLines: string[];\n    isEndOfFile: boolean;\n}',
   },
@@ -11208,6 +11251,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ProfileReconciliation',
     declaration: 'export interface ProfileReconciliation {\n    warnings: string[];\n    pending: PendingModule[];\n    restartReason?: \'module-comparison\' | \'package-moved\';\n}',
+  },
+  {
+    name: 'Progress',
+    declaration: 'export interface Progress {\n    sessionId: Agent[\'id\'];\n    source: Source;\n    status: \'searching\' | \'analyzing\' | Finding[\'status\'];\n}',
   },
   {
     name: 'ProjectionChangeListener',
@@ -11812,6 +11859,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ScopeKey',
     declaration: 'export type ScopeKey = object;',
+  },
+  {
+    name: 'Search',
+    declaration: 'export type Search = (request: SourceRequest) => Promise<readonly Passage[]>;',
   },
   {
     name: 'SearchFileMatches',
@@ -12840,6 +12891,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SkillViewOptions',
     declaration: 'export interface SkillViewOptions extends SkillLookupOptions {\n    readonly scope?: ScopeKey | undefined;\n}',
+  },
+  {
+    name: 'Source',
+    declaration: 'export type Source = typeof sources[number];',
+  },
+  {
+    name: 'SourceRequest',
+    declaration: 'export interface SourceRequest {\n    agent: Agent;\n    query: string;\n    signal: AbortSignal;\n    limit: number;\n}',
   },
   {
     name: 'SpeechAutomaticChoice',

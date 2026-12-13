@@ -1,0 +1,90 @@
+{
+  "name": "@orbit/enterprise-app",
+  "description": "Restricted Orbit enterprise assistant with deployment-selected services",
+  "version": "0.3.0-rc.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-user0/temp-harness.git",
+    "directory": "packages/bundle/enterprise-app"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "cordis.patch.yml",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
+  ],
+  "license": "MIT",
+  "orbit": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/agent-default-model": "workspace:*",
+    "@orbit/agent-loop": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*",
+    "@orbit/blob-mongo": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/cmdline": "workspace:*",
+    "@orbit/command-compact": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction-basic": "workspace:*",
+    "@orbit/compaction-tool-result-pruner": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis-plugin-timer": "workspace:~",
+    "@orbit/domain-mcp": "workspace:*",
+    "@orbit/domain-orchestrator": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/fs-local": "workspace:*",
+    "@orbit/jobs-local": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/llm-mock": "workspace:*",
+    "@orbit/llm-retry": "workspace:*",
+    "@orbit/llm-tachyon": "workspace:*",
+    "@orbit/persona": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-checkpoint-policy": "workspace:*",
+    "@orbit/session-data-persisted": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/session-persistence-jsonl": "workspace:*",
+    "@orbit/session-persistence-mongo": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/spill-policy": "workspace:*",
+    "@orbit/storage": "workspace:*",
+    "@orbit/storage-domain": "workspace:*",
+    "@orbit/storage-mongo": "workspace:*",
+    "@orbit/subagent": "workspace:*",
+    "@orbit/subagent-spawn-in-process": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/token-meter": "workspace:*",
+    "@orbit/tool-registry-native": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/working-directory": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

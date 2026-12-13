@@ -435,6 +435,9 @@ importers:
       '@orbit/cua-mcp':
         specifier: workspace:*
         version: link:../../packages/experimental/cua-mcp
+      '@orbit/enterprise-app':
+        specifier: workspace:*
+        version: link:../../packages/bundle/enterprise-app
       '@orbit/experimental-auto-review':
         specifier: workspace:*
         version: link:../../packages/experimental/auto-review
@@ -525,6 +528,9 @@ importers:
       '@orbit/plugin-manager':
         specifier: workspace:*
         version: link:../../packages/boot/plugin-manager
+      '@orbit/portal-auth':
+        specifier: workspace:*
+        version: link:../../packages/bundle/portal-auth
       '@orbit/pwsh-local':
         specifier: workspace:*
         version: link:../../packages/shell/pwsh-local
@@ -2523,6 +2529,61 @@ importers:
         specifier: workspace:*
         version: link:../../util/home-paths
 
+  packages/attachment/blob-mongo:
+    dependencies:
+      '@orbit/attachment-local':
+        specifier: workspace:*
+        version: link:../attachment-local
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/attachment':
+        specifier: workspace:*
+        version: link:../attachment
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
+      '@orbit/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@orbit/spill':
+        specifier: workspace:*
+        version: link:../../spill/spill
+      '@orbit/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@orbit/tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@22.20.1)
+
   packages/boot/app-boot:
     dependencies:
       '@eslint-community/regexpp':
@@ -3263,6 +3324,142 @@ importers:
         specifier: workspace:~
         version: link:../../../vendor/cordis
 
+  packages/bundle/enterprise-app:
+    dependencies:
+      '@orbit/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@orbit/agent-default-model':
+        specifier: workspace:*
+        version: link:../../core/agent-default-model
+      '@orbit/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@orbit/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
+      '@orbit/blob-mongo':
+        specifier: workspace:*
+        version: link:../../attachment/blob-mongo
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cmdline':
+        specifier: workspace:*
+        version: link:../../boot/cmdline
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@orbit/command-compact':
+        specifier: workspace:*
+        version: link:../../compaction/command-compact
+      '@orbit/commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@orbit/compaction-basic':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-basic
+      '@orbit/compaction-tool-result-pruner':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-tool-result-pruner
+      '@orbit/cordis-plugin-loader':
+        specifier: workspace:~
+        version: link:../../../vendor/loader
+      '@orbit/cordis-plugin-timer':
+        specifier: workspace:~
+        version: link:../../../vendor/timer
+      '@orbit/domain-mcp':
+        specifier: workspace:*
+        version: link:../../mcp/domain-mcp
+      '@orbit/domain-orchestrator':
+        specifier: workspace:*
+        version: link:../../preset/domain-orchestrator
+      '@orbit/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
+      '@orbit/jobs-local':
+        specifier: workspace:*
+        version: link:../../jobs/jobs-local
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/llm-mock':
+        specifier: workspace:*
+        version: link:../../llm/llm-mock
+      '@orbit/llm-retry':
+        specifier: workspace:*
+        version: link:../../llm/llm-retry
+      '@orbit/llm-tachyon':
+        specifier: workspace:*
+        version: link:../../llm/llm-tachyon
+      '@orbit/persona':
+        specifier: workspace:*
+        version: link:../../preset/persona
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-checkpoint-policy':
+        specifier: workspace:*
+        version: link:../../session/session-checkpoint-policy
+      '@orbit/session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@orbit/session-persistence':
+        specifier: workspace:*
+        version: link:../../session/session-persistence
+      '@orbit/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
+      '@orbit/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@orbit/session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
+      '@orbit/spill-policy':
+        specifier: workspace:*
+        version: link:../../spill/spill-policy
+      '@orbit/storage':
+        specifier: workspace:*
+        version: link:../../storage/storage
+      '@orbit/storage-domain':
+        specifier: workspace:*
+        version: link:../../storage/storage-domain
+      '@orbit/storage-mongo':
+        specifier: workspace:*
+        version: link:../../storage/storage-mongo
+      '@orbit/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@orbit/subagent-spawn-in-process':
+        specifier: workspace:*
+        version: link:../../subagent/subagent-spawn-in-process
+      '@orbit/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@orbit/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
+      '@orbit/tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@orbit/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+
   packages/bundle/headless:
     dependencies:
       '@orbit/agent-preset-registry':
@@ -3329,6 +3526,28 @@ importers:
       '@orbit/user-approval':
         specifier: workspace:*
         version: link:../../interaction/user-approval
+
+  packages/bundle/portal-auth:
+    dependencies:
+      '@orbit/cmdline':
+        specifier: workspace:*
+        version: link:../../boot/cmdline
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      commander:
+        specifier: ^15.0.0
+        version: 15.0.0
+      ws:
+        specifier: 8.21.3
+        version: 8.21.3
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@types/ws':
+        specifier: 8.18.1
+        version: 8.18.1
 
   packages/bundle/sdk-app:
     dependencies:
@@ -4336,21 +4555,9 @@ importers:
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
     devDependencies:
-      '@orbit/api-remotes':
-        specifier: workspace:*
-        version: link:../../api/remotes
-      '@orbit/client-connection':
-        specifier: workspace:*
-        version: link:../connection
-      '@orbit/client-store':
-        specifier: workspace:*
-        version: link:../store
       '@orbit/client-test-runtime':
         specifier: workspace:*
         version: link:../../test-support/client-runtime
-      '@orbit/client-ui-primitives':
-        specifier: workspace:*
-        version: link:../ui-primitives
       '@orbit/client-ui-renderer':
         specifier: workspace:*
         version: link:../ui-renderer
@@ -4369,9 +4576,6 @@ importers:
       '@orbit/settings':
         specifier: workspace:*
         version: link:../../settings/settings
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
 
   packages/client/modules:
     devDependencies:
@@ -4405,6 +4609,19 @@ importers:
       '@orbit/util-values':
         specifier: workspace:*
         version: link:../../util/values
+
+  packages/client/portal:
+    dependencies:
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
 
   packages/client/product-analytics:
     dependencies:
@@ -13689,9 +13906,6 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
-      '@orbit/libreoffice-kit':
-        specifier: workspace:~
-        version: link:../../../vendor/libreoffice-kit
       '@orbit/shared-texture':
         specifier: workspace:*
         version: link:../../shared-texture/shared-texture
@@ -14662,19 +14876,6 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
-
-  packages/experimental/llm-mock:
-    dependencies:
-      '@orbit/schemastery':
-        specifier: link:../../../vendor/schemastery
-        version: link:../../../vendor/schemastery
-    devDependencies:
-      '@orbit/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@orbit/llm':
-        specifier: workspace:*
-        version: link:../../llm/llm
 
   packages/experimental/office-frame-forwarding-bundle:
     dependencies:
@@ -18509,6 +18710,19 @@ importers:
         specifier: workspace:*
         version: link:../llm-hosted
 
+  packages/llm/llm-mock:
+    dependencies:
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../llm
+
   packages/llm/llm-pi-ai:
     dependencies:
       '@earendil-works/pi-ai':
@@ -18660,6 +18874,34 @@ importers:
       '@orbit/tools':
         specifier: workspace:*
         version: link:../../core/tools
+
+  packages/llm/llm-tachyon:
+    dependencies:
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      eventsource-parser:
+        specifier: 3.1.0
+        version: 3.1.0
+      undici:
+        specifier: 8.12.4
+        version: 8.12.4
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@orbit/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/launch-environment':
+        specifier: workspace:*
+        version: link:../../util/launch-environment
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../llm
 
   packages/llm/plugin-package-inventory-hosted:
     dependencies:
@@ -18874,6 +19116,37 @@ importers:
       '@orbit/working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/mcp/domain-mcp:
+    dependencies:
+      '@modelcontextprotocol/client':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@modelcontextprotocol/server':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/domain-orchestrator':
+        specifier: workspace:*
+        version: link:../../preset/domain-orchestrator
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
 
   packages/mcp/mcp-account:
     dependencies:
@@ -19325,6 +19598,64 @@ importers:
       '@orbit/working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/preset/domain-orchestrator:
+    dependencies:
+      '@orbit/persona':
+        specifier: workspace:*
+        version: link:../persona
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@orbit/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@orbit/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@orbit/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../agent-preset-registry
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/cordis-plugin-loader':
+        specifier: workspace:~
+        version: link:../../../vendor/loader
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@orbit/llm-mock':
+        specifier: workspace:*
+        version: link:../../llm/llm-mock
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@orbit/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@orbit/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@orbit/subagent-spawn-in-process':
+        specifier: workspace:*
+        version: link:../../subagent/subagent-spawn-in-process
+      '@orbit/tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/preset/persona:
     dependencies:
@@ -20592,6 +20923,34 @@ importers:
       '@orbit/session-format-v0-to-v1':
         specifier: workspace:*
         version: link:../session-format-v0-to-v1
+      '@orbit/session-persistence':
+        specifier: workspace:*
+        version: link:../session-persistence
+      '@orbit/session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
+
+  packages/session/session-persistence-mongo:
+    dependencies:
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
       '@orbit/session-persistence':
         specifier: workspace:*
         version: link:../session-persistence
@@ -22313,6 +22672,22 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@orbit/storage':
+        specifier: workspace:*
+        version: link:../storage
+
+  packages/storage/storage-mongo:
+    dependencies:
+      mongodb:
+        specifier: 7.10.0
+        version: 7.10.0
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/session-persistence-mongo':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-mongo
       '@orbit/storage':
         specifier: workspace:*
         version: link:../storage
@@ -27249,6 +27624,9 @@ packages:
     resolution: {integrity: sha512-qFnltjus6Gk8Lx6J1w2RXmr3YPN22MNT6qD6zjAkaiWIlFIFxWClz0rXHNuJF/KSUyn5YGhkSvXkWDbQHVLFEQ==}
     engines: {node: '>=20'}
 
+  '@mongodb-js/saslprep@1.6.5':
+    resolution: {integrity: sha512-MTNAZgvIvwTvtlrO2kvvdbI2NsGwBsEvBgTOSu8QelLlqbILl5xu7HyketKDgbvfsKFVkCTbAbZrWZKEuJlJsw==}
+
   '@mtcute/core@0.32.8':
     resolution: {integrity: sha512-X/CLzn1ageA8pXsFa5E/AuIq4svba4PYUeoamy9vSU569wvNBjWKMyQ8ehV04DJ2pymyYfYXgh52rsJDWqRNUQ==}
 
@@ -28682,8 +29060,14 @@ packages:
   '@types/web-bluetooth@0.0.21':
     resolution: {integrity: sha512-oIQLCGWtcFZy2JW77j9k8nHzAOpqMHLQejDA48XXMWH6tjCQHz5RCFz1bzsmROyL6PUm+LLnUiI4BCn221inxA==}
 
+  '@types/webidl-conversions@7.0.3':
+    resolution: {integrity: sha512-CiJJvcRtIgzadHCYXw7dqEnMNRjhGZlYK05Mj9OyktqV8uVT8fD2BFOB7S1uwBE3Kj2Z+4UyPmFw/Ixgw/LAlA==}
+
   '@types/whatwg-mimetype@3.0.2':
     resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
+
+  '@types/whatwg-url@13.0.0':
+    resolution: {integrity: sha512-N8WXpbE6Wgri7KUSvrmQcqrMllKZ9uxkYWMt+mCSGwNc0Hsw9VQTW7ApqI4XNrx6/SaM2QQJCzMPDEXE058s+Q==}
 
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
@@ -29426,6 +29810,10 @@ packages:
 
   brotli@1.3.3:
     resolution: {integrity: sha512-oTKjJdShmDuGW94SyyaoQvAjf30dZaHnjJ8uAF+u2/vGJkJbJPJAT1gDiOJP5v1Zb6f9KEyW/1HpuaWIXtGHPg==}
+
+  bson@7.3.4:
+    resolution: {integrity: sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==}
+    engines: {node: '>=20.19.0'}
 
   buffer-crc32@0.2.13:
     resolution: {integrity: sha512-VO9Ht/+p3SN7SKWqcrgEzjGbRSJYTx+Q1pTQC0wrWqHx0vpJraQ6GtHx8tvcg1rlK1byhU5gccxgOgj7B0TDkQ==}
@@ -31455,6 +31843,9 @@ packages:
     resolution: {integrity: sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==}
     engines: {node: '>= 0.8'}
 
+  memory-pager@1.5.0:
+    resolution: {integrity: sha512-ZS4Bp4r/Zoeq6+NLJpP+0Zzm0pR8whtGPf1XExKLJBAczGMnSi3It14OiNCStjQjM6NU1okjQGSxgEZN8eBYKg==}
+
   merge-descriptors@2.0.0:
     resolution: {integrity: sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==}
     engines: {node: '>=18'}
@@ -31638,6 +32029,37 @@ packages:
   modern-tar@0.8.5:
     resolution: {integrity: sha512-snEhs+6G5Tjd4I7tLCDOaoln2RgE0bD19RzEKgvgK2hZ5VKy3MpLhLTZ2fWpXSTg4K2cyPwp+VHATFJhxfnOeA==}
     engines: {node: '>=18.0.0'}
+
+  mongodb-connection-string-url@7.0.3:
+    resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
+    engines: {node: '>=20.19.0'}
+
+  mongodb@7.10.0:
+    resolution: {integrity: sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@aws-sdk/credential-providers': ^3.806.0
+      '@mongodb-js/zstd': ^7.0.0
+      gcp-metadata: ^7.0.1
+      kerberos: ^7.0.0
+      mongodb-client-encryption: ^7.2.0
+      snappy: ^7.3.2
+      socks: ^2.8.6
+    peerDependenciesMeta:
+      '@aws-sdk/credential-providers':
+        optional: true
+      '@mongodb-js/zstd':
+        optional: true
+      gcp-metadata:
+        optional: true
+      kerberos:
+        optional: true
+      mongodb-client-encryption:
+        optional: true
+      snappy:
+        optional: true
+      socks:
+        optional: true
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -32622,6 +33044,9 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
+  sparse-bitfield@3.0.3:
+    resolution: {integrity: sha512-kvzhi7vqKTfkh0PZU+2D2PIllw2ymqJKujUcyPMd9Y75Nv4nPbGJZXNhxsgdQab2BmlDct1YnfQCguEvHr7VsQ==}
+
   spdx-exceptions@2.5.0:
     resolution: {integrity: sha512-PiU42r+xO4UbUS1buo3LPJkjlO7430Xn5SVAhdpzzsPHsjbYVflnnFdATgabnLude+Cqu25p6N+g2lw/PFsa4w==}
 
@@ -33370,6 +33795,10 @@ packages:
 
   whatwg-mimetype@5.0.0:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
+    engines: {node: '>=20'}
+
+  whatwg-url@15.1.0:
+    resolution: {integrity: sha512-2ytDk0kiEj/yu90JOAp44PVPUkO9+jVhyf+SybKlRHSDlvOOZhdPIrr7xTH64l4WixO2cP+wQIcgujkGBPPz6g==}
     engines: {node: '>=20'}
 
   whatwg-url@16.0.1:
@@ -35592,6 +36021,10 @@ snapshots:
       '@modelcontextprotocol/core': 2.2.0
       zod: 4.6.6
 
+  '@mongodb-js/saslprep@1.6.5':
+    dependencies:
+      sparse-bitfield: 3.0.3
+
   '@mtcute/core@0.32.8':
     dependencies:
       '@fuman/io': 0.0.23
@@ -36736,7 +37169,13 @@ snapshots:
 
   '@types/web-bluetooth@0.0.21': {}
 
+  '@types/webidl-conversions@7.0.3': {}
+
   '@types/whatwg-mimetype@3.0.2': {}
+
+  '@types/whatwg-url@13.0.0':
+    dependencies:
+      '@types/webidl-conversions': 7.0.3
 
   '@types/ws@8.18.1':
     dependencies:
@@ -37491,6 +37930,8 @@ snapshots:
   brotli@1.3.3:
     dependencies:
       base64-js: 1.5.1
+
+  bson@7.3.4: {}
 
   buffer-crc32@0.2.13: {}
 
@@ -39856,6 +40297,8 @@ snapshots:
 
   media-typer@1.1.1: {}
 
+  memory-pager@1.5.0: {}
+
   merge-descriptors@2.0.0: {}
 
   mermaid@11.17.2:
@@ -40148,6 +40591,17 @@ snapshots:
       minimist: 1.2.8
 
   modern-tar@0.8.5: {}
+
+  mongodb-connection-string-url@7.0.3:
+    dependencies:
+      '@types/whatwg-url': 13.0.0
+      whatwg-url: 15.1.0
+
+  mongodb@7.10.0:
+    dependencies:
+      '@mongodb-js/saslprep': 1.6.5
+      bson: 7.3.4
+      mongodb-connection-string-url: 7.0.3
 
   mri@1.2.0: {}
 
@@ -41199,6 +41653,10 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
+  sparse-bitfield@3.0.3:
+    dependencies:
+      memory-pager: 1.5.0
+
   spdx-exceptions@2.5.0: {}
 
   spdx-expression-parse@5.0.0:
@@ -41981,6 +42439,11 @@ snapshots:
   whatwg-mimetype@3.0.0: {}
 
   whatwg-mimetype@5.0.0: {}
+
+  whatwg-url@15.1.0:
+    dependencies:
+      tr46: 6.0.0
+      webidl-conversions: 8.0.1
 
   whatwg-url@16.0.1(@noble/hashes@2.4.0):
     dependencies:

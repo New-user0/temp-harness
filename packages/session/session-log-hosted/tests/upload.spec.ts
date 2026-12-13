@@ -21,7 +21,7 @@ import * as SessionLogHosted from '../src/index.ts'
 import OTel, { type ExecutionEnvironmentSnapshot } from '@orbit/otel'
 import type { HostFactsOptions } from '../src/environment.ts'
 import type { HostedSessionLogExtension, HostedSessionLogWireEvent, HostedSessionLogWireSurfaceOp } from '../src/types.ts'
-import { brandString } from '@orbit/brand'
+import { brandNumber, brandString } from '@orbit/brand'
 
 const hostQueries = vi.hoisted(() => ({ collectEnvironment: vi.fn() }))
 vi.mock('@orbit/host-environment', async importOriginal => ({
@@ -37,7 +37,7 @@ const translatedHost: EnvironmentAttributes = {
 }
 
 const contexts: Context[] = []
-const endpoint = { hostname: 'unconfigured.invalid', signal: new AbortController().signal }
+const endpoint = { hostname: 'test.hosted.com', signal: new AbortController().signal }
 
 beforeEach(() => {
   hostQueries.collectEnvironment.mockReset()
@@ -79,8 +79,8 @@ function body(text = 'x'.repeat(300)) {
 
 describe('incremental Hosted session-log upload', () => {
   it.each([
-    ['unconfigured.invalid', true], ['unconfigured.invalid', true], ['unconfigured.invalid.', true],
-    ['notunconfigured.invalid', false], ['unconfigured.invalid.example.org', false], ['127.0.0.1', false],
+    ['hosted.com', true], ['test.hosted.com', true], ['hosted.com.', true],
+    ['nothosted.com', false], ['hosted.com.example.org', false], ['127.0.0.1', false],
   ])('applies the domain restriction to %s', async (hostname, eligible) => {
     vi.stubEnv('ORBIT_HARNESS_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS', undefined)
     const { ctx, session } = await harness('domain')
@@ -557,7 +557,7 @@ describe('incremental Hosted session-log upload', () => {
       seq: SessionSeq(0),
       time: 1,
       data: { sessionId: id, throughSeq: SessionSeq(0), sessionFormatVersion },
-    }] as unknown as SessionEvent[]
+    }] satisfies SessionEvent[]
     const session = {
       id,
       header: { version: SESSION_FORMAT_VERSION },
@@ -821,20 +821,21 @@ describe('incremental Hosted session-log upload', () => {
   })
 
   it('fails closed on a malformed persisted acceptance watermark', async () => {
-    const malformed = [{
+    const id = brandString<SessionId>('malformed')
+    const malformed: SessionEvent[] = [{
       type: 'session-log-hosted/delivery-accepted',
-      seq: 0,
+      seq: SessionSeq(0),
       time: 1,
       data: {
-        sessionId: 'malformed',
-        throughSeq: 0,
+        sessionId: id,
+        throughSeq: SessionSeq(0),
         sessionFormatVersion: SESSION_FORMAT_VERSION,
       },
-    }] as unknown as SessionEvent[]
+    }]
     const fixtureCtx = new Context()
     contexts.push(fixtureCtx)
     await fixtureCtx.plugin(MemorySessionDataService)
-    const session = await createUnpublishedSession(fixtureCtx, { id: brandString<SessionId>('malformed'), seed: malformed })
+    const session = await createUnpublishedSession(fixtureCtx, { id, seed: malformed })
     expect(() => SessionLogHosted.acceptedThrough(session)).toThrow(/malformed acceptance watermark/)
   })
 
@@ -846,10 +847,10 @@ describe('incremental Hosted session-log upload', () => {
       time: 1,
       data: {
         sessionId: id,
-        throughSeq: -1,
+        throughSeq: brandNumber<SessionSeq>(-1),
         sessionFormatVersion: SESSION_FORMAT_VERSION,
       },
-    }] as unknown as SessionEvent[]
+    }] satisfies SessionEvent[]
     const session = {
       id,
       header: { version: SESSION_FORMAT_VERSION },
@@ -937,7 +938,7 @@ describe('byte-bounded Hosted session-log upload', () => {
   })
 
   it('measures maxBytes in UTF-8 bytes', async () => {
-    const { ctx, session, full } = await unbounded('bounded-utf8', ['界'.repeat(100), '界'.repeat(100)])
+    const { ctx, session, full } = await unbounded('bounded-utf8', ['€'.repeat(100), '€'.repeat(100)])
     const limit = bytes(prefix(full, 2)) - 1
     // UTF-16 code units undercount this field, so a code-unit budget would still admit both messages.
     expect(JSON.stringify(prefix(full, 2)).length).toBeLessThan(limit)

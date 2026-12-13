@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-06-single-office-skill.zh.md)
-
 ## Problem
 
 The [Office provider](../../../../packages/skill/skill-office/README.md) listed four skills: the `office` router and the `office-docx`, `office-pptx`, and `office-xlsx` authoring skills. Every request carried four catalog summaries, although a format skill is useful only after the router has chosen it. Each format skill repeated the instruction to load `office` for the Office tools, the provider appended the same Python environment section to three bodies, and the format bodies mostly carried step-by-step workflow instructions and examples that constrained the model's approach instead of stating non-obvious harness facts. Moving those format bodies into separate files read on demand would still cost an extra `read` step and depend on Host filesystem access. The catalog should identify the Office capability once and load only ORBIT_HARNESS-specific facts and silent data-loss pitfalls in one step.
@@ -28,7 +26,7 @@ Because the entire guidance travels in the `skill` tool result, no second `read`
 
 The catalog carries one Office summary (≤ 50 estimated tokens), and loading `office` adds one compact body (≤ 350 estimated tokens including the Python environment section) while activating the Office tools for the next step. Every Office task loads the same concise body, with no follow-up file read and no Host-filesystem dependency for skill guidance.
 
-Users lose the direct format commands and per-format overrides: `/office` is the only command, and a user-defined `office` skill replaces the bundled body. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/office-single-skill/guide.md) owns the migration.
+Users lose the direct format commands and per-format overrides: `/office` is the only command, and a user-defined `office` skill replaces the bundled body. The `v0.2.2-rc.5/office-single-skill` upgrade guide owns the migration.
 
 ## Testing
 

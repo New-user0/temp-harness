@@ -4,7 +4,7 @@ import json
 import runpy
 import subprocess
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import SimpleNamespace
 
 import pytest
@@ -20,10 +20,38 @@ SESSION_FORMAT_VERSION = int(
 )
 
 
-def live_result(**overrides: object) -> RunResult:
+@pytest.mark.parametrize(("path", "call_id"), [
+    ("receipt-marker.txt", "receipt-create"),
+    ("receipt-123abc/receipt.txt", "receipt-copy"),
+])
+def test_receipt_model_uses_only_the_fixture_paths(path: str, call_id: str) -> None:
+    tool = SMOKE["MINIMAL_SHELL_TOOL"]
+    prompt = f"Completion marker: {SMOKE['RECEIPT_SENTINEL']}\n{path}"
+    body = {
+        "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}],
+        "tools": [{"name": tool}],
+    }
+    chunks = SMOKE["completion_chunks"](body)
+    assert chunks[1]["content_block"]["id"] == call_id
+    assert path in json.loads(chunks[2]["delta"]["partial_json"])["command"]
+    result = {"type": "tool_result", "tool_use_id": call_id, "content": "ok"}
+    follow_up = {"messages": [
+        {"role": "assistant", "content": [chunks[1]["content_block"]]},
+        {"role": "user", "content": [result]},
+    ]}
+    assert SMOKE["completion_chunks"](follow_up) == SMOKE["text_chunks"](SMOKE["RECEIPT_SENTINEL"])
+    result["is_error"] = True
+    with pytest.raises(AssertionError, match=f"{call_id} failed"):
+        SMOKE["completion_chunks"](follow_up)
+    body["messages"][0]["content"][0]["text"] = prompt + ";echo unexpected"
+    with pytest.raises(AssertionError, match="unexpected receipt fixture path"):
+        SMOKE["completion_chunks"](body)
+
+
+def receipt_result(**overrides: object) -> RunResult:
     values = {
-        "session_id": "installed-wheel-live-api",
-        "final_response": SMOKE["LIVE_API_SENTINEL"],
+        "session_id": "installed-wheel-receipt",
+        "final_response": SMOKE["RECEIPT_SENTINEL"],
         "finish_reason": "completed",
         "events": [{"type": "tool/call", "data": {"name": "unrelated_tool"}}],
         "notifications": [],
@@ -33,15 +61,15 @@ def live_result(**overrides: object) -> RunResult:
 
 
 @pytest.fixture
-def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+def receipt_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     import orbit_harness
 
     state = SimpleNamespace(
         prompts=[], session_ids=[], challenges=[], checked_logs=[], closed=False,
-        create_bytes=SMOKE["LIVE_API_SENTINEL"].encode("utf-8"),
-        create_result=live_result(), verify_result=live_result(), receipt_mode="copy",
+        create_bytes=SMOKE["RECEIPT_SENTINEL"].encode("utf-8"),
+        create_result=receipt_result(), verify_result=receipt_result(), receipt_mode="copy",
     )
-    globals_ = SMOKE["smoke_sdk_live"].__globals__
+    globals_ = SMOKE["smoke_sdk_receipt"].__globals__
     token_hex = globals_["secrets"].token_hex
 
     def fresh_challenge(size: int) -> str:
@@ -54,6 +82,8 @@ def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         def __init__(self, **kwargs: object) -> None:
             state.root = Path(kwargs["cwd"])
             assert "toolChoice" not in kwargs
+            assert kwargs["api_key"] == "sk-keyless-smoke"
+            assert kwargs["base_url"] == "http://127.0.0.1:12345"
 
         def __enter__(self) -> ScriptedHarness:
             return self
@@ -95,34 +125,32 @@ def live_smoke(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                 raise AssertionError(state.receipt_mode)
             return state.verify_result
 
-    monkeypatch.setenv("HOSTED_API_KEY", "unit-test-key")
-    monkeypatch.setenv("HOSTED_BASE_URL", "https://api.invalid")
     monkeypatch.setattr(orbit_harness, "Orbit", ScriptedHarness)
     monkeypatch.setattr(globals_["secrets"], "token_hex", fresh_challenge)
     monkeypatch.setitem(globals_, "assert_zstd_session_log", state.checked_logs.append)
     return state
 
 
-def test_live_smoke_requires_fresh_external_content(live_smoke: SimpleNamespace) -> None:
-    SMOKE["smoke_sdk_live"]()
-    assert len(live_smoke.prompts) == 2
-    assert live_smoke.session_ids == ["installed-wheel-live-api"] * 2
-    assert len(live_smoke.checked_logs) == 1
-    assert live_smoke.closed and not live_smoke.root.exists()
+def test_receipt_smoke_requires_fresh_external_content(receipt_smoke: SimpleNamespace) -> None:
+    SMOKE["smoke_sdk_receipt"]("http://127.0.0.1:12345")
+    assert len(receipt_smoke.prompts) == 2
+    assert receipt_smoke.session_ids == ["installed-wheel-receipt"] * 2
+    assert len(receipt_smoke.checked_logs) == 1
+    assert receipt_smoke.closed and not receipt_smoke.root.exists()
 
 
 @pytest.mark.parametrize("label", ["create", "verify"])
-def test_live_smoke_accepts_file_details_after_acknowledgement(
-    live_smoke: SimpleNamespace, label: str,
+def test_receipt_smoke_accepts_file_details_after_acknowledgement(
+    receipt_smoke: SimpleNamespace, label: str,
 ) -> None:
-    setattr(live_smoke, f"{label}_result", live_result(final_response=(
-        "PYTHON_SDK_LIVE_OK\n\n"
-        "File created at `live-api-marker.txt` — 18 bytes, no BOM, no trailing newline."
+    setattr(receipt_smoke, f"{label}_result", receipt_result(final_response=(
+        "PYTHON_SDK_COPY_OK\n\n"
+        "File created at `receipt-marker.txt` — 18 bytes, no BOM, no trailing newline."
     )))
-    SMOKE["smoke_sdk_live"]()
-    assert len(live_smoke.prompts) == 2
-    assert len(live_smoke.checked_logs) == 1
-    assert live_smoke.closed and not live_smoke.root.exists()
+    SMOKE["smoke_sdk_receipt"]("http://127.0.0.1:12345")
+    assert len(receipt_smoke.prompts) == 2
+    assert len(receipt_smoke.checked_logs) == 1
+    assert receipt_smoke.closed and not receipt_smoke.root.exists()
 
 
 @pytest.mark.parametrize("label", ["create", "verify"])
@@ -134,31 +162,31 @@ def test_live_smoke_accepts_file_details_after_acknowledgement(
         }},
     }]}, "turn ended with.*AUTH.*401"),
     ({"events": []}, "turn made no model-requested tool call"),
-    ({"final_response": "PYTHON_SDK_LIVE_OK extra"}, "turn returned"),
+    ({"final_response": "PYTHON_SDK_COPY_OK extra"}, "turn returned"),
 ])
-def test_live_smoke_rejects_invalid_turn_before_continuing(
-    live_smoke: SimpleNamespace, label: str, overrides: dict[str, object], message: str,
+def test_receipt_smoke_rejects_invalid_turn_before_continuing(
+    receipt_smoke: SimpleNamespace, label: str, overrides: dict[str, object], message: str,
 ) -> None:
-    setattr(live_smoke, f"{label}_result", live_result(**overrides))
+    setattr(receipt_smoke, f"{label}_result", receipt_result(**overrides))
     with pytest.raises(AssertionError, match=f"{label} {message}"):
-        SMOKE["smoke_sdk_live"]()
-    assert len(live_smoke.prompts) == (1 if label == "create" else 2)
-    assert not live_smoke.checked_logs
-    assert live_smoke.closed
+        SMOKE["smoke_sdk_receipt"]("http://127.0.0.1:12345")
+    assert len(receipt_smoke.prompts) == (1 if label == "create" else 2)
+    assert not receipt_smoke.checked_logs
+    assert receipt_smoke.closed
     if label == "create":
-        assert not live_smoke.challenges
+        assert not receipt_smoke.challenges
 
 
-@pytest.mark.parametrize("content", [None, b"wrong", b"PYTHON_SDK_LIVE_OK\n"])
-def test_live_smoke_rejects_bad_create_before_host_overwrite(
-    live_smoke: SimpleNamespace, content: bytes | None,
+@pytest.mark.parametrize("content", [None, b"wrong", b"PYTHON_SDK_COPY_OK\n"])
+def test_receipt_smoke_rejects_bad_create_before_host_overwrite(
+    receipt_smoke: SimpleNamespace, content: bytes | None,
 ) -> None:
-    live_smoke.create_bytes = content
+    receipt_smoke.create_bytes = content
     with pytest.raises(AssertionError, match="create turn (did not create|wrote unexpected bytes)"):
-        SMOKE["smoke_sdk_live"]()
-    assert len(live_smoke.prompts) == 1
-    assert not live_smoke.challenges and not live_smoke.checked_logs
-    assert live_smoke.closed
+        SMOKE["smoke_sdk_receipt"]("http://127.0.0.1:12345")
+    assert len(receipt_smoke.prompts) == 1
+    assert not receipt_smoke.challenges and not receipt_smoke.checked_logs
+    assert receipt_smoke.closed
 
 
 @pytest.mark.parametrize(("mode", "message"), [
@@ -168,15 +196,15 @@ def test_live_smoke_rejects_bad_create_before_host_overwrite(
     ("newline", "wrote unexpected bytes to receipt"),
     ("changed-source", "changed source file"),
 ])
-def test_live_smoke_rejects_unrelated_tool_without_exact_receipt(
-    live_smoke: SimpleNamespace, mode: str, message: str,
+def test_receipt_smoke_rejects_unrelated_tool_without_exact_receipt(
+    receipt_smoke: SimpleNamespace, mode: str, message: str,
 ) -> None:
-    live_smoke.receipt_mode = mode
+    receipt_smoke.receipt_mode = mode
     with pytest.raises(AssertionError, match=f"verify turn {message}"):
-        SMOKE["smoke_sdk_live"]()
-    assert len(live_smoke.prompts) == 2
-    assert not live_smoke.checked_logs
-    assert live_smoke.closed
+        SMOKE["smoke_sdk_receipt"]("http://127.0.0.1:12345")
+    assert len(receipt_smoke.prompts) == 2
+    assert not receipt_smoke.checked_logs
+    assert receipt_smoke.closed
 
 
 @pytest.mark.parametrize(
@@ -240,13 +268,48 @@ def test_mcp_smoke_accepts_the_external_server_result() -> None:
     )
 
 
-def test_mock_model_serves_native_messages_events() -> None:
+def test_model_requests_local_bundle_installation_before_trailing_reminders(tmp_path: Path) -> None:
+    target = str(tmp_path / "plugin")
+    prompt = SMOKE["PLUGIN_INSTALL_PROMPT"] + json.dumps(target) + "\n"
+    response = SMOKE["completion_chunks"]({
+        "tools": [{"name": "plugin_manager"}],
+        "messages": [
+            {"role": "user", "content": [{"type": "text", "text": prompt}]},
+            {"role": "user", "content": [{"type": "text", "text": "<system-reminder>Current time</system-reminder>"}]},
+        ],
+    })
+    assert response[1]["content_block"]["name"] == "plugin_manager"
+    assert json.loads(response[2]["delta"]["partial_json"]) == {"action": "install_bundle", "target": target}
+
+
+def test_loopback_patch_configures_the_bundled_adapter(tmp_path: Path) -> None:
+    endpoint = "http://127.0.0.1:12345"
+    patch = Path(SMOKE["mock_model_patch"](tmp_path, endpoint))
+    entry, = json.loads(patch.read_text(encoding="utf-8"))
+    assert entry["id"] == "llm-pi-ai"
+    route = entry["config"]["providers"]["hosted-official"]
+    assert route["baseURL"] == endpoint
+    assert route["api"] == "anthropic-messages"
+    assert route["apiKeyEnv"] == "ORBIT_HARNESS_API_KEY"
+    assert {item["id"] for item in route["models"]} == {"smoke-model", "resumed-smoke-model", "hosted-v4-flash"}
+
+
+def test_wheel_fixture_selects_the_latest_runtime_log_without_matching_snapshots(tmp_path: Path) -> None:
+    for name in ("orbit-session.v3.jsonl", "orbit-session.v4.jsonl", "session.v9.jsonl", "orbit-session.v5.jsonl.zstd"):
+        (tmp_path / name).touch()
+    paths = SMOKE["latest_persisted_session_paths"]
+    assert paths(tmp_path) == [tmp_path / "orbit-session.v4.jsonl"]
+    assert paths(tmp_path, compressed=True) == [tmp_path / "orbit-session.v5.jsonl.zstd"]
+
+
+@pytest.mark.parametrize("query", ["", "?beta=true"])
+def test_mock_model_serves_native_messages_events(query: str) -> None:
     with SMOKE["MockModel"]() as model:
         body = {"model": "smoke-model", "stream": True, "messages": [{
             "role": "user", "content": [{"type": "text", "text": "hello"}],
         }]}
         request = urllib.request.Request(
-            model.url + "/v1/messages", data=json.dumps(body).encode(),
+            model.url + "/v1/messages" + query, data=json.dumps(body).encode(),
             headers={"content-type": "application/json"},
         )
         with urllib.request.urlopen(request) as response:
@@ -267,7 +330,7 @@ def test_minimal_snapshot_pins_quoted_working_directory(directory: str) -> None:
         "system": [],
         "tools": [],
         "messages": [{"role": "user", "content": [{"type": "text", "text": context + "\n" + other}]}],
-    }], Path(directory))
+    }], PureWindowsPath(directory) if "\\" in directory else PurePosixPath(directory))
     message = json.loads(files["model-visible.json"])[0]["messages"][0]
     assert message == {
         "role": "user",
@@ -755,7 +818,7 @@ def test_snapshot_comparison_rejects_noncurrent_writer(
 @pytest.mark.parametrize("version", [SESSION_FORMAT_VERSION - 1, SESSION_FORMAT_VERSION, SESSION_FORMAT_VERSION + 1])
 def test_persisted_session_requires_current_writer(version: int) -> None:
     content = json.dumps({"type": "session", "version": version}) + "\n"
-    path = Path(f"session.v{version}.jsonl")
+    path = Path(f"orbit-session.v{version}.jsonl")
     if version == SESSION_FORMAT_VERSION:
         assert SMOKE["assert_persisted_session_version"](path, content) == version
     else:
@@ -788,13 +851,13 @@ def test_profile_plugin_failure_reports_native_exit_status(monkeypatch: pytest.M
 
 @pytest.mark.parametrize("prefix", ["", "File created with exactly 18 bytes.\n\n"])
 def test_live_turn_accepts_explanation_before_acknowledgement(prefix: str) -> None:
-    SMOKE["assert_live_turn"]("create", live_result(final_response=prefix + SMOKE["LIVE_API_SENTINEL"]))
+    SMOKE["assert_receipt_turn"]("create", receipt_result(final_response=prefix + SMOKE["RECEIPT_SENTINEL"]))
 
 
-@pytest.mark.parametrize("answer", ["", "File created.", "PYTHON_SDK_LIVE_OK but the operation failed"])
+@pytest.mark.parametrize("answer", ["", "File created.", "PYTHON_SDK_COPY_OK but the operation failed"])
 def test_live_turn_rejects_missing_standalone_acknowledgement(answer: str) -> None:
     with pytest.raises(AssertionError, match="turn returned"):
-        SMOKE["assert_live_turn"]("create", live_result(final_response=answer))
+        SMOKE["assert_receipt_turn"]("create", receipt_result(final_response=answer))
 
 
 def test_job_snapshot_normalization_preserves_pairing_and_uncertainty():

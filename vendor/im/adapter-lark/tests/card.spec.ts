@@ -271,7 +271,7 @@ describe('card structure', () => {
       h('button', {
         type: 'action', id: 'ok', theme: 'warning', variant: 'primary_text', size: 'small', width: 120,
         icon: 'done_outlined', tip: 'hover', disabled: true, disabledTip: 'not now',
-        confirm: { title: '确认？', text: '不可撤销' },
+        confirm: { title: 'Confirm?', text: 'Cannot be undone' },
       }, 'OK'),
       h('button', { type: 'link', href: 'https://example.com', width: 'fill', size: 'large', variant: 'laser' }, 'Open'),
       h('button', { type: 'action', id: 'plain', theme: 'warning' }, 'Plain'),
@@ -288,7 +288,7 @@ describe('card structure', () => {
       hover_tips: { tag: 'plain_text', content: 'hover' },
       disabled: true,
       disabled_tips: { tag: 'plain_text', content: 'not now' },
-      confirm: { title: { tag: 'plain_text', content: '确认？' }, text: { tag: 'plain_text', content: '不可撤销' } },
+      confirm: { title: { tag: 'plain_text', content: 'Confirm?' }, text: { tag: 'plain_text', content: 'Cannot be undone' } },
       behaviors: [{ type: 'callback', value: { v4: { id: 'ok' } } }],
     })
     expect(open).toMatchObject({ type: 'laser', size: 'large', width: 'fill' })
@@ -471,18 +471,18 @@ describe('card structure', () => {
     const rendered = elements(folded.payloads[0])
     expect(rendered.every(element => element.tag === 'markdown')).toBe(true)
     expect(JSON.stringify(rendered)).toContain('[Title]')
-    expect(JSON.stringify(rendered)).toContain('选择: Alpha')
+    expect(JSON.stringify(rendered)).toContain('Choose: Alpha')
   })
 
   it('allowAtAll: false renders @all as text', async () => {
     const { payloads, report } = await render(h('p', h('at', { type: 'all' }), ' hi'), { allowAtAll: false })
-    expect(elements(payloads[0])[0]!.content).toBe('@所有人 hi')
+    expect(elements(payloads[0])[0]!.content).toBe('@all hi')
     expect(report.degraded).toEqual([expect.objectContaining({ tag: 'at', variant: 'all' })])
   })
 
   it('never mentions everyone for a user whose id spells it', async () => {
-    const { payloads } = await render(h('p', h('at', { type: 'user', id: 'all', name: '所有人' }), ' hi'), { allowAtAll: false })
-    expect(elements(payloads[0])[0]!.content).toBe('@所有人 hi')
+    const { payloads } = await render(h('p', h('at', { type: 'user', id: 'all', name: 'all' }), ' hi'), { allowAtAll: false })
+    expect(elements(payloads[0])[0]!.content).toBe('@all hi')
   })
 
   it('media split into their own messages; non-opus audio becomes a file', async () => {

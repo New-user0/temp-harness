@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-07-session-state-ownership.zh.md)
-
 ## Problem
 
 After the [session data service](2026-12-01-session-data-service.md) landed, a Session's data was a service (`ctx.sessionData`) plus a data object (`ReadonlySessionData` / `SessionData`), but state derived from the log was computed and held in three places that knew nothing of each other:
@@ -49,7 +47,7 @@ There is no cycle. Projection reaches `sessionData` one way; the cache injects `
 
 ### Runtime paths
 
-- **Hot push.** `Store.commit` appends, then publishes `session/event`: the `sessionData` listener (prepended) advances every live key in registration order and warns once per key that stops, `session "<id>" state "<key>" stopped at seq <n>: <error>`; the projection listener installs the view cell and, on the event at the log watermark only, compares each wire unit's `getState` value with the reference it last compared and publishes under the existing `Object.is` gating ([publication](../../../../docs/upgrade-guide/v0.2.3-alpha.4/session-projection-publication/guide.md)). A read that advanced a key before the drive never suppresses a frame, because the drive compares against its own baseline, not the cell's watermark.
+- **Hot push.** `Store.commit` appends, then publishes `session/event`: the `sessionData` listener (prepended) advances every live key in registration order and warns once per key that stops, `session "<id>" state "<key>" stopped at seq <n>: <error>`; the projection listener installs the view cell and, on the event at the log watermark only, compares each wire unit's `getState` value with the reference it last compared and publishes under the existing `Object.is` gating (publication). A read that advanced a key before the drive never suppresses a frame, because the drive compares against its own baseline, not the cell's watermark.
 - **Snapshot.** `getProjections(subject, keys?)` reads `getState` for the selected live wire units, views each through `viewSchema.parse(view(state))`, reports host-only units in `meta`, and carries the first stopped wire unit's error.
 - **Cold open.** `open(id, { mode: 'read' })` builds the data, asks the cache for the rows of the five-field identity (`formatVersion/createdAt/cwd/isSeeded/inheritedEventCount`), installs each decoded row whose seq does not pass the log end as the key's starting cell, and folds that key to the log end to validate the row: a fold that throws drops the row and the key folds from `init` on its first read. Keys without a row are not folded at open. A write open restores nothing.
 - **Zero-I/O.** consumer → `sessionProjections.getProjectionsFromCache` → `sessionData.getStatesFromCache` → cache `checkpointRowsForHeader` (four-field lifecycle identity; `acceptLowerFormatVersion: true` also accepts a lower Session format generation and a higher one is never served, [listing identity](2026-09-19-projection-cache-listing-identity-and-cached-rows.md)) → `decodeCheckpoint` → views. The list rows and the `list_session` tool fall back to `getProjectionsFromCache(header, ['title'], { acceptLowerFormatVersion: true })`.
@@ -101,7 +99,7 @@ Every record below is a partial supersession, kept and cross-linked.
 ## Consequences
 
 - One registration, advancement, and persistence path serves projection units and kernel state alike; the written record's key set is every `sessionData` registration with a `stateVersion`, which equals the projection unit set today and may exceed it later by design.
-- A composition that mounts `@orbit/session-projection` needs a `sessionData` provider first; every test harness mounts one, and the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/session-state-map/guide.md) names the removed facades.
+- A composition that mounts `@orbit/session-projection` needs a `sessionData` provider first; every test harness mounts one, and the `v0.2.3-alpha.4/session-state-map` upgrade guide names the removed facades.
 - The cache package no longer depends on the projection package, and `session-data-persisted` depends on the cache package as a peer; a cold read of a long log pays no full fold when its rows restore, and cold observation in `session-query` reads one path.
 - A kernel transition that throws stops that key alone; the other keys, projection units included, keep advancing. The warn text names `state` where it named `projection`.
 - Follow-ups outside this change: persisted kernel state (`stateVersion/stateSchema` on the three kernel registrations), restoring on a write open, renaming the cache package, deleting the deprecated `snapshot`/`snapshotData` and the deprecated `stateOf(session, key)`, and rewriting the transitional markers on `eventAt/snapshotEvents`.

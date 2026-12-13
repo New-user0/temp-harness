@@ -33,8 +33,6 @@ export const DESKTOP_IPC = {
   fileDragStart: 'orbit-desktop:file-drag-start',
   fileDragRelease: 'orbit-desktop:file-drag-release',
   deviceInfo: 'orbit-desktop:device-info',
-  localeBootstrap: 'orbit-desktop:locale-bootstrap',
-  localeChanged: 'orbit-desktop:locale-changed',
   updatesChannelGet: 'orbit-desktop:updates-channel-get',
   updatesChannelSet: 'orbit-desktop:updates-channel-set',
   updatesChannelUnlock: 'orbit-desktop:updates-channel-unlock',

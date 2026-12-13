@@ -52,32 +52,24 @@ def validate_downloads(root: Path | zipfile.Path, target: str) -> dict:
     if (not isinstance(value, dict) or value.get("target") != target.replace("macos-", "mac-")
             or not isinstance(value.get("identity"), str)
             or not re.fullmatch(r"[a-f0-9]{64}", value["identity"])
-            or not isinstance(value.get("office"), list) or not value["office"]
             or not isinstance(value.get("pnpm"), dict)):
         raise ValueError(f"invalid runtime download manifest: {path}")
     return value
 
 
-def office_launch_args(root: Path, target: str) -> tuple[str, str]:
-    """Require an explicitly installed sidecar, including its independent Node interpreter."""
-    metadata = validate_downloads(root, target)
-    cache = Path(os.environ.get("ORBIT_HARNESS_RESOURCE_CACHE", str(Path.home() / ".cache/orbit-harness/resources")))
-    if not cache.is_absolute():
-        raise ValueError("ORBIT_HARNESS_RESOURCE_CACHE must be an absolute directory")
-    office = Path(os.environ.get("ORBIT_HARNESS_OFFICE_SIDECAR", str(cache / metadata["identity"] / "office")))
+def office_launch_args(target: str) -> tuple[str, str]:
+    """Locate the Node interpreter and CLI in an explicitly supplied local Office installation."""
+    directory = os.environ.get("ORBIT_HARNESS_OFFICE_SIDECAR")
+    if not directory:
+        raise FileNotFoundError("Set ORBIT_HARNESS_OFFICE_SIDECAR to an absolute local Office installation directory.")
+    office = Path(directory)
     if not office.is_absolute():
         raise ValueError("ORBIT_HARNESS_OFFICE_SIDECAR must be an absolute directory")
-    if "ORBIT_HARNESS_OFFICE_SIDECAR" not in os.environ:
-        complete = office / "complete"
-        if not complete.is_file():
-            raise FileNotFoundError(f"Office download is incomplete: {office}. Call orbit_harness_runtime.download_office() first.")
-        if complete.read_text(encoding="utf-8") != metadata["identity"]:
-            raise ValueError(f"Office cache identity mismatch: {office}")
     node = office / "node/bin" / ("node.exe" if target == "win-x64" else "node")
     cli = office / "node_modules/@orbit/libreoffice-kit/runtime/cli.js"
     for path in (node, cli):
         if not path.is_file():
-            raise FileNotFoundError(f"Office resource is missing: {path}. Call orbit_harness_runtime.download_office() first.")
+            raise FileNotFoundError(f"Office resource is missing: {path}. Check ORBIT_HARNESS_OFFICE_SIDECAR.")
     return str(node), str(cli)
 
 

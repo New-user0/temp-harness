@@ -12,7 +12,7 @@ import {
   type SessionSeq as SessionSeqType,
 } from '@orbit/session'
 import {
-  eventLines, generationLogFilename, projectKey, toHeaderLine,
+  eventLines, projectKey, toHeaderLine,
 } from '@orbit/session-persistence-jsonl/src/format.ts'
 import { projectionCacheDomainSpec } from '@orbit/session-projection-cache'
 import { scheduleDomain } from '@orbit/schedule'
@@ -21,6 +21,9 @@ import { brandString } from '@orbit/brand'
 
 /** Root copied by the preview image's repository adapter. */
 export const VFS_EXAMPLE_ROOT = fileURLToPath(new URL('./fixtures/vfs-example', import.meta.url))
+
+/** Repository basename before the preview packer publishes the runtime log. */
+export const VFS_EXAMPLE_LOG_FILENAME = `session.v${SESSION_FORMAT_VERSION}.jsonl`
 
 /** Durable ids used by browser assertions and subagent parent links. */
 export const VFS_EXAMPLE_SESSION_IDS = {
@@ -787,7 +790,7 @@ export function buildVfsExampleFiles(): ReadonlyMap<string, string> {
   const quotes = quotesLog()
   const project = projectKey(WORKSPACE)
   const sessionPath = (id: string): string =>
-    `home/sessions/${project}/${id}/${generationLogFilename(SESSION_FORMAT_VERSION, 'none')}`
+    `home/sessions/${project}/${id}/${VFS_EXAMPLE_LOG_FILENAME}`
   const scheduleFile = `home/storages/${scheduleDomain.name}.json`
   const projectionCache = `${JSON.stringify({
     unit: { name: 'session_projcache', version: projectionCacheDomainSpec.version },

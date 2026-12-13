@@ -1,14 +1,12 @@
 /** Read plugin display text and icons through exported resources without evaluating plugin code. */
 
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ModuleLoader } from '@orbit/cordis-plugin-loader'
-import type { LocalizedText, PluginLocalizedMeta } from '@orbit/package-manifest'
+import type { PluginLocalizedMeta } from '@orbit/package-manifest'
 import { barePackageName } from './profile-resolution/resolver.ts'
 import { realModuleFile } from './profile-resolution/legacy-links.ts'
-
-const LANGUAGE_ID = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/u
 
 type DisplayFields = Record<'title' | 'description', string | undefined>
 
@@ -121,38 +119,13 @@ function fallbackText(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() !== '' ? value : undefined
 }
 
-function dictionariesOf(englishPath: string, specifier: string, parentURL: string): Map<string, DisplayFields> {
-  const dictionaries = new Map<string, DisplayFields>()
-  for (const entry of readdirSync(dirname(englishPath), { withFileTypes: true })) {
-    if (!entry.name.endsWith('.json')) continue
-    const resource = `${specifier}/locale/${entry.name}`
-    const language = entry.name.slice(0, -5)
-    if (!LANGUAGE_ID.test(language)) throw new Error(`${resource} must use a language id as its filename`)
-    const id = language.toLowerCase()
-    if (dictionaries.has(id)) throw new Error(`${resource} duplicates locale ${id}`)
-    const file = resolvePluginResource(resource, parentURL)
-    if (dirname(file) !== dirname(englishPath)) {
-      throw new Error(`${resource}: ${file} must share the English locale directory ${dirname(englishPath)}`)
-    }
-    const parsed = readObject(file)
-    const meta = parsed.meta === undefined ? undefined : objectOf(parsed.meta, `${file}: meta`)
-    dictionaries.set(id, {
-      title: textOf(meta?.title, `${file}: meta.title`),
-      description: textOf(meta?.description, `${file}: meta.description`),
-    })
+function englishFields(file: string): DisplayFields {
+  const parsed = readObject(file)
+  const meta = parsed.meta === undefined ? undefined : objectOf(parsed.meta, `${file}: meta`)
+  return {
+    title: textOf(meta?.title, `${file}: meta.title`),
+    description: textOf(meta?.description, `${file}: meta.description`),
   }
-  return dictionaries
-}
-
-function localizedText(
-  field: keyof DisplayFields, dictionaries: Map<string, DisplayFields>, fallback: string | undefined, finalFallback: string,
-): LocalizedText | undefined {
-  const entries = [...dictionaries].flatMap(([language, fields]): [string, string][] => {
-    const value = fields[field]
-    return value === undefined ? [] : [[language, value]]
-  })
-  if (entries.length === 0) return fallback
-  return { en: fallback ?? finalFallback, ...Object.fromEntries(entries) }
 }
 
 /**
@@ -164,10 +137,7 @@ function localizedText(
  * owning package after realpath resolution. Both accept SVG, PNG, JPEG, or WebP up to 256 KiB.
  * Icon failures retain display text without falling back.
  * Non-package specifiers are skipped without invoking the resource resolver.
- * Language files share the directory containing the resolved English resource;
- * each file is resolved through the complete plugin specifier before reading.
- * Translation maps retain an English fallback, ultimately the full module specifier
- * for titles and empty for descriptions.
+ * Only the exported English dictionary contributes plugin display text.
  * @param specifier - configured plugin module name, including any package subpath.
  * @param parentURL - owning Loader tree's module-resolution base.
  * @returns display fields and any resource diagnostic, or undefined for non-package specifiers or absent metadata.
@@ -177,11 +147,11 @@ export function readPluginMeta(specifier: string, parentURL: string): PluginLoca
   if (packageName === undefined) return undefined
   try {
     const englishPath = optionalResourcePath(`${specifier}/locale/en.json`, parentURL)
-    const dictionaries = englishPath === undefined ? new Map<string, DisplayFields>() : dictionariesOf(englishPath, specifier, parentURL)
+    const fields = englishPath === undefined ? undefined : englishFields(englishPath)
     const manifestPath = packageName === specifier ? optionalResourcePath(`${specifier}/package.json`, parentURL) : undefined
     const manifest = manifestPath === undefined ? undefined : readObject(manifestPath)
-    const title = localizedText('title', dictionaries, fallbackText(manifest?.name), specifier)
-    const description = localizedText('description', dictionaries, fallbackText(manifest?.description), '')
+    const title = fields?.title === undefined ? fallbackText(manifest?.name) : { en: fields.title }
+    const description = fields?.description === undefined ? fallbackText(manifest?.description) : { en: fields.description }
     const text = {
       ...title === undefined ? {} : { title },
       ...description === undefined ? {} : { description },

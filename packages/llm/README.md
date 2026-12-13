@@ -5,8 +5,6 @@ kind: "package-group"
 
 # llm/ — LLM capability family
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 The llm group provides the harness's model-call capability: one provider-neutral service through which any composition streams requests to a model provider, plus adapters, provider-specific request metadata, retry execution, and measurement. The core `llm` package defines the message, content-block, and stream-chunk vocabulary every plugin and the session log use; provider adapters translate a provider's wire format into that vocabulary; Hosted request-extension plugins contribute lifecycle-owned metadata outside model input; `llm-retry` re-runs failed requests at durable agent-step boundaries; and `token-meter` measures request and context pressure from the durable log. This page maps the group; each package README owns its per-package contract.
@@ -28,6 +26,7 @@ The llm group provides the harness's model-call capability: one provider-neutral
 | [`llm-hosted/`](llm-hosted/README.md) | Shared Messages protocol, request configuration, and model capabilities | — |
 | [`llm-hosted-api-key/`](llm-hosted-api-key/README.md) | API-key authentication and discovery for the official route | `ctx.llm` |
 | [`llm-hosted-account/`](llm-hosted-account/README.md) | Account-token authentication, invalidation, and discovery | `ctx.llm` |
+| [`llm-mock/`](llm-mock/README.md) | Provides fixed replies for offline demos and previews | Registers an adapter on `ctx.llm` |
 | [`llm-pi-ai/`](llm-pi-ai/README.md) | Serves configured provider routes through pi-ai catalogs and wire protocols, including hand-declared gateways | registers on `ctx.llm` |
 | [`hosted-llm-api-extensions/`](hosted-llm-api-extensions/README.md) | Registers lifecycle-owned top-level fields and `x-orbit-harness-` headers on official Hosted requests | `ctx.hostedLlmApiExtensions` |
 | [`plugin-package-inventory-hosted/`](plugin-package-inventory-hosted/README.md) | Contributes the active Loader package inventory to official Hosted requests | contributes `orbit_plugin_packages` |

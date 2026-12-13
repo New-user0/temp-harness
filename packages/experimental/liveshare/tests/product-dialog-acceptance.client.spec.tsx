@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@orbit/session/types'
 import type {} from '../src/client/index.ts'
 import { LiveshareShareDialog, type LiveshareShareDialogProps } from '../src/client/ShareDialog.tsx'
-import { en, zh } from '../src/client/locales.ts'
+import { en } from '../src/client/locales.ts'
 import css from '../src/client/ShareDialog.module.css'
 import type {
   CreatedShare, OwnerIdentityStatus, OwnerRelayState, RelayConnectivityView, RelayPublishView, SharePermissions,
@@ -82,7 +82,7 @@ async function showDialog(
   existingItem: Record<string, unknown> = existing,
   onManage?: () => void,
   identity: OwnerIdentityStatus | Promise<OwnerIdentityStatus> = {
-    state: 'verified', relay: RELAY, displayName: '许翰翔',
+    state: 'verified', relay: RELAY, displayName: 'Casey Morgan',
   },
   identityPending?: Promise<OwnerIdentityStatus>,
   shareExtra?: Partial<CreatedShare>,
@@ -230,7 +230,7 @@ describe('Liveshare dialog product acceptance', () => {
   it('[P1] signs the owner in through a browser and states the identity the host settled', async () => {
     let settled = false
     const { browserWindow, open, tick } = await showLoginDialog(undefined, {
-      status: () => settled ? settledAs('许翰翔')() : Response.json({ status: 'pending' }),
+      status: () => settled ? settledAs('Casey Morgan')() : Response.json({ status: 'pending' }),
     })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     await screen.findByText(en['dialog.identity.loginWaiting'])
@@ -245,7 +245,7 @@ describe('Liveshare dialog product acceptance', () => {
     settled = true
     await tick()
     // What the row states afterwards is the host's own answer, read back after the settlement.
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     expect(screen.queryByRole('textbox', { name: 'Sign-in link' })).toBeNull()
   })
 
@@ -300,11 +300,11 @@ describe('Liveshare dialog product acceptance', () => {
     // new attempt: reading the identity alone would call it done before the owner signed in.
     let settled = false
     const { fetcher, browserWindow, tick } = await showLoginDialog(
-      { state: 'verified', relay: RELAY, displayName: '许翰翔' },
-      { status: () => settled ? settledAs('新账号')() : Response.json({ status: 'pending' }) },
+      { state: 'verified', relay: RELAY, displayName: 'Casey Morgan' },
+      { status: () => settled ? settledAs('New account')() : Response.json({ status: 'pending' }) },
     )
     // A verified owner keeps the credential in force and is not signed in again behind their back.
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     expect(fetcher.mock.calls.some(([input]) => input === 'api/liveshare.ownerLoginStart')).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }))
     await screen.findByRole('textbox', { name: 'Sign-in link' })
@@ -312,11 +312,11 @@ describe('Liveshare dialog product acceptance', () => {
     await tick()
     // The row still states the identity in force until the host settles the new one.
     expect(screen.getByRole('textbox', { name: 'Sign-in link' })).toBeDefined()
-    expect(screen.getByText('许翰翔')).toBeDefined()
+    expect(screen.getByText('Casey Morgan')).toBeDefined()
 
     settled = true
     await tick()
-    expect(await screen.findByText('新账号')).toBeDefined()
+    expect(await screen.findByText('New account')).toBeDefined()
     expect(screen.queryByRole('textbox', { name: 'Sign-in link' })).toBeNull()
   })
 
@@ -341,29 +341,23 @@ describe('Liveshare dialog product acceptance', () => {
     expect(await screen.findByText(en['dialog.identity.loginExpired'])).toBeDefined()
   })
 
-  it('[P1] both locales define the same copy and the Chinese flow renders it', async () => {
-    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort())
-    const zhTranslate: LiveshareShareDialogProps['t'] = (key, params) => {
-      let result: string = (zh as Readonly<Record<string, string>>)[key] ?? key
-      for (const [name, value] of Object.entries(params ?? {})) result = result.replace(`{${name}}`, String(value))
-      return result
-    }
+  it('[P1] renders the English permissions summary', async () => {
     const host = ownerSharesDouble()
     await act(async () => {
       render(<LiveshareShareDialog
         sessionId={'session' as SessionId}
-        sessionTitle="验收会话"
+        sessionTitle="Acceptance session"
         defaultRelay={RELAY}
         shares={host.shares}
         onClose={() => {}}
-        t={zhTranslate}
+        t={translate}
       />)
     })
-    expect(screen.getByText('分享会话')).toBeDefined()
+    expect(screen.getByText('Share session')).toBeDefined()
     // The dialog states the tier it will grant, not a fixed description of what a share shows.
-    expect(screen.getByText(/^仅可查看：/u)).toBeDefined()
-    expect(document.body.textContent).not.toContain('历史消息、工具输出、文件路径与附件')
-    expect(screen.getByRole('button', { name: '创建分享' })).toBeDefined()
+    expect(screen.getByText(/^Read only:/u)).toBeDefined()
+    expect(document.body.textContent).not.toContain('message history, tool output, file paths and attachments')
+    expect(screen.getByRole('button', { name: 'Create share' })).toBeDefined()
   })
 
   it('[P1] opens global share management as a separate owner flow', async () => {
@@ -393,17 +387,17 @@ describe('Liveshare dialog product acceptance', () => {
     await showDialog(200, false, () => {}, existing, undefined, {
       state: 'verified',
       relay: RELAY,
-      displayName: '许翰翔',
+      displayName: 'Casey Morgan',
       avatarUrl: 'https://avatar.example.test/owner.png',
     })
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     expect(document.querySelector('img')?.getAttribute('src')).toBe('https://avatar.example.test/owner.png')
 
     cleanup()
     await showDialog(200, false, () => {}, existing, undefined, {
-      state: 'verified', relay: RELAY, displayName: '许翰翔',
+      state: 'verified', relay: RELAY, displayName: 'Casey Morgan',
     })
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     expect(document.querySelector('img')).toBeNull()
   })
 
@@ -411,14 +405,14 @@ describe('Liveshare dialog product acceptance', () => {
     await showDialog(200, false, () => {}, existing, undefined, {
       state: 'verified',
       relay: RELAY,
-      displayName: '许翰翔',
+      displayName: 'Casey Morgan',
       subjectId: 'feishu:tenant:ou_9f2c4d',
       expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
       renewed: true,
     })
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     // The credential detail is a tooltip on the name rather than a stacked line in the panel.
-    expect(screen.getByText('许翰翔').getAttribute('title')).toContain('Valid until ')
+    expect(screen.getByText('Casey Morgan').getAttribute('title')).toContain('Valid until ')
     expect(screen.getByRole('button', { name: 'Create share' })).toHaveProperty('disabled', false)
   })
 
@@ -439,7 +433,7 @@ describe('Liveshare dialog product acceptance', () => {
     await showDialog(200, false, () => {}, existing, undefined, {
       state: 'verified',
       relay: 'https://other.example.test',
-      displayName: '许翰翔',
+      displayName: 'Casey Morgan',
     })
     expect(await screen.findByText(
       'The current sign-in belongs to another Relay address. Sign in again on this address.',
@@ -467,9 +461,9 @@ describe('Liveshare dialog product acceptance', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined()
     // The verified answer replaces it for the same address; the row never kept a status silently.
     await act(async () => {
-      pending.resolve({ state: 'verified', relay: RELAY, displayName: '许翰翔' })
+      pending.resolve({ state: 'verified', relay: RELAY, displayName: 'Casey Morgan' })
     })
-    expect(await screen.findByText('许翰翔')).toBeDefined()
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Create share' })).toHaveProperty('disabled', false)
   })
 
@@ -735,7 +729,7 @@ async function showControlled(control: {
   const host = ownerSharesDouble({
     list: async () => accepted({ shares: (control.rows ?? []) as never }),
     relay: async () => accepted({ effective }),
-    identity: async () => accepted(control.identity ?? { state: 'verified', relay: effective, displayName: '许翰翔' }),
+    identity: async () => accepted(control.identity ?? { state: 'verified', relay: effective, displayName: 'Casey Morgan' }),
     ...control.overrides,
   })
   await act(async () => {
@@ -755,7 +749,7 @@ async function showControlled(control: {
 function identityFor(relay: string) {
   return async (request: { readonly relay?: string }) => accepted(
     request.relay === relay
-      ? { state: 'verified' as const, relay, displayName: '许翰翔' }
+      ? { state: 'verified' as const, relay, displayName: 'Casey Morgan' }
       : { state: 'unverified' as const, relay: request.relay ?? '' },
   )
 }
@@ -1030,12 +1024,12 @@ describe('Liveshare dialog stored-record branches', () => {
     const identity = vi.fn(async () => accepted(await pending.promise))
     await showControlled({ overrides: { identity } })
     cleanup()
-    await act(async () => { pending.resolve({ state: 'verified', relay: RELAY, displayName: '许翰翔' }) })
+    await act(async () => { pending.resolve({ state: 'verified', relay: RELAY, displayName: 'Casey Morgan' }) })
     expect(identity).toHaveBeenCalled()
   })
 
   it('ignores a focus while the page is hidden', async () => {
-    const identity = vi.fn(async () => accepted({ state: 'verified' as const, relay: RELAY, displayName: '许翰翔' }))
+    const identity = vi.fn(async () => accepted({ state: 'verified' as const, relay: RELAY, displayName: 'Casey Morgan' }))
     await showControlled({ overrides: { identity } })
     await vi.waitFor(() => { expect(identity).toHaveBeenCalledTimes(1) })
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
@@ -1332,13 +1326,13 @@ describe('Liveshare dialog stored-record branches', () => {
   it('states an expiry without claiming a renewal', async () => {
     await showControlled({
       identity: {
-        state: 'verified', relay: RELAY, displayName: '许翰翔',
+        state: 'verified', relay: RELAY, displayName: 'Casey Morgan',
         expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
       },
     })
 
-    expect(await screen.findByText('许翰翔')).toBeDefined()
-    const title = screen.getByText('许翰翔').getAttribute('title') ?? ''
+    expect(await screen.findByText('Casey Morgan')).toBeDefined()
+    const title = screen.getByText('Casey Morgan').getAttribute('title') ?? ''
     expect(title).toContain('Valid until ')
     expect(title).not.toContain(en['dialog.identity.renewed'])
   })

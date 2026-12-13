@@ -201,20 +201,19 @@ it('walks the tablist with arrow, Home, and End keys', async () => {
   expect(key(nodeTab, { key: 'a' }).defaultPrevented).toBe(false)
 })
 
-it('resolves contributed labels reactively across locale changes', async () => {
+it('retains English contributed labels after legacy language requests', async () => {
   const { runtime, locale, body } = await setup()
   act(() => {
     locale.register('mockTabLabels', 'en', { title: 'Extra tab' })
-    locale.register('mockTabLabels', 'zh', { title: '额外标签' })
   })
   const t = locale.bind('mockTabLabels')
   await addTab(runtime, { id: 'extra', label: () => t('title') })
   press()
   expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
   act(() => { locale.setLocale('zh') })
-  expect(body.view.getByRole('tab', { name: '额外标签' })).toBeTruthy()
-  expect(body.view.getByRole('tab', { name: 'NodeJS 诊断' })).toBeTruthy()
-  expect(body.view.getByRole('button', { name: '收起' })).toBeTruthy()
+  expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
+  expect(body.view.getByRole('tab', { name: 'NodeJS inspector' })).toBeTruthy()
+  expect(body.view.getByRole('button', { name: 'Collapse' })).toBeTruthy()
 })
 
 it('resizes with the owned pointer, bounds the height, and retains it across collapse', async () => {
@@ -317,7 +316,7 @@ it('routes frame input through the effective binding only while NodeJS is active
   } finally { opener.remove() }
 })
 
-it('keeps modal arbitration and updates locale without replacing the iframe', async () => {
+it('keeps modal arbitration and the English iframe across legacy locale requests', async () => {
   const { locale, body } = await setup()
   const modal = document.createElement('div')
   modal.setAttribute('role', 'dialog')
@@ -330,8 +329,8 @@ it('keeps modal arbitration and updates locale without replacing the iframe', as
   press()
   const frame = body.view.getByTitle('NodeJS inspector')
   act(() => { locale.setLocale('zh') })
-  expect(body.view.getByTitle('NodeJS 诊断')).toBe(frame)
-  act(() => { body.view.getByRole('button', { name: '收起' }).click() })
+  expect(body.view.getByTitle('NodeJS inspector')).toBe(frame)
+  act(() => { body.view.getByRole('button', { name: 'Collapse' }).click() })
   expect(body.container.querySelector('section')?.hidden).toBe(true)
 })
 
@@ -346,9 +345,9 @@ it('contains a contributed tab failure with a localized retry fallback', async (
   expect(body.view.getByRole('tab', { name: 'Flaky tab' }).getAttribute('aria-selected')).toBe('true')
   expect(consoleError).toHaveBeenCalled()
   act(() => { locale.setLocale('zh') })
-  expect(body.view.getByText('此标签页渲染失败')).toBeTruthy()
+  expect(body.view.getByText('This tab failed to render.')).toBeTruthy()
   fail = false
-  await act(async () => { body.view.getByRole('button', { name: '重试' }).click() })
+  await act(async () => { body.view.getByRole('button', { name: 'Retry' }).click() })
   expect(body.view.getByText('Recovered body')).toBeTruthy()
   expect(body.view.getByRole('tab', { name: 'Flaky tab' }).getAttribute('aria-selected')).toBe('true')
 })
@@ -393,18 +392,18 @@ it('removes the command and frame on unload and starts a fresh closed panel on r
   expect(body.view.getByRole('tab', { name: 'Extra tab' })).toBeTruthy()
 })
 
-it('uses Japanese panel and shortcut labels through the production registration', async () => {
+it('keeps English panel and shortcut labels after a legacy language registration', async () => {
   const { runtime, locale, body } = await setup()
   act(() => {
-    locale.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' })
+    locale.addLanguage({ id: 'ja', label: 'Japanese', fallback: 'en' })
     locale.setLocale('ja')
   })
   press()
-  expect(body.view.getByRole('button', { name: '折りたたむ' })).toBeTruthy()
-  expect(body.view.getByTitle('NodeJS インスペクター')).toBeTruthy()
-  expect(body.view.getByRole('tablist', { name: '開発者ツールのビュー' })).toBeTruthy()
-  expect(body.container.querySelector('section')?.getAttribute('aria-label')).toBe('NodeJS インスペクター')
-  expect(runtime.ctx.shortcuts.catalog.getSnapshot().find(row => row.id === ID)?.label).toBe('NodeJS インスペクターの表示切り替え')
+  expect(body.view.getByRole('button', { name: 'Collapse' })).toBeTruthy()
+  expect(body.view.getByTitle('NodeJS inspector')).toBeTruthy()
+  expect(body.view.getByRole('tablist', { name: 'Developer tools views' })).toBeTruthy()
+  expect(body.container.querySelector('section')?.getAttribute('aria-label')).toBe('NodeJS inspector')
+  expect(runtime.ctx.shortcuts.catalog.getSnapshot().find(row => row.id === ID)?.label).toBe('Toggle NodeJS inspector')
 })
 
 it('switches to NodeJS for a capture request and loads the capture once the frame has loaded', async () => {

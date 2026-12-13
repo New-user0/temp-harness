@@ -1,7 +1,5 @@
 # Core
 
-English | [中文](core.zh.md)
-
 The **core** subsystem is [`packages/core`](../../packages/core/README.md) — the packages every composition boots: the event-sourced session log, system-prompt assembly, the tool registry, the agent types, and the concrete loop that drives them. This page explains what the `agent`/`agent-loop` pair declares — how an agent is created and owned, and the `Agent` handle's delivery, cancellation, and interception contracts — plus the two type patterns every subsystem follows. The group's dedicated pages and the rest of the folder are indexed in the [subsystems README](README.md).
 
 ## The spine, package by package
@@ -845,6 +843,35 @@ list(): Agent[]
 Types: [Session](session.md) · [SessionData](session.md)
 
 Source: [`packages/core/agent/src/index.ts`](../../packages/core/agent/src/index.ts)
+
+<a id="ctxdomainsources--domainsources"></a>
+
+### `ctx.domainSources` — `DomainSources`
+
+A connector registration belongs to its supplying plugin.
+
+```ts cordis-catalog
+/**
+ * Bind a read-only connector to a single known source.
+ * @param source - approved source identifier.
+ * @param search - authorization and retrieval implementation.
+ * @returns a disposer that also cancels pending reads.
+ */
+register(source: Source, search: Search): () => void
+
+/**
+ * Read new evidence under the current caller's permissions.
+ * @param source - approved source identifier.
+ * @param request - trusted caller identity and model query.
+ * @param excerptChars - maximum characters in a single passage.
+ * @returns validated evidence, or undefined when the source has no connector.
+ */
+async read(source: Source, request: SourceRequest, excerptChars: number): Promise<Evidence[] | undefined>
+```
+
+Types: [Evidence](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [Search](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [Source](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [SourceRequest](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/sources.ts`](../../packages/preset/domain-orchestrator/src/sources.ts)
 
 <a id="agent-events"></a>
 

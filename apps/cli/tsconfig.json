@@ -30,6 +30,12 @@
       "path": "../../packages/bundle/base"
     },
     {
+      "path": "../../packages/bundle/portal-auth"
+    },
+    {
+      "path": "../../packages/bundle/enterprise-app"
+    },
+    {
       "path": "../../packages/bundle/headless"
     },
     {

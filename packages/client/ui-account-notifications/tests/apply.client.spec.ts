@@ -3,7 +3,9 @@
 import { afterEach, beforeEach, expect, onTestFinished, vi } from 'vitest'
 import { ok } from '@orbit/remote-mock'
 import { RemoteError } from '@orbit/typert-protocol'
-import { createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
+import account from '../../ui-settings-account/package.json' with { type: 'json' }
+import notifications from '../package.json' with { type: 'json' }
+import { ClientRoster, createClientTest, type TestClient, webApp } from '@orbit/client-test-runtime/src/assembly/index.ts'
 import type { AccountNotificationBatch, AccountNotificationId, AccountDetails, AccountView, SignInAttemptId } from '@orbit/hosted-account/types'
 import type { AccountSectionInjected } from '@orbit/client-ui-settings-account/client'
 import type { AccountNotificationsInjected } from '../src/client/AccountNotifications.tsx'
@@ -13,9 +15,14 @@ import { apply as notificationsApply, inject as notificationsInject } from '../s
 import type { AccountNotificationsConfig } from '../src/types.ts'
 import { notification } from './notification-fixture.ts'
 
-const it = createClientTest({ roster: webApp })
+const roster = ClientRoster.of([
+  ...webApp.rows,
+  { name: account.name, inject: account.orbit.client.inject, immediately: false },
+  { name: notifications.name, inject: notifications.orbit.client.inject, immediately: false },
+])
+const it = createClientTest({ roster })
 /** The same composition with a one-second initial polling delay synced from the Host. */
-const itWithInterval = createClientTest({ roster: webApp, provide: {
+const itWithInterval = createClientTest({ roster, provide: {
   '@orbit/client-ui-account-notifications': { inject: notificationsInject, apply: (ctx: Context) => {
     notificationsApply(ctx, syncedConfig<AccountNotificationsConfig>({ notificationPollIntervalMs: 1_000 }))
   } },
@@ -260,30 +267,27 @@ it('publishes a failed balance from a Settings entry without dropping the bonus 
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(2)
 }, 60_000)
 
-it('refreshes consumed notification content on a locale change without reading the unconsumed list again', async ({ start }) => {
+it('keeps English notifications without refetching when a legacy language is selected', async ({ start }) => {
   vi.stubGlobal('orbitDesktop', {})
   const c = await start()
   const id = '4c1b0000-0000-4000-8000-000000000000'
   c.mock.remote.account.getNotifications.mockResolvedValue(ok(bonus(id)))
   c.mock.remote.account.reportNotificationEvent.mockResolvedValue(ok(true))
-  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: '公告', body: '新的中文内容' })))
+  c.mock.remote.account.getNotificationContent.mockResolvedValue(ok(notification(id, { title: 'Announcement', body: 'New text' })))
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.id).toBe(id) })
   notificationOperations(c).shown(id as AccountNotificationId)
   await vi.waitFor(() => { expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1) })
   const reads = c.mock.remote.account.getNotifications.mock.calls.length
-  c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
-    applies: 'live', secrets: [], revision: 1,
-  }))
   c.ctx.locale.setLocale('zh')
-  await vi.waitFor(() => { expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('新的中文内容') })
-  expect(c.mock.remote.account.getNotificationContent).toHaveBeenCalledWith( id, expect.objectContaining({ locale: 'zh' }))
+  await c.flush()
+  expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
+  expect(c.mock.remote.account.getNotificationContent).not.toHaveBeenCalled()
   expect(c.mock.remote.account.getNotifications).toHaveBeenCalledTimes(reads)
   expect(c.mock.remote.account.reportNotificationEvent).toHaveBeenCalledTimes(1)
 }, 60_000)
 
-it('retains notification content when the localization RPC is refused', async ({ start }) => {
+it('does not contact the localization service on a legacy language selection', async ({ start }) => {
   const c = await start()
   const id = '4c1b0000-0000-4000-8000-000000000000'
   const output = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -291,12 +295,10 @@ it('retains notification content when the localization RPC is refused', async ({
   c.mock.remote.account.getNotificationContent.mockResolvedValue({ ok: false, error: new RemoteError('gateway/internal', 'offline', {}) })
   c.mock.streams.push('account/watch', { type: 'snapshot', state: stored })
   await c.flush()
-  c.mock.remote.settings.mutate.mockResolvedValue(ok({
-    ns: 'locale', autoGenerate: false, schema: { type: 'object' }, value: { preference: 'zh' },
-    applies: 'live', secrets: [], revision: 1,
-  }))
   c.ctx.locale.setLocale('zh')
-  await vi.waitFor(() => { expect(output).toHaveBeenCalledWith('[hosted-account] notification content read failed') })
+  await c.flush()
+  expect(c.mock.remote.account.getNotificationContent).not.toHaveBeenCalled()
+  expect(output).not.toHaveBeenCalled()
   expect(notificationOperations(c).hooks.notices.getSnapshot()?.[0]?.body).toBe('Awarded 5.00')
 }, 60_000)
 

@@ -21,15 +21,15 @@ describe.each([['Node', ExcelJS], ['browser bundle', browserExcel]] as const)('%
     const retained = new XlsxPreviewArchive(source).withoutDrawings()
     const workbook = new parser.Workbook()
     await workbook.xlsx.load(retained.buffer, { ignoreNodes: ['drawing'] })
-    const sheet = workbook.getWorksheet('数据')
+    const sheet = workbook.getWorksheet('Data')
     assert.ok(sheet)
     expect(sheet.getCell('A1').value).toBe('Item')
     expect(sheet.getCell('B2').value).toBe(42)
     expect(sheet.getCell('B2').font).toMatchObject({ bold: true, color: { argb: 'FF112233' } })
-    expect(sheet.getCell('B2').note).toBe('生成的批注')
+    expect(sheet.getCell('B2').note).toBe('Generated annotation')
     expect(sheet.getTable('DataTable')).toMatchObject({ table: { tableRef: 'A1:B3' } })
     expect(sheet.getCell('A2').hyperlink).toBe('https://example.com/?a=1&b=2')
-    expect(workbook.getWorksheet('隐藏页')?.state).toBe('hidden')
+    expect(workbook.getWorksheet('Hidden sheet')?.state).toBe('hidden')
     const originalParts = unzipSync(source)
     for (const [path, bytes] of Object.entries(unzipSync(retained))) expect(bytes, path).toEqual(originalParts[path])
     expect(source).toEqual(original)
@@ -79,7 +79,7 @@ it('does not fold non-ASCII characters when resolving part names', async () => {
   const sheet = files['xl/worksheets/budget.xml']
   assert.ok(rels)
   assert.ok(sheet)
-  files[path] = strToU8(strFromU8(rels).replace('worksheets/budget.xml', 'worksheets/Ä.xml'))
-  files['xl/worksheets/ä.xml'] = sheet
+  files[path] = strToU8(strFromU8(rels).replace('worksheets/budget.xml', 'worksheets/\u00c4.xml'))
+  files['xl/worksheets/\u00e4.xml'] = sheet
   await expect(convertExcel(new Uint8Array(zipSync(files)), 'xlsx', limits)).rejects.toMatchObject({ code: 'invalid' })
 })

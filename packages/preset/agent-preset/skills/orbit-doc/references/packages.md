@@ -37,6 +37,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@orbit/attachment-local` | yes | Private content-addressed ORBIT_HARNESS_HOME attachment storage |
+| `@orbit/blob-mongo` | yes | Owner-scoped GridFS attachments and text spill retrieval for Orbit |
 
 ## boot
 
@@ -59,7 +60,9 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@orbit/acp-app` | no | The orbit ACP profile bundle: automation-only JSON-RPC stdio and process lifecycle over orbit-base |
+| `@orbit/enterprise-app` | no | Restricted Orbit enterprise assistant with deployment-selected services |
 | `@orbit/headless` | yes | The orbit one-shot bundle: a direct core Agent/Session runner over orbit-base with no Host, HTTP, or browser layer |
+| `@orbit/portal-auth` | no | Portal identity verification and bounded employee session processes |
 | `@orbit/sdk-app` | yes | The orbit SDK profile bundle: stdio JSON-RPC serving and process lifecycle over orbit-base |
 | `@orbit/web-app` | yes | The orbit browser-surface bundle: the web patch layer over orbit-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line) |
 
@@ -71,7 +74,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/client-connection` | yes | Authenticated RPC transport and generation lifecycle |
 | `@orbit/client-file-upload` | no | Agent-scoped browser file upload, streaming intake, and staged receipt service |
 | `@orbit/client-hmr` | yes | Web client graph and rebuilt-bundle delivery over an authenticated Remote stream |
-| `@orbit/client-locale` | no | Locale plugin: Host-backed preference, extensible language catalog, browser fallback, and typed built-in dictionaries |
+| `@orbit/client-locale` | no | English client dictionaries and typed translation functions |
 | `@orbit/client-modules` | no | Client module system, dual-face: node half composes the __ORBIT_HARNESS_BOOT__ entry graph (incremental orbit.client scan, bundle route, index tap, webPlugins service); browser half is the lazy-CJS module table the vendored cordis Loader consumes as its internal seam |
 | `@orbit/client-product-analytics` | yes | Desktop product event collection and authenticated Host reporting |
 | `@orbit/client-remote-connection` | yes | QR login, private login links, and owner-approved browser pairing |
@@ -282,7 +285,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/im-connector-qq` | no | QQ official bots for the IM connector: the qq platform, QR-code bot binding and credential checks |
 | `@orbit/im-session-commands` | yes | Slash-command handling at the head of the orbit-im message waterfall |
 | `@orbit/im-telegram-store` | no | Durable session storage of the Telegram IM adapter: authorization keys as credential records, update cursors and caches in a storage domain |
-| `@orbit/llm-mock` | yes | Keyless mock model route that answers every call with fixed text |
 | `@orbit/read-aloud` | yes | Experimental paced read-aloud of assistant replies for browser clients |
 | `@orbit/sandbox-policy-git` | no | Grants a Session that works in a linked Git worktree write access to its repository's Git directory |
 | `@orbit/session-auto-resume` | yes | Resume the Sessions a Host restart interrupted, asking first when the previous Host process stopped soon after starting |
@@ -387,8 +389,10 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/llm` | no | Provider-neutral LLM service interface for the Orbit |
 | `@orbit/llm-hosted-account` | yes | Hosted account provider authentication and discovery |
 | `@orbit/llm-hosted-api-key` | yes | Hosted api-key provider authentication and discovery |
+| `@orbit/llm-mock` | yes | Keyless mock model route that answers every call with fixed text |
 | `@orbit/llm-pi-ai` | yes | pi-ai-backed Hosted adapter for the Orbit LLM seam (design-verification twin of orbit-llm-hosted) |
 | `@orbit/llm-retry` | yes | Provider-routed LLM request retry policy for the Orbit |
+| `@orbit/llm-tachyon` | yes | Tachyon chat completions through an authenticated enterprise gateway |
 | `@orbit/plugin-package-inventory-hosted` | yes | Active Loader-backed plugin package inventory for official Hosted LLM API requests |
 | `@orbit/token-meter` | yes | Replay-aware token measurement service (ctx.tokenMeter) for the Orbit |
 
@@ -404,6 +408,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@orbit/domain-mcp` | yes | Read-only domain evidence from an approved HTTPS MCP tool |
 | `@orbit/mcp-account` | no | MCP connector accounts on the Plugins page: each connector's OAuth server in the connector account registry, authorized through the MCP manager |
 | `@orbit/mcp-client` | yes | MCP client bridge: connects to MCP servers and registers their tools on ctx.tools |
 | `@orbit/mcp-manager` | yes | MCP server manager: a settings-driven fleet of mcp-client instances with runtime status, restart, and probe |
@@ -421,6 +426,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@orbit/agent-preset` | yes | Declare an Agent capability composition in Cordis YAML |
 | `@orbit/agent-preset-registry` | yes | Declarative Agent preset registry and profile-backed editing |
+| `@orbit/domain-orchestrator` | yes | Read-only source investigation through independent Orbit subagents |
 | `@orbit/persona` | yes | Composition-authored deployment persona section for the Orbit |
 
 ## ptc-runtime
@@ -458,6 +464,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/session-data-persisted` | no | Persisted SessionData service (ctx.sessionData): in-memory Session logs stored through the mounted session persistence backend |
 | `@orbit/session-log-hosted` | yes | Incremental lossless session-log request extension for the official Hosted LLM API |
 | `@orbit/session-persistence-jsonl` | yes | JSONL durable session persistence backend for the Orbit |
+| `@orbit/session-persistence-mongo` | yes | Owner-scoped MongoDB Session event persistence for Orbit |
 | `@orbit/session-persistence-sqlite` | yes | SQLite Session event storage backend for the Orbit |
 | `@orbit/session-projection` | no | Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state |
 | `@orbit/session-projection-cache` | yes | Persisted projection cache (ctx.sessionProjectionCache): durable per-session checkpoint records on the session_projcache storage domain (per-record layout), throttled write-behind, and the cached listing read |
@@ -536,6 +543,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@orbit/storage` | no | Storage hub (ctx.storage): named backend registry plus mounted data-form facilities for the Orbit |
 | `@orbit/storage-domain` | yes | Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the Orbit |
 | `@orbit/storage-json` | yes | JSON file KV storage backend for the Orbit storage hub |
+| `@orbit/storage-mongo` | no | MongoDB key-value storage for Orbit domains |
 | `@orbit/storage-sqlite` | yes | SQLite storage backend (kv facet) for the Orbit storage hub |
 
 ## subagent

@@ -1,5 +1,5 @@
 /**
- * QQ official-bot adapter: group (群聊) and C2C (单聊) only, `msg_type` text/markdown messages, passive replies and
+ * QQ official-bot adapter: group and C2C only, `msg_type` text/markdown messages, passive replies and
  * the v2 gateway.
  *
  * @module @orbit/cordis-plugin-im-adapter-qq

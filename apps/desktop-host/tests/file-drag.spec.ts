@@ -26,10 +26,10 @@ async function fixture() {
     scopeOf: (sessionId: SessionId) =>
       Promise.resolve(ctx.sessions.get(sessionId) === undefined ? undefined : { sessionId, workspaceRoot: root }),
   } as never)
-  const path = join(root, '报告.pdf')
-  const bytes = Buffer.from('%PDF-1.4\n原始内容\n%%EOF')
+  const path = join(root, 'Report📄.pdf')
+  const bytes = Buffer.from('%PDF-1.4\nOriginal content\n%%EOF')
   await writeFile(path, bytes)
-  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, '报告.pdf') }
+  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, 'Report📄.pdf') }
 }
 
 it('authorizes Session-relative file reads and returns their original digest privately to main', async () => {

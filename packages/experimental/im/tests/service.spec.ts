@@ -190,10 +190,10 @@ describe('ImService facade', () => {
 
     // The store keeps the reference the event carried; the read is what brings its contents.
     bot.getMessage = async () => inbound('m1', {
-      content: h('message', h('forward', { id: 'm1' }, h.text('user-1: 原文'))),
+      content: h('message', h('forward', { id: 'm1' }, h.text('user-1: Original'))),
     })
     const message = await service.readMessage(CHAT, 'm1')
-    expect(message.text).toBe('user-1: 原文')
+    expect(message.text).toBe('user-1: Original')
     expect(message.seq).toBe(1)
   })
 

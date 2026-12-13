@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-09-20-dynamic-tool-updates.zh.md)
-
 ## Problem
 
 Plugin and MCP tools change during conversations. Providers differ in whether they activate deferred definitions or remove tools through history. Storing retained provider declarations as active tools makes comparisons repeat removals and miss restorations.
@@ -38,4 +36,4 @@ The authored [headless prompt/tool scenario](../../../../snapshots/session/dynam
 
 The [Hosted replacement scenario](../../../../snapshots/session/hosted-deferred-tools/snapshot.yml) checks the first additions to an empty set, a rebuilt baseline, a subsequent deferred addition, and removal of that later-activated tool through Messages serialization. Explicit deferred-only requests remain unchanged under the [Hosted failure policy](../simplification/2026-11-02-hosted-deferred-tool-failures.md). These checks establish request construction, not measured cache savings from rebuilding.
 
-The [real Hosted SDK test](../../../../apps/cli/tests/profiles/sdk/dynamic-tool-cache.e2e.ts) measures the first request after a native tool addition with both unchanged and simultaneously updated instructions. Unique user history prevents a shared system-prompt cache hit from satisfying the preceding-input assertion. Removal checks tool availability without requiring cache retention; each case disables retries.
+The real Hosted SDK test measures the first request after a native tool addition with both unchanged and simultaneously updated instructions. Unique user history prevents a shared system-prompt cache hit from satisfying the preceding-input assertion. Removal checks tool availability without requiring cache retention; each case disables retries.

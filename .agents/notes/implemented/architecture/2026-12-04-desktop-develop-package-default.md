@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-04-desktop-develop-package-default.zh.md)
-
 ## Problem
 
 Internal testers who install a develop package from a direct link need subsequent releases from the development feed (#9204).

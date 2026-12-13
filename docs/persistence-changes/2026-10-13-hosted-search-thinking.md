@@ -5,8 +5,6 @@ kind: persistence-change
 
 # 2026-10-13-hosted-search-thinking
 
-English | [中文](2026-10-13-hosted-search-thinking.zh.md)
-
 ## Summary
 
 Adds the optional `thinking` member to the logged Hosted search request body, recording that the auxiliary search turn disables thinking.

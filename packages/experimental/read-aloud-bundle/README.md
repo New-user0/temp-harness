@@ -5,8 +5,6 @@ kind: "package-bundle"
 
 # @orbit/read-aloud-bundle
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 This optional bundle adds a Read aloud control under assistant replies. It composes the [synthesis registry](../text-to-speech/README.md), the [Hosted cloud synthesizer](../text-to-speech-hosted/README.md), the [read-aloud Remote](../read-aloud/README.md) and the [browser control](../client-ui-read-aloud/README.md). Reading uses Hosted cloud speech synthesis, which is billed per submitted character to the Hosted account or API key.

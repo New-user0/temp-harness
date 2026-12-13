@@ -113,7 +113,7 @@ describe('RepositoryCleaner', () => {
 
     await new RepositoryCleaner(root).clean()
 
-    expect(readdirSync(join(hoisted, '@orbit'))).toEqual(['orbit-live'])
+    expect(readdirSync(join(hoisted, '@orbit'))).toEqual(['live'])
     expect(readdirSync(hoisted)).toEqual(['@orbit'])
     expect(readdirSync(join(root, 'node_modules/@orbit'))).toEqual([])
     expect(existsSync(join(hoisted, '@orbit/live/package.json'))).toBe(true)

@@ -27,6 +27,7 @@ export {
   collectSourcePackageUses,
 } from './source-parse-uses.ts'
 import { collectSourceFileUses } from './source-parse-uses.ts'
+import { isPrivatePortalPackage } from './workspace-package-family.ts'
 const GATE = 'verify-client-packages'
 const CLIENT_MANIFEST_GLOB = 'packages/client/*/package.json'
 /** Manifest prefix of Client feature packages, which may request only infrastructure rows at runtime. */
@@ -378,7 +379,11 @@ function normalizeClientArray(
 function collectModeViolations(facts: ClientPackageFacts): string[] {
   const violations: string[] = []
   for (const pkg of facts.packages) {
-    if (pkg.dynamic && pkg.staticLinked) {
+    if (isPrivatePortalPackage(posix.dirname(pkg.manifest), pkg.name)) {
+      if (pkg.dynamic || pkg.staticLinked) {
+        violations.push(pkg.manifest + ': the private portal is compiled by the embedding React application')
+      }
+    } else if (pkg.dynamic && pkg.staticLinked) {
       violations.push(
         pkg.manifest + ': ' + pkg.name + ' declares orbit.client and uses the staticLinked preset;'
         + ' a client package must be dynamic or statically linked, not both',
@@ -996,11 +1001,13 @@ async function main(): Promise<void> {
   }
 
   const dynamic = facts.packages.filter(pkg => pkg.dynamic).length
+  const linked = facts.packages.filter(pkg => pkg.staticLinked).length
   const requests = facts.declarations.reduce((total, pkg) => total + pkg.external.length, 0)
   const assetExports = facts.declarations.filter(pkg => pkg.assetExport !== undefined).length
   console.log(
     GATE + ': ' + String(facts.packages.length) + ' client packages (' + String(dynamic) + ' dynamic, '
-    + String(facts.packages.length - dynamic) + ' statically linked) satisfy package-mode, module-request, '
+    + String(linked) + ' statically linked, ' + String(facts.packages.length - dynamic - linked) + ' embedded)'
+    + ' satisfy package-mode, module-request, '
     + 'package-asset, and /client spelling rules; ' + String(requests) + ' explicit external request(s), '
     + String(assetExports) + ' package-asset export(s), ' + String(facts.clientTypedRootReferences.length)
     + ' /client reference(s) to ' + String(facts.clientTypedRoots.size) + ' package(s) whose root reuses the ./client'

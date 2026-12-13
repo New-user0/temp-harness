@@ -5,11 +5,10 @@ import { onTestFinished } from 'vitest'
 import { SlotTestRuntime } from '@orbit/client-test-runtime'
 import { LocaleRuntime } from '@orbit/client-locale/client'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import { createSnapshotStore } from '@orbit/client-store'
 import type { SessionId } from '@orbit/session/types'
 import type { PropsRenderFactories, PropsRenderSlots } from '@orbit/client-ui-slots/client'
-import { en, NS, zh } from '../src/client/locale.ts'
+import { en, NS } from '../src/client/locale.ts'
 import { registerChatNodeRenderers } from '../src/client/chat/register-node-renderers.ts'
 import type { PerformanceUsageMode } from '../src/chat-settings.ts'
 import { brandString } from '@orbit/brand'
@@ -21,13 +20,13 @@ type RenderSeats = PropsRenderSlots<'conversation.chat.reasoning.body'> & PropsR
  * @param language - active locale for the official default labels.
  * @returns rendering seats and the registry for replacement/lifecycle assertions.
  */
-export async function createReasoningRenderFixture(language = 'zh') {
+export async function createReasoningRenderFixture(language = 'en') {
   const runtime = await SlotTestRuntime.create()
   onTestFinished(() => runtime.dispose())
   const locale = new LocaleRuntime(runtime.ctx)
   runtime.ctx.provide('locale', locale)
-  locale.register('common', { en: commonEn, zh: commonZh })
-  locale.register(NS, { en, zh })
+  locale.register('common', { en: commonEn })
+  locale.register(NS, { en })
   locale.setLocale(language)
   runtime.slots.installLocale(locale)
   const captured: { seats?: RenderSeats; setContent?: (content: ReactNode) => void } = {}

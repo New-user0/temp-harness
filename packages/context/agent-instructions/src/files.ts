@@ -106,7 +106,7 @@ export function instructionFileKey(absolutePath: string, host: string | undefine
 
 /**
  * List the user-global instruction files in the home directory of an execution host: `.orbit-harness/AGENTS.md`, then
- * `.agents/AGENTS.md`, in the path form of that host's platform.
+ * `.orbit-harness/agents/AGENTS.md`, in the path form of that host's platform.
  * @param home - canonical home directory that the execution host's daemon reports.
  * @param platform - the daemon machine's `process.platform`.
  * @returns absolute paths on that execution host, in model precedence order.

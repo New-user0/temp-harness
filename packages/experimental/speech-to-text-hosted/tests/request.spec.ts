@@ -15,7 +15,7 @@ async function outcome(reply: Reply, overrides: Partial<AttemptRequest> = {}) {
 
 describe('attempt classification', () => {
   it('returns recognized text with the duration the service measured', async () => {
-    expect(await outcome(recognized('你好', 3200))).toEqual({ kind: 'text', text: '你好', durationMs: 3200 })
+    expect(await outcome(recognized('Hello', 3200))).toEqual({ kind: 'text', text: 'Hello', durationMs: 3200 })
     expect(await outcome(recognized(''))).toEqual({ kind: 'text', text: '', durationMs: undefined })
   })
 

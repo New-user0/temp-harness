@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MongoDB session history",
+    "description": "Save conversation events in MongoDB for each user."
+  }
+}

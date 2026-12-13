@@ -34,6 +34,10 @@ const experimental = {
   },
 } satisfies WorkspaceManifest
 
+function manifestAt(dir: string): WorkspaceManifest['manifest'] {
+  return JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
+}
+
 describe('workspace dependency ranges', () => {
   const dependency = { dir: 'packages/core/runtime', manifest: { name: '@orbit/runtime' } }
   const cli = { dir: 'apps/cli', manifest: { name: '@orbit/cli' } }
@@ -132,7 +136,7 @@ describe('experimental workspace constraints', () => {
   })
 
   it.each(Object.entries(EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS))('retains %s only at its declared directory', (dir, name) => {
-    expect(checkExperimentalManifest({ dir, manifest: { name, publishConfig: { access: 'public' } } })).toEqual([])
+    expect(checkExperimentalManifest({ dir, manifest: manifestAt(dir) })).toEqual([])
     expect(checkExperimentalManifest({ ...experimental, manifest: { ...experimental.manifest, name } }))
       .toEqual([expect.stringContaining('declared for this directory')])
   })
@@ -199,8 +203,12 @@ describe('experimental workspace constraints', () => {
     ])
   })
 
-  it('keeps the current experimental publication set unrestricted', () => {
-    expect(PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES).toEqual([])
+  it.each(['speech-to-text-hosted', 'text-to-speech-hosted'])('requires the hosted speech package %s to stay private', (name) => {
+    const dir = `packages/experimental/${name}`
+    const manifest = manifestAt(dir)
+    expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+    expect(checkExperimentalManifest({ dir, manifest: { ...manifest, private: false, publishConfig: { access: 'public' } } }))
+      .toEqual([expect.stringContaining('must set "private": true'), expect.stringContaining('must omit publishConfig')])
   })
 
   it('limits the public default to experimental package directories', () => {
@@ -246,6 +254,13 @@ describe('experimental workspace constraints', () => {
     }], ['@orbit/experimental-prototype'])).toEqual([
       '@orbit/cli: peerDependencies.@orbit/experimental-prototype must not reference an experimental package',
     ])
+  })
+
+  it('keeps private deployment bundles subject to runtime isolation', () => {
+    const dir = 'packages/bundle/enterprise-app'
+    const manifest = { ...manifestAt(dir), dependencies: { '@orbit/tool-ralph': 'workspace:*' } }
+    expect(checkExperimentalDependencyIsolation([{ dir, manifest }]))
+      .toEqual(['@orbit/enterprise-app: dependencies.@orbit/tool-ralph must not reference an experimental package'])
   })
 
   it('allows development and experimental consumers but rejects the Python release runtime', () => {
@@ -308,6 +323,39 @@ describe('orbit family version coherence', () => {
 })
 
 describe('package payload constraints', () => {
+  it.each(['vendor/libreoffice-kit', 'packages/bundle/enterprise-app', 'packages/account/hosted-account'])(
+    'keeps %s private and rejects publication metadata',
+    (dir) => {
+      const manifest = manifestAt(dir)
+      expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+      expect(checkWorkspaceManifest({ dir, manifest: { ...manifest, private: false, publishConfig: { access: 'public' } } }))
+        .toEqual([expect.stringContaining('must set "private": true'), expect.stringContaining('must omit publishConfig')])
+    },
+  )
+
+  it('requires source and stylesheet exports for the private React portal only', () => {
+    const dir = 'packages/client/portal'
+    const manifest = manifestAt(dir)
+    expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+    for (const invalid of [
+      { ...manifest, files: [] },
+      { ...manifest, exports: { ...manifest.exports, '.': './lib/index.js' } },
+      { ...manifest, exports: { ...manifest.exports, './style.css': './lib/style.css' } },
+    ]) expect(checkWorkspaceManifest({ dir, manifest: invalid })).toEqual([expect.stringContaining('ESM source and stylesheet')])
+    expect(checkWorkspaceManifest({ dir, manifest: { ...manifest, version: '0.0.0' } }))
+      .toEqual([expect.stringContaining('version must match root version')])
+    expect(checkWorkspaceManifest({ dir: 'packages/client/other', manifest }))
+      .toContainEqual(expect.stringContaining('must be a peerDependency'))
+  })
+
+  it('includes the exported Claude Code example trees in the package payload', () => {
+    const dir = 'packages/experimental/claude-code-mods'
+    const manifest = manifestAt(dir)
+    expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+    const files = manifest.files!.filter(file => file !== 'examples')
+    expect(checkWorkspaceManifest({ dir, manifest: { ...manifest, files } }))
+      .toEqual([expect.stringContaining('package.json files must be')])
+  })
   it.each([
     ['./art/icon.svg', ['art/icon.svg']],
     [{ import: './art/icon.svg', default: './art/fallback.svg' }, ['art/icon.svg', 'art/fallback.svg']],
@@ -337,7 +385,7 @@ describe('package payload constraints', () => {
   it.each([
     { exports: { './locale/*.json': './locale/*.json' }, resources: ['locale/*.json'] },
     { exports: { './search/locale/*.json': './resources/search/*.json' }, resources: ['resources/search/*.json'] },
-    { exports: { './locale/en.json': './locale/en.json', './locale/zh.json': './locale/zh.json' }, resources: ['locale/en.json', 'locale/zh.json'] },
+    { exports: { './locale/en.json': './locale/en.json', './locale/en-us.json': './locale/en-us.json' }, resources: ['locale/en-us.json', 'locale/en.json'] },
     { exports: { './locale/*.json': { default: './locale/*.json' } }, resources: ['locale/*.json'] },
     { exports: { './locale/*.json': './locale/*.json', './search/locale/*.json': './locale/*.json' }, resources: ['locale/*.json'] },
     { exports: { './search/locale/*.json': './z/*.json', './locale/*.json': './a/*.json' }, resources: ['a/*.json', 'z/*.json'] },
@@ -363,6 +411,24 @@ describe('package payload constraints', () => {
         './pipeline': { types: './lib/types/pipeline.d.ts', default: './lib/index.js' },
       },
     } })).toContainEqual(expect.stringContaining('exports["./pipeline"] must expose'))
+  })
+
+  it.each([
+    ['packages/attachment/attachment-local', 'storage', 'sources'],
+    ['packages/preset/domain-orchestrator', 'sources', 'storage'],
+  ])('keeps %s shared helpers separate from the plugin entry', (dir, entry, other) => {
+    const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
+    expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
+    const errorsWith = (change: Partial<WorkspaceManifest['manifest']>) =>
+      checkWorkspaceManifest({ dir, manifest: { ...manifest, ...change } })
+    expect(errorsWith({ files: manifest.files!.filter(file => file !== 'lib/types/**/*.js') }))
+      .toContainEqual(expect.stringContaining('package.json files must be'))
+    for (const target of [undefined, { types: `./lib/types/${entry}.d.ts`, default: './lib/index.js' }]) {
+      expect(errorsWith({ exports: { ...manifest.exports, [`./${entry}`]: target } }))
+        .toContainEqual(expect.stringContaining(`exports["./${entry}"] must expose`))
+    }
+    expect(errorsWith({ exports: { ...manifest.exports, [`./${other}`]: './lib/index.js' } }))
+      .toContainEqual(expect.stringContaining(`exports["./${other}"] is reserved`))
   })
 
   it('publishes the PTC registry from its single entry point', () => {
@@ -407,16 +473,10 @@ describe('package payload constraints', () => {
   it('publishes the directory of each locale detail document after the locale resources', () => {
     const dir = mkdtempSync(join(tmpdir(), 'orbit-detail-files-'))
     onTestFinished(() => { rmSync(dir, { recursive: true, force: true }) })
-    mkdirSync(join(dir, 'docs/guide'), { recursive: true })
+    mkdirSync(join(dir, 'docs'), { recursive: true })
     mkdirSync(join(dir, 'locale'))
     writeFileSync(join(dir, 'docs/DETAIL.md'), '')
-    writeFileSync(join(dir, 'docs/guide/DETAIL.zh.md'), '')
-    writeFileSync(join(dir, 'docs/DETAIL.fr.md'), '')
     writeFileSync(join(dir, 'locale/en.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/DETAIL.md' } }))
-    writeFileSync(join(dir, 'locale/zh.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/guide/DETAIL.zh.md' } }))
-    writeFileSync(join(dir, 'locale/fr.json'), JSON.stringify({ meta: { title: 'T', detail: 'docs/DETAIL.fr.md' } }))
-    writeFileSync(join(dir, 'locale/de.json'), JSON.stringify({ meta: { title: 'T' } }))
-    writeFileSync(join(dir, 'locale/ja.json'), '{')
     const detailFiles = detailDocumentFiles(dir)
     expect(detailFiles).toEqual(['docs'])
     expect(expectedOrbitPackageFiles({ exports: { './locale/*.json': './locale/*.json' } }, detailFiles)).toEqual([
@@ -458,8 +518,8 @@ describe('package payload constraints', () => {
         './config.json': './config.json',
         './locale/README.md': './locale/README.md',
         './locale/en.json': './metadata.js',
-        './locale/zh.json': null,
-        './locale/fr.json': { types: './locale/fr.d.ts' },
+        './locale/en-us.json': null,
+        './locale/en-gb.json': { types: './locale/en-gb.d.ts' },
       },
     })).toEqual(['lib/index.js', 'lib/types/**/*.d.ts', 'lib/types/**/*.d.ts.map', 'lib/**/*.js.map', 'src'])
   })

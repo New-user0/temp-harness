@@ -1,4 +1,4 @@
-"""Local Office operations through the runtime wheel's dsoffice CLI.
+"""Local Office operations through a separately installed Office CLI.
 
 Calls are synchronous and do not create agents, sessions, or model requests.
 The CLI owns conversion deadlines, engine termination, and failed-output cleanup.

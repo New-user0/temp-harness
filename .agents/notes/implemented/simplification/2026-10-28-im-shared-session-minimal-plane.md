@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-28-im-shared-session-minimal-plane.zh.md)
-
 ## Problem
 
 The IM plane shipped five optional plugins beside the host: per-chat conversations (`orbit-im-session-conversations`), background task workers (`orbit-im-session-tasks`), a one-shot command example (`orbit-im-session-oneshot`), and two turn renderers (`orbit-im-output-summary`, `orbit-im-output-trace`). Together they added about eight thousand lines, a durable `im_tasks` unit, a log-only `im/progress-summary-request` event, and a dedicated `im` profile with its own command-line entry whose default routing was per-chat conversations. The host already contains everything a working deployment needs: durable intake, hosted sessions, publication receipts, the `im_*` tools, and the default dispatcher that delivers every unhandled addressed message to one session shared by every chat.

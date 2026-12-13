@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/cordis-host-runner
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 `orbit-cordis-host-runner` provides the runtime inspection registry with its first-party Host providers and keeps process-local dynamic definitions available to programmatic callers and browser controls. Host halves run in a `node:vm` realm; browser halves use the Client runner and approval UI. Definitions disappear on restart. Agents discover APIs through `tool-cordis` and install persistent bundles through Plugin Manager; no model tool creates dynamic definitions.
@@ -80,7 +78,7 @@ Definitions are session-scoped and process-local: other sessions read them as ab
 
 ### Trust stance
 
-The sandbox isolates globals but is not a security boundary: Node globals are absent or redirect to Cordis services (`ctx.fs`, `ctx.web`, `ctx.bash`, the timer helpers), and a host half receives a façade without framework internals, yet the services it declares reach the live runtime. Its `ctx.tools` façade registers tools and reads schema views through `schemas()` and `get()`, which follow `ctx.tools.getAll()` and `get()` for the package's scope: they list every tool under a native root, only the program entry under a PTC root, and throw `ToolRegistryUnavailableError` without a root. Treat a dynamic package like bash access — see the [self-referential toolset reference](README.md).
+The sandbox isolates globals but is not a security boundary: Node globals are absent or redirect to Cordis services (`ctx.fs`, `ctx.web`, `ctx.bash`, the timer helpers), and a host half receives a facade without framework internals, yet the services it declares reach the live runtime. Its `ctx.tools` facade registers tools and reads schema views through `schemas()` and `get()`, which follow `ctx.tools.getAll()` and `get()` for the package's scope: they list every tool under a native root, only the program entry under a PTC root, and throw `ToolRegistryUnavailableError` without a root. Treat a dynamic package like bash access — see the [self-referential toolset reference](README.md).
 
 -----
 
@@ -103,7 +101,7 @@ The runner is built on two separations. **Registry and sandbox are one service.*
 | [`src/index.ts`](src/index.ts) | Service entry: `Config`, registry wiring, lifecycle verbs, steer messages |
 | [`src/registry.ts`](src/registry.ts) | Definition store: plugin and package identities, run attempts, approval requests |
 | [`src/sandbox.ts`](src/sandbox.ts) | `node:vm` evaluation: globals, Node-API traps, define-time syntax precheck |
-| [`src/guard.ts`](src/guard.ts) | Registration boundary: schema normalization, the sandbox `ctx` façade, plugin-shape checks |
+| [`src/guard.ts`](src/guard.ts) | Registration boundary: schema normalization, the sandbox `ctx` facade, plugin-shape checks |
 | [`src/lifecycle.ts`](src/lifecycle.ts) | Starting a host half under the `cordis-dynamic` fiber group |
 | [`src/inspect-registry.ts`](src/inspect-registry.ts) | The `ctx.cordisInspect` registry: host providers plus the mirrored client manifest |
 | [`src/inspect-providers.ts`](src/inspect-providers.ts) | The first-party Host providers the runner registers |

@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/web-hosted-api
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Search and fetch the web through the Hosted Search and Fetch APIs: one direct request per operation, without an auxiliary model request. The plugin registers `hosted-search-api` and `hosted-fetch-api`; each capability's billing chooses its Hosted credential: by default the conversation's account or API key on a Hosted model provider, otherwise the API key, then the signed-in account; it can also be fixed to either. YAML can give either capability its own base URL and key instead. Search returns titles, URLs, snippets, summaries, and dates; Fetch returns page Markdown. The model-facing tools live in `orbit-tool-web`; [legacy Messages search](../web-search-hosted/README.md) remains a separate provider.
@@ -52,7 +50,7 @@ Mount the plugin alongside `orbit-web` and [`orbit-hosted-auth`](../../account/h
 
 A capability with neither field follows its billing and reaches `/v1/tools/search` and `/v1/tools/fetch` under the origin of the selected Hosted model route's resolved Messages base URL, so the official `https://unconfigured.invalid/anthropic`, or a `HOSTED_BASE_URL` override, becomes `https://unconfigured.invalid/v1/tools`, or the override's origin with `/v1/tools`. The `orbit` launcher accepts `HOSTED_BASE_URL` from the launching environment or `$ORBIT_HARNESS_HOME/.env`, never from a project `.env` ([app-boot](../../boot/app-boot/README.md)). Fill an own base URL with the complete API base, including its path prefix and excluding the operation name; a deployment with another prefix, such as `/api/v1/tools`, needs its complete base. An empty field counts as unset. The own fields are YAML-only and take precedence over billing; the settings page shows only the billing menu for these providers. Stored `baseURL`, `apiKeyEnv`, and `apiKey` fields of earlier settings load without error and have no effect.
 
-Run the real API tests with `HOSTED_API_KEY` and `HOSTED_SEARCH_API_TEST_BASE_URL`; both are required, and the latter includes the API path prefix.
+The [Search tests](tests/search.spec.ts) and [Fetch tests](tests/fetch.spec.ts) exercise API requests and responses with local fixtures.
 
 <a id="authentication"></a>
 ### Authentication

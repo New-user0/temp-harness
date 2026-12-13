@@ -4,7 +4,7 @@ import { ipcRenderer } from 'electron'
 import { DESKTOP_IPC } from './ipc.ts'
 import { installWindowsMenu } from './preload-menu.ts'
 
-/** Install the Windows-only titlebar marker and observe application language and palette changes. */
+/** Install the Windows-only titlebar marker and observe application palette changes. */
 export function syncWindowsAppearance(): void {
   if (process.platform !== 'win32') return
   const mark = (): void => {
@@ -16,7 +16,6 @@ export function syncWindowsAppearance(): void {
   if ((document.documentElement as HTMLElement | null) !== null) mark()
   const install = (): void => {
     mark()
-    const root = document.documentElement
     const menu = installWindowsMenu()
     const probe = document.createElement('span')
     probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;background-color:var(--dsw-specific-sidebar-fill);color:var(--dsw-alias-label-primary)'
@@ -37,7 +36,7 @@ export function syncWindowsAppearance(): void {
       const style = getComputedStyle(probe)
       const color = nativeColor(style.backgroundColor)
       const symbolColor = nativeColor(style.color)
-      const values = [root.lang, color, symbolColor]
+      const values = ['en', color, symbolColor]
       const current = JSON.stringify(values)
       if (current === previous) return
       previous = current
@@ -45,7 +44,6 @@ export function syncWindowsAppearance(): void {
       ipcRenderer.send(DESKTOP_IPC.windowsAppearance, ...values)
     }
     const observer = new MutationObserver(send)
-    observer.observe(root, { attributes: true, attributeFilter: ['lang'] })
     observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'style'] })
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
     document.head.addEventListener('load', send, true)

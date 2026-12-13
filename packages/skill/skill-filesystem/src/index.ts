@@ -84,7 +84,7 @@ export interface Config {
   includeDefaultRoots?: boolean
   /** Orbit config root. Defaults to `$ORBIT_HARNESS_HOME` or `~/.orbit-harness`. */
   orbitHome?: string
-  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.agents`. */
+  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.orbit-harness/agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
   customSkillDirs?: string[]
@@ -958,7 +958,7 @@ function directoryBase(locator: LocalLocator): SkillResourceBase {
 }
 
 /**
- * The user roots in an execution host's home: `.orbit-harness/skills`, without its `.system` child, and `.agents/skills`.
+ * The user roots in an execution host's home: `.orbit-harness/skills`, without its `.system` child, and `.orbit-harness/agents/skills`.
  * @param capabilities - the daemon's home directory and platform.
  * @returns the two root specs, joined in the daemon platform's path flavor.
  */

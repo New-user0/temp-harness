@@ -10,13 +10,12 @@ import type { SessionListState } from '@orbit/api-session-controller/client'
 import type { SessionId } from '@orbit/session/types'
 import { makeTranslate } from '@orbit/client-test-runtime'
 import { en as commonEn } from '@orbit/client-locale/src/locales/en.ts'
-import { zh as commonZh } from '@orbit/client-locale/src/locales/zh.ts'
 import {
   isSpilledShellCall, localizeTerminalCardModel, terminalCardModel, terminalFailed, terminalExitLabel,
 } from '../src/client/tool/models/terminal-card-model.ts'
 import { GenericToolCard, type GenericToolCardProps } from '../src/client/tool/toolviews/GenericToolCard.tsx'
 import { BashRow } from '../src/client/tool/toolviews/bash-sample.tsx'
-import { en, zh } from '@orbit/client-ui-conversation/src/client/locales.ts'
+import { en } from '@orbit/client-ui-conversation/src/client/locales.ts'
 import { PartialArguments } from '@orbit/util-values'
 import { brandString } from '@orbit/brand'
 import type { SpillLocator } from '@orbit/spill'
@@ -24,7 +23,7 @@ import { formatSpillNotice } from '@orbit/spill-policy/notice'
 
 type BashRowProps = Parameters<typeof BashRow>[0]
 
-const t: GenericToolCardProps['t'] = makeTranslate(zh, commonZh)
+const t: GenericToolCardProps['t'] = makeTranslate(en, commonEn)
 const enT: GenericToolCardProps['t'] = makeTranslate(en, commonEn)
 
 afterEach(cleanup)
@@ -74,7 +73,7 @@ describe('terminalCardModel', () => {
     const card = terminalCardModel(settled({ content: [{ type: 'text', text: `failed\n[exit code: ${code}]` }] }))
     expect(card?.card).toMatchObject({ output: 'failed', exitCode: code })
     expect(terminalExitLabel(card, enT)).toBe(`exit code ${code}`)
-    expect(terminalExitLabel(card, t)).toBe(`退出码 ${code}`)
+    expect(terminalExitLabel(card, t)).toBe(`exit code ${code}`)
   })
 
   it('omits exit capsules without a settled foreground failure', () => {
@@ -101,7 +100,7 @@ describe('terminalCardModel', () => {
     expect(model.card).toMatchObject({ output: '(no output)\n[timed out after 100ms]', exitCode: null })
     expect(terminalFailed(model)).toBe(true)
     expect(terminalExitLabel(model, enT)).toBe('no exit code')
-    expect(terminalExitLabel(model, t)).toBe('未正常退出')
+    expect(terminalExitLabel(model, t)).toBe('no exit code')
   })
 
   it('derives a running standard-shell card from raw arguments', () => {
@@ -261,7 +260,7 @@ describe('terminalCardModel', () => {
     }))!
     expect(model.copy).toEqual({ kind: 'terminal-send', text: '', sessionId: 'pty-3' })
     expect(localizeTerminalCardModel(model, t)).toMatchObject({
-      description: '终端 pty-3', card: { command: '（发送输入）' },
+      description: 'Terminal pty-3', card: { command: '(send input)' },
     })
     expect(localizeTerminalCardModel(model, enT)).toMatchObject({
       description: 'Terminal pty-3', card: { command: '(send input)' },
@@ -308,11 +307,11 @@ describe('terminalCardModel', () => {
     }
     const spillNotice = (omittedBytes: number): string => formatSpillNotice({ kind: 'exact', count: omittedBytes }, spillReference)
     const inline = { outcome: 'terminal output within the inline budget', text: 'short output\n[exit code: 7]', spilled: false } as const
-    const preview = (tail: string) => ({ spilled: true, text: `HEAD 雪\nHEAD 雪\n\n[...]\n\n${tail}\n\n${spillNotice(4_864)}` }) as const
+    const preview = (tail: string) => ({ spilled: true, text: `HEAD Snow\nHEAD Snow\n\n[...]\n\n${tail}\n\n${spillNotice(4_864)}` }) as const
     const outcomes = [
-      { outcome: 'a spilled preview ending in an exit marker', ...preview('HEAD 雪\n[exit code: 7]') },
-      { outcome: 'a spilled preview ending in a signal marker', ...preview('HEAD 雪\n[killed by signal: SIGTERM]') },
-      { outcome: 'a spilled preview without a marker', ...preview('HEAD 雪') },
+      { outcome: 'a spilled preview ending in an exit marker', ...preview('HEAD Snow\n[exit code: 7]') },
+      { outcome: 'a spilled preview ending in a signal marker', ...preview('HEAD Snow\n[killed by signal: SIGTERM]') },
+      { outcome: 'a spilled preview without a marker', ...preview('HEAD Snow') },
       { outcome: 'only the formatted spill notice', text: spillNotice(3_072), spilled: true },
       inline,
     ] as const
@@ -448,7 +447,7 @@ describe('chat row terminal body', () => {
     toggleRow(view)
     expect(view.getByText('line-5')).toBeTruthy()
     expect(view.getByText('line-19')).toBeTruthy()
-    expect(view.queryByText(/其余/)).toBeNull()
+    expect(view.queryByText(/remaining/)).toBeNull()
   })
 
   it('renders a multi-line command as one prompt row per line', () => {
@@ -484,14 +483,13 @@ describe('chat row terminal body', () => {
     const view = render(<GenericToolCard {...ownerProps(running())} />)
     toggleRow(view)
     expect(view.getByText('ls -la')).toBeTruthy()
-    expect(view.queryByText('复制')).toBeNull()
+    expect(view.queryByText('Copy')).toBeNull()
     // The card states its own run state: a running command reads as running
     // even though it has no output yet to distinguish it from an empty settle.
     expect(runStateOf(view.container)).toBe('ongoing')
   })
 
   it.each([
-    { locale: 'zh', translate: t, description: '终端 pty-3', command: '（发送输入）' },
     { locale: 'en', translate: enT, description: 'Terminal pty-3', command: '(send input)' },
   ])('renders terminal_send copy through the $locale locale', ({ translate, description, command }) => {
     const block = running({
@@ -527,8 +525,8 @@ describe('chat row terminal body', () => {
       content: [{ type: 'text', text: 'boom\n[exit code: 2]' }],
     }))} />)
     expect(view.container.querySelector('[data-state]')?.getAttribute('data-state')).toBe('error')
-    expect(view.getByText('退出码 2')).toBeTruthy()
-    expect(view.getByText('退出码 2').previousElementSibling?.textContent).toBe('List files')
+    expect(view.getByText('exit code 2')).toBeTruthy()
+    expect(view.getByText('exit code 2').previousElementSibling?.textContent).toBe('List files')
     expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
   })
 })
@@ -553,7 +551,7 @@ describe('BashRow terminal card', () => {
     expect(view.queryByText(/a\.ts/)).toBeNull()
     fireEvent.click(view.container.querySelector('[data-expandable]')!)
     expect(view.getByText('a.ts  b.ts', RAW)).toBeTruthy()
-    expect(view.getByText('复制')).toBeTruthy()
+    expect(view.getByText('Copy')).toBeTruthy()
     // Collapse back in place: the summary row returns, the card unmounts.
     fireEvent.click(view.container.querySelector('[data-expandable]')!)
     expect(view.queryByText(/a\.ts/)).toBeNull()
@@ -588,10 +586,10 @@ describe('BashRow terminal card', () => {
     }))} />)
     expect(view.container.querySelector('[data-variant="bash"]')?.getAttribute('data-state')).toBe('error')
     expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
-    expect(view.getByText('退出码 2')).toBeTruthy()
+    expect(view.getByText('exit code 2')).toBeTruthy()
     expect(view.getByText('List files')).toBeTruthy()
     fireEvent.keyDown(view.getByRole('button'), { key: 'Enter' })
-    expect(view.getAllByText('退出码 2')).toHaveLength(2)
+    expect(view.getAllByText('exit code 2')).toHaveLength(2)
     expect(view.getByText('boom', RAW)).toBeTruthy()
   })
 
@@ -615,8 +613,8 @@ describe('BashRow terminal card', () => {
     fireEvent.click(row)
 
     expect(row.getAttribute('aria-expanded')).toBe('true')
-    expect(view.getByText('输入')).toBeTruthy()
-    expect(view.getByText('输出')).toBeTruthy()
+    expect(view.getByText('IN')).toBeTruthy()
+    expect(view.getByText('OUT')).toBeTruthy()
     expect(view.getByText(/"command": "ls -la"/)).toBeTruthy()
     expect(view.container.querySelector('[class*="_ioText_"][data-error]')).toBeNull()
     expect(view.container.querySelectorAll('[class*="_ioText_"]')[1]?.textContent)
@@ -660,8 +658,8 @@ describe('BashRow terminal card', () => {
     expect([...view.container.querySelectorAll('[data-command-text]')].map(line => line.textContent))
       .toEqual(command.slice(0, -1).split('\n'))
     expect(view.getByText('app')).toBeTruthy()
-    expect(view.queryByText('无输出')).toBeNull()
-    expect(view.queryByRole('button', { name: '复制' })).toBeNull()
+    expect(view.queryByText('No output')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Copy' })).toBeNull()
 
     const acknowledgement = 'started background job job-1'
     const result = settled({ call: { name, argsRaw }, ...parent, meta: { cwd: '/workspace/app' },
@@ -671,11 +669,11 @@ describe('BashRow terminal card', () => {
     expect(view.container.querySelector('[data-terminal]')).toBe(terminal)
     expect(view.container.querySelector('[data-command-text]')).toBe(firstCommand)
     expect(view.container.querySelector('[data-terminal] [data-state], [data-running]')).toBeNull()
-    expect(view.queryByText('运行中')).toBeNull()
-    expect(view.queryByText('已完成')).toBeNull()
-    expect(view.queryByText('无输出')).toBeNull()
+    expect(view.queryByText('Running')).toBeNull()
+    expect(view.queryByText('Completed')).toBeNull()
+    expect(view.queryByText('No output')).toBeNull()
     expect(view.queryByText(acknowledgement)).toBeNull()
-    expect(view.queryByRole('button', { name: '复制' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Copy' })).toBeNull()
     expect(result.call?.argsRaw).toBe(argsRaw)
     expect(result.content).toEqual([{ type: 'text', text: acknowledgement }])
     expect(view.getByRole('button', { name: t('row.inspect') }).closest('[data-inspect-scope]')).not.toBeNull()
@@ -732,7 +730,7 @@ describe('BashRow terminal card', () => {
       expect([...view.container.querySelectorAll('[data-command-text]')].map(line => line.textContent)).toEqual(lines)
       expect(view.getByText('  first\tcolumn', RAW)).toBeTruthy()
       expect(view.getByText('last ', RAW)).toBeTruthy()
-      await act(async () => { fireEvent.click(view.getByRole('button', { name: '复制' })) })
+      await act(async () => { fireEvent.click(view.getByRole('button', { name: 'Copy' })) })
       expect(writeText).toHaveBeenCalledOnce()
       expect(writeText).toHaveBeenCalledWith(output)
       await act(async () => { await vi.runOnlyPendingTimersAsync() })
@@ -768,8 +766,8 @@ describe('BashRow terminal card', () => {
     fireEvent.click(row)
 
     expect(row.getAttribute('aria-expanded')).toBe('true')
-    expect(view.getByText('输入')).toBeTruthy()
-    expect(view.getByText('输出')).toBeTruthy()
+    expect(view.getByText('IN')).toBeTruthy()
+    expect(view.getByText('OUT')).toBeTruthy()
     expect(view.getByText(/"command": "ls -la"/)).toBeTruthy()
     expect(view.container.querySelector('[data-error]')?.textContent).toBe('Error: command aborted')
   })

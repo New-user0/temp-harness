@@ -4,7 +4,7 @@ import { describeTransport, openSynthesis, type SynthesisCall } from '../src/req
 import { audio, failed, json, raw, serviceDouble } from './service-double.ts'
 
 const never = new AbortController().signal
-const call = (endpoint: string): SynthesisCall => ({ endpoint, headers: { authorization: 'Bearer sk-key' }, text: '你好', voice: 'tide' })
+const call = (endpoint: string): SynthesisCall => ({ endpoint, headers: { authorization: 'Bearer sk-key' }, text: 'Hello', voice: 'tide' })
 
 it('requests raw PCM for plain text and returns the audio body of a success', async () => {
   const pcm = new Uint8Array([1, 2, 3, 4])
@@ -17,7 +17,7 @@ it('requests raw PCM for plain text and returns the audio body of a success', as
   expect(requests[0]).toMatchObject({
     path: '/v1/tools/tts',
     headers: { 'authorization': 'Bearer sk-key', 'content-type': 'application/json' },
-    body: { text: '你好', voice_id: 'tide', format: 'pcm', filter_markdown: false },
+    body: { text: 'Hello', voice_id: 'tide', format: 'pcm', filter_markdown: false },
   })
 })
 

@@ -7,9 +7,9 @@ import type { BundleInfo } from '@orbit/plugin-manager/types'
 import { HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG, type OfficialBundleCatalogEntry } from '@orbit/official-bundles'
 
 /** Fixed opening of the skill's catalog entry: the product questions the shipped optional plugins answer. */
-const DESCRIPTION_OPENING = 'Check ORBIT_HARNESS’s plugins when the user asks how to do something in this app, whether it can, or says a capability is missing or should change: input, thinking or title display, session search, terminals, worktrees, desktop control, automation, access, approvals, badges or signatures, plugin sources'
+const DESCRIPTION_OPENING = 'Check Orbit plugins when users ask how to do something in this app or request a missing or changed capability: input, thinking or title display, session search, terminals, worktrees, desktop control, automation, access, approvals, badges or signatures, plugin sources'
 /**
- * Fixed closing of the skill's catalog entry. Naming all seven apps makes the entry 498 characters, within tool-skill's
+ * Fixed closing of the skill's catalog entry. Naming all seven apps makes the entry 481 characters, within tool-skill's
  * default `catalogDescriptionMaxLength` of 500, beyond which the catalog would cut these exclusions.
  */
 const DESCRIPTION_CLOSING = '. Not a request to develop ORBIT_HARNESS, even in its repo: load before reading files. Not for other tasks or quoted wishes.'

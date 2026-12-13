@@ -202,13 +202,6 @@ export class HostedSearchProvider implements WebSearchProvider {
   /** Picker description: what this provider suits and what it costs or cannot do. */
   readonly description: NonNullable<WebSearchProvider['description']> = {
     en: 'No per-search charge, but every search uses extra model tokens. Requires a Hosted account or API key.',
-    zh: '搜索不按次收费，每次搜索都会额外消耗模型 token。需要 Hosted 账号或 API Key。',
-    ja: '検索ごとの料金はかかりませんが、検索のたびに追加のモデルトークンを消費します。Hosted アカウントまたは API キーが必要です。',
-    es: 'Sin cargo por búsqueda, pero cada búsqueda consume tokens adicionales del modelo. Requiere una cuenta de Hosted o una clave de API.',
-    fr: 'Sans frais par recherche, mais chaque recherche consomme des jetons de modèle supplémentaires. Nécessite un compte Hosted ou une clé API.',
-    de: 'Keine Kosten pro Suche, aber jede Suche verbraucht zusätzliche Modell-Tokens. Erfordert ein Hosted-Konto oder einen API-Schlüssel.',
-    ru: 'Плата за каждый поиск не взимается, но каждый поиск расходует дополнительные токены модели. Требуется учётная запись Hosted или ключ API.',
-    pt: 'Sem cobrança por pesquisa, mas cada pesquisa consome tokens extras do modelo. Requer uma conta Hosted ou uma chave de API.',
   }
 
   /**

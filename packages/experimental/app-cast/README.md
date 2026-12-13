@@ -5,8 +5,6 @@ kind: "package-reference"
 
 # @orbit/app-cast
 
-English | [中文](README.zh.md)
-
 ## Summary
 
 Desktop automatically displays a headerless floating preview when the current Session’s Agent accesses a window through CUA. Each independent work window has its own movable, resizable preview. Menus and attached panels reuse their document’s preview, including when CUA first accesses the menu. On macOS, a menu, sheet or popover with no identifiable document opens no preview.

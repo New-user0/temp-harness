@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-10-28-upstream-skills-runtime-download.zh.md)
-
 ## Problem
 
 The WeCom and Tencent Meeting plugins index guides that their vendors publish only in their GitHub repositories: 180 files, about 1.75 MB, for WeCom and 11 for Tencent Meeting. A copy in this repository dominates each plugin's diff and every upstream update, and the plugins' npm packages would publish Hosted's copy of another company's content. Hosted does not publish such copies.

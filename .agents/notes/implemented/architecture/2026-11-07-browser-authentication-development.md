@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-07-browser-authentication-development.zh.md)
-
 ## Problem
 
 In the built-in authentication design, Connection combined BrowserAuth with its transport API, and route owners called its admission helpers. WebApp obtained a tokenized address through Connection. Splitting credential implementations requires concrete registration, route, event, and startup usage that does not put Token knowledge back into a transport or protocol handler.
@@ -138,4 +136,4 @@ Credential implementations need no Gateway change, but custom carriers must emit
 
 Removing a Provider registration and disposing its Peer are distinct operations. A product that shares one Peer also shares its termination scope; a product with independent credentials owns its own Peer records and revocation policy. The integration adds neither a universal Socket policy nor another authentication privilege tier.
 
-The [Provider decision](2026-11-07-browser-authentication-providers.md) owns protocol compatibility and deployment consequences. The [upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.2/connection-page-peer/guide.md) owns manual configuration migration and carrier updates; this record describes the implemented integration rather than a future Remote product.
+The [Provider decision](2026-11-07-browser-authentication-providers.md) owns protocol compatibility and deployment consequences. The `v0.2.2-rc.2/connection-page-peer` upgrade guide owns manual configuration migration and carrier updates; this record describes the implemented integration rather than a future Remote product.

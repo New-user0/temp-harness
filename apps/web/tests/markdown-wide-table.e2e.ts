@@ -53,7 +53,7 @@ const PROSE = 'Markdown tables exercise the wide-table layout rules.'
 const SENTENCE = 'This cell carries one full sentence so the unwrapped table is far wider than the message column.'
 /** Unbroken path-like token (no scheme, so GFM does not autolink it and no anchor joins the tab order). */
 const LONG_TOKEN = 'workspace/orbit-harness/packages/client/ui-primitives/src/client/markdown/render.tsx/'.repeat(3)
-const CJK_SENTENCE = '这个单元格包含一段较长的中文说明，用来验证长内容在窄列宽下按最小可读宽度换行而不是把列压缩到无法阅读。'
+const CJK_SENTENCE = 'This cell has a long explanation to check that text in a narrow column wraps at a readable width, keeping long words and adjacent columns legible.'
 
 /** The assistant markdown includes fitting and overflowing wide tables. */
 function tablesMarkdown(): string {
@@ -95,7 +95,7 @@ function tablesMarkdown(): string {
     `| ${LONG_CELL_MARKER} | Value |`,
     '| --- | --- |',
     `| path | ${LONG_TOKEN} |`,
-    `| 说明 | ${CJK_SENTENCE} |`,
+    `| Instructions | ${CJK_SENTENCE} |`,
     '',
     TAIL_MARKER,
   ].join('\n')

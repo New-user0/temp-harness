@@ -67,12 +67,12 @@ describe('shareableViewerCatalog', () => {
 
   it('reads the plugin package locale titles', () => {
     const groups = shareableViewerCatalog(registryOf(
-      '@orbit/experimental-client-ui-forge', 'forgePanel/follow',
+      '@orbit/client-locale', 'forgePanel/follow',
     ), byNamespace, readPluginMetadata)
     expect(groups[0]).toMatchObject({
       plugin: 'forgePanel',
-      package: '@orbit/experimental-client-ui-forge',
-      titles: { zh: '变更请求面板', en: 'Change request panel' },
+      package: '@orbit/client-locale',
+      titles: { en: 'locale' },
     })
   })
 
@@ -176,12 +176,12 @@ describe('shareableViewerCatalog', () => {
     }
     const groups = shareableViewerCatalog(local, () => ({ bundle: '@fixture/bundle' }), () => ({
       package: '@fixture/bundle',
-      titles: { zh: '变更请求与工作树' },
+      titles: { en: 'Change requests and worktrees' },
     }))
     expect(groups).toEqual([{
       plugin: '@fixture/bundle',
       package: '@fixture/bundle',
-      titles: { zh: '变更请求与工作树' },
+      titles: { en: 'Change requests and worktrees' },
       endpoints: ['forgePanel/follow', 'worktree/create'],
     }])
   })
@@ -290,22 +290,16 @@ describe('packageRoot', () => {
   })
 
   it('uses the resolver search paths when none are supplied', () => {
-    expect(packageRoot('@orbit/experimental-client-ui-forge'))
-      .toMatch(/orbit-experimental-client-ui-forge$/u)
+    expect(packageRoot('@orbit/client-locale'))
+      .toMatch(/client-locale$/u)
     expect(packageRoot('fs')).toBeUndefined()
   })
 })
 
 describe('readTitles', () => {
-  it('keeps every readable title and skips missing or invalid locale files', () => {
-    const root = fixture({
-      'locale/en.json': '{"meta":{"title":"Mek Git"}}',
-      'locale/zh.json': '{"meta":{"title":"Mek 仓库"}}',
-      'locale/ja.json': '{not json',
-      'locale/es.json': '{"meta":{"title":42}}',
-      'locale/fr.json': '{"meta":{"title":""}}',
-    })
-    expect(readTitles(root)).toEqual({ en: 'Mek Git', zh: 'Mek 仓库' })
+  it('reads the English package title', () => {
+    const root = fixture({ 'locale/en.json': '{"meta":{"title":"Mek Git"}}' })
+    expect(readTitles(root)).toEqual({ en: 'Mek Git' })
   })
 
   it('returns undefined when the package ships no title', () => {

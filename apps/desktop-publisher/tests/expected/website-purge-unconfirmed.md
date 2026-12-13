@@ -1,6 +1,6 @@
-# ⚠ 官网资源已上传，缓存刷新结果未确认
+# ⚠ Website assets uploaded. Cache purge result unconfirmed
 
-刷新提交未确认，可能尚未提交
+Cache purge submission is unconfirmed. The request might not have been submitted.
 
 https://unconfigured.invalid/desktop/orbit-latest-macos-arm64.dmg
 Task: unknown

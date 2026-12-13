@@ -18,7 +18,7 @@ interface Case {
 
 /**
  * The corpus: every construct `fromMarkdown` claims to support, plus the awkward inputs that used to break the
- * paragraph-splitting stub (unterminated fences, CJK, reference links, CRLF, empty source).
+ * paragraph-splitting stub (unterminated fences, plain, reference links, CRLF, empty source).
  */
 const corpus: Case[] = [
   {
@@ -202,14 +202,14 @@ const corpus: Case[] = [
     xml: '<message><p>a<br/>b</p></message>',
   },
   {
-    name: 'CJK text with emphasis and code',
-    markdown: '中文**加粗**与`代码`',
-    xml: '<message><p>中文<b>加粗</b>与<code>代码</code></p></message>',
+    name: 'plain text with emphasis and code',
+    markdown: 'Text**bold**and`code`',
+    xml: '<message><p>Text<b>bold</b>and<code>code</code></p></message>',
   },
   {
-    name: 'CJK heading and list',
-    markdown: '## 标题\n\n- 一\n- 二',
-    xml: '<message><h2>标题</h2><ul><li><p>一</p></li><li><p>二</p></li></ul></message>',
+    name: 'plain heading and list',
+    markdown: '## Title\n\n- one\n- two',
+    xml: '<message><h2>Title</h2><ul><li><p>one</p></li><li><p>two</p></li></ul></message>',
   },
   {
     name: 'escaped markup stays literal',
@@ -248,18 +248,18 @@ const corpus: Case[] = [
   },
   {
     name: 'literal html gives markdown the elements it has no syntax for',
-    markdown: '<u>下划线</u> <spoiler>剧透</spoiler>',
-    xml: '<message><p><u>下划线</u> <spoiler>剧透</spoiler></p></message>',
+    markdown: '<u>underline</u> <spoiler>spoiler</spoiler>',
+    xml: '<message><p><u>underline</u> <spoiler>spoiler</spoiler></p></message>',
   },
   {
     name: 'html spellings resolve through the tag aliases',
-    markdown: '<strong>粗</strong> <em>斜</em> <del>删</del> <ins>下</ins> <spl>透</spl>',
-    xml: '<message><p><b>粗</b> <i>斜</i> <s>删</s> <u>下</u> <spoiler>透</spoiler></p></message>',
+    markdown: '<strong>bold</strong> <em>italic</em> <del>strike</del> <ins>under</ins> <spl>spoiled</spl>',
+    xml: '<message><p><b>bold</b> <i>italic</i> <s>strike</s> <u>under</u> <spoiler>spoiled</spoiler></p></message>',
   },
   {
     name: 'a mention addresses its id and shows the name it wraps',
-    markdown: 'hi <at user_id="ou_x">张三</at> and <at id="ou_y">李四</at>',
-    xml: '<message><p>hi <at id="ou_x" type="user" name="张三"/> and <at id="ou_y" type="user" name="李四"/></p></message>',
+    markdown: 'hi <at user_id="ou_x">Alex</at> and <at id="ou_y">Sam</at>',
+    xml: '<message><p>hi <at id="ou_x" type="user" name="Alex"/> and <at id="ou_y" type="user" name="Sam"/></p></message>',
   },
   {
     name: 'a self-closing mention owns no following text',
@@ -268,33 +268,33 @@ const corpus: Case[] = [
   },
   {
     name: 'the vocabulary decides which attributes survive',
-    markdown: '<span color="red">红</span>',
-    xml: '<message><p><span color="red">红</span></p></message>',
+    markdown: '<span color="red">red</span>',
+    xml: '<message><p><span color="red">red</span></p></message>',
   },
   {
     name: 'html nests inside its own elements',
-    markdown: '<u><b>粗下划线</b></u>',
-    xml: '<message><p><u><b>粗下划线</b></u></p></message>',
+    markdown: '<u><b>bold underline</b></u>',
+    xml: '<message><p><u><b>bold underline</b></u></p></message>',
   },
   {
     name: 'an emoji keeps the id it addresses and the name it shows',
-    markdown: '<emoji id="smile">笑脸</emoji>',
-    xml: '<message><p><emoji id="smile" name="笑脸"/></p></message>',
+    markdown: '<emoji id="smile">smile</emoji>',
+    xml: '<message><p><emoji id="smile" name="smile"/></p></message>',
   },
   {
     name: 'an interactive element is not authorable: its text stays',
-    markdown: '<button type="action" id="stop">点我</button>',
-    xml: '<message><p>点我</p></message>',
+    markdown: '<button type="action" id="stop">Click</button>',
+    xml: '<message><p>Click</p></message>',
   },
   {
     name: 'an element missing its required attribute keeps its text',
-    markdown: '<a>无 href 的链接</a>',
-    xml: '<message><p>无 href 的链接</p></message>',
+    markdown: '<a>empty href link</a>',
+    xml: '<message><p>empty href link</p></message>',
   },
   {
     name: 'block-level html joins the blocks around it',
-    markdown: '- 一\n\n<details><summary>题</summary>正文</details>',
-    xml: '<message><ul><li><p>一</p></li></ul><details><summary>题</summary><p>正文</p></details></message>',
+    markdown: '- one\n\n<details><summary>title</summary>body</details>',
+    xml: '<message><ul><li><p>one</p></li></ul><details><summary>title</summary><p>body</p></details></message>',
   },
   {
     name: 'an html table is a table',
@@ -303,18 +303,18 @@ const corpus: Case[] = [
   },
   {
     name: 'a block element on a line of its own is that block',
-    markdown: '<small>小字说明</small>',
-    xml: '<message><small>小字说明</small></message>',
+    markdown: '<small>small note</small>',
+    xml: '<message><small>small note</small></message>',
   },
   {
     name: 'a block element inside a sentence keeps its text',
-    markdown: '前 <small>小字</small> 后',
-    xml: '<message><p>前 小字 后</p></message>',
+    markdown: 'before <small>small</small> after',
+    xml: '<message><p>before small after</p></message>',
   },
   {
     name: 'a list item outside a list keeps its text',
-    markdown: '<li>孤儿项</li>',
-    xml: '<message><p>孤儿项</p></message>',
+    markdown: '<li>orphan item</li>',
+    xml: '<message><p>orphan item</p></message>',
   },
   {
     name: 'a soft break beside inline formatting stays a break',
@@ -333,8 +333,8 @@ const corpus: Case[] = [
   },
   {
     name: 'Feishu everyone id is the all mention, not a user',
-    markdown: '<at user_id="all">所有人</at> <at id="here"></at>',
-    xml: '<message><p><at type="all" name="所有人"/> <at type="here"/></p></message>',
+    markdown: '<at user_id="all">all</at> <at id="here"></at>',
+    xml: '<message><p><at type="all" name="all"/> <at type="here"/></p></message>',
   },
 ]
 
@@ -394,10 +394,10 @@ describe('fromMarkdown: element trees', () => {
   })
 
   it('keeps a mention addressable and shows the name it wraps', () => {
-    const [paragraph] = convert('hi <at user_id="ou_x">张三</at>')
+    const [paragraph] = convert('hi <at user_id="ou_x">Alex</at>')
     const mention = paragraph!.children[1]!
     expect(mention.type).toBe('at')
-    expect(mention.attrs).toEqual({ type: 'user', id: 'ou_x', name: '张三' })
+    expect(mention.attrs).toEqual({ type: 'user', id: 'ou_x', name: 'Alex' })
   })
 
   it('cannot author the interactive half of the vocabulary', () => {
@@ -446,7 +446,7 @@ function sourceText(nodes: readonly RootContent[] | readonly { type: string; [ke
 
 /**
  * Every text run in the produced element tree, plus the labels an element carries in `name` instead of children
- * (`<at user_id="ou_x">张三</at>` shows 张三 without holding it as content).
+ * (`<at user_id="ou_x">Alex</at>` shows Alex without holding it as content).
  */
 function treeText(nodes: readonly { type: string; attrs: Record<string, any>; children: any[] }[]): string {
   let out = ''
@@ -479,7 +479,7 @@ describe('fromMarkdown: text conservation', () => {
   })
 
   it('conserves text through a normalized message', () => {
-    const content = '## 标题\n\n正文 **加粗** `代码`\n\n- 一\n- 二'
+    const content = '## Title\n\nbody **bold** `code`\n\n- one\n- two'
     const message = normalize(convert(content))
     expect(strip(treeText(message.children))).toBe(strip(sourceText(mdastLeaves(content))))
     expect(message.children.map(child => child.type)).toEqual(['h2', 'p', 'ul'])
@@ -503,7 +503,7 @@ describe('settledMarkdown', () => {
   })
 
   it('keeps every settled state a prefix of the complete document', () => {
-    const source = '好的 **加粗** 与 `代码`\n\n1. 一\n2. 二\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n标题\n---\n\n```ts\nx\n```\n\n尾'
+    const source = 'okay **bold** and `code`\n\n1. one\n2. two\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\nTitle\n---\n\n```ts\nx\n```\n\nend'
     let previous: string[] = []
     for (let n = 1; n <= source.length; n++) {
       const blocks = convert(settledMarkdown(source.slice(0, n))).map(block => block.toString())

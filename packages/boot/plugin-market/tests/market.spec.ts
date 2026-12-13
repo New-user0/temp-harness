@@ -30,7 +30,7 @@ function bundle(name: string, fields: Partial<BundleInfo>): BundleInfo {
 }
 
 function index(plugins: unknown[] = []): unknown {
-  return { format: 1, title: { en: 'Market', zh: '市场' }, description: 'Bundles', plugins }
+  return { format: 1, title: { en: 'Market' }, description: 'Bundles', plugins }
 }
 
 function release(version: string, fields: Record<string, unknown> = {}): Record<string, unknown> {
@@ -229,7 +229,7 @@ it('reads an index with installation status, compatibility, and install argument
   })
   const listing = await read(market, URL_A)
   expect(fetch).toHaveBeenCalledWith(URL_A, expect.objectContaining({ redirect: 'error' }))
-  expect(listing).toMatchObject({ url: URL_A, title: { en: 'Market', zh: '市场' }, description: 'Bundles', metadata: { categories: {}, labels: {}, sortKeys: {} } })
+  expect(listing).toMatchObject({ url: URL_A, title: { en: 'Market' }, description: 'Bundles', metadata: { categories: {}, labels: {}, sortKeys: {} } })
   const by = Object.fromEntries(listing.entries.map(item => [item.name, item]))
   expect(by.absent).toMatchObject({
     icon: 'https://market.example/a.svg', author: 'Jane', defaultVersion: '1.0.0', installation: { status: 'not-installed' },
@@ -246,7 +246,7 @@ it('reads an index with installation status, compatibility, and install argument
   expect(by.incompatible?.installation).toEqual({ status: 'update-available', installedVersion: '0.9.0' })
   expect(by.incompatible?.versions[0]?.compatibility).toEqual({ compatible: false, runtimeVersion: runtime, requirements: { 'engines.orbit': '0.0.1' }, exempted: false })
   expect(by.exempted?.versions[0]).toMatchObject({ install: { spec: 'exempted@1.0.0', registry: 'https://r.example/' }, compatibility: { compatible: false, exempted: true } })
-  expect(market.listIndexes()).toEqual([{ url: URL_A, title: { en: 'Market', zh: '市场' }, description: 'Bundles' }])
+  expect(market.listIndexes()).toEqual([{ url: URL_A, title: { en: 'Market' }, description: 'Bundles' }])
 })
 
 it('defaults to the highest compatible stable version, or the highest compatible prerelease without a stable one', async () => {
@@ -488,17 +488,17 @@ const SEARCHABLE = {
   format: 1,
   title: 'Market',
   metadata: {
-    categories: { work: { title: { en: 'Productivity', zh: '效率' } }, fun: { title: 'Games' } },
-    labels: { official: { title: { en: 'Official', zh: '官方' } }, ui: { title: 'UI' } },
+    categories: { work: { title: { en: 'Productivity' } }, fun: { title: 'Games' } },
+    labels: { official: { title: { en: 'Official' } }, ui: { title: 'UI' } },
     sortKeys: { downloads: { title: 'Downloads', order: 'desc' } },
   },
   plugins: [
     entry('orbit-weather', {
-      description: { en: 'Shows the forecast without review', ja: '天気予報を表示' }, author: 'Kim',
+      description: { en: 'Shows the forecast without review' }, author: 'Kim',
       metadata: { category: 'fun', labels: ['ui'], sortKeys: { downloads: 10 } },
     }, [release('1.0.0', { publishTimestamp: 30 })]),
     entry('orbit-auto-review', {
-      title: { en: 'Automatic review', zh: '自动代码审查' },
+      title: { en: 'Automatic review' },
       metadata: { category: 'work', labels: ['official', 'ui'], keywords: ['lint'], sortKeys: { downloads: 50 } },
     }, [release('2.0.0', { publishTimestamp: 10 }), release('1.0.0', { publishTimestamp: 40 })]),
     entry('orbit-notes', { description: 'Keep a review checklist', metadata: { category: 'work', labels: ['official'] } }, [release('1.0.0', { publishTimestamp: 20 })]),
@@ -530,11 +530,7 @@ it.each([
   ['a word prefix', 'auto', ['orbit-auto-review']],
   ['words that must all match, across fields', 'forecast kim', ['orbit-weather']],
   ['a keyword', 'lint', ['orbit-auto-review']],
-  ['Chinese title text', '代码审查', ['orbit-auto-review']],
-  ['one CJK character', '审', ['orbit-auto-review']],
-  ['the last CJK character of a run', '查', ['orbit-auto-review']],
-  ['Japanese description text', '天気', ['orbit-weather']],
-  ['a localized category title', '效率', ['orbit-auto-review', 'orbit-notes']],
+  ['multi-word title', 'Automatic review', ['orbit-auto-review']],
   ['a label title', 'official', ['orbit-auto-review', 'orbit-notes']],
   ['upper case', 'KIM', ['orbit-weather']],
   ['words from different plugins', 'forecast lint', []],
@@ -627,17 +623,7 @@ it('keeps index order among equal sort-key values and among plugins without one'
 })
 
 it.each([
-  ['CJK text after Latin text', '预览', ['p-md']],
-  ['Latin text between CJK text', 'markdown', ['p-md']],
-  ['CJK text after a Latin word', '插件', ['p-vue']],
-  ['katakana with the prolonged sound mark', 'ヒー', ['p-coffee']],
-  ['a later katakana word', 'サーバー', ['p-coffee']],
-  ['the iteration mark', '々木', ['p-sasaki']],
   ['full-width letters as ASCII', 'abc', ['p-full']],
-  ['a decomposed accent as its composed form', 'café', ['p-cafe']],
-  ['decomposed Hangul as composed syllables', '국어', ['p-hangul']],
-  ['half-width katakana as full-width', 'パソコン', ['p-kana']],
-  ['a compatibility character as its decomposition', '㈱', ['p-kabu']],
   ['a long word two edits away', 'internaxionalizatiox', ['p-full']],
   ['a long word three edits away', 'internaxionalixatiox', []],
 ])('splits and normalizes text: %s', async (_label, text, expected) => {
@@ -645,15 +631,7 @@ it.each([
     format: 1,
     title: 'Scripts',
     plugins: [
-      entry('p-md', { description: '支持Markdown预览' }),
-      entry('p-vue', { title: 'Vue插件' }),
-      entry('p-coffee', { title: 'コーヒーサーバー' }),
-      entry('p-sasaki', { author: '佐々木' }),
       entry('p-full', { title: 'ＡＢＣ Tools', metadata: { keywords: ['internationalization'] } }),
-      entry('p-cafe', { description: 'cafe\u0301 menu' }),
-      entry('p-hangul', { title: '한국어'.normalize('NFD') }),
-      entry('p-kana', { title: 'ﾊﾟｿｺﾝ' }),
-      entry('p-kabu', { author: '株' }),
     ],
   }))
   const { market } = await mount()

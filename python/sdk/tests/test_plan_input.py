@@ -230,8 +230,8 @@ def _run(
     (b"a", [{"answers": [{"id": "plan-review", "selected": ["Approve"]}]}]),
     (b"d\n", [{"cancelled": True}]),
     (b"", [{"cancelled": True}]),
-    ("invalid\nk\n继续检查\r\nd\n".encode(), [
-        {"answers": [{"id": "plan-review", "selected": ["Keep planning"], "custom": "继续检查"}]},
+    ("invalid\nk\nKeep checking the € total\r\nd\n".encode(), [
+        {"answers": [{"id": "plan-review", "selected": ["Keep planning"], "custom": "Keep checking the € total"}]},
         {"cancelled": True},
     ]),
 ])
@@ -240,9 +240,9 @@ def test_plan_input_preserves_piped_lines_and_eof(tmp_path: Path, data: bytes, e
 
 
 @pytest.mark.parametrize("encoding,feedback", [
-    ("utf-8", "réviser Ċ encore"), ("latin-1", "réviser encore"),
-    ("utf-16-le", "réviser Ċ encore"), ("utf-16-be", "réviser Ċ encore"),
-    ("utf-32-le", "réviser Ċ encore"), ("utf-32-be", "réviser Ċ encore"),
+    ("utf-8", "revise \u010a again"), ("latin-1", "Revise the £ total"),
+    ("utf-16-le", "revise \u010a again"), ("utf-16-be", "revise \u010a again"),
+    ("utf-32-le", "revise \u010a again"), ("utf-32-be", "revise \u010a again"),
 ])
 def test_plan_input_preserves_reconfigured_stdin_feedback(tmp_path: Path, encoding: str, feedback: str) -> None:
     # U+010A contains byte 0x0a in UTF-16/32 without being a line ending.
@@ -266,7 +266,7 @@ def test_plan_input_rejects_truncated_character_at_eof_and_reaps_reader(
 ) -> None:
     owner_type = runpy.run_path(str(_EXAMPLE))["_PlanReviews"]
     encoded_input = tmp_path / "stdin.bin"
-    encoded_input.write_bytes("é".encode(encoding)[:-1])
+    encoded_input.write_bytes("£".encode(encoding)[:-1])
     readers = []
     popen = subprocess.Popen
 
@@ -318,6 +318,6 @@ def test_plan_input_print_failure_reaps_reader_before_owner_exit(monkeypatch: py
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be"])
 def test_plan_input_cancellation_reaps_open_pipe_reader(tmp_path: Path, stage: str, encoding: str) -> None:
     prefix = "k\npartial feedback" if stage == "feedback" else "partial choice"
-    data = prefix.encode(encoding) + "é".encode(encoding)[:-1]
+    data = prefix.encode(encoding) + "£".encode(encoding)[:-1]
     assert _run(tmp_path, data, stage=stage, action="protocol", stdin_encoding=encoding) == [{"cancelled": True}]
     assert not (tmp_path / "answers.jsonl").exists()

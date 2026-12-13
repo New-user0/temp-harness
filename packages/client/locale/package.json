@@ -1,6 +1,6 @@
 {
   "name": "@orbit/client-locale",
-  "description": "Locale plugin: Host-backed preference, extensible language catalog, browser fallback, and typed built-in dictionaries",
+  "description": "English client dictionaries and typed translation functions",
   "version": "0.3.0-rc.1",
   "publishConfig": {
     "access": "public"
@@ -29,10 +29,7 @@
   "orbit": {
     "client": {
       "inject": [
-        "@orbit/client-connection",
-        "@orbit/client-ui-renderer",
-        "@orbit/client-ui-settings",
-        "@orbit/api-remotes"
+        "@orbit/client-ui-renderer"
       ],
       "platform": "web",
       "immediately": true
@@ -44,16 +41,11 @@
   },
   "devDependencies": {
     "@orbit/cordis": "workspace:~",
-    "@orbit/api-remotes": "workspace:*",
-    "@orbit/client-store": "workspace:*",
     "@orbit/client-test-runtime": "workspace:*",
-    "@orbit/client-ui-primitives": "workspace:*",
     "@orbit/client-ui-renderer": "workspace:*",
     "@orbit/client-ui-settings": "workspace:*",
     "@orbit/client-ui-slots": "workspace:*",
     "@orbit/package-manifest": "workspace:*",
-    "react": "^19.3.1",
-    "@orbit/client-connection": "workspace:*",
     "@orbit/settings": "workspace:*"
   },
   "dependencies": {

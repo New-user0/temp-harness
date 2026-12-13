@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-12-01-preset-choice-without-a-recorded-preset.zh.md)
-
 ## Problem
 
 A Session's preset was selectable only before its first turn, and the choice lived on the new-session screen alone. A Session can reach the Web GUI with turns and no recorded preset: the Hosted chat importer writes logs without an Agent, and profiles without a roster, such as the SDK and headless ones, create Sessions that record none. Opening such a Session composed its Agent under the new-task default of that moment without logging it. The person had no way to choose the preset, the registry refused `select` because turns existed, the header named nothing, and a later change of the default moved the Session to another composition on its next resume.
@@ -29,7 +27,7 @@ A Session's preset was selectable only before its first turn, and the choice liv
 
 ## Consequences
 
-An imported chat can continue under any preset the roster offers, and the log names the preset of every turn a roster composes. A Session created without a roster and continued in the Web GUI records the preset of that turn; the headless one-shot runner then refuses it, which the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/unrecorded-session-preset/guide.md) describes. Selecting another preset for a Session with turns replaces its system prompt and tool schemas, so the next request shares no cached prefix with the earlier ones, and tool calls in the earlier history may name tools the new preset does not declare. A pick made before a turn is durable and survives a restart.
+An imported chat can continue under any preset the roster offers, and the log names the preset of every turn a roster composes. A Session created without a roster and continued in the Web GUI records the preset of that turn; the headless one-shot runner then refuses it, which the `v0.2.3-alpha.4/unrecorded-session-preset` upgrade guide describes. Selecting another preset for a Session with turns replaces its system prompt and tool schemas, so the next request shares no cached prefix with the earlier ones, and tool calls in the earlier history may name tools the new preset does not declare. A pick made before a turn is durable and survives a restart.
 
 ## Testing
 

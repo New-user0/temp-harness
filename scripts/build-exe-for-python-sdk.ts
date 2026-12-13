@@ -16,7 +16,7 @@ import { basename, dirname, join, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolveLinuxNodePtyAddon, resolveWindowsNodePtyAddons } from './executable-native-pty.ts'
-import { officeSidecarArchives, runtimeNpmArchive, OFFICE_ASSET_IGNORES } from './build-exe-for-python-sdk-office.ts'
+import { runtimeNpmArchive } from './build-exe-for-python-sdk-archive.ts'
 import { syncPythonRuntimeProduct } from './build-exe-for-python-sdk-resources.ts'
 import { deduplicateStagedWorkspacePackages, materializeStagedLinks } from './build-exe-for-python-sdk-staging.ts'
 import primaryLock from './primary-runtime/lock.json' with { type: 'json' }
@@ -39,7 +39,7 @@ const PYTHON_RUNTIME_DIR = 'python/sdk-runtime/src/orbit_harness_runtime/runtime
 /** The deployed closure doubles as the node-mode carrier. */
 const PYTHON_NODE_SUBDIR = 'node'
 /** Documentation excluded from the generated runtime directory. */
-const DEPLOY_ONLY_DOCS = ['README.md', 'README.zh.md', 'README.i18n.yaml']
+const DEPLOY_ONLY_DOCS = ['README.md']
 
 /**
  * Whole-tree assets cover Cordis's runtime bare-package imports, which pkg's
@@ -377,7 +377,9 @@ class SingleExeBuild {
   async injectPkgConfig(): Promise<void> {
     const sourceModules = join(root, 'node_modules').replaceAll('\\', '/')
     const patch = { bin: ENTRY_BIN, pkg: { assets: ASSET_GLOBS, ignore: [
-      ...OFFICE_ASSET_IGNORES,
+      // Users provide Office separately. Keep even dependency-declared files out of the executable.
+      '**/node_modules/@orbit/libreoffice-kit/**',
+      '**/node_modules/@orbit/libreoffice-kit-*/**',
       ...PUBLISHED_PAYLOAD_IGNORES,
       ...UNLOADED_BUNDLE_IGNORES,
       `${sourceModules}/**`, `${sourceModules}/.pnpm/**`,
@@ -396,28 +398,21 @@ class SingleExeBuild {
     if (!existsSync(join(this.staging, ENTRY_BIN))) {
       throw new Error(`build-exe-for-python-sdk: staged bootstrap ${join(this.staging, ENTRY_BIN)} is missing.`)
     }
-    const helpers = [
-      { name: 'primary-runtime', source: 'scripts/primary-runtime/prepare.ts', exports: 'downloadNodeRuntime, preparePrimaryRuntime' },
-      { name: 'office-sidecar', source: 'scripts/build-exe-for-python-sdk-office.ts', exports: 'downloadOfficeSidecar' },
-    ]
-    const entries: Record<string, string> = {}
-    for (const helper of helpers) {
-      const entry = join(this.staging, `.${helper.name}-entry.ts`)
-      entries[helper.name] = entry
-      await writeFile(entry, `export { ${helper.exports} } from ${JSON.stringify(join(root, helper.source).replaceAll('\\', '/'))}\n`)
-    }
+    const entry = join(this.staging, '.primary-runtime-entry.ts')
+    const source = join(root, 'scripts/primary-runtime/prepare.ts').replaceAll('\\', '/')
+    await writeFile(entry, `export { preparePrimaryRuntime } from ${JSON.stringify(source)}\n`)
     try {
-      await bundle({ config: false, tsconfig: false, inputOptions: { tsconfig: false }, target: 'es2024', entry: entries,
+      await bundle({ config: false, tsconfig: false, inputOptions: { tsconfig: false }, target: 'es2024', entry: { 'primary-runtime': entry },
         outDir: this.staging, clean: false, format: 'esm', platform: 'node', dts: false,
         deps: { neverBundle: [/^@orbit\//u], alwaysBundle: [/.*/u] }, shims: true, outExtensions: () => ({ js: '.mjs' }),
         define: { 'import.meta.main': 'false' } })
     } finally {
-      for (const entry of Object.values(entries)) await rm(entry, { force: true })
+      await rm(entry, { force: true })
     }
     const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as Record<string, unknown>
     await writeFile(manifestPath, `${JSON.stringify({ ...manifest, ...patch }, null, 2)}\n`)
     await this.run('resource helper imports', process.execPath, ['--input-type=module', '--eval',
-      ['primary-runtime.mjs', 'office-sidecar.mjs'].map(file => `await import(${JSON.stringify(pathToFileURL(join(this.staging, file)).href)})`).join('\n')])
+      `await import(${JSON.stringify(pathToFileURL(join(this.staging, 'primary-runtime.mjs')).href)})`])
     console.log(`build-exe-for-python-sdk: injected pkg config into ${manifestPath}`)
   }
 
@@ -430,7 +425,6 @@ class SingleExeBuild {
     const productBase = join(this.outDir, `${OUTPUT_BASENAME}-${target.platform}-${target.arch}`)
     const product = target.platform === 'win' ? `${productBase}.exe` : productBase
     await this.prepareNativePty(target)
-    const platform = target.platform === 'macos' ? 'darwin' : target.platform === 'win' ? 'win32' : target.platform
     if (!this.cli.dryRun) await mkdir(this.outDir, { recursive: true })
     await this.runPnpm(`pkg ${target.pkgSpec}`, [
       'exec',
@@ -455,9 +449,8 @@ class SingleExeBuild {
       await rm(resources, { recursive: true, force: true })
       await mkdir(resources, { recursive: true })
       const { version, packageManager } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { version: string; packageManager: string }
-      const office = await officeSidecarArchives(this.staging, { platform, arch: target.arch })
       const pnpm = await runtimeNpmArchive('pnpm', packageManager.replace('pnpm@', ''))
-      const inputs = { version, target: `${target.platform === 'macos' ? 'mac' : target.platform}-${target.arch}`, office, pnpm }
+      const inputs = { version, target: `${target.platform === 'macos' ? 'mac' : target.platform}-${target.arch}`, pnpm }
       const identity = createHash('sha256').update(JSON.stringify({ ...inputs, primaryLock })).digest('hex')
       await writeFile(join(resources, 'downloads.json'), JSON.stringify({ ...inputs, identity }, undefined, 2) + '\n')
     }

@@ -20,7 +20,7 @@ describe('Official catalogs', () => {
       expect(entry.meta.icon).toMatch(/^data:image\/svg\+xml;base64,/)
       for (const text of [entry.meta.title, entry.meta.description]) {
         expect(text.en).toMatch(/\S/)
-        expect(text.zh).toMatch(/\S/)
+        expect(Object.keys(text)).toEqual(['en'])
       }
       expect(entry).not.toHaveProperty('version')
     }
@@ -45,6 +45,8 @@ describe('Shipped profile templates', () => {
     expect(PROFILE_TEMPLATES).toEqual({
       acp: { bundles: ['@orbit/base', '@orbit/acp-app'] },
       web: { bundles: ['@orbit/base', '@orbit/web-app'] },
+      enterprise: { bundles: ['@orbit/portal-auth'] },
+      'enterprise-session': { bundles: ['@orbit/enterprise-app'] },
       headless: { bundles: ['@orbit/base', '@orbit/headless'] },
       sdk: { bundles: ['@orbit/base', '@orbit/sdk-app'] },
       'sdk-preset': { bundles: ['@orbit/base', '@orbit/sdk-app', '@orbit/sdk-preset'] },

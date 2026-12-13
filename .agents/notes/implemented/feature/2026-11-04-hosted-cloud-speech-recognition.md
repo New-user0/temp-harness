@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-11-04-hosted-cloud-speech-recognition.zh.md)
-
 ## Problem
 
 Experimental voice input recognized speech only on the Host, so first use required downloading and preparing local models. Users with a Hosted credential should dictate without that setup, while users without one keep the local option. Hosted publishes speech recognition as `POST /v1/tools/asr`, which accepts the account sign-in and the API key like the other Hosted APIs, and [`ctx.hostedAuth`](../architecture/2026-11-10-hosted-request-authentication.md) owns how Hosted consumers authenticate. The [voice input decision](../architecture/2026-09-16-experimental-voice-input.md) forbids any fallback that uploads speech after a local failure.
@@ -22,4 +20,4 @@ A first-use upload notice was rejected by product because the user agreement cov
 
 ## Consequences
 
-The shipped bundle enables the cloud row, and the [upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.2/voice-input-cloud-default/guide.md) tells users how to keep local recognition. Outside a conversation the Search and Fetch APIs try the API key first while speech recognition tries the account sign-in first. HTTP 401 invalidates a rejected account sign-in, which signs the account out; when the service rejects an account sign-in it closes the connection before reading a full recording, so that rejection reaches the user as `service-unavailable` and the sign-in is invalidated by the next request that receives the 401. Verification covers automatic routing and language rules, both credential kinds and their order through the real `HostedAuth`, status classification, and a real-composition browser sign-in and dictation against a loopback service.
+The shipped bundle enables the cloud row, and the `v0.2.3-alpha.2/voice-input-cloud-default` upgrade guide tells users how to keep local recognition. Outside a conversation the Search and Fetch APIs try the API key first while speech recognition tries the account sign-in first. HTTP 401 invalidates a rejected account sign-in, which signs the account out; when the service rejects an account sign-in it closes the connection before reading a full recording, so that rejection reaches the user as `service-unavailable` and the sign-in is invalidated by the next request that receives the 401. Verification covers automatic routing and language rules, both credential kinds and their order through the real `HostedAuth`, status classification, and a real-composition browser sign-in and dictation against a loopback service.

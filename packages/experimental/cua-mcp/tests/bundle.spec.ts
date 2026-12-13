@@ -34,7 +34,9 @@ describe('cua-mcp bundle', () => {
     expect(manifest.exports).toHaveProperty('./locale/*.json')
     expect(manifest.orbit.bundle).toEqual({ patch: './cordis.patch.yml' })
     expect(Object.keys(manifest.optionalDependencies)).toEqual(['@orbit/cua-macos', '@orbit/cua-windows'])
-    expect(readdirSync(resolve(root, 'locale')).sort()).toEqual(['de.json', 'en.json', 'es.json', 'fr.json', 'ja.json', 'pt.json', 'ru.json', 'zh.json'])
+    expect(readdirSync(resolve(root, 'locale'))).toEqual(['en.json'])
+    expect(JSON.parse(readFileSync(resolve(root, 'locale/en.json'), 'utf8')))
+      .toMatchObject({ meta: { title: 'Computer use MCP server' } })
   })
 
   it('composes the standalone profile from one insert without model adapters, prompt tools, or telemetry', () => {

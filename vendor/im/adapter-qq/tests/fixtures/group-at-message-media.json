@@ -9,10 +9,10 @@
       "id": "C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6",
       "member_openid": "C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6",
       "member_role": "member",
-      "username": "小红",
+      "username": "Sam",
       "bot": false
     },
-    "content": " 看看这张风景照 ",
+    "content": " Look at this landscape ",
     "group_openid": "B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5",
     "message_type": 0,
     "timestamp": "2026-07-21T10:05:00+08:00",
@@ -30,12 +30,12 @@
         "filename": "voice.silk",
         "url": "https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=voice-01&rkey=rk02&spec=0",
         "voice_wav_url": "https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=voice-01&rkey=rk02&spec=1",
-        "asr_refer_text": "明天上午十点开会",
+        "asr_refer_text": "Meeting tomorrow at ten",
         "size": 8192
       },
       {
         "content_type": "file",
-        "filename": "季度报告.pdf",
+        "filename": "Quarterly report.pdf",
         "url": "https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=file-01&rkey=rk03&spec=0",
         "size": 2097152
       }

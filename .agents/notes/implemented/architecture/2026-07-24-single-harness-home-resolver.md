@@ -2,8 +2,6 @@
 
 Status: implemented
 
-English | [中文](2026-07-24-single-harness-home-resolver.zh.md)
-
 ## Problem
 
 The harness had two inconsistent conventions for "where does Orbit user data live":
@@ -27,7 +25,7 @@ An empty or whitespace-only `$ORBIT_HARNESS_HOME` is treated as unset; otherwise
 
 `@orbit/home` is deleted. Home-owning providers and boot packages import `resolveOrbitHome` from `orbit-home-paths`; composition bundles contain only the resolved configuration rows.
 
-`orbit-telemetry` and its separate home policy are absent under the [SDK project toolchain removal](../../archived/simplification/2026-08-11-remove-sdk-project-toolchain.md), leaving this resolver as the sole home policy.
+`orbit-telemetry` and its separate home policy are absent under the SDK project toolchain removal, leaving this resolver as the sole home policy.
 
 ## Alternatives considered
 

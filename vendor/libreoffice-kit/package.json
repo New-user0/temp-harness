@@ -43,7 +43,6 @@
     }
   },
   "files": [
-    "README.zh.md",
     "runtime/index.js",
     "runtime/cli.js",
     "runtime/editor.js",
@@ -58,7 +57,6 @@
     "frame-forwarding/receipt.json",
     "frame-forwarding/LICENSE",
     "frame-forwarding/README.md",
-    "frame-forwarding/README.zh.md",
     "frame-forwarding/include/orbit_frame_forwarding.h",
     "frame-forwarding/src/graphite-interop-internal.hxx",
     "frame-forwarding/src/node-producer.cc",
