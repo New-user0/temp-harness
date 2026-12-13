@@ -1,6 +1,7 @@
 /** Employee-scoped assistant operations for the enterprise profile's private IPC connection. */
 import { OrbitError } from '@orbit/error'
 import { randomUUID } from 'node:crypto'
+import process from 'node:process'
 import type { Context } from '@orbit/cordis'
 import type {} from '@orbit/cmdline'
 import type {} from '@orbit/cordis-plugin-loader'
@@ -122,7 +123,7 @@ class Conversation {
     await this.ctx.sessionPersistence.flush()
   }
 
-  private async dispatch(input: z.output<typeof request>): Promise<void> {
+  private async dispatch(input: Exclude<z.output<typeof request>, { type: 'cancel' }>): Promise<void> {
     const ctx = this.ctx
     if (input.type === 'list') {
       const rows = await ctx.sessionPersistence.list()
@@ -132,7 +133,6 @@ class Conversation {
       send({ type: 'sessions', items })
       return
     }
-    if (input.type === 'cancel') return
     if (input.id) {
       const row = await ctx.sessionPersistence.stat(input.id)
       if (!row || row.header.origin) {

@@ -18890,6 +18890,9 @@ importers:
         specifier: 4.6.6
         version: 4.6.6
     devDependencies:
+      '@orbit/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
@@ -19129,6 +19132,9 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 2.2.0
         version: 2.2.0
+      '@orbit/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
@@ -19138,6 +19144,9 @@ importers:
       '@orbit/llm':
         specifier: workspace:*
         version: link:../../llm/llm
+      '@orbit/session':
+        specifier: workspace:*
+        version: link:../../core/session
 
   packages/mcp/mcp-account:
     dependencies:

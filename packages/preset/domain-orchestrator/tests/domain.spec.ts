@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import AgentLoop from '@orbit/agent-loop'
 import { mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
 import AgentPresets from '@orbit/agent-preset-registry'
@@ -13,10 +13,12 @@ import type { ToolCallId } from '@orbit/llm/types'
 import * as Mock from '@orbit/llm-mock'
 import type { SessionId } from '@orbit/session'
 import * as Persistence from '@orbit/session-persistence-jsonl'
-import Subagents from '@orbit/subagent'
+import Subagents, { type SubagentResult } from '@orbit/subagent'
 import * as Spawn from '@orbit/subagent-spawn-in-process'
 import { executeToolFixture } from '@orbit/tool-testkit'
 import DomainOrchestrator, { type Progress } from '../src/index.ts'
+import { investigate as runInvestigation } from '../src/investigate.ts'
+import { sources } from '../src/sources.ts'
 
 async function host(demo = false) {
   const ctx = new Context()
@@ -52,6 +54,98 @@ async function host(demo = false) {
   }
   return { ctx, agent, investigate, progress, citations }
 }
+
+it('requires a primary agent, limits rechecks and searches all domains when no source is specified', async () => {
+  const { ctx, agent, investigate, progress } = await host(true)
+  const request = {
+    signal: new AbortController().signal, name: 'investigate',
+    callId: brandString<ToolCallId>('unscoped'), arguments: { query: 'unrelated' },
+  }
+  const denied = await executeToolFixture(ctx, request)
+  expect(denied.isError).toBe(true)
+  expect(denied.content).toEqual([{ type: 'text', text: 'Error: Only a primary agent can investigate sources' }])
+  const tooMany = Array.from({ length: 25 }, () => ({ source: 'jira', url: 'https://example.invalid/item' }))
+  expect(await investigate(undefined, undefined, tooMany)).toContain('Too many citations')
+  expect(progress).toEqual([])
+  await executeToolFixture(ctx, { ...request, agent, callId: brandString<ToolCallId>('all') })
+  expect(progress.filter(event => event.status === 'empty').map(event => event.source).sort()).toEqual([...sources].sort())
+})
+
+it('keeps the current connector after a stale disposal and selects the best match for tied revisions', async () => {
+  const { ctx, investigate, citations } = await host()
+  const retired = ctx.domainSources.register('jira', async () => [])
+  retired()
+  const item = { title: 'Search', url: 'https://example.invalid/item', updatedAt: '2026-01-01T00:00:00Z' }
+  ctx.domainSources.register('jira', async () => [
+    { ...item, excerpt: 'irrelevant' },
+    { ...item, excerpt: 'Atlas' },
+    { ...item, excerpt: 'duplicate' },
+  ])
+  retired()
+  ctx.domainSources.register('github', async () => [])
+  const result = await investigate(undefined, undefined, [
+    { source: 'jira', url: item.url },
+    { source: 'github', url: item.url },
+  ])
+  expect(citations).toEqual([item.url])
+  expect(result).toContain('"excerpt":"Atlas"')
+  expect(result).toContain('"index":0,"comparison":"undated"')
+  expect(result).toContain('"index":1,"comparison":"not-returned"')
+})
+
+it('collects only visible specialist text and caps delegated depth when the provider manages it', async () => {
+  const { ctx, investigate } = await host(true)
+  vi.spyOn(ctx.subagents, 'resolveMaxDepth').mockReturnValue(undefined)
+  const start = vi.spyOn(ctx.subagents, 'startActivation').mockResolvedValue({
+    childId: brandString<SessionId>('specialist'), name: 'review',
+    result: Promise.resolve<SubagentResult>({
+      stopReason: 'completed',
+      output: [{ type: 'reasoning', text: 'internal' }, { type: 'text', text: 'Review' }],
+    }),
+    dispose: async () => {},
+  })
+  const answer = await investigate(['github'])
+  expect(answer).toContain('"analysis":"Review"')
+  expect(answer).not.toContain('internal')
+  expect(start).toHaveBeenCalledWith(expect.objectContaining({ maxDepth: 1 }))
+})
+
+it.each(['publishing', 'running'])('waits for the %s specialist to stop on cancellation', async (phase) => {
+  const { ctx, agent } = await host(true)
+  const controller = new AbortController()
+  const started = Promise.withResolvers<true>()
+  const stopped = Promise.withResolvers<true>()
+  const result = Promise.withResolvers<SubagentResult>()
+  const dispose = vi.fn(async () => {
+    result.resolve({ output: [], stopReason: 'aborted' })
+    await stopped.promise
+    if (phase === 'publishing') throw new Error('Failed to release cancelled specialist')
+  })
+  vi.spyOn(ctx.subagents, 'startActivation').mockImplementation(async () => {
+    if (phase === 'publishing') controller.abort()
+    started.resolve(true)
+    return { childId: brandString<SessionId>('specialist'), name: 'review', result: result.promise, dispose }
+  })
+  const pending = runInvestigation(ctx, DomainOrchestrator.Config({}), agent, controller.signal, 'Atlas', ['jira'], [])
+  await started.promise
+  if (phase === 'running') {
+    await Promise.resolve()
+    controller.abort()
+  }
+  await result.promise
+  expect(dispose).toHaveBeenCalledOnce()
+  stopped.resolve(true)
+  await expect(pending).rejects.toBe(controller.signal.reason)
+  expect(dispose).toHaveBeenCalledOnce()
+})
+
+it('surfaces a progress publication failure after settling the workers', async () => {
+  const { ctx, agent } = await host()
+  const fault = new Error('Progress publication failed')
+  ctx.on('domain/progress', () => { throw fault })
+  const pending = runInvestigation(ctx, DomainOrchestrator.Config({}), agent, new AbortController().signal, 'Atlas', ['jira'], [])
+  await expect(pending).rejects.toMatchObject({ name: 'AggregateError', errors: [fault] })
+})
 
 it('runs one native specialist per selected source and records the approved evidence', async () => {
   const { ctx, agent, investigate, progress, citations } = await host(true)

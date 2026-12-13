@@ -30,6 +30,8 @@ Each plugin instance registers one source with `@orbit/domain-orchestrator` in a
 
 The tool accepts `query` and `limit` and returns `structuredContent.items`. Each passage has a title, a stable HTTPS URL, an excerpt and an optional ISO timestamp with offset in `updatedAt`. Invalid or excessive results fail the entire search. `maxResponseBytes` limits each decoded response to 1 MiB by default. Cancellation or plugin disposal interrupts active reads.
 
+The connector sends the bearer token only to the configured endpoint and refuses redirects. When the server opens an MCP session, the connector requests its termination after the search, including after a server refusal. Cancellation stops further HTTP requests. The local client closes in either case.
+
 <a id="model-experience"></a>
 ## Model Experience
 

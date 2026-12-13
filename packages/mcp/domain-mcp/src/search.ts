@@ -19,7 +19,16 @@ export function credentials(config: Config): { token: string; allowed: string[] 
   return { token, allowed }
 }
 
-function boundedFetch(endpoint: URL, token: string, parent: AbortSignal, maxBytes: number): FetchLike {
+/**
+ * Restrict every MCP transport request, including session cleanup, to the approved endpoint.
+ * @param endpoint - Validated destination for the registered source.
+ * @param token - Bearer credential for this read.
+ * @param parent - Caller cancellation signal.
+ * @param maxBytes - Maximum response body length.
+ * @returns A transport fetch function that rejects redirects and limits streamed bytes.
+ * @internal
+ */
+export function boundedFetch(endpoint: URL, token: string, parent: AbortSignal, maxBytes: number): FetchLike {
   return async (url, init) => {
     if (new URL(url).href !== endpoint.href) throw new OrbitError('Unexpected MCP endpoint', 'DOMAIN_MCP_ENDPOINT')
     const headers = new Headers(init?.headers)

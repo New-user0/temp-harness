@@ -26,7 +26,7 @@ kind: "package-reference"
 
 ## Conversation
 
-The route lists sessions, loads history and streams one answer at a time. Sources show the title, origin and optional update time. Only absolute HTTPS links without embedded credentials are clickable.
+The route lists sessions, loads history and streams one answer at a time. It closes the connection if a reply starts or finishes for a different conversation. Scrolling up pauses automatic scrolling until you return to the bottom. Sources show the title, origin and optional update time. Only absolute HTTPS links without embedded credentials are clickable.
 
 The interface uses English. The optional `locale` accepts only `en`. Hosts can customize individual labels through `OrbitPortalMessages`. Messages and source titles keep their original language.
 

@@ -1,10 +1,12 @@
 import { Context } from '@orbit/cordis'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@orbit/agent-loop-testkit'
 import { DomainSources } from '@orbit/domain-orchestrator/sources'
+import { SessionId } from '@orbit/session'
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { apply, Config } from '../src/index.ts'
-import { read } from '../src/search.ts'
+import { boundedFetch, read } from '../src/search.ts'
 
 const config = Config({
   source: 'jira',
@@ -59,12 +61,52 @@ it('reserves one source and releases it on disposal', async () => {
   const sources = new DomainSources()
   ctx.provide('domainSources', sources)
   try {
+    await mountAgentLoopTestDependencies(ctx)
+    const harness = await mountAgentLoopTestHarness(ctx)
+    const agent = await harness.create(SessionId('domain-worker'))
+    const calls = fixture()
     apply(ctx, config)
     expect(() => sources.register('jira', async () => [])).toThrow('Duplicate')
+    await expect(sources.read('jira', { ...request, agent }, 100)).resolves.toEqual([{ ...passage, source: 'jira' }])
+    expect(calls).toEqual([{ query: request.query, limit: request.limit }])
   } finally {
     await ctx.fiber.dispose()
   }
   sources.register('jira', async () => [])()
+})
+
+it('keeps credentials on the pinned endpoint and accepts an empty HTTP response without transport options', async () => {
+  const send = boundedFetch(endpoint, 'fixture', request.signal, 100)
+  await expect(send('https://other.example.invalid/mcp')).rejects.toMatchObject({ code: 'DOMAIN_MCP_ENDPOINT' })
+  expect(fetch).not.toHaveBeenCalled()
+  const empty = new Response(null, { status: 204 })
+  vi.mocked(fetch).mockResolvedValueOnce(empty)
+  await expect(send(endpoint.href)).resolves.toBe(empty)
+  expect(fetch).toHaveBeenCalledWith(endpoint, expect.objectContaining({ signal: request.signal }))
+})
+
+it('terminates an established transport session even if the server refuses the query', async () => {
+  const requests: Request[] = []
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    const message = new Request(input, init)
+    requests.push(message)
+    if (message.method === 'DELETE') return new Response(null, { status: 204 })
+    if (message.method !== 'POST') return new Response(null, { status: 405 })
+    const { method, id } = z.object({ method: z.string(), id: z.union([z.string(), z.number()]).optional() }).parse(await message.json())
+    if (method === 'server/discover') {
+      return Response.json({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } })
+    }
+    if (method === 'notifications/initialized') return new Response(null, { status: 202 })
+    if (method !== 'initialize') return new Response(null, { status: 403 })
+    return Response.json({ jsonrpc: '2.0', id, result: {
+      protocolVersion: '2025-11-25', capabilities: { tools: {} }, serverInfo: { name: 'fixture', version: '1.0.0' },
+    } }, { headers: { 'mcp-session-id': 'worker-session' } })
+  })
+  await expect(read(config, endpoint, request, true)).rejects.toMatchObject({ code: 'DOMAIN_MCP_FAILED' })
+  const closed = requests.at(-1)
+  expect(closed?.method).toBe('DELETE')
+  expect(closed?.headers.get('mcp-session-id')).toBe('worker-session')
+  expect(closed?.headers.get('authorization')).toBe('Bearer fixture')
 })
 
 it.each(['http://example.invalid', 'https://x:y@example.invalid', 'https://example.invalid/?token', 'https://example.invalid/#ref', 'bad'])(

@@ -36,8 +36,10 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "2.2.0",
+    "@orbit/agent-loop-testkit": "workspace:*",
     "@orbit/cordis": "workspace:~",
     "@orbit/domain-orchestrator": "workspace:*",
-    "@orbit/llm": "workspace:*"
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*"
   }
 }
