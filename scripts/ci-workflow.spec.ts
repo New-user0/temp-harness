@@ -27,6 +27,21 @@ function expectCoverageShardTimingRestore(lanes: Record<string, unknown>[], pref
 }
 
 describe('CI workflow', () => {
+  it.each([
+    ['ci', 'node-24-coverage'], ['ci-windows', 'windows-coverage'],
+    ['ci-master', 'serial-linux'], ['ci-master', 'serial-macos'], ['ci-master', 'serial-windows'],
+  ] as const)('runs %s %s with an isolated replica set and cleanup after failures', (workflow, job) => {
+    const steps = workflowStepsForTest(loadWorkflow('.github/workflows/' + workflow + '.yml'), job)
+    const script = 'node packages/session/session-persistence-mongo/tests/ci-replica.mjs '
+    const start = steps.findIndex(step => step.id === 'mongo' && step.run === script + 'start')
+    const coverage = steps.findIndex(step => typeof step.run === 'string' && step.run.startsWith('pnpm run check:ci'))
+    const install = steps.findIndex(step => typeof step.run === 'string' && step.run.includes('pnpm install --frozen-lockfile'))
+    expect(install).toBeGreaterThanOrEqual(0)
+    expect(start).toBeGreaterThan(install)
+    expect(coverage).toBe(start + 1)
+    expect(steps[coverage + 1]).toMatchObject({ run: script + 'stop', if: "always() && steps.mongo.outcome == 'success'" })
+  })
+
   it('keeps at most twenty-one worker jobs active across PR workflows while Python runtime targets follow the SDK suite', () => {
     const ci = loadWorkflow('.github/workflows/ci.yml')
     const ciWindows = loadWorkflow('.github/workflows/ci-windows.yml')
@@ -727,10 +742,12 @@ describe('CI workflow', () => {
     expect(serialSteps[0]?.run).toContain('AllowDevelopmentWithoutDevLicense')
     expect(serialSteps.slice(1)).toMatchObject([
       { run: 'pnpm install --frozen-lockfile' },
+      { id: 'mongo', run: 'node packages/session/session-persistence-mongo/tests/ci-replica.mjs start' },
       {
         run: 'pnpm run check:ci:windows-complete',
         env: { ORBIT_HARNESS_COVERAGE_TEST_TIMEOUT_MS: '90000', ORBIT_HARNESS_GATE_CONCURRENCY: '1' },
       },
+      { run: 'node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop' },
     ])
 
     expect(aggregate.needs).not.toContain('windows')

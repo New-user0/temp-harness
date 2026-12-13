@@ -30,7 +30,7 @@ The `orbit_blobs` GridFS bucket streams files and deduplicates attachments by ow
 
 ## Testing
 
-Set `ORBIT_TEST_MONGO_URI` to use a disposable replica set. Tests cover native tool dispatch, owner isolation, UTF-8 paging, image projection and streamed files.
+Set `ORBIT_TEST_MONGO_URI` to use a disposable replica set. Tests cover native tool dispatch, owner isolation, UTF-8 paging, image projection and streamed files. They also check cancelled transfers, damaged chunks and publication failures in an isolated database per test.
 
 <a id="model-experience"></a>
 ## Model Experience

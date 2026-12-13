@@ -175,6 +175,9 @@ jobs:
           path: ~/.cache/orbit-ci/bubblewrap
           key: bubblewrap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/prepare-ci-bubblewrap.sh') }}
 
+      - name: Start isolated MongoDB replica set
+        id: mongo
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs start
       - name: Run complete unsharded primary Node CI serially
         env:
           ORBIT_HARNESS_ARCHIVE_BASE_REF: ${{ github.event.before || 'origin/main' }}
@@ -184,6 +187,9 @@ jobs:
           ORBIT_HARNESS_PUBLINT_CONCURRENCY: '1'
           ORBIT_HARNESS_SNAPSHOT_MAX_CONCURRENCY: '1'
         run: pnpm run check:ci:linux-primary
+      - name: Stop isolated MongoDB replica set
+        if: always() && steps.mongo.outcome == 'success'
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop
 
   serial-macos:
     if: github.event_name == 'workflow_dispatch' && inputs.suite == 'macos'
@@ -205,6 +211,9 @@ jobs:
       - name: Install (immutable)
         run: pnpm install --frozen-lockfile
 
+      - name: Start isolated MongoDB replica set
+        id: mongo
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs start
       - name: Run complete unsharded primary Node CI serially
         env:
           ORBIT_HARNESS_COVERAGE_MAX_WORKERS: '1'
@@ -212,6 +221,9 @@ jobs:
           ORBIT_HARNESS_PUBLINT_CONCURRENCY: '1'
           ORBIT_HARNESS_SNAPSHOT_MAX_CONCURRENCY: '1'
         run: pnpm run check:ci
+      - name: Stop isolated MongoDB replica set
+        if: always() && steps.mongo.outcome == 'success'
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop
 
   serial-windows:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.suite == 'windows')
@@ -240,6 +252,10 @@ jobs:
         shell: pwsh
         run: pnpm install --frozen-lockfile
 
+      - name: Start isolated MongoDB replica set
+        id: mongo
+        shell: pwsh
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs start
       - name: Run complete unsharded Windows gate inventory serially
         shell: pwsh
         env:
@@ -248,3 +264,7 @@ jobs:
           ORBIT_HARNESS_GATE_CONCURRENCY: '1'
           ORBIT_HARNESS_PUBLINT_CONCURRENCY: '1'
         run: pnpm run check:ci:windows-complete
+      - name: Stop isolated MongoDB replica set
+        if: always() && steps.mongo.outcome == 'success'
+        shell: pwsh
+        run: node packages/session/session-persistence-mongo/tests/ci-replica.mjs stop

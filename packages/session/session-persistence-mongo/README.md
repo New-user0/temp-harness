@@ -30,7 +30,7 @@ Writers renew their server-timed lease during idle periods. Expired writers must
 
 ## Testing
 
-Point `ORBIT_TEST_MONGO_URI` at an isolated test replica set. The integration suite creates and removes a uniquely named database per test. It covers the shared persistence and live-write suites, separate owners and stale writers.
+Point `ORBIT_TEST_MONGO_URI` at an isolated test replica set. The integration suite creates and removes a uniquely named database per test. It covers the shared persistence and live-write suites, owner isolation, renewal and loss of writer leases, competing writes, fork history, damaged records and failed shutdown. Hosted coverage jobs launch a temporary single-node replica set on loopback and stop it after the tests.
 
 <a id="model-experience"></a>
 ## Model Experience

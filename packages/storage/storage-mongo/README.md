@@ -26,7 +26,7 @@ Both layout options use per-record rows with a unit-wide version. Each mutation 
 
 ## Testing
 
-Set `ORBIT_TEST_MONGO_URI` to run the storage conformance suite against a disposable replica set. Each test drops only its own generated database.
+Set `ORBIT_TEST_MONGO_URI` to run the storage conformance suite against a disposable replica set. Each test drops only its own generated database. The suite checks malformed rows, concurrent shutdown and reopening after an unconfirmed commit.
 
 <a id="model-experience"></a>
 ## Model Experience
