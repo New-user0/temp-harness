@@ -49,6 +49,9 @@
     },
     {
       "path": "../../attachment/blob-mongo"
+    },
+    {
+      "path": "../../preset/domain-orchestrator"
     }
   ]
 }

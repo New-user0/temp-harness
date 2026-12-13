@@ -673,6 +673,7 @@
     { "path": "./packages/session/session-persistence-mongo" },
     { "path": "./packages/storage/storage-mongo" },
     { "path": "./packages/attachment/blob-mongo" },
+    { "path": "./packages/preset/domain-orchestrator" },
     { "path": "./packages/bundle/enterprise-app" },
     { "path": "./packages/bundle/headless" },
     { "path": "./packages/bundle/sdk-app" },
