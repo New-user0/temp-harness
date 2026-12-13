@@ -29,6 +29,7 @@
     // under its own tsconfig boundary.
     "paths": {
       "@orbit/desktop-publisher/*": ["./apps/desktop-publisher/src/*"],
+      "@orbit/client-portal": ["./packages/client/portal/src/index.ts"],
       "@orbit/client-script-realm": ["./packages/client/script-realm/src/index.ts"],
       "@orbit/client-script-realm/client": ["./packages/client/script-realm/src/client/index.ts"],
       "@orbit/client-script-realm-iframe": ["./packages/client/script-realm-iframe/src/index.ts"],
