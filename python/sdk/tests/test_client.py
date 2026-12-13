@@ -168,6 +168,7 @@ for line in sys.stdin:
 
     with Orbit(
         approval_requests=True,
+        provider="hosted-official",
         model="hosted-v4-flash",
         reasoning_effort="max",
         max_tokens=4096,

@@ -5,8 +5,7 @@
  *
  * FIXME: settle the intended `@orbit/timeout-guard` rename before the
  * first tagged release — suggestion only, aligning the name with its `guard/`
- * home; decide at resolution time
- * ([regrouping Agent Note](../../../../.agents/notes/archived/architecture/2026-07-29-package-regrouping.md)).
+ * home.
  *
  * @module @orbit/tool-call-timeout-policy
  */

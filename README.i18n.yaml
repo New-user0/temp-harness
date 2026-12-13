@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /orbit:
-  en: 67145b18524a583a
-  zh: f74a456f503652c8
+  en: 21df4328744bb3a9
+  zh: 87d223ea9fa3932d
 /orbit/run:
   en: 5e6bd9023fb5c416
   zh: 09510511ab749d5f

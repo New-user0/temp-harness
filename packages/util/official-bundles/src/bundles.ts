@@ -44,15 +44,9 @@ export const INSTALLATION_OWNED_PROFILE_TUPLES: Readonly<Record<string, readonly
 
 /** Bundles an earlier release shipped and the installation no longer carries; app-boot removes them from profiles. */
 export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
-  // The Web composition mounts Schedule itself
-  // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.0-rc.2/schedule-bundle-retired/guide.md)).
   '@orbit/experimental-schedule-bundle',
   '@orbit/experimental-agent-team-profile',
-  // The Web composition mounts personalized recommendations itself
-  // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.md)).
   '@orbit/personalized-recommendations',
-  // The Web composition mounts the Hosted chat import row itself; the package stays installed as its plugin
-  // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.4/hosted-chat-import-bundle-retired/guide.md)).
   '@orbit/hosted-chat-import',
 ])
 

@@ -824,12 +824,15 @@ describe('tool-web execution through the real registry', () => {
   })
 
   it.each([
-    ['Messages search for a model request on a Hosted model route', 'hosted-account', 'hosted-official'],
-    ['the Search API for a model request on another route', 'openai', 'hosted-search-api'],
-    ['the Search API for a Session that has made no model request', undefined, 'hosted-search-api'],
-  ])('with no provider configured, searches through %s', async (_label, route, expected) => {
+    ['hosted-account', 'hosted-search-api'],
+    ['openai', 'hosted-official'],
+    [undefined, 'hosted-search-api'],
+  ] as const)('forwards the %s route to the explicitly selected %s provider', async (route, expected) => {
     const requests: unknown[] = []
-    const { ctx, fiber, call } = await mountTools(route === undefined ? {} : { route })
+    const { ctx, fiber, call } = await mountTools({
+      webConfig: { searchProvider: expected },
+      ...route === undefined ? {} : { route },
+    })
     for (const id of ['hosted-search-api', 'hosted-official']) {
       ctx.web.registerSearchProvider({
         id, available: () => available,

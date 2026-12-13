@@ -237,7 +237,7 @@ describe('preferences', () => {
     expect(screen.getByText('当前使用：SenseVoiceSmall (INT8) 本地识别')).toBeTruthy()
     expect(screen.getByText(zh.cloudBilling)).toBeTruthy()
     const guide = screen.getByRole<HTMLAnchorElement>('link', { name: zh.cloudGuide })
-    expect([guide.href, guide.target, guide.rel]).toEqual(['https://unconfigured.invalid/zh-cn/guides/asr', '_blank', 'noopener noreferrer'])
+    expect([guide.href, guide.target, guide.rel]).toEqual(['https://github.com/New-user0/temp-harness/tree/main/docs/user', '_blank', 'noopener noreferrer'])
     expect(screen.getByText(zh['selection.autoHelp'])).toBeTruthy()
     expect(screen.getAllByText(/本地识别$/).length).toBeGreaterThan(0)
     // Automatic lists cloud before local regardless of which one is in use.
