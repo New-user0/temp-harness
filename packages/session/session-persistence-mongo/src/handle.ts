@@ -15,6 +15,7 @@ export class MongoHandle implements SessionHandle {
   readonly header: SessionHeader
   readonly inheritedEventCount: SessionLogOffset
   readonly access: SessionAccess
+  /** Lease identity checked on every writer update, renewal and release. */
   readonly token: string
   private readonly store: MongoBackend
   private pending: SessionEvent[] = []
@@ -23,8 +24,11 @@ export class MongoHandle implements SessionHandle {
   private paused = false
   private lost = false
   private chain = Promise.resolve()
+  /** Shared result of draining pending writes and releasing the handle. */
   closing?: Promise<void>
+  /** Committed event count at open or after this handle's last successful append. */
   count: number
+  /** Whether the handle has observed a committed Session header. */
   durable: boolean
 
   constructor(store: MongoBackend, header: SessionHeader, inherited: SessionLogOffset,

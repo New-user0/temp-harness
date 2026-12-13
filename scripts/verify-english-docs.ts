@@ -8,11 +8,11 @@ import { resolve } from 'node:path'
  * @returns Paths that would distribute a second language.
  */
 export function nonEnglishResources(files: readonly string[]): string[] {
-  return files.filter(file => {
+  return files.filter((file) => {
     if (/\.i18n\.ya?ml$/u.test(file)) return true
     const doc = /\.(de|es|fr|ja|pt|ru|zh)(?:-[a-z]{2,4})?\.(md|svg)$/iu.test(file)
     const resource = /\/locales?\/([a-z]{2}(?:-[a-z]{2,4})?)\.(?:json|ts)$/iu.exec(file)
-    return doc || (resource !== null && !/^en(?:-|$)/iu.test(resource[1]!))
+    return doc || (resource?.[1] !== undefined && !/^en(?:-|$)/iu.test(resource[1]))
   })
 }
 

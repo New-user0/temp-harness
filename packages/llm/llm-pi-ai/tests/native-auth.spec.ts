@@ -91,13 +91,13 @@ describe('provider metadata', () => {
   })
 
   it('reports a resolver failure before using compatibility metadata, and refuses unknown metadata', async () => {
-    const provider: Provider = { ...catalogProvider('hosted')!, auth: { apiKey: {
+    const provider: Provider = { ...catalogProvider('openai')!, auth: { apiKey: {
       name: 'fixture', resolve: () => Promise.reject(new Error('unsupported probe')),
     } } }
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     try {
-      expect((await generateProviderData([provider])).hosted!.env).toEqual(['HOSTED_API_KEY'])
-      expect(warn).toHaveBeenCalledWith('hosted: using findEnvKeys auth metadata fallback', expect.any(Error))
+      expect((await generateProviderData([provider])).openai!.env).toEqual(['OPENAI_API_KEY'])
+      expect(warn).toHaveBeenCalledWith('openai: using findEnvKeys auth metadata fallback', expect.any(Error))
       await expect(generateProviderData([{ ...provider, id: 'unknown-provider' }])).rejects.toThrow('no auth metadata fallback')
     } finally { warn.mockRestore() }
   })

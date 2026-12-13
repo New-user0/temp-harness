@@ -39,7 +39,7 @@ describe.skipIf(!built)('built migration verifier (plain node)', () => {
         const handle = await ctx.sessionPersistence.open(id, 'write')
         await handle.close()
         await ctx.sessionPersistence.flush()
-        const currentPath = join(directory, 'session.v' + SESSION_FORMAT_VERSION + '.jsonl')
+        const currentPath = join(directory, 'orbit-session.v' + SESSION_FORMAT_VERSION + '.jsonl')
         const header = JSON.parse((await readFile(currentPath, 'utf8')).trim())
         await mkdir(join(root, 'lib'))
         await copyFile('package.json', join(root, 'package.json'))

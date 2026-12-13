@@ -195,7 +195,6 @@ describe('serialized conversation updates', () => {
   })
 
   it.each([
-    { provider: 'hosted', modelId: 'hosted-flash', field: 'messages', role: 'system' },
     { provider: 'moonshotai', modelId: 'kimi-k3', field: 'messages', role: 'system' },
     { provider: 'openai', modelId: 'gpt-5.4', field: 'input', role: 'developer' },
   ])('preserves update placement through $provider', async ({ provider, modelId, field, role }) => {
@@ -223,8 +222,8 @@ describe('serialized conversation updates', () => {
     expect(requests[0]).not.toHaveProperty('tools.0.function.strict')
   })
 
-  it('sends a late system message as a reminder on Hosted V4 Pro', async () => {
-    const { requests } = await send('hosted', 'hosted-v4-pro', {
+  it('sends a late system message as a reminder on a chat route without mid-conversation system support', async () => {
+    const { requests } = await send('groq', 'openai/gpt-oss-120b', {
       messages: [system('initial'), user('first'), system('updated')],
     })
     expect(requests[0]).toMatchObject({ messages: [

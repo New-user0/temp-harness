@@ -1,6 +1,6 @@
 /** Per-request authorization and bounded Streamable HTTP MCP transport. */
 import { Client, type FetchLike, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { passageSchema, type Search } from '@orbit/domain-orchestrator'
+import { passageSchema, type Passage, type Search } from '@orbit/domain-orchestrator/sources'
 import { OrbitError } from '@orbit/llm'
 import { z } from 'zod'
 import type { Config } from './index.ts'
@@ -10,7 +10,7 @@ import type { Config } from './index.ts'
  * @param config - Environment variable references supplied by deployment.
  * @returns The bearer token and permitted worker identities.
  */
-export function credentials(config: Config) {
+export function credentials(config: Config): { token: string; allowed: string[] } {
   const token = process.env[config.tokenEnv]
   const allowed = process.env[config.allowedUsersEnv]?.split(',').map(key => key.trim())
   if (!token || !/^[A-Za-z0-9._~+/-]+=*$/.test(token) || !allowed?.every(key => /^[a-f0-9]{64}$/.test(key))) {
@@ -52,7 +52,12 @@ function boundedFetch(endpoint: URL, token: string, parent: AbortSignal, maxByte
  * @param primary - Whether the caller is the worker's primary agent.
  * @returns Authorized passages in the server's order.
  */
-export async function read(config: Config, endpoint: URL, request: Omit<Parameters<Search>[0], 'agent'>, primary: boolean) {
+export async function read(
+  config: Config,
+  endpoint: URL,
+  request: Omit<Parameters<Search>[0], 'agent'>,
+  primary: boolean,
+): Promise<Passage[]> {
   const { signal, query, limit } = request
   signal.throwIfAborted()
   const { token, allowed } = credentials(config)

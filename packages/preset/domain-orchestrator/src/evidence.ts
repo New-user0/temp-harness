@@ -76,5 +76,7 @@ export function compare(prior: Reference, current?: Evidence): typeof comparison
   if (!current) return 'not-returned'
   if (!current.updatedAt || !prior.updatedAt) return 'undated'
   const delta = Date.parse(current.updatedAt) - Date.parse(prior.updatedAt)
-  return delta > 0 ? 'newer' : delta < 0 ? 'older' : 'same-time'
+  if (delta > 0) return 'newer'
+  if (delta < 0) return 'older'
+  return 'same-time'
 }

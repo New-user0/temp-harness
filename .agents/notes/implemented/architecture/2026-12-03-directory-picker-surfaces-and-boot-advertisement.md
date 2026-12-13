@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-The [adaptive directory picker](../../archived/feature/2026-07-29-directory-picker-adaptive-default.md) shipped as a Host-only chooser that mounted one backend together with its browser half as runtime Loader entries. Browser code therefore existed only for the backend the Host happened to resolve: the unselected interaction was never fetched or registered, a failed backend mount rolled its browser entry back, and no browser could choose an interaction from what it could actually reach.
+The adaptive directory picker shipped as a Host-only chooser that mounted one backend together with its browser half as runtime Loader entries. Browser code therefore existed only for the backend the Host happened to resolve: the unselected interaction was never fetched or registered, a failed backend mount rolled its browser entry back, and no browser could choose an interaction from what it could actually reach.
 
 The three `directory-flow` holes declared by `ui-workspace` carry one owner conversation (`DirectoryFlowOwnerProps`) and one occupant each. Making both interactions available at once required separating three questions that the paired mounting had fused: which interaction code is registered in the browser (always both), which interaction the Host serves this boot (one, decided from host facts), and who fills the holes (one selector that knows both answers).
 

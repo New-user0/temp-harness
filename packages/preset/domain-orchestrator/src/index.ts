@@ -10,13 +10,9 @@ import { investigate, type Progress, remit } from './investigate.ts'
 import { DomainSources, type Evidence, sources } from './sources.ts'
 
 export type { Progress, Evidence }
-export { DomainSources, sources, passageSchema } from './sources.ts'
-export type { Passage, Search, Source, SourceRequest } from './sources.ts'
+export type { DomainSources, Passage, Search, Source, SourceRequest } from './sources.ts'
 
 declare module '@orbit/cordis' {
-  interface Context {
-    domainSources: DomainSources
-  }
   interface Events {
     /**
      * A source's status changed.
@@ -34,7 +30,7 @@ declare module '@orbit/cordis' {
 }
 
 /** Limits apply separately to each investigation in one agent tree. */
-export const Config = z.object({
+const configSchema = z.object({
   demo: z.boolean().default(false),
   parallelism: z.number().step(1).min(1).max(sources.length).default(3),
   resultsPerSource: z.number().step(1).min(1).max(20).default(3),
@@ -45,7 +41,7 @@ export const Config = z.object({
 })
 
 /** Validated deployment configuration. */
-export type Config = ReturnType<typeof Config>
+export type Config = ReturnType<typeof configSchema>
 
 const atlas = {
   neo4j: 'Atlas depends on the Harbor ingestion service maintained by the Pine team.',
@@ -145,7 +141,7 @@ function investigationTool(ctx: Context, config: Config) {
 /** Registers independent read-only analyst personas and one primary-agent tool. */
 export default class DomainOrchestrator {
   static inject = ['tools', 'subagents', 'agentPresets', 'agents', 'systemPrompt']
-  static Config = Config
+  static Config = configSchema
 
   constructor(private readonly ctx: Context, private readonly config: Config) {}
 

@@ -95,7 +95,7 @@ describe('pi-ai login flows', () => {
       .toEqual(['oauth', 'api-key'])
     // A key-only provider still gets a flow, because pi-ai collects the key
     // through its own prompt rather than leaving it to the settings form.
-    expect(offered.find(entry => entry.key === recordKeyFor('hosted'))?.methods.map(one => one.id))
+    expect(offered.find(entry => entry.key === recordKeyFor('groq'))?.methods.map(one => one.id))
       .toEqual(['api-key'])
     // pi-ai ships Sign in with ChatGPT for `openai`, which needs an
     // installation ID the harness does not supply; only the key login is offered.

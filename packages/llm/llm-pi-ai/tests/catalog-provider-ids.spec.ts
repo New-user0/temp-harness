@@ -7,11 +7,11 @@ import { describe, expect, it, vi } from 'vitest'
 // no catalog data, such as the browser-worker preview).
 vi.mock('@earendil-works/pi-ai/providers/all', async importOriginal => ({
   ...await importOriginal<typeof import('@earendil-works/pi-ai/providers/all')>(),
-  builtinProviders: () => ['chat-provider', 'classifier-provider', 'uncataloged-provider'].map(id => ({ id })),
-  getBuiltinModels: (provider: string) => provider === 'chat-provider' ? [{ id: 'chat-model' }] : [],
+  builtinProviders: () => ['openai', 'azure', 'anthropic', 'unsupported'].map(id => ({ id })),
+  getBuiltinModels: (provider: string) => provider === 'openai' ? [{ id: 'chat-model' }] : [],
   getAllBuiltinModels: (provider: string) => {
-    if (provider === 'chat-provider') return [{ id: 'chat-model' }]
-    if (provider === 'classifier-provider') return [{ id: 'classifier-model', type: 'classifier' }]
+    if (provider === 'openai') return [{ id: 'chat-model' }]
+    if (provider === 'azure') return [{ id: 'classifier-model', type: 'classifier' }]
     return []
   },
 }))
@@ -20,13 +20,14 @@ import { catalogModels, catalogProvider, catalogProviderIds } from '../src/catal
 
 describe('catalog provider ids', () => {
   it('drops a provider that lists only non-chat models and keeps one that lists none', () => {
-    expect(catalogProviderIds()).toEqual(['chat-provider', 'uncataloged-provider'])
+    expect(catalogProviderIds()).toEqual(['openai', 'anthropic'])
   })
 
   it('answers no catalog provider or models for the provider it drops', () => {
-    expect(catalogProvider('classifier-provider')).toBeUndefined()
-    expect(catalogModels('classifier-provider').size).toBe(0)
-    expect(catalogProvider('uncataloged-provider')).toEqual({ id: 'uncataloged-provider' })
-    expect([...catalogModels('chat-provider').keys()]).toEqual(['chat-model'])
+    expect(catalogProvider('unsupported')).toBeUndefined()
+    expect(catalogProvider('azure')).toBeUndefined()
+    expect(catalogModels('azure').size).toBe(0)
+    expect(catalogProvider('anthropic')).toEqual({ id: 'anthropic' })
+    expect([...catalogModels('openai').keys()]).toEqual(['chat-model'])
   })
 })

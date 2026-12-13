@@ -51,10 +51,11 @@ describe('Node preparation of Preview Session data', () => {
     for (const [path, bytes] of Object.entries(original.files)) expect(projected.files[path], path).toEqual(bytes)
     for (const path of currentFiles) {
       const current = restore(projected.files[path])
-      if (original.files[path] !== undefined) {
-        expect(projected.files[path]).toEqual(original.files[path])
+      const fixturePath = path.replace('/orbit-session.', '/session.')
+      if (original.files[fixturePath] !== undefined) {
+        expect(projected.files[path]).toEqual(original.files[fixturePath])
       } else {
-        const sourcePath = path.replace(/\/session\.v\d+\.jsonl$/u, '/session.v3.jsonl')
+        const sourcePath = fixturePath.replace(/\/session\.v\d+\.jsonl$/u, '/session.v3.jsonl')
         expect(current).toEqual(restore(original.files[sourcePath]))
       }
       expect(JSON.parse(text(projected.files[path]).split('\n')[0]!)).toMatchObject({ version: currentVersion })
@@ -99,7 +100,17 @@ describe('Node preparation of Preview Session data', () => {
     fixture.put(currentVersion)
     const original = packVfsOverlay(fixture.trees)
     expect(packPreviewFixture(fixture.trees).image).toEqual(original.image)
-    expect(text(original.files['home/sessions/project/example/session.v3.jsonl'])).toBe(readFileSync(older, 'utf8'))
+    expect(text(original.files['home/sessions/project/example/orbit-session.v3.jsonl'])).toBe(readFileSync(older, 'utf8'))
+  })
+
+  it('rejects competing fixture and runtime files for a single generation', () => {
+    const fixture = source()
+    const path = fixture.put(3)
+    writeFileSync(join(dirname(path), 'session.v3.jsonl'), readFileSync(path))
+    expect(() => packPreviewFixture(fixture.trees)).toThrow(expect.objectContaining({
+      name: 'SessionFormatError',
+      message: 'preview fixture: home/sessions/project/example/session.v3.jsonl duplicates orbit-session.v3.jsonl. Supply one source file per Session generation.',
+    }))
   })
 
   it('keeps an overlay without Sessions opaque', () => {

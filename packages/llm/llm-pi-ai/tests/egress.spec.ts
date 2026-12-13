@@ -44,9 +44,9 @@ async function streamOnce(): Promise<void> {
     const ctx = new Context()
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(LlmPiAi, {
-      providers: { hosted: { apiKeyEnv: 'PI_TEST_KEY', baseURL: 'http://pi-stream-probe.invalid' } },
+      providers: { groq: { apiKeyEnv: 'PI_TEST_KEY', baseURL: 'http://pi-stream-probe.invalid' } },
     })
-    for await (const _chunk of ctx.llm.stream({ provider: 'hosted', model: 'hosted-flash', messages: [] })) {
+    for await (const _chunk of ctx.llm.stream({ provider: 'groq', model: 'openai/gpt-oss-120b', messages: [] })) {
       // The endpoint never answers; the proxy record is the assertion.
     }
   } finally {

@@ -1,5 +1,5 @@
 import { Context } from '@orbit/cordis'
-import { DomainSources } from '@orbit/domain-orchestrator'
+import { DomainSources } from '@orbit/domain-orchestrator/sources'
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { z } from 'zod'

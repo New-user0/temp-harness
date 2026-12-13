@@ -12,6 +12,7 @@ const EXEMPT_FILES: Record<string, string> = {
   'packages/client/ui-primitives/src/client/FileTypeIcon.tsx': 'file-type artwork palette',
   'packages/client/ui-primitives/src/client/ansi.ts': 'ANSI SGR palette mapping',
   'packages/client/web/src/boot-page.module.css': 'boot page paints before ui-theme loads',
+  'packages/client/portal/src/theme.css': 'standalone React portal palette outside the Web renderer',
   'packages/client/web/src/base.css': 'shell fallbacks before ui-theme loads',
 }
 
@@ -99,6 +100,16 @@ it('rejects static palette steps and literal colors outside box shadows, masks a
     .e { border-color: rgba(0, 0, 0, 0); transition: var(--white-space, none); }
     .f { --stroke: light-dark(var(--dsw-alias-border-l2), var(--dsw-alias-border-l3)); }
   `)).toEqual([])
+})
+
+it('confines the standalone portal palette to its scoped custom properties', () => {
+  const css = readFileSync(new URL('../../portal/src/theme.css', import.meta.url), 'utf8')
+  const rules = parseRules(css)
+  expect(rules.length).toBeGreaterThan(0)
+  for (const rule of rules) {
+    expect(rule.selectors).toEqual(['.orbit-portal'])
+    for (const [property] of rule.declarations) expect(property).toMatch(/^--orbit-/)
+  }
 })
 
 it('keeps feature stylesheets on alias tokens', () => {

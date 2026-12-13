@@ -370,7 +370,7 @@ describe('web e2e: one-use QR browser login', () => {
   })
 
   it.each([
-      { language: 'en', locale: 'en-US', limited: 'Too many requests. Retrying shortly…', creating: 'Requesting approval…', again: 'Request again' },
+    { language: 'en', locale: 'en-US', limited: 'Too many requests. Retrying shortly…', creating: 'Requesting approval…', again: 'Request again' },
   ])('keeps the pairing action readable during rate-limit recovery in $language', async ({ language, locale, limited, creating, again }) => {
     const fixture = await launchRemoteConnectionFixture(true)
     onTestFinished(() => fixture.close())

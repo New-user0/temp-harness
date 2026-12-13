@@ -80,21 +80,21 @@ describe('SubprocessRuntime seam', () => {
 
   it('scrubbedParentEnv drops credential-shaped and ORBIT_HARNESS_ names (case-insensitively) but keeps PATH', () => {
     process.env.ORBIT_HARNESS_SCRUB_PROBE = 'stale'
-    process.env.orbit_scrub_probe_lower = 'stale'
+    process.env.orbit_harness_scrub_probe_lower = 'stale'
     process.env.SCRUB_PROBE_TOKEN = 'secret'
     process.env.SCRUB_PROBE_PASSWORD = 'secret'
     process.env.SCRUB_PROBE_PLAIN = 'visible'
     try {
       const env = scrubbedParentEnv()
       expect(env.ORBIT_HARNESS_SCRUB_PROBE).toBeUndefined()
-      expect(env.orbit_scrub_probe_lower).toBeUndefined()
+      expect(env.orbit_harness_scrub_probe_lower).toBeUndefined()
       expect(env.SCRUB_PROBE_TOKEN).toBeUndefined()
       expect(env.SCRUB_PROBE_PASSWORD).toBeUndefined()
       expect(env.SCRUB_PROBE_PLAIN).toBe('visible')
       expect(env.PATH).toBeDefined()
     } finally {
       delete process.env.ORBIT_HARNESS_SCRUB_PROBE
-      delete process.env.orbit_scrub_probe_lower
+      delete process.env.orbit_harness_scrub_probe_lower
       delete process.env.SCRUB_PROBE_TOKEN
       delete process.env.SCRUB_PROBE_PASSWORD
       delete process.env.SCRUB_PROBE_PLAIN

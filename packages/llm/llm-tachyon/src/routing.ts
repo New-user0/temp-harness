@@ -34,7 +34,10 @@ export class Routes {
     }
   }
 
-  /** @returns Available logical routes and approved physical model IDs. */
+  /**
+   * List the model selectors available to callers.
+   * @returns The automatic selector, logical routes and approved physical model IDs.
+   */
   ids(): string[] {
     return ['auto', ...this.catalog.keys()]
   }
@@ -50,7 +53,7 @@ export class Routes {
    * @param id - Logical tier or pinned model ID.
    * @returns Minimum capacity and response cap for that route.
    */
-  capacity(id: string) {
+  capacity(id: string): Pick<Model, 'contextWindow' | 'maxTokens'> {
     const rows = id === 'auto'
       ? [...this.chain('primary'), ...this.chain('fast'), ...this.chain('summary')]
       : this.chain(id)
@@ -65,7 +68,7 @@ export class Routes {
    * @param options - Assembled request and purpose.
    * @returns A bounded chain in current health order.
    */
-  candidates(options: GenerateOptions<string>) {
+  candidates(options: GenerateOptions<string>): { tier: string; models: Model[] } {
     let tier = options.model
     if (tier === 'auto') {
       tier = options.purpose ? 'fast' : 'primary'

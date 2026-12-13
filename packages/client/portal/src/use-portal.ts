@@ -190,5 +190,5 @@ export function usePortal(endpoint: string, token: string) {
 }
 
 function assertNever(frame: never): never {
-  throw new TypeError(String(frame))
+  throw /* plain-error: Unhandled frame variant. */ new TypeError(String(frame))
 }

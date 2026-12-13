@@ -1973,7 +1973,7 @@ describe('forgePanel leaving a worktree', () => {
     expect(queued(opened)).toEqual(['next'])
     expect(moved.checkout).toEqual({ state: 'ready', checkout: { root: repo, branch: 'main', linked: false, commit: COMMIT } })
     expect(moved.worktree).toEqual({ ...UNAVAILABLE, request: { from: null, name: null }, created })
-    expect(await branches(repo)).toEqual([created.branch, 'main'])
+    expect(await branches(repo)).toEqual(['main', created.branch])
   })
 
   it('moves the Session to the source checkout as Agent maintenance while no message waits', async () => {

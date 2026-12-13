@@ -49,7 +49,7 @@ describe('CLI help child budget', () => {
 
 describe('CLI help discovery', () => {
   it('reads command rows while retaining wrapped descriptions and examples', () => {
-    const help = 'Usage: orbit\r\n\r\nCommands:\r\n  web [options]  Serve the browser\r\n                 with a wrapped description\r\n  plugin         Manage plugins\r\n\r\nExamples:\r\n  orbit-harness web\r\n'
+    const help = 'Usage: orbit\r\n\r\nCommands:\r\n  web [options]  Serve the browser\r\n                 with a wrapped description\r\n  plugin         Manage plugins\r\n\r\nExamples:\r\n  orbit web\r\n'
     const result = parseCliHelp(help)
     expect(result.commands).toEqual(['web', 'plugin'])
     expect(result.output).toBe(help.replaceAll('\r\n', '\n'))
@@ -60,15 +60,15 @@ describe('CLI help discovery', () => {
     const pages = await collectCliHelp(async (args) => {
       visited.push(args.join(' '))
       if (args.length === 0) return 'Usage: orbit [--profile] <name>\n'
-      if (args[0] === 'plugin') return 'Usage: orbit-harness plugin --profile <name> <args...>\n'
+      if (args[0] === 'plugin') return 'Usage: orbit plugin --profile <name> <args...>\n'
       const selected = args[0] === '--profile' ? args.slice(1) : args
       if (selected[1] === 'nested') return 'Usage: nested\n'
       return `Usage: ${selected[0]} [command]\n\nCommands:\n  nested  Run the nested command\n`
     }, ['web'])
     expect(visited).toEqual(['', 'plugin', 'web', 'web nested', '--profile web'])
     expect(pages.map(page => page.invocations)).toEqual([
-      ['orbit'], ['orbit-harness plugin'], ['orbit-harness web', 'orbit-harness --profile web'],
-      ['orbit-harness web nested', 'orbit-harness --profile web nested'],
+      ['orbit'], ['orbit plugin'], ['orbit web', 'orbit --profile web'],
+      ['orbit web nested', 'orbit --profile web nested'],
     ])
   })
 
@@ -78,14 +78,14 @@ describe('CLI help discovery', () => {
     const pages = await collectCliHelp(async (args) => {
       visited.push(args.join(' '))
       if (args.length === 0) return 'Usage: orbit\n'
-      if (args[0] === 'plugin') return 'Usage: orbit-harness plugin\n'
+      if (args[0] === 'plugin') return 'Usage: orbit plugin\n'
       const selected = args[0] === '--profile' ? args.slice(1) : args
       return selected[1] === 'serve' || selected[1] === 's' ? 'Usage: web serve\n' : parent
     }, ['web'])
     expect(visited).toEqual(['', 'plugin', 'web', 'web serve', 'web s', 'web help', '--profile web'])
     expect(pages.map(page => page.invocations)).toEqual([
-      ['orbit'], ['orbit-harness plugin'], ['orbit-harness web', 'orbit-harness web help', 'orbit-harness --profile web', 'orbit-harness --profile web help'],
-      ['orbit-harness web serve', 'orbit-harness web s', 'orbit-harness --profile web serve', 'orbit-harness --profile web s'],
+      ['orbit'], ['orbit plugin'], ['orbit web', 'orbit web help', 'orbit --profile web', 'orbit --profile web help'],
+      ['orbit web serve', 'orbit web s', 'orbit --profile web serve', 'orbit --profile web s'],
     ])
   })
 

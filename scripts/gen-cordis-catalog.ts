@@ -74,6 +74,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   mcpAccounts: 'mcp.md',
   agentDefaultModel: 'core.md',
   agentPresets: 'core.md',
+  domainSources: 'core.md',
   agents: 'core.md',
   approval: 'approval.md',
   officeKit: 'office-kit.md',
@@ -205,6 +206,7 @@ export const SERVICE_PAGE: Record<string, string> = {
  * subsystems page nor the model-visible runtime catalog publishes it.
  */
 export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
+  orbitMongo: 'host-only database handle and owner for trusted storage plugins — packages/session/session-persistence-mongo/README.md owns access and isolation',
   cuaInputPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and precedence',
   cuaPreviewPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and the plugins it stops',
   cuaAnimationPreference: 'profile setting internal to the native Computer Use bundle — packages/experimental/cua/README.md owns its storage and the animation plugin it configures',
@@ -352,6 +354,11 @@ export const EVENT_WALK_EXEMPTIONS: Record<string, string> = {
  * appear on more than one page.
  */
 export const LINK_MAP: Readonly<Record<string, string>> = {
+  Source: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Search: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  SourceRequest: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Evidence: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
+  Progress: '../../packages/preset/domain-orchestrator/README.md#register-a-connector',
   DeviceAttributeKey: '../../packages/host/device-hub/README.md#add-device-attributes',
   DeviceAttributeMap: '../../packages/host/device-hub/README.md#add-device-attributes',
   DeviceAttributeOptions: '../../packages/host/device-hub/README.md#add-device-attributes',

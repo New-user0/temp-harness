@@ -71,6 +71,7 @@ async function sweep(tasks: Promise<void>[]): Promise<void> {
 
 /** One provider per trusted user runtime. MongoDB server time decides lease expiry. */
 export class MongoBackend extends SessionPersistence {
+  /** Provider settings shared by handles for batch scheduling and lease renewal. */
   readonly config: Config
   private readonly db: Db
   private readonly owner: string

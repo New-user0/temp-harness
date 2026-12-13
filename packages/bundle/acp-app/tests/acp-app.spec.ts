@@ -26,7 +26,10 @@ describe('orbit-acp-app bundle', () => {
     expect(rows.find(row => row.id === 'acp-app-startup')?.name).toBe('@orbit/acp-app')
     expect(rows.find(row => row.id === 'acp')).toMatchObject({
       inject: ['acpAppStartup'],
-      config: { provider: 'hosted-official', model: 'hosted-v4-flash' },
+      config: {
+        provider: { __jsExpr: "process.env.ORBIT_HARNESS_PROVIDER ?? 'unconfigured'" },
+        model: { __jsExpr: "process.env.ORBIT_HARNESS_MODEL ?? 'unconfigured'" },
+      },
     })
   })
 })

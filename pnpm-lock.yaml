@@ -3347,6 +3347,9 @@ importers:
       '@orbit/cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
       '@orbit/command-compact':
         specifier: workspace:*
         version: link:../../compaction/command-compact
@@ -3382,7 +3385,7 @@ importers:
         version: link:../../llm/llm
       '@orbit/llm-mock':
         specifier: workspace:*
-        version: link:../../experimental/llm-mock
+        version: link:../../llm/llm-mock
       '@orbit/llm-retry':
         specifier: workspace:*
         version: link:../../llm/llm-retry
@@ -3529,6 +3532,9 @@ importers:
       '@orbit/cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -14871,19 +14877,6 @@ importers:
         specifier: workspace:~
         version: link:../../../vendor/cordis
 
-  packages/experimental/llm-mock:
-    dependencies:
-      '@orbit/schemastery':
-        specifier: link:../../../vendor/schemastery
-        version: link:../../../vendor/schemastery
-    devDependencies:
-      '@orbit/cordis':
-        specifier: workspace:~
-        version: link:../../../vendor/cordis
-      '@orbit/llm':
-        specifier: workspace:*
-        version: link:../../llm/llm
-
   packages/experimental/office-frame-forwarding-bundle:
     dependencies:
       '@orbit/client-ui-office-frame-forwarding':
@@ -18717,6 +18710,19 @@ importers:
         specifier: workspace:*
         version: link:../llm-hosted
 
+  packages/llm/llm-mock:
+    dependencies:
+      '@orbit/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/llm':
+        specifier: workspace:*
+        version: link:../llm
+
   packages/llm/llm-pi-ai:
     dependencies:
       '@earendil-works/pi-ai':
@@ -18887,6 +18893,9 @@ importers:
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@orbit/launch-environment':
+        specifier: workspace:*
+        version: link:../../util/launch-environment
       '@orbit/llm':
         specifier: workspace:*
         version: link:../llm
@@ -19619,7 +19628,7 @@ importers:
         version: link:../../llm/llm
       '@orbit/llm-mock':
         specifier: workspace:*
-        version: link:../../experimental/llm-mock
+        version: link:../../llm/llm-mock
       '@orbit/session':
         specifier: workspace:*
         version: link:../../core/session

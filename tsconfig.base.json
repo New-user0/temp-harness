@@ -28,6 +28,8 @@
     // not declaration path aliases, keep each package/vendor source compiled
     // under its own tsconfig boundary.
     "paths": {
+      "@orbit/attachment-local/storage": ["./packages/attachment/attachment-local/src/storage.ts"],
+      "@orbit/domain-orchestrator/sources": ["./packages/preset/domain-orchestrator/src/sources.ts"],
       "@orbit/desktop-publisher/*": ["./apps/desktop-publisher/src/*"],
       "@orbit/client-portal": ["./packages/client/portal/src/index.ts"],
       "@orbit/client-script-realm": ["./packages/client/script-realm/src/index.ts"],
@@ -632,7 +634,7 @@
       "@orbit/llm-hosted": ["./packages/llm/llm-hosted/src"],
       "@orbit/llm-hosted-account": ["./packages/llm/llm-hosted-account/src"],
       "@orbit/llm-hosted-api-key": ["./packages/llm/llm-hosted-api-key/src"],
-      "@orbit/llm-mock": ["./packages/experimental/llm-mock/src"],
+      "@orbit/llm-mock": ["./packages/llm/llm-mock/src"],
       "@orbit/llm-mock-server": ["./packages/test-support/llm-mock-server/src"],
       "@orbit/llm-pi-ai": ["./packages/llm/llm-pi-ai/src"],
       "@orbit/llm-replay": ["./packages/test-support/llm-replay/src"],

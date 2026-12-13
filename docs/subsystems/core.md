@@ -844,6 +844,35 @@ Types: [Session](session.md) · [SessionData](session.md)
 
 Source: [`packages/core/agent/src/index.ts`](../../packages/core/agent/src/index.ts)
 
+<a id="ctxdomainsources--domainsources"></a>
+
+### `ctx.domainSources` — `DomainSources`
+
+A connector registration belongs to its supplying plugin.
+
+```ts cordis-catalog
+/**
+ * Bind a read-only connector to a single known source.
+ * @param source - approved source identifier.
+ * @param search - authorization and retrieval implementation.
+ * @returns a disposer that also cancels pending reads.
+ */
+register(source: Source, search: Search): () => void
+
+/**
+ * Read new evidence under the current caller's permissions.
+ * @param source - approved source identifier.
+ * @param request - trusted caller identity and model query.
+ * @param excerptChars - maximum characters in a single passage.
+ * @returns validated evidence, or undefined when the source has no connector.
+ */
+async read(source: Source, request: SourceRequest, excerptChars: number): Promise<Evidence[] | undefined>
+```
+
+Types: [Evidence](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [Search](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [Source](../../packages/preset/domain-orchestrator/README.md#register-a-connector) · [SourceRequest](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/sources.ts`](../../packages/preset/domain-orchestrator/src/sources.ts)
+
 <a id="agent-events"></a>
 
 ### `agent/*` events

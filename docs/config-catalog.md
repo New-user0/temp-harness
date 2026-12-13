@@ -462,13 +462,17 @@ export interface AppCastClientConfig {
 
 ## `@orbit/attachment-local`
 
-- `source`: [`packages/attachment/attachment-local/src/index.ts:70`](../packages/attachment/attachment-local/src/index.ts)
+- `source`: [`packages/attachment/attachment-local/src/index.ts:49`](../packages/attachment/attachment-local/src/index.ts)
 
 ```ts config-catalog
 /** Local attachment backend configuration. */
-export interface Config {
+export interface Config extends ImageConfig {
   /** Explicit harness home; omitted follows `ORBIT_HARNESS_HOME`, then `~/.orbit-harness`. */
   orbitHome?: string
+}
+
+/** Admission and compression options shared by attachment stores. */
+export interface ImageConfig {
   /** Maximum encoded bytes accepted for one submitted image. Default: 50 MiB. */
   maxImageBytes?: number
   /** Maximum image count accepted in one submitted message. Default: 20. */
@@ -1338,11 +1342,11 @@ export type Config = ReturnType<typeof Config>
 ## `@orbit/domain-orchestrator`
 
 - `inject`: `tools` · `subagents` · `agentPresets` · `agents` · `systemPrompt`
-- `source`: [`packages/preset/domain-orchestrator/src/index.ts:48`](../packages/preset/domain-orchestrator/src/index.ts)
+- `source`: [`packages/preset/domain-orchestrator/src/index.ts:44`](../packages/preset/domain-orchestrator/src/index.ts)
 
 ```ts config-catalog
 /** Validated deployment configuration. */
-export type Config = ReturnType<typeof Config>
+export type Config = ReturnType<typeof configSchema>
 ```
 <!-- END GENERATED config-catalog:@orbit/domain-orchestrator -->
 
@@ -2970,7 +2974,7 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 ## `@orbit/llm-mock`
 
 - `inject`: `llm`
-- `source`: [`packages/experimental/llm-mock/src/index.ts:17`](../packages/experimental/llm-mock/src/index.ts)
+- `source`: [`packages/llm/llm-mock/src/index.ts:17`](../packages/llm/llm-mock/src/index.ts)
 
 ```ts config-catalog
 /** Mock route settings. */
@@ -3451,7 +3455,7 @@ export type Config = Readonly<Record<string, never>>
 ## `@orbit/llm-tachyon`
 
 - `inject`: `llm`
-- `source`: [`packages/llm/llm-tachyon/src/config.ts:46`](../packages/llm/llm-tachyon/src/config.ts)
+- `source`: [`packages/llm/llm-tachyon/src/config.ts:48`](../packages/llm/llm-tachyon/src/config.ts)
 
 ```ts config-catalog
 /** Parsed connection settings with schema defaults applied. */
@@ -4776,7 +4780,7 @@ export interface Config {
   includeDefaultRoots?: boolean
   /** Orbit config root. Defaults to `$ORBIT_HARNESS_HOME` or `~/.orbit-harness`. */
   orbitHome?: string
-  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.agents`. */
+  /** Shared agent config root. Defaults to `$ORBIT_HARNESS_AGENTS_HOME` or `~/.orbit-harness/agents`. */
   agentsHome?: string
   /** Additional skill roots scanned after project roots and before user roots. */
   customSkillDirs?: string[]

@@ -68,8 +68,6 @@
       name: '@orbit/llm-tachyon'
       disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
       config:
-        tokenURL: !!js process.env.TACHYON_APIGEE_URL
-        baseURL: !!js process.env.TACHYON_CHAT_COMPLETION_BASE_URL
         usecaseId: !!js process.env.TACHYON_USECASE_ID
         certPath: !!js process.env.TACHYON_CERT_PATH
         summaryTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)

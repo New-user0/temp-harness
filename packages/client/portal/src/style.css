@@ -1,13 +1,7 @@
+@import './theme.css';
+
 /* Scoped to the host route. Container widths follow the available portal pane. */
 .orbit-portal {
-  --orbit-ink: #182739;
-  --orbit-muted: #526475;
-  --orbit-accent: #135f57;
-  --orbit-on-accent: #fff;
-  --orbit-sheet: #fff;
-  --orbit-panel: #f5f7fa;
-  --orbit-soft: #e5f3ef;
-  --orbit-line: #d5dfe6;
   container: orbit / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -19,18 +13,6 @@
   background: var(--orbit-sheet);
   font: 1rem/1.55 system-ui, sans-serif;
   overflow-wrap: anywhere;
-}
-@media (prefers-color-scheme: dark) {
-  .orbit-portal {
-    --orbit-ink: #eef4f8;
-    --orbit-muted: #afc0ce;
-    --orbit-accent: #7de1c8;
-    --orbit-on-accent: #132826;
-    --orbit-sheet: #151b22;
-    --orbit-panel: #1e2630;
-    --orbit-soft: #253d3d;
-    --orbit-line: #425260;
-  }
 }
 .orbit-portal *,
 .orbit-portal *::before,
@@ -49,7 +31,7 @@
 .orbit-portal button:hover:enabled { background: var(--orbit-soft); }
 .orbit-portal button:disabled { cursor: default; opacity: 0.6; }
 .orbit-portal :focus-visible {
-  outline: 2px solid var(--orbit-accent);
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, Highlight));
   outline-offset: 2px;
 }
 .orbit-portal-notice { padding: 1.5rem; text-align: center; }

@@ -166,9 +166,10 @@ describe('ShellEnvRegistry', () => {
       variables: { ORBIT_HARNESS_BLANK_NAME: { description: 'Blank owner.' } },
       resolve: () => ({}),
     })).toThrow(/name must be non-empty/)
+    const variables: Record<string, { description: string }> = { orbit_invalid: { description: 'Invalid key.' } }
     expect(() => registry.register({
       name: 'invalid-key',
-      variables: { orbit_invalid: { description: 'Invalid key.' } } as unknown as Record<'ORBIT_HARNESS_INVALID', { description: string }>,
+      variables,
       resolve: () => ({}),
     })).toThrow(/invalid key/)
     expect(() => registry.register({
@@ -198,10 +199,12 @@ describe('ShellEnvRegistry', () => {
 
   it('rejects non-string values returned by a contributor', () => {
     const registry = new ShellEnvRegistry(new Context(), { orbitHome: './test-orbit-home' })
+    const values: Record<string, string> = {}
+    Reflect.set(values, 'ORBIT_HARNESS_STRING', 42)
     registry.register({
       name: 'wrong-value-type',
       variables: { ORBIT_HARNESS_STRING: { description: 'String fact.' } },
-      resolve: () => ({ ORBIT_HARNESS_STRING: 42 }) as unknown as Record<'ORBIT_HARNESS_STRING', string>,
+      resolve: () => values,
     })
 
     expect(() => registry.collect(execution())).toThrow(/wrong-value-type.*non-string.*ORBIT_HARNESS_STRING/)

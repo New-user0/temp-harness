@@ -1,7 +1,7 @@
 /** GridFS-backed images, streamed files and paged tool output. @module */
 import type { Context } from '@orbit/cordis'
 import type {} from '@orbit/session-persistence-mongo'
-import { imageConfigFields } from '@orbit/attachment-local'
+import { imageConfigFields } from '@orbit/attachment-local/storage'
 import z from '@orbit/schemastery'
 import { GridFSBucket } from 'mongodb'
 import { MongoAttachments } from './attachments.ts'

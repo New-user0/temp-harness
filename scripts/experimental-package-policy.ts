@@ -54,7 +54,6 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/read-aloud-bundle': '@orbit/read-aloud-bundle',
   'packages/experimental/client-ui-sidechat': '@orbit/client-ui-sidechat',
   'packages/experimental/client-ui-slot-inspector': '@orbit/client-ui-slot-inspector',
-  'packages/experimental/llm-mock': '@orbit/llm-mock',
 } satisfies Record<`packages/experimental/${string}`, `@orbit/${string}`>
 
 /** Legacy npm namespace, allowed only in `LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES`. */
@@ -136,7 +135,10 @@ export function experimentalPackageRecordNamespace(name: string): string | undef
 }
 
 /** Experimental packages excluded from public releases and npm baselines. */
-export const PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = []
+export const PRIVATE_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[] = [
+  'packages/experimental/speech-to-text-hosted',
+  'packages/experimental/text-to-speech-hosted',
+]
 
 /**
  * Whether an experimental package publishes under the default-public policy.

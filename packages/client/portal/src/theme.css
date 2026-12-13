@@ -1,0 +1,23 @@
+/* The embedding application can run without the Orbit Web theme. */
+.orbit-portal {
+  --orbit-ink: #182739;
+  --orbit-muted: #526475;
+  --orbit-accent: #135f57;
+  --orbit-on-accent: #fff;
+  --orbit-sheet: #fff;
+  --orbit-panel: #f5f7fa;
+  --orbit-soft: #e5f3ef;
+  --orbit-line: #d5dfe6;
+}
+@media (prefers-color-scheme: dark) {
+  .orbit-portal {
+    --orbit-ink: #eef4f8;
+    --orbit-muted: #afc0ce;
+    --orbit-accent: #7de1c8;
+    --orbit-on-accent: #132826;
+    --orbit-sheet: #151b22;
+    --orbit-panel: #1e2630;
+    --orbit-soft: #253d3d;
+    --orbit-line: #425260;
+  }
+}

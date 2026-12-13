@@ -9,7 +9,7 @@ import {
 } from '@orbit/attachment'
 import {
   CompressionLimiter, fileLeafName, prepareImageFile, readRequestImageFile, resolveImageSettings,
-} from '@orbit/attachment-local'
+} from '@orbit/attachment-local/storage'
 import { MongoServerError, type GridFSBucket } from 'mongodb'
 import type { Config } from './index.ts'
 

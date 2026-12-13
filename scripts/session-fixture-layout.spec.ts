@@ -198,10 +198,10 @@ describe('canonicalSessionFixture', () => {
 describe('isPhysicalSessionFixture', () => {
   it('recognizes fixtures that preserve physical persistence encoding', () => {
     expect(isPhysicalSessionFixture(
-      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--orbit-workspace--/main/orbit-session.jsonl',
+      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--orbit-workspace--/main/session.jsonl',
     )).toBe(true)
     expect(isPhysicalSessionFixture(
-      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--orbit-workspace--/main/orbit-session.v1.jsonl',
+      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--orbit-workspace--/main/session.v1.jsonl',
     )).toBe(true)
     expect(isPhysicalSessionFixture(
       'scripts/snapshots/python-sdk-single-exe/advanced/session.1.jsonl',
@@ -210,7 +210,7 @@ describe('isPhysicalSessionFixture', () => {
       'scripts/snapshots/python-sdk-single-exe/advanced/session.1.v1.jsonl',
     )).toBe(true)
     expect(isPhysicalSessionFixture(
-      'scripts/snapshots/python-sdk-single-exe/advanced/orbit-session.jsonl',
+      'scripts/snapshots/python-sdk-single-exe/advanced/session.jsonl',
     )).toBe(true)
     expect(isPhysicalSessionFixture(
       'scripts/snapshots/python-sdk-single-exe/restart/session.2.jsonl',
@@ -221,7 +221,7 @@ describe('isPhysicalSessionFixture', () => {
     expect(isPhysicalSessionFixture(
       'scripts/snapshots/python-sdk-single-exe/advanced/requests.jsonl',
     )).toBe(false)
-    expect(isPhysicalSessionFixture('apps/web/tests/snapshots/example/orbit-session.jsonl')).toBe(false)
+    expect(isPhysicalSessionFixture('apps/web/tests/snapshots/example/session.jsonl')).toBe(false)
   })
 })
 

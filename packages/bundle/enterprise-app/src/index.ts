@@ -1,9 +1,11 @@
 /** Employee-scoped assistant operations for the enterprise profile's private IPC connection. */
+import { OrbitError } from '@orbit/error'
 import { randomUUID } from 'node:crypto'
 import type { Context } from '@orbit/cordis'
 import type {} from '@orbit/cmdline'
 import type {} from '@orbit/cordis-plugin-loader'
 import type {} from '@orbit/agent-default-model'
+import type {} from '@orbit/domain-orchestrator'
 import type {} from '@orbit/session-persistence'
 import type {} from '@orbit/session-store'
 import { installModelSelection, type Agent } from '@orbit/agent'
@@ -11,7 +13,7 @@ import { brandString } from '@orbit/brand'
 import type { SessionId } from '@orbit/session'
 import { createUserMessage } from '@orbit/llm'
 import { extractTextContent } from '@orbit/llm/message'
-import { passageSchema, sources } from '@orbit/domain-orchestrator'
+import { passageSchema, sources } from '@orbit/domain-orchestrator/sources'
 import { z } from 'zod'
 
 export const name = 'enterprise-session'
@@ -204,10 +206,10 @@ class Conversation {
  */
 export function apply(ctx: Context): void {
   if (!process.send || !/^[a-f0-9]{64}$/u.test(process.env.ORBIT_ENTERPRISE_USER_KEY ?? '')) {
-    throw new Error('The enterprise session profile requires the portal broker')
+    throw new OrbitError('The enterprise session profile requires the portal broker', 'PORTAL_BROKER_REQUIRED')
   }
   const exit = ctx.get('appExit')
-  if (!exit) throw new Error('Missing application lifecycle')
+  if (!exit) throw new OrbitError('Missing application lifecycle', 'PORTAL_LIFECYCLE')
   const convo = new Conversation(ctx)
   const close = (): void => { exit(0) }
   ctx.effect(() => {

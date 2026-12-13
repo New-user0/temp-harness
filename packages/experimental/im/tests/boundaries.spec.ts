@@ -75,7 +75,8 @@ describe('package boundaries', () => {
 
   it('mounts no adapter in the IM bundle patch: the connector runs one per bot', () => {
     const patch = readFileSync(resolve(root, 'packages/experimental/im-bundle/cordis.patch.yml'), 'utf8')
-    expect(patch).toContain('orbit-im-connector-lark')
+    expect(patch).toContain("name: '@orbit/im-connector-lark'")
+    expect(patch).toContain("name: '@orbit/im-connector-qq'")
     expect(ADAPTER_SPECIFIER.test(patch)).toBe(false)
   })
 })

@@ -1,7 +1,7 @@
 /** Reject one ambiguous origin label from maintained tracked files. */
 
 import { execFileSync } from 'node:child_process'
-import { lstatSync, readFileSync, readlinkSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { historicalSchemaRegion } from './historical-schema-region.ts'
@@ -49,17 +49,27 @@ export function findConcreteTermViolations(file: string, source: string): Concre
   return violations
 }
 
-function trackedFiles(repoRoot: string): string[] {
-  const files = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
-    .split('\0')
-    .filter(file => file !== '')
+/**
+ * Reject partial discovery before checking the tracked text. The frozen archive exists only after the first seal.
+ * @param files - Tracked paths relative to the repository root.
+ * @param hasArchive - Whether this checkout contains a frozen Agent Note archive.
+ */
+export function assertTrackedAreas(files: readonly string[], hasArchive: boolean): void {
   if (!files.includes('AGENTS.md')
     || !files.some(file => file.startsWith('packages/'))
     || !files.some(file => file.startsWith('docs/'))
     || !files.some(file => file.startsWith('vendor/'))
-    || !files.some(file => file.startsWith('.agents/notes/archived/'))) {
+    || !files.some(file => file.startsWith('.agents/notes/implemented/'))
+    || (hasArchive && !files.some(file => file.startsWith('.agents/notes/archived/')))) {
     throw new Error('verify-concrete-terms: tracked-file discovery omitted a required repository area')
   }
+}
+
+function trackedFiles(repoRoot: string): string[] {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+    .split('\0')
+    .filter(file => file !== '')
+  assertTrackedAreas(files, existsSync(resolve(repoRoot, '.agents/notes/archived')))
   return files
 }
 

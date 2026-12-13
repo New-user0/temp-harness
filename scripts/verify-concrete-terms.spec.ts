@@ -2,11 +2,22 @@ import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findConcreteTermViolations, readTrackedSource } from './verify-concrete-terms.ts'
+import { assertTrackedAreas, findConcreteTermViolations, readTrackedSource } from './verify-concrete-terms.ts'
 
 const blockedTerm = 'prove' + 'nance'
 
 describe('concrete terminology policy', () => {
+  it('requires the maintained notes and any frozen archive present in the checkout', () => {
+    const base = ['AGENTS.md', 'packages/README.md', 'docs/README.md', 'vendor/README.md']
+    const maintained = [...base, '.agents/notes/implemented/process/example.md']
+    const archive = '.agents/notes/archived/manifest.json'
+    expect(() => { assertTrackedAreas(maintained, false) }).not.toThrow()
+    expect(() => { assertTrackedAreas([...maintained, archive], true) }).not.toThrow()
+    expect(() => { assertTrackedAreas(maintained, true) }).toThrow('omitted a required repository area')
+    expect(() => { assertTrackedAreas(base, false) }).toThrow('omitted a required repository area')
+    expect(() => { assertTrackedAreas([...base, archive], true) }).toThrow('omitted a required repository area')
+  })
+
   it('rejects case variants in paths, prose, and identifiers', () => {
     expect(findConcreteTermViolations(`docs/${blockedTerm}-notes.md`, [
       'origin metadata',

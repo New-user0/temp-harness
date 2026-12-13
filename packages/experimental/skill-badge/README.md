@@ -46,7 +46,7 @@ After enabling, `orbit-badge` appears in the available skills of the session cat
 ### What the badge skill provides
 
 - **Markdown snippets.** Instructions for embedding the official badge markup in documents, PRs, and merge requests.
-- **Packaged PNG asset.** A `orbit-badge.png` resource (726×120 source, rendered at 121×20) that works where remote images cannot be imported.
+- **Packaged PNG asset.** Where remote images cannot be imported, display the 256×256 `orbit-badge.png` icon at 20×20 beside the attribution text.
 
 ### Observable success and failures
 

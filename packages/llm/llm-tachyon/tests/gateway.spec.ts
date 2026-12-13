@@ -1,8 +1,12 @@
 /** Wire tests for application credentials and normalized Orbit streaming. */
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Response } from 'undici'
 import type { fetch } from 'undici'
-import { Config, TachyonAdapter } from '../src/index.ts'
+import { createLaunchEnvironmentSnapshot } from '@orbit/launch-environment'
+import { Config } from '../src/index.ts'
+import { TachyonAdapter } from '../src/adapter.ts'
+import { resolveConfig } from '../src/config.ts'
 import { Routes } from '../src/routing.ts'
 import { Gateway } from '../src/gateway.ts'
 import type { GenerateOptions } from '@orbit/llm'
@@ -26,7 +30,8 @@ const question: GenerateOptions = {
 const grant = () => Response.json({ access_token: 'temporary', expires_in: '300' })
 const answer = () => Response.json({ choices: [{ message: { content: 'hi' }, finish_reason: 'stop' }] })
 const pools: Gateway[] = []
-function connect(transport: typeof fetch, config = Config(settings)): TachyonAdapter {
+function connect(transport: typeof fetch, options = Config(settings)): TachyonAdapter {
+  const config = resolveConfig(options, createLaunchEnvironmentSnapshot([]))
   const gateway = new Gateway(config, transport)
   pools.push(gateway)
   return new TachyonAdapter(config, gateway)
@@ -52,6 +57,41 @@ const routing = {
 }
 
 describe('Tachyon', () => {
+  it('uses explicit endpoints before the process and user settings, excluding project files', () => {
+    const environment = createLaunchEnvironmentSnapshot([
+      { source: 'project-env', values: { TACHYON_APIGEE_URL: 'https://project.example', TACHYON_CHAT_COMPLETION_BASE_URL: 'https://project.example' } },
+      { source: 'user-env', values: { TACHYON_APIGEE_URL: 'https://user.example/token', TACHYON_CHAT_COMPLETION_BASE_URL: 'https://user.example/v1' } },
+      { source: 'process', values: { TACHYON_CHAT_COMPLETION_BASE_URL: 'https://operator.example/v1' } },
+    ])
+    const options = Config({ usecaseId: settings.usecaseId, models: settings.models })
+    expect(resolveConfig(options, environment)).toMatchObject({
+      tokenURL: 'https://user.example/token', baseURL: 'https://operator.example/v1',
+    })
+    expect(resolveConfig(Config(settings), environment)).toMatchObject(settings)
+    expect(() => resolveConfig(Config({ ...settings, baseURL: '' }), environment)).toThrow('HTTPS')
+  })
+
+  it('rejects either endpoint if only the project supplies it', () => {
+    const environment = createLaunchEnvironmentSnapshot([
+      { source: 'project-env', values: { TACHYON_APIGEE_URL: settings.tokenURL, TACHYON_CHAT_COMPLETION_BASE_URL: settings.baseURL } },
+    ])
+    const options = { usecaseId: settings.usecaseId, models: settings.models }
+    expect(() => resolveConfig(Config({ ...options, tokenURL: settings.tokenURL }), environment)).toThrow('baseURL')
+    expect(() => resolveConfig(Config({ ...options, baseURL: settings.baseURL }), environment)).toThrow('tokenURL')
+  })
+
+  it.each([false, true])('selects an isolated TLS pool only for a custom authority (%s)', async (custom) => {
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(grant()).mockResolvedValueOnce(answer())
+    const certPath = custom ? fileURLToPath(new URL('../package.json', import.meta.url)) : ''
+    const adapter = connect(send, Config({ ...settings, certPath }))
+    await collect(adapter.stream(question))
+    expect(send).toHaveBeenCalledTimes(2)
+    const pool = send.mock.calls[0]?.[1]?.dispatcher
+    expect(send.mock.calls[1]?.[1]?.dispatcher).toBe(pool)
+    if (custom) expect(pool).toBeDefined()
+    else expect(pool).toBeUndefined()
+  })
+
   it('checks compaction against every summary fallback and leaves room for conversation input', () => {
     expect(() => new Routes(Config({ ...routing, summaryTokens: 2048 }))).not.toThrow()
     expect(() => new Routes(Config({ ...routing, summaryTokens: 2049 }))).toThrow('summary budget')

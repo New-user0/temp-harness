@@ -153,14 +153,20 @@ export class LocaleRuntime {
   register(ns: string, localeOrDicts: string | Record<string, LocaleDict>, dict?: LocaleDict): () => void {
     let entries: LocaleDict | undefined
     if (typeof localeOrDicts === 'string') {
-      if (!LOCALE_ID_PATTERN.test(localeOrDicts)) throw new Error(`locale id "${localeOrDicts}" is not a BCP 47-style tag`)
+      if (!LOCALE_ID_PATTERN.test(localeOrDicts)) {
+        throw /* plain-error: Invalid plugin locale key. */ new Error(`locale id "${localeOrDicts}" is not a BCP 47-style tag`)
+      }
       if (localeOrDicts.toLowerCase() !== FALLBACK_LOCALE) return () => {}
       entries = dict
     } else {
       entries = localeOrDicts.en
     }
-    if (!entries) throw new Error(`locale namespace "${ns}" requires an English dictionary`)
-    if (this.dicts.has(ns)) throw new Error(`locale namespace "${ns}" already has locale "en"`)
+    if (!entries) {
+      throw /* plain-error: Incomplete plugin registration. */ new Error(`locale namespace "${ns}" requires an English dictionary`)
+    }
+    if (this.dicts.has(ns)) {
+      throw /* plain-error: Duplicate plugin namespace. */ new Error(`locale namespace "${ns}" already has locale "en"`)
+    }
     const owner = { entries }
     this.dicts.set(ns, owner)
     this.publish()

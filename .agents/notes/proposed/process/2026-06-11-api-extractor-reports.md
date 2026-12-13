@@ -2,7 +2,7 @@
 
 Status: proposed
 
-> The doc-block-typechecking and event-taxonomy parts shipped ([doc-sync enforcement](../../archived/process/2026-06-11-doc-sync-enforcement.md)); this remaining API-report part is deferred as a standalone proposal.
+> The doc-block-typechecking and event-taxonomy parts shipped (doc-sync enforcement); this remaining API-report part is deferred as a standalone proposal.
 
 ## Problem
 

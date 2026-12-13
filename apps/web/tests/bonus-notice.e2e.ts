@@ -105,8 +105,8 @@ async function mockPlatform() {
       : locale === 'en_US' ? 'Bonus credited' : 'Credits received',
     body: locale === 'en_US' ? value.en_US : value.zh_CN,
     actions: value.orderId === 'b1111111-1111-4111-8111-111111111111' ? [
-      { label: locale === 'en_US' ? 'View balance' : 'View balance', style: 'primary', target: { type: 'app_route', name: 'account' } },
-      { label: locale === 'en_US' ? 'Got it' : 'Got it', style: 'secondary', target: { type: 'dismiss' } },
+      { label: 'View balance', style: 'primary', target: { type: 'app_route', name: 'account' } },
+      { label: 'Got it', style: 'secondary', target: { type: 'dismiss' } },
     ] : [],
   })
   const server: Server = createServer((req, res) => {

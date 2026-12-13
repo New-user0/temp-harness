@@ -1,4 +1,5 @@
 /** Connection and capability settings for Tachyon chat completions. */
+import type { LaunchEnvironmentSnapshot } from '@orbit/launch-environment'
 import { LlmError } from '@orbit/llm'
 import z from '@orbit/schemastery'
 
@@ -8,11 +9,12 @@ export const tiers = ['primary', 'fast', 'review', 'long', 'summary'] as const
 const positive = () => z.number().step(1).min(1).max(2_147_483_647)
 const header = () => z.string().pattern(/^[a-zA-Z][a-zA-Z0-9-]*$/)
 const env = () => z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/)
+const optionalEndpoint = (): z<string | undefined> => z.string()
 
 /** Gateway inputs. Credentials are names of process environment variables. */
 export const Config = z.object({
-  tokenURL: z.string().required(),
-  baseURL: z.string().required(),
+  tokenURL: optionalEndpoint(),
+  baseURL: optionalEndpoint(),
   usecaseId: z.string().required(),
   apiKeyHeader: header().default('x-api-key'),
   usecaseHeader: header().default('x-usecase-id'),
@@ -44,20 +46,30 @@ export const Config = z.object({
 
 /** Parsed connection settings with schema defaults applied. */
 export type Config = ReturnType<typeof Config>
+/** Gateway settings with both HTTPS destinations resolved at mount time. */
+export type ResolvedConfig = Config & { tokenURL: string; baseURL: string }
 /** One approved upstream model. */
 export type Model = Config['models'][number]
 
-/**
- * Reject ambiguous authorities, request headers and impossible model budgets before the first request.
- * @param config - Parsed plugin settings.
- */
-export function validate(config: Config): void {
-  for (const value of [config.baseURL, config.tokenURL]) {
-    const url = URL.parse(value)
-    if (!url || url.protocol !== 'https:' || url.username || url.password || url.hash || url.search) {
-      throw new LlmError('Tachyon endpoints must be HTTPS URLs without credentials, fragments or queries.', 'INVALID_CONFIG')
-    }
+function endpoint(value: string | undefined, name: string): string {
+  if (value === undefined) throw new LlmError(`Configure a Tachyon ${name} before starting the profile.`, 'INVALID_CONFIG')
+  const url = URL.parse(value)
+  if (!url || url.protocol !== 'https:' || url.username || url.password || url.hash || url.search) {
+    throw new LlmError(`Set ${name} to an HTTPS URL without credentials, fragments or queries.`, 'INVALID_CONFIG')
   }
+  return value
+}
+
+/**
+ * Resolve explicit destinations before operator-controlled launch settings. A project file cannot redirect a grant.
+ * @param config - Parsed plugin settings.
+ * @param environment - The current launch's immutable environment layers.
+ * @returns Validated gateway settings with both HTTPS destinations.
+ */
+export function resolveConfig(config: Config, environment: LaunchEnvironmentSnapshot): ResolvedConfig {
+  const trusted = ['process', 'user-env'] as const
+  const baseURL = endpoint(config.baseURL ?? environment.getFrom('TACHYON_CHAT_COMPLETION_BASE_URL', trusted)?.value, 'baseURL')
+  const tokenURL = endpoint(config.tokenURL ?? environment.getFrom('TACHYON_APIGEE_URL', trusted)?.value, 'tokenURL')
   const keys = [config.apiKeyHeader.toLowerCase(), config.usecaseHeader.toLowerCase()]
   const reserved = ['host', 'cookie', 'authorization', 'content-type', 'user-agent', 'content-length', 'transfer-encoding', 'connection']
   if (keys[0] === keys[1] || keys.some(key => reserved.includes(key)) || !config.usecaseId.trim()) {
@@ -77,4 +89,5 @@ export function validate(config: Config): void {
       throw new LlmError('Configure a nonempty list of unique, approved models for ' + tier + '.', 'INVALID_CONFIG')
     }
   }
+  return { ...config, tokenURL, baseURL }
 }

@@ -271,4 +271,42 @@ A domain record or the global singleton changed, emitted once per write strictly
 ```
 
 Source: [`packages/storage/storage-domain/src/events.ts`](../../packages/storage/storage-domain/src/events.ts)
+
+<a id="domainevidence--emit"></a>
+
+#### `domain/evidence` — emit
+
+An approved source returned an attributable passage.
+
+```ts cordis-catalog
+/**
+ * An approved source returned an attributable passage.
+ * @param event - parent session and citation without the passage.
+ * @mode emit
+ */
+'domain/evidence'(event: { sessionId: Agent['id']; evidence: Omit<Evidence, 'excerpt'> }): void
+```
+
+Types: [Agent](core.md) · [Evidence](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/index.ts`](../../packages/preset/domain-orchestrator/src/index.ts)
+
+<a id="domainprogress--emit"></a>
+
+#### `domain/progress` — emit
+
+A source's status changed.
+
+```ts cordis-catalog
+/**
+ * A source's status changed.
+ * @param event - parent session, domain and current stage.
+ * @mode emit
+ */
+'domain/progress'(event: Progress): void
+```
+
+Types: [Progress](../../packages/preset/domain-orchestrator/README.md#register-a-connector)
+
+Source: [`packages/preset/domain-orchestrator/src/index.ts`](../../packages/preset/domain-orchestrator/src/index.ts)
 <!-- END GENERATED cordis-surface -->
