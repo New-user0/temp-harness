@@ -2,6 +2,7 @@
 import type { Agent } from '@orbit/agent'
 import { OrbitError } from '@orbit/llm'
 import { z } from 'zod'
+import { link, rank, timestamp } from './evidence.ts'
 
 /** The only targets that a model can select for investigation. */
 export const sources = ['neo4j', 'confluence', 'github', 'autosys', 'jira', 'erwin', 'gcp', 'mongodb-dda'] as const
@@ -12,12 +13,9 @@ export type Source = typeof sources[number]
 /** Validate and project connector data before sharing a passage with a specialist. */
 export const passageSchema = z.object({
   title: z.string().trim().min(1).max(512),
-  url: z.url({ protocol: /^https$/ }).max(2048).refine((value) => {
-    const url = new URL(value)
-    return !url.username && !url.password && !url.search && !url.hash
-  }),
+  url: link,
   excerpt: z.string().trim().min(1),
-  updatedAt: z.iso.datetime({ offset: true }).optional(),
+  updatedAt: timestamp.optional(),
 })
 
 /** An authorized passage and its stable citation link. */
@@ -68,15 +66,21 @@ export class DomainSources {
     signal.throwIfAborted()
     const checked = z.array(passageSchema).max(request.limit).safeParse(rows)
     if (!checked.success) throw new OrbitError('Invalid source evidence', 'DOMAIN_EVIDENCE_INVALID')
-    return checked.data.map(({ title, url, excerpt, updatedAt }) => ({
+    return rank(request.query, checked.data.map(({ title, url, excerpt, updatedAt }) => ({
       source,
       title,
       url,
       excerpt: excerpt.slice(0, excerptChars),
       ...updatedAt === undefined ? {} : { updatedAt },
-    }))
+    })))
   }
 }
 
 /** A citation is attributed by the host, never by a model or connector payload. */
-export type Evidence = NonNullable<Awaited<ReturnType<DomainSources['read']>>>[number]
+export interface Evidence {
+  source: Source
+  title: string
+  url: string
+  excerpt: string
+  updatedAt?: string
+}

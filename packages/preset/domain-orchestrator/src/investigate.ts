@@ -2,6 +2,7 @@
 import type { Agent } from '@orbit/agent'
 import type { Context } from '@orbit/cordis'
 import type {} from '@orbit/subagent'
+import { compare, type Reference } from './evidence.ts'
 import type { Config } from './index.ts'
 import type { Evidence, Source } from './sources.ts'
 
@@ -22,6 +23,7 @@ interface Finding {
   status: 'complete' | 'empty' | 'failed' | 'unavailable'
   evidence: Evidence[]
   analysis?: string
+  checks?: { index: number; comparison: ReturnType<typeof compare> }[]
 }
 
 /** Parent-scoped progress notification, independent of assistant output. */
@@ -37,7 +39,7 @@ async function analyze(ctx: Context, parent: Agent, signal: AbortSignal, query: 
     signal,
     provider: 'spawn',
     label: `Review ${source} evidence`,
-    maxDepth: 1,
+    maxDepth: Math.min(1, ctx.subagents.resolveMaxDepth() ?? 1),
     delivery: 'caller',
     agentPreset: `domain-${source}`,
     prompt: [{ type: 'text', text: JSON.stringify({ query, evidence }) }],
@@ -69,10 +71,12 @@ async function analyze(ctx: Context, parent: Agent, signal: AbortSignal, query: 
  * @param signal - tool cancellation signal.
  * @param query - model-selected search terms.
  * @param selected - approved sources in priority order.
+ * @param references - earlier citations used only for local comparison.
  * @returns one outcome per source including the exact evidence shown to the child.
  */
 export async function investigate(
   ctx: Context, config: Config, parent: Agent, signal: AbortSignal, query: string, selected: readonly Source[],
+  references: readonly Reference[],
 ): Promise<Finding[]> {
   const sessionId = parent.id
   const findings: Finding[] = []
@@ -87,6 +91,12 @@ export async function investigate(
         const request = { agent: parent, query, signal, limit: config.resultsPerSource }
         const rows = await ctx.domainSources.read(source, request, config.excerptChars)
         signal.throwIfAborted()
+        if (rows) {
+          const checks = references.flatMap((prior, index) => prior.source === source
+            ? [{ index, comparison: compare(prior, rows.find(row => row.url === prior.url)) }]
+            : [])
+          if (checks.length) finding.checks = checks
+        }
         if (!rows) finding.status = 'unavailable'
         else if (!rows.length) finding.status = 'empty'
         else {

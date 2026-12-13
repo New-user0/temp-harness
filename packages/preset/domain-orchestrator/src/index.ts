@@ -5,11 +5,12 @@ import { type Context, Service } from '@orbit/cordis'
 import { OrbitError } from '@orbit/llm'
 import z from '@orbit/schemastery'
 import { defineTool, ToolContextUnavailableError } from '@orbit/tools'
+import { comparisons, parseReferences } from './evidence.ts'
 import { investigate, type Progress, remit } from './investigate.ts'
 import { DomainSources, type Evidence, sources } from './sources.ts'
 
 export type { Progress, Evidence }
-export { sources, passageSchema } from './sources.ts'
+export { DomainSources, sources, passageSchema } from './sources.ts'
 export type { Passage, Search, Source } from './sources.ts'
 
 declare module '@orbit/cordis' {
@@ -46,6 +47,17 @@ export const Config = z.object({
 /** Validated deployment configuration. */
 export type Config = ReturnType<typeof Config>
 
+const atlas = {
+  neo4j: 'Atlas depends on the Harbor ingestion service maintained by the Pine team.',
+  confluence: 'The Atlas recovery runbook requires a successful Harbor load before the export can restart.',
+  github: 'Pull request 18 added retries after a missing Harbor load.',
+  autosys: 'The Atlas export waited for Harbor at 09:00 UTC. The retry completed at 09:25 UTC.',
+  jira: 'Atlas incident DEMO-42 was closed when the 09:25 UTC retry completed.',
+  erwin: 'The Atlas balance total derives from Harbor daily balances.',
+  gcp: 'The Harbor ingestion job finished at 09:20 UTC after a retry.',
+  'mongodb-dda': 'The Atlas demo collection recorded a successful refresh at 09:26 UTC.',
+} satisfies Record<typeof sources[number], string>
+
 const citation = {
   type: 'object',
   additionalProperties: false,
@@ -69,9 +81,22 @@ function investigationTool(ctx: Context, config: Config) {
       + sources.map(source => `${source} — ${remit[source]}`).join('. '),
     parameters: {
       query: { type: 'string', required: true },
+      recheck: {
+        type: 'array',
+        description: 'Recheck past citations with a fresh search. Match checks to this list by zero-based index. '
+          + 'Not returned means unverified, never proof of deletion.',
+        items: {
+          type: 'object', additionalProperties: false,
+          properties: {
+            source: { type: 'string', enum: sources, required: true },
+            url: { type: 'string', required: true },
+            updatedAt: { type: 'string' },
+          },
+        },
+      },
       sources: {
         type: 'array', items: { type: 'string', enum: sources },
-        description: 'Select relevant sources. Omit to investigate across all domains.',
+        description: 'Select relevant sources. Default to the recheck sources if present, otherwise all domains.',
       },
     },
     output: {
@@ -84,6 +109,16 @@ function investigationTool(ctx: Context, config: Config) {
             source: { type: 'string', enum: sources, required: true },
             status: { type: 'string', enum: ['complete', 'empty', 'unavailable', 'failed'], required: true },
             analysis: { type: 'string' },
+            checks: {
+              type: 'array',
+              items: {
+                type: 'object', additionalProperties: false,
+                properties: {
+                  index: { type: 'integer', required: true },
+                  comparison: { type: 'string', enum: comparisons, required: true },
+                },
+              },
+            },
             evidence: { type: 'array', items: citation, required: true },
           },
         },
@@ -96,11 +131,13 @@ function investigationTool(ctx: Context, config: Config) {
         throw new ToolContextUnavailableError('Only a primary agent can investigate sources')
       }
       const query = args.query.trim()
-      const selected = [...new Set(args.sources ?? sources)]
+      const references = parseReferences(args.recheck ?? [], config.resultsPerSource * sources.length)
+      const requested = args.sources ?? (references.length ? [] : sources)
+      const selected = [...new Set([...requested, ...references.map(prior => prior.source)])]
       if (!query || query.length > config.queryChars || !selected.length) {
         throw new OrbitError(`Provide 1–${config.queryChars} query characters and at least one source`, 'DOMAIN_QUERY_INVALID')
       }
-      return investigate(ctx, config, parent, exec.signal, query, selected)
+      return investigate(ctx, config, parent, exec.signal, query, selected, references)
     },
   })
 }
@@ -136,12 +173,12 @@ export default class DomainOrchestrator {
         }],
       })
       if (config.demo) {
-        yield registry.register(source, () => Promise.resolve([{
+        yield registry.register(source, ({ query }) => Promise.resolve(/\batlas\b/i.test(query) ? [{
           title: `Demo Atlas — ${source}`,
           url: `https://example.invalid/atlas/${source}`,
-          excerpt: `Fictional demo record for Atlas, covering ${remit[source]}.`,
-          updatedAt: '2026-01-01T00:00:00Z',
-        }]))
+          excerpt: `Fictional demo record. ${atlas[source]}`,
+          updatedAt: '2026-01-01T10:00:00Z',
+        }] : []))
       }
     }
     ctx.tools.register(investigationTool(ctx, config))

@@ -43,10 +43,10 @@ async function host(demo = false) {
   const citations: string[] = []
   ctx.on('domain/progress', (event) => { progress.push(event) })
   ctx.on('domain/evidence', (event) => { citations.push(event.evidence.url) })
-  const investigate = async (sources: string[], signal = new AbortController().signal) => {
+  const investigate = async (sources?: string[], signal = new AbortController().signal, recheck?: readonly unknown[]) => {
     const result = await executeToolFixture(ctx, {
       agent, signal, callId: brandString<ToolCallId>('domain-call'),
-      name: 'investigate', arguments: { query: 'Atlas', sources },
+      name: 'investigate', arguments: { query: 'Atlas', ...sources && { sources }, ...recheck && { recheck } },
     })
     return result.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('')
   }
@@ -113,4 +113,76 @@ it('limits concurrent reads and waits for cancelled work before returning', asyn
   await pending
   expect(active).toBe(0)
   expect(progress.map(event => event.source)).toEqual(['jira', 'github'])
+})
+
+it('keeps the newest duplicate, ranks matching passages ahead of newer unrelated ones and projects only citation fields', async () => {
+  const { ctx, investigate, citations } = await host()
+  const url = 'https://example.invalid/1'
+  const other = 'https://example.invalid/2'
+  ctx.domainSources.register('jira', () => Promise.resolve([
+    { title: 'Atlas', url: 'https://EXAMPLE.invalid/1', excerpt: 'superseded', updatedAt: '2026-01-01T12:00:00+05:30' },
+    { title: 'Other', url: other, excerpt: 'another issue', updatedAt: '2026-01-01T09:00:00Z' },
+    { title: 'Atlas', url, excerpt: 'resolved', updatedAt: '2026-01-01T07:00:00Z', internal: 'private field' },
+  ]))
+  const answer = await investigate(['jira'])
+  expect(citations).toEqual([url, other])
+  expect(answer).toContain('resolved')
+  expect(answer).not.toContain('superseded')
+  expect(answer).not.toContain('private field')
+})
+
+it('queries again for previous evidence, compares only freshly authorized records and never fetches supplied URLs', async () => {
+  const { ctx, agent, investigate, progress } = await host()
+  const url = 'https://example.invalid/atlas'
+  const times = ['2026-01-01T01:00:00Z', '2026-01-01T02:00:00Z']
+  const requests: string[][] = []
+  ctx.domainSources.register('neo4j', (request) => {
+    requests.push(Object.keys(request).sort())
+    if (request.agent !== agent || request.query !== 'Atlas') return Promise.resolve([])
+    return Promise.resolve([{ title: 'Atlas', url, updatedAt: times.shift(), excerpt: 'Pine' }])
+  })
+  const previous = [{ source: 'neo4j', url, updatedAt: times[0] }]
+  const first = await investigate(undefined, undefined, previous)
+  expect(first).toContain('"comparison":"same-time"')
+  const updated = await investigate(undefined, undefined, [
+    ...previous, { source: 'neo4j', url: 'https://example.invalid/not-released' },
+  ])
+  expect(updated).toContain('"comparison":"newer"')
+  expect(updated).toContain('"index":1,"comparison":"not-returned"')
+  expect(updated).not.toContain('not-released')
+  expect(requests).toEqual(Array(2).fill(['agent', 'limit', 'query', 'signal']))
+  expect(progress.every(event => event.source === 'neo4j')).toBe(true)
+})
+
+it('rejects malformed timestamps, credential-bearing links and withdrawn connector reads', async () => {
+  const { ctx, investigate, citations } = await host()
+  const row = { title: 'Atlas', url: 'https://example.invalid', excerpt: 'not disclosed' }
+  const unavailable = ctx.domainSources.register('neo4j', () => {
+    unavailable()
+    return Promise.resolve([row])
+  })
+  ctx.domainSources.register('github', () => Promise.resolve([{ ...row, updatedAt: 'invalid' }]))
+  ctx.domainSources.register('confluence', () => Promise.resolve([{ ...row, url: 'https://example.invalid/?private=1' }]))
+  const answer = await investigate(['neo4j', 'confluence', 'github'])
+  expect(answer.match(/"status":"failed"/g)).toHaveLength(3)
+  expect(citations).toHaveLength(0)
+  expect(answer).not.toContain('not disclosed')
+})
+
+it('rejects unsafe rechecks before access and distinguishes an older result from an unknown timestamp', async () => {
+  const { ctx, investigate, progress } = await host()
+  const prior = { source: 'autosys', url: 'https://example.invalid/atlas', updatedAt: '2026-05-01T00:00:00Z' }
+  const rows = [
+    { title: 'Atlas', url: prior.url, excerpt: 'schedule', updatedAt: '2026-04-01T00:00:00Z' },
+    { title: 'Atlas', url: 'https://example.invalid/undated', excerpt: 'no time' },
+  ]
+  ctx.domainSources.register('autosys', () => Promise.resolve(rows))
+  for (const url of ['file:///tmp/document', 'https://user@example.invalid/', 'https://example.invalid/?temporary']) {
+    await investigate(undefined, undefined, [{ ...prior, url }])
+  }
+  await investigate(undefined, undefined, [{ ...prior, updatedAt: '2026' }])
+  expect(progress).toHaveLength(0)
+  const answer = await investigate(undefined, undefined, [prior, { ...prior, url: 'https://example.invalid/undated' }])
+  expect(answer).toContain('"comparison":"older"')
+  expect(answer).toContain('"comparison":"undated"')
 })
