@@ -2,10 +2,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 import { defineConfig } from 'vitest/config'
 import { standardDecoratorPlugin, vitestExecArgv } from './vitest.shared.ts'
 
-// Real-API suite, separate because it spends tokens. Each test self-skips without
-// its provider credential for keyless CI; credentialed workflows preflight the
-// secrets they require. Values may come from the environment or gitignored root
-// `.env`, with provider-specific endpoint overrides where supported.
+// The suite includes keyless integration checks and opt-in provider probes.
+// Provider-specific credentials can come from the environment or root .env.
 try {
   // Node >= 21.7 native; throws when the file does not exist.
   process.loadEnvFile(new URL('.env', import.meta.url).pathname)
@@ -48,15 +46,11 @@ export default defineConfig({
       'packages/experimental/inspector/tests/client-browser.e2e.ts',
       'packages/client/ui-device-info/tests/built-lib.e2e.ts',
     ],
-    // Real model calls: generous timeouts, and retries for transient flakes
-    // (the shared internal key hits concurrency quotas). No coverage — the
-    // unit suites own the coverage gate.
+    // Subprocesses and optional provider probes can take longer than unit tests.
     testTimeout: 120_000,
     hookTimeout: 30_000,
     retry: 2,
-    // Run files in a bounded pool: enough lower-level parallelism to keep CI
-    // and local with-key runs moving, while leaving a resource knob for shared
-    // API quotas (`ORBIT_HARNESS_E2E_MAX_WORKERS=1` restores serial execution).
+    // ORBIT_HARNESS_E2E_MAX_WORKERS=1 restores serial execution.
     fileParallelism: e2eMaxWorkers > 1,
     maxWorkers: e2eMaxWorkers,
   },

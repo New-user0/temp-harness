@@ -18,9 +18,6 @@ env:
   # TypeScript 7 compiler, and the cross-check job checks with TypeScript 6.
   ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.ORBIT_HARNESS_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
 
-# Cancel a superseded pull-request run on a new push so a fresh head does not
-# queue a second full run behind a stale one (paid enterprise runners
-# would otherwise stack with no auto-cancellation).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -33,13 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [linux, macos]
-    runs-on: >-
-      ${{ matrix.os == 'macos' && 'macos-latest'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.os == 'macos' && 'macos-latest' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
@@ -63,41 +54,12 @@ jobs:
         working-directory: publisher-isolated/apps/desktop-publisher
         run: node --import tsx tests/isolated-install.mjs
 
-
-  # Enterprise jobs isolate coverage, static analysis, and the build-backed
-  # tail. Coverage runs two file shards on separate runners and merges them on
-  # one small report runner. The build job
-  # owns the only Linux artifact build; the consumer job and the two web
-  # snapshot shards restore its output instead of rebuilding.
-  #
-  # FAILOVER (Linux): each Linux enterprise job resolves its pool through the
-  # ORBIT_HARNESS_CI_FAILOVER_LINUX repository variable. Unset (normal), the expressions
-  # pick the hosted enterprise pools below. Setting the variable to
-  # 'selfhosted' (repo Settings → Actions → Variables; writer-manageable
-  # repository state — not PR-editable, no merge required) retargets them
-  # all onto the in-house
-  # vm-backup pool and re-running the failed jobs is the entire switch —
-  # see .agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md.
-  # Setting the variable to 'blacksmith' instead routes the same jobs onto
-  # Blacksmith's hosted runners sized per workload (see
-  # .agents/notes/implemented/process/2026-09-09-blacksmith-failover-leg.md). The
-  # in-house pool's readiness is re-proven on every master push by the
-  # serial-linux-selfhosted standby lane in ci-master.yml. Native Windows jobs
-  # and their separate ORBIT_HARNESS_CI_FAILOVER_WINDOWS switch live in ci-windows.yml.
+  # Consumers and web snapshot shards restore the Linux build artifacts.
   node-24:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / static
     env:
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}
-      # Stop the aggregate at the first blocking gate failure so a red run
-      # does not keep burning enterprise runner time on the remaining gates.
       ORBIT_HARNESS_GATE_FAIL_FAST: '1'
     steps:
       # Runner cleanup owns tool caches and fixtures, including cancelled runs.
@@ -140,11 +102,7 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Pull requests consume the default-branch cache but do not put cache
-      # compression and upload on the paid latency-critical path. Skipped
-      # under failover — see the coverage lane's identical rationale.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -161,12 +119,7 @@ jobs:
 
   node-24-coverage:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     # Two instrumented file shards run on separate runners; the first also
     # runs the uninstrumented heavy suites. node-24-coverage-report merges the
     # shard blobs and owns the thresholds and the duration history.
@@ -177,10 +130,6 @@ jobs:
     name: node 24 / coverage ${{ matrix.shard }}/2
     env:
       ORBIT_HARNESS_COVERAGE_SHARD: ${{ matrix.shard }}/2
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_COVERAGE_MAX_WORKERS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '6' || '' }}
-      ORBIT_HARNESS_COVERAGE_PARTITIONS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '4' || '' }}
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '3' || '' }}
       # Managed-scope teardown cases run past the default per-test budget when
       # this lane's partitions, workers, and sibling gates share one host: the
       # disposal cases in subprocess-local and bash-sandbox exceeded 5000ms on
@@ -206,9 +155,9 @@ jobs:
         uses: actions/cache/restore@v6.1.0
         with:
           path: .coverage-times.json
-          key: coverage-times-Linux-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX || 'enterprise' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coverage-times-Linux-ubuntu-24.04-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            coverage-times-Linux-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX || 'enterprise' }}-
+            coverage-times-Linux-ubuntu-24.04-
 
       # Redirect the Node compile cache (enabled by pnpm and TypeScript) off
       # the root partition's /tmp before the first pnpm call in this lane.
@@ -231,21 +180,15 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Self-hosted runners reuse the shared persistent pnpm store.
-      # Hosted runners restore the remote cache into their ephemeral store.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-
 
-      # The persistent self-hosted pool keeps ~/.cache between jobs on its own
-      # layout, so the archive cache follows the hosted-only pnpm store guard.
       - name: Restore verified bubblewrap archive
         id: bubblewrap-cache
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -268,7 +211,7 @@ jobs:
       # is re-downloaded but not re-saved (the key already exists), so a tampered
       # entry survives until eviction; that needs deliberate cache poisoning.
       - name: Save verified bubblewrap archive
-        if: (vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]') && steps.bubblewrap-cache.outputs.cache-hit != 'true'
+        if: steps.bubblewrap-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -289,19 +232,12 @@ jobs:
           retention-days: 30
 
   # Merging blobs and checking thresholds runs after both coverage shards
-  # succeed. The merge converts every shard's V8 coverage to per-file reports
-  # and needs several GB of heap: a 2-vCPU runner took 154s against ~30s on the
-  # former 16-vCPU lane (run 44667701311), so this job uses an 8-vCPU runner.
+  # The report combines V8 coverage from both shards before checking thresholds.
   # A failed shard skips this job, and the skipped result fails all-checks-passed.
   node-24-coverage-report:
     needs: node-24-coverage
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-8core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / coverage report
     steps:
       # Runner cleanup owns tool caches and fixtures, including cancelled runs.
@@ -334,10 +270,7 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Self-hosted runners reuse the shared persistent pnpm store.
-      # Hosted runners restore the remote cache into their ephemeral store.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -366,7 +299,7 @@ jobs:
         uses: actions/cache/save@v6.1.0
         with:
           path: .coverage-times.json
-          key: coverage-times-Linux-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX || 'enterprise' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: coverage-times-Linux-ubuntu-24.04-${{ github.run_id }}-${{ github.run_attempt }}
 
   # Lint and duplication get their own lane instead of riding the artifact
   # consumers: a red lint no longer costs the snapshot and artifact consumers a
@@ -374,17 +307,8 @@ jobs:
   # type-aware rules read them.
   node-24-lint:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / lint
-    env:
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}
-      ORBIT_HARNESS_OXLINT_THREADS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}
     steps:
       # Runner cleanup owns tool caches and fixtures, including cancelled runs.
       - name: Use runner-owned temporary storage
@@ -415,7 +339,6 @@ jobs:
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -440,9 +363,7 @@ jobs:
   node-24-bench:
     needs: node-24-build
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -452,11 +373,7 @@ jobs:
           - shard: 2
             phase: last
     name: node 24 / benchmarks ${{ matrix.shard }}/2
-    # Wall-clock budgets need an otherwise idle runner, so each phase runs
-    # alone on its runner instead of joining a concurrent gate aggregate; the
-    # first phase keeps its own two-file parallelism inside that runner. The
-    # self-hosted failover pool is shared, so the benchmarks stay on hosted
-    # Linux there.
+    # Keep each benchmark phase on a dedicated VM for wall-clock measurements.
     timeout-minutes: 20
     env:
       ORBIT_HARNESS_BENCH_PHASE: ${{ matrix.phase }}
@@ -506,9 +423,6 @@ jobs:
           zstd -dc -T0 "$archive" | tar -xmf -
           test -f apps/cli/lib/bin.js && test -f apps/web/dist/index.html && test -f .orbit-harness-build/client-build-environment.json
 
-      # node-24-build can run on another pool (vm-backup under self-hosted
-      # failover) while the benchmarks stay on hosted Linux, so the restored
-      # Node-API addon is loaded here and rebuilt on this runner if it fails.
       - name: Rebuild the native addon if the restored one does not load
         run: |
           addon=native/system/packages/linux-x64/bin/glibc/system.node
@@ -559,9 +473,7 @@ jobs:
   node-24-bench-report:
     needs: node-24-bench
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-2vcpu-ubuntu-2404'
-          || 'ubuntu-latest' }}
+    runs-on: ubuntu-24.04
     name: node 24 / benchmark report
     steps:
       - uses: actions/checkout@v7.0.1
@@ -604,17 +516,9 @@ jobs:
   # instead of rebuilding.
   node-24-build:
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / build
     env:
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '10' || '' }}
-      ORBIT_HARNESS_PUBLINT_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}
       # A failing gate aborts its running siblings.
       ORBIT_HARNESS_GATE_FAIL_FAST: '1'
     steps:
@@ -648,11 +552,7 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Pull requests restore the pnpm store without paying compression and
-      # upload on the required path. Self-hosted runners reuse the shared
-      # persistent store instead of restoring the remote archive.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -715,12 +615,7 @@ jobs:
   node-24-typecheck-cross-check:
     needs: node-24-build
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / typecheck (other TypeScript major)
     env:
       # Serial steps keep the two faces' compilations apart, so a compiler never
@@ -757,7 +652,6 @@ jobs:
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
@@ -773,17 +667,9 @@ jobs:
   node-24-consumers:
     needs: node-24-build
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     name: node 24 / snapshots and artifacts
     env:
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '10' || '' }}
-      ORBIT_HARNESS_SNAPSHOT_MAX_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '12' || '' }}
       ORBIT_HARNESS_NODE_COMPAT_SKIP_TYPECHECK: '1'
       # A failing gate aborts its running siblings.
       ORBIT_HARNESS_GATE_FAIL_FAST: '1'
@@ -818,22 +704,15 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Pull requests restore the pnpm store without paying compression and
-      # upload on the required path. Self-hosted runners reuse the shared
-      # persistent store instead of restoring the remote archive.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-
 
-      # The persistent self-hosted pool keeps ~/.cache between jobs on its own
-      # layout, so the archive cache follows the hosted-only pnpm store guard.
       - name: Restore verified bubblewrap archive
         id: bubblewrap-cache
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -853,7 +732,7 @@ jobs:
           exit "$sandbox_status"
 
       - name: Save verified bubblewrap archive
-        if: (vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]') && steps.bubblewrap-cache.outputs.cache-hit != 'true'
+        if: steps.bubblewrap-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -878,52 +757,22 @@ jobs:
           zstd -dc -T0 "$archive" | tar -xmf -
           test -f apps/cli/lib/bin.js && test -f apps/web/dist/index.html && test -f .orbit-harness-build/client-build-environment.json
 
-      # No gate reads the Office runtime output, so it builds beside the gates.
-      # GitHub runners keep a background process started in one step alive for
-      # the later steps of the same job; the final step collects its status.
-      - name: Start the Linux Office runtime build
-        id: office-runtime
-        run: |
-          (
-            status=0
-            CI=true pnpm run prepare:primary-runtime --target linux-x64 --output "$RUNNER_TEMP/office-runtime" --cache "$RUNNER_TEMP/office-runtime-downloads" || status=$?
-            echo "$status" > "$RUNNER_TEMP/office-runtime.status"
-          ) > "$RUNNER_TEMP/office-runtime.log" 2>&1 &
-          echo "$!" > "$RUNNER_TEMP/office-runtime.pid"
+      - name: Prepare the Linux document authoring runtime
+        run: pnpm run prepare:primary-runtime --target linux-x64 --output "$RUNNER_TEMP/primary-runtime" --cache "$RUNNER_TEMP/primary-runtime-downloads"
 
       - name: Run compatibility, snapshot, and artifact gates
         run: pnpm run check:ci:consumers-prebuilt
 
-      - name: Wait for the Linux Office runtime
-        if: ${{ !cancelled() && steps.office-runtime.outcome == 'success' }}
-        run: |
-          pid=$(cat "$RUNNER_TEMP/office-runtime.pid")
-          while kill -0 "$pid" 2>/dev/null; do sleep 1; done
-          cat "$RUNNER_TEMP/office-runtime.log"
-          status=$(cat "$RUNNER_TEMP/office-runtime.status" 2>/dev/null || echo missing)
-          if [[ "$status" != 0 ]]; then
-            echo "::error::Linux Office runtime build failed with status $status"
-            exit 1
-          fi
-
   node-24-web-snapshot:
     needs: node-24-build
     if: github.event_name == 'pull_request'
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'orbit-ubuntu-24-04-16core' }}
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
     name: node 24 / web snapshots ${{ matrix.shard }}/2
     env:
-      # Shared hosts expose host CPUs, not an isolated allocation.
-      ORBIT_HARNESS_GATE_CONCURRENCY: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '10' || '' }}
-      ORBIT_HARNESS_WEB_SNAPSHOT_WORKERS: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '6' || '' }}
       ORBIT_HARNESS_WEB_SNAPSHOT_SHARD: ${{ matrix.shard }}/2
       # Every shard reads these shares. Each shard runs alone on its
       # machine; the last shard also runs the ~40s of serial files first.
@@ -962,31 +811,22 @@ jobs:
           store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)
           echo "path=$store_path" >> "$GITHUB_OUTPUT"
 
-      # Pull requests restore the pnpm store without paying compression and
-      # upload on the required path. Self-hosted runners reuse the shared
-      # persistent store instead of restoring the remote archive.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-node-${{ env.PRIMARY_NODE_VERSION }}-pnpm-
 
-      # Self-hosted runners retain their own browser cache between jobs.
       - uses: actions/cache/restore@v6.1.0
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         with:
           path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
           key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-playwright-
 
-      # The persistent self-hosted pool keeps ~/.cache between jobs on its own
-      # layout, so the archive cache follows the hosted-only pnpm store guard.
       - name: Restore verified bubblewrap archive
         id: bubblewrap-cache
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -1006,33 +846,21 @@ jobs:
           exit "$sandbox_status"
 
       - name: Save verified bubblewrap archive
-        if: (vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]') && steps.bubblewrap-cache.outputs.cache-hit != 'true'
+        if: steps.bubblewrap-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
           key: bubblewrap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/prepare-ci-bubblewrap.sh') }}
 
-      # Ubuntu HTTP archive mirrors can stall for tens of seconds per package
-      # (Blacksmith lists http://azure.archive.ubuntu.com first), so every
-      # ephemeral runner fetches the archive over HTTPS before Playwright's apt.
       - name: Use HTTPS for Ubuntu archives
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         run: bash scripts/prepare-ci-apt-https.sh
 
-      # The browser install overlaps the artifact download and unpack. GitHub
-      # runners keep a background process started in one step alive for the
-      # later steps of the same job, and the wait step below collects its exit
-      # status. The persistent VM image owns Playwright's Linux system packages,
-      # so the failover pool skips apt instead of mutating the shared host.
+      # Install browsers while the next steps fetch the build artifacts.
       - name: Start Playwright browser install
-        env:
-          PLAYWRIGHT_INSTALL_MODE: ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && 'browsers' || 'with-deps' }}
         run: |
-          deps=()
-          if [[ "$PLAYWRIGHT_INSTALL_MODE" == with-deps ]]; then deps=(--with-deps); fi
           (
             status=0
-            pnpm --filter @orbit/web-frontend exec playwright install "${deps[@]}" chromium webkit || status=$?
+            pnpm --filter @orbit/web-frontend exec playwright install --with-deps chromium webkit || status=$?
             echo "$status" > "$RUNNER_TEMP/playwright-install.status"
           ) > "$RUNNER_TEMP/playwright-install.log" 2>&1 &
           echo "$!" > "$RUNNER_TEMP/playwright-install.pid"
@@ -1074,17 +902,7 @@ jobs:
     # Both supported versions run together and independently of the publisher
     # smokes; all-checks-passed still requires both jobs.
     if: github.event_name == 'pull_request'
-    # Under the selfhosted leg this job admits only repository-owned PR code
-    # to the persistent shared VM; the blacksmith branch targets ephemeral
-    # runners and carries none of those predicates.
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.head.repo.full_name == github.repository
-          && github.event.pull_request.head.repo.fork == false
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || matrix.runner }}
+    runs-on: ${{ matrix.runner }}
     name: ${{ matrix.name }}
     env:
       ORBIT_HARNESS_GATE_CONCURRENCY: ${{ matrix.gate_concurrency }}
@@ -1115,45 +933,21 @@ jobs:
         with:
           persist-credentials: false
 
-      # Shared hosts keep version installs and generated caches inside runner temp.
-      - name: Isolate compatibility caches
-        if: runner.environment == 'self-hosted'
-        run: |
-          echo "NODE_COMPILE_CACHE=$RUNNER_TEMP/node-compile-cache" >> "$GITHUB_ENV"
-          echo "npm_config_devdir=$RUNNER_TEMP/node-gyp" >> "$GITHUB_ENV"
-          echo "PNPM_CONFIG_STORE_DIR=$HOME/.local/share/pnpm/store" >> "$GITHUB_ENV"
-
       - uses: pnpm/action-setup@v5.0.0
         with:
           dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/setup-node@v7.0.0
-        env:
-          # The runner overwrites RUNNER_* step env before starting JavaScript actions.
-          NODE_OPTIONS: ${{ runner.environment == 'self-hosted' && '--import=./scripts/ci-compatible-toolcache.mjs' || '' }}
         with:
           node-version: ${{ matrix.node }}
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
+          cache: pnpm
           package-manager-cache: false
-
-      - name: Verify isolated Node installation
-        if: runner.environment == 'self-hosted'
-        run: |
-          node_path=$(node -p process.execPath)
-          echo "Node executable: $node_path"
-          case "$node_path" in
-            "$RUNNER_TEMP/node-compat-toolcache/"*) ;;
-            *) echo "::error::Node compatibility installation is outside runner temp"; exit 1 ;;
-          esac
 
       - name: Install (immutable)
         run: pnpm install --frozen-lockfile
 
-      # The persistent self-hosted pool keeps ~/.cache between jobs on its own
-      # layout, so the archive cache follows the hosted-only pnpm store guard.
       - name: Restore verified bubblewrap archive
         id: bubblewrap-cache
-        if: vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'
         uses: actions/cache/restore@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -1163,7 +957,7 @@ jobs:
         run: bash scripts/prepare-ci-bubblewrap.sh
 
       - name: Save verified bubblewrap archive
-        if: (vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]') && steps.bubblewrap-cache.outputs.cache-hit != 'true'
+        if: steps.bubblewrap-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
           path: ~/.cache/orbit-ci/bubblewrap
@@ -1193,21 +987,7 @@ jobs:
   # without keeping a cancelled workflow alive for an obsolete verdict.
   all-checks-passed:
     name: all checks passed
-    # This bookkeeping-only verdict must not depend on custom-pool
-    # provisioning — and under Linux failover it follows the same selector as
-    # the worker jobs it aggregates, so a standard-hosted outage cannot strand
-    # the branch-protection verdict either. It retargets with the Linux switch
-    # (ORBIT_HARNESS_CI_FAILOVER_LINUX), not the Windows one, because it aggregates the
-    # required Linux workers and runs on the vm-backup pool. Under the
-    # 'blacksmith' value the verdict shares Blacksmith's pool with its workers
-    # through the same selector, so a Blacksmith outage strands both together —
-    # the accepted consequence of the explicit opt-in switch.
-    runs-on: >-
-      ${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
-          || vars.ORBIT_HARNESS_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
-          || 'ubuntu-latest' }}
+    runs-on: ubuntu-24.04
     needs: [publisher-isolated, node-24, node-24-coverage-report, node-24-lint, node-24-bench, node-24-build, node-24-typecheck-cross-check, node-24-consumers, node-24-web-snapshot, node-compat]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     steps:

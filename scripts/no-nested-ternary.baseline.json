@@ -9,14 +9,8 @@
     "050a7343115f2fc761d9dea965a1464258ed3ded5aeb560426f52da68f8d3ca2": 1,
     "e11c3095581b5515e68283fca9fbfee46b7100787c59ee844011520262d7480a": 1
   },
-  "apps/cli/tests/github-webhook-real.e2e.ts": {
-    "3a3a0deaef172f512ed1315840bdc0126c326c2a13aa87b869aa2e3da7801e66": 1
-  },
   "apps/cli/tests/profiles/headless/tests/credentials.e2e.ts": {
     "1884d47d86eac40214c5e74bf94e7407e5a7d3a34952497947469642ce908572": 1
-  },
-  "apps/cli/tests/profiles/headless/tests/harness.ts": {
-    "e860439db028bb074766eff617dae95a861d92603e3f37287b83a7ef5f884cd2": 1
   },
   "apps/cli/tests/profiles/packed-installation.ts": {
     "84fa0fc03fab70d37a74ee6737e60f7c104164f3e3bba46dab0d0a5a056dbb08": 1
@@ -2570,10 +2564,6 @@
   "packages/llm/llm-hosted/src/transport.ts": {
     "c8c21407d6ea42bd5fcfbee0a6864697407677a17fd0da57752f7ea7b87c7afc": 1
   },
-  "packages/llm/llm-hosted/tests/adapter.e2e.ts": {
-    "6b8126bab751df74400abc720bda168d03c5f0b25b92977d2fa5513cceaaf43b": 2,
-    "b7a8bfcfa9c65f928895350811f6d1958b48e323f2195d27a77dc0222451d3f2": 1
-  },
   "packages/llm/llm-hosted/tests/serialize.spec.ts": {
     "a0b792bba742fbf4097e24e94360189caecda287137b8710a882819dd3a091b5": 1,
     "d6c71bceaed0199c2670ac2224acecf36fd5e504e2d84cb6bf9a433dd7e5b23e": 1
@@ -2845,12 +2835,6 @@
   },
   "packages/skill/skill-office/tests/fixtures/real-office.ts": {
     "4ba26bdfcffc9a9b6db339d16a11b9034752a81df20d5952c6a3d2f30d0ff979": 1
-  },
-  "packages/skill/skill-office/tests/render-tools.e2e.ts": {
-    "9d4276401d3ba8afd716f99b270984a7483fbf188a79cffc30183cd18a1ebd8e": 1
-  },
-  "packages/skill/skill-office/tests/xlsx-validation.e2e.ts": {
-    "e50760cfa7230231a51e801b424e2620e47a7c809f8a3e2c91ec38ec7a940b45": 1
   },
   "packages/skill/tool-skill/src/index.ts": {
     "93da9471ae02056ee5b7f7cb81fc7d171fdccc1723eb91973f37310f184d8e0b": 1

@@ -10,7 +10,7 @@ The setup tutorial takes a new contributor from prerequisites to a checked check
 - Node.js TypeScript type stripping enabled. The repository build scripts load `tsdown.config.ts` with tsdown's native config loader and start the [compiler entry](#typescript-project-layout) as a TypeScript file, so they fail when `--no-experimental-strip-types` is in `NODE_OPTIONS` or the Node.js build lacks TypeScript support; `pnpm run build` checks this first and names the cause.
 - Corepack-enabled pnpm. The repo pins `pnpm@11.28.5` in `package.json`; run `corepack enable` if `pnpm --version` does not resolve through Corepack.
 - Git 2.26 or newer; hook setup enables Git's worktree-specific configuration extension.
-- Optional: a Hosted API key for the Web, headless, and ACP automation demos and real-API e2e tests.
+- Optional: a Hosted API key for the Web, headless, and ACP automation demos.
 
 ### Windows and WSL 2
 
@@ -147,7 +147,7 @@ HOSTED_API_KEY=sk-...
 HOSTED_BASE_URL=https://... # optional
 ```
 
-`HOSTED_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `ORBIT_HARNESS_SNAPSHOT=record`, load the root `.env` themselves; `pnpm orbit-harness` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `HOSTED_BASE_URL`, so export that variable or put it in `$ORBIT_HARNESS_HOME/.env` for those launches. Never commit real credentials. The real-API e2e suites self-skip when `HOSTED_API_KEY` is not set.
+`HOSTED_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `ORBIT_HARNESS_SNAPSHOT=record`, load the root `.env` themselves; `pnpm orbit-harness` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `HOSTED_BASE_URL`, so export that variable or put it in `$ORBIT_HARNESS_HOME/.env` for those launches. Never commit real credentials. End-to-end tests use local fixtures or separate provider-specific opt-ins.
 
 ### Git integrations
 
@@ -173,11 +173,11 @@ Outside CI (`CI` other than `true`), default worker counts follow the [local wor
 
 ### CI gates
 
-The keyless [CI workflow](../.github/workflows/ci.yml) groups independent gates into broad lanes and runs a smaller compatibility signal across supported Node versions. Artifact consumers wait for one build within their lane. Coverage partitions reuse file timings scoped to their platform and runner pool to balance work within the configured worker limit. Native Windows lanes run in the separate [CI Windows workflow](../.github/workflows/ci-windows.yml) and Python checks in the separate [CI Python workflow](../.github/workflows/ci-python.yml), each of which can be re-run independently. Required benchmarks run separately on standard GitHub-hosted Linux; the [benchmark runner reference](../benchmarks/AGENTS.md) owns routing and the job timeout. The separate real-API workflow runs `pnpm run test:e2e` with its configured worker bound. See [scripts/run-gates.ts](../scripts/run-gates.ts) and the workflow files for the current gate and job inventory.
+Pull requests run on GitHub-hosted runners. The [Linux](../.github/workflows/ci.yml), [Windows](../.github/workflows/ci-windows.yml), and [Python](../.github/workflows/ci-python.yml) workflows can be rerun independently. Each job builds its artifacts once for the checks that consume them. Coverage shards use previous file timings for their platform to balance work. Required benchmarks run in separate Linux jobs. See the [benchmark runner reference](../benchmarks/AGENTS.md) for time limits and [scripts/run-gates.ts](../scripts/run-gates.ts) for the checks in each job.
 
 For pull requests, require `windows checks passed` in branch protection. Both `windows-coverage` shards must succeed, and `windows-coverage-report` must confirm that every file meets its threshold. Neither the shards nor the report need separate branch protection rules. Failures in Windows observational steps do not block the pull request.
 
-The credential-free orbit dependency-layout and orbit/vendor pack rehearsals use the existing Linux self-hosted pool only when `ORBIT_HARNESS_CI_FAILOVER_LINUX=selfhosted` and the event is a trusted master push or same-repository, non-fork, non-Dependabot pull request. All other cases, including manual dispatch, use `ubuntu-24.94`; manual publication stays hosted. See the [release rehearsal runner reference](../.agents/notes/implemented/process/2026-07-26-ci-failover-runbook.md) for persistent-store isolation and fallback limits.
+Each push to `main` runs [post-merge checks](../.github/workflows/ci-master.yml) on GitHub-hosted runners. These include the complete Linux and Windows suites, Windows checks under Wine, and Python runtime builds for Linux ARM64 and both macOS architectures. To run one suite manually, open **CI master** in GitHub Actions, choose **Run workflow**, and select `linux`, `windows`, `macos`, `ssh-helper`, or `wine`.
 
 ### Daily commands
 

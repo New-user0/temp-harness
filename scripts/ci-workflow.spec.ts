@@ -5,11 +5,6 @@ import { runInNewContext } from 'node:vm'
 import * as yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 
-function evaluateRunsOn(selector: unknown, context: Record<string, unknown>): unknown {
-  if (typeof selector !== 'string') throw new TypeError('Runner selector must be a string')
-  return runInNewContext(selector.trim().slice(3, -2), context, { timeout: 1000 })
-}
-
 const root = resolve(import.meta.dirname, '..')
 const runnerPrivatePnpmDestination = /^\$\{\{ runner\.temp \}\}\/setup-pnpm-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}$/
 const nativeWindowsPnpmDestination = '${{ runner.temp }}/setup-pnpm-js-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}'
@@ -69,10 +64,7 @@ describe('CI workflow', () => {
       && Array.isArray(coverage.strategy.matrix.shard) ? coverage.strategy.matrix.shard.length : 0
     expect(coverageLanes).toBe(2)
     expect(workflowJob(ci, 'node-24-coverage-report').needs).toBe('node-24-coverage')
-    // The merge is CPU- and heap-bound; it runs on 8-vCPU pools.
-    const reportRunner = String(workflowJob(ci, 'node-24-coverage-report')['runs-on'])
-    expect(reportRunner).toContain("'blacksmith-8vcpu-ubuntu-2404'")
-    expect(reportRunner).toContain("'orbit-ubuntu-24-04-8core'")
+    expect(workflowJob(ci, 'node-24-coverage-report')['runs-on']).toBe('ubuntu-24.04')
     // Windows coverage has the same two-shard fan-out and merged report.
     const windowsCoverage = workflowJob(ciWindows, 'windows-coverage')
     expect(windowsCoverage.strategy).toEqual({ 'fail-fast': false, matrix: { shard: [1, 2] } })
@@ -81,9 +73,7 @@ describe('CI workflow', () => {
       && Array.isArray(windowsCoverage.strategy.matrix.shard) ? windowsCoverage.strategy.matrix.shard.length : 0
     expect(windowsCoverageLanes).toBe(2)
     expect(workflowJob(ciWindows, 'windows-coverage-report').needs).toBe('windows-coverage')
-    const windowsReportRunner = String(workflowJob(ciWindows, 'windows-coverage-report')['runs-on'])
-    expect(windowsReportRunner).toContain("'blacksmith-8vcpu-windows-2025'")
-    expect(windowsReportRunner).toContain("'orbit-windows-2025-8core'")
+    expect(workflowJob(ciWindows, 'windows-coverage-report')['runs-on']).toBe('windows-2025')
     // The two benchmark phases run as one matrix; their report job renders after them.
     const bench = workflowJob(ci, 'node-24-bench')
     expect(bench.strategy).toEqual({
@@ -156,8 +146,6 @@ describe('CI workflow', () => {
     // overlaps the build; the report job starts after the shards and is not
     // counted.
     const windowsActive = windowsJobs.length + windowsCoverageLanes + 1
-    // The lint lane owns its own runner, so it raises the ceiling by one; the
-    // self-hosted failover pool is still admitted only up to its own limit.
     // The build job and the jobs that need it never run together, so the
     // Linux peak is the larger of two phases: the build beside the jobs that
     // do not need it, or its downstream jobs beside them. Coverage counts its
@@ -316,9 +304,8 @@ describe('CI workflow', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     expect(isRecord(job.env) && 'ORBIT_HARNESS_CI_PLAYWRIGHT_INSTALL' in job.env).toBe(false)
     const start: unknown = job.steps.find(step => isRecord(step) && step.name === 'Start Playwright browser install')
-    if (!isRecord(start) || !isRecord(start.env)) throw new TypeError('the Playwright install step must define env')
-    expect(String(start.env.PLAYWRIGHT_INSTALL_MODE)).toContain("&& 'browsers' || 'with-deps'")
-    expect(String(start.run)).toContain('exec playwright install "${deps[@]}" chromium webkit')
+    if (!isRecord(start)) throw new TypeError('the Playwright install step must exist')
+    expect(String(start.run)).toContain('exec playwright install --with-deps chromium webkit')
   })
 
   it('writes the web snapshot shard shares once for every shard', () => {
@@ -327,27 +314,19 @@ describe('CI workflow', () => {
     expect(job.env).toMatchObject({ ORBIT_HARNESS_WEB_SNAPSHOT_SHARD: '${{ matrix.shard }}/2', ORBIT_HARNESS_WEB_SNAPSHOT_SHARD_SHARES: '0.54,0.46' })
   })
 
-  it('builds the Linux Office runtime beside the consumer gates and fails on its status', () => {
-    const job = workflowJob(loadWorkflow('.github/workflows/ci.yml'), 'node-24-consumers')
-    if (!Array.isArray(job.steps)) throw new TypeError('node-24-consumers must define steps')
-    const names = job.steps.map(step => isRecord(step) ? step.name : undefined)
-    expect(names.slice(-3)).toEqual(['Start the Linux Office runtime build', 'Run compatibility, snapshot, and artifact gates', 'Wait for the Linux Office runtime'])
-    expect(job.steps.at(-1)).toMatchObject({ if: "${{ !cancelled() && steps.office-runtime.outcome == 'success' }}" })
-    const start: unknown = job.steps.at(-3)
-    if (!isRecord(start)) throw new TypeError('the Office runtime step must be a mapping')
-    expect(start.id).toBe('office-runtime')
-    expect(String(start.run)).toContain('pnpm run prepare:primary-runtime --target linux-x64')
+  it('prepares the standalone Linux authoring runtime before running consumer checks', () => {
+    const steps = workflowStepsForTest(loadWorkflow('.github/workflows/ci.yml'), 'node-24-consumers')
+    expect(steps.at(-2)?.run).toContain('pnpm run prepare:primary-runtime --target linux-x64')
+    expect(steps.at(-1)?.run).toBe('pnpm run check:ci:consumers-prebuilt')
   })
 
-  it('selects artifact builds only for PR release and API rehearsals', () => {
-    const official = "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official' || 'pnpm run build:official' }}"
+  it('selects artifact builds only for PR release rehearsals', () => {
     // release:pack refuses to pack the @orbit/cli documentation a build did not stage, so the PR lane stages it too.
     const release = "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-orbit-docs' || 'pnpm run build:official' }}"
     const vendor = "${{ github.event_name == 'pull_request' && 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries' || 'pnpm run build:lib:host' }}"
     for (const [file, jobName, expected] of [
       ['release.yml', 'pack', release],
       ['release-vendor.yml', 'pack', vendor],
-      ['e2e.yml', 'e2e', official],
     ] as const) {
       const job = workflowJob(loadWorkflow('.github/workflows/' + file), jobName)
       if (!Array.isArray(job.steps)) throw new TypeError(`${jobName} must define steps`)
@@ -360,7 +339,7 @@ describe('CI workflow', () => {
         expect(selected).toBe(event === 'pull_request'
           ? file === 'release-vendor.yml'
             ? 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries'
-            : file === 'release.yml' ? 'pnpm run build:artifacts --profile official --stage-orbit-docs' : 'pnpm run build:artifacts --profile official'
+            : 'pnpm run build:artifacts --profile official --stage-orbit-docs'
           : file === 'release-vendor.yml' ? 'pnpm run build:lib:host' : 'pnpm run build:official')
       }
     }
@@ -402,7 +381,7 @@ describe('CI workflow', () => {
     expect(steps[preparation]).not.toHaveProperty('continue-on-error', true)
   })
 
-  it.each(['ci.yml', 'ci-master.yml', 'e2e.yml', 'release.yml', 'release-vendor.yml'])(
+  it.each(['ci.yml', 'ci-windows.yml', 'ci-python.yml', 'release.yml', 'release-vendor.yml'])(
     '%s cancels superseded validation runs without crossing workflow or ref boundaries', (name) => {
       const workflow = loadWorkflow('.github/workflows/' + name)
       expect(workflow.concurrency).toEqual({
@@ -441,7 +420,7 @@ describe('CI workflow', () => {
 
   it('restores Linux coverage timings on the shards and saves the merged timings only from the report job', () => {
     const ci = loadWorkflow('.github/workflows/ci.yml')
-    const prefix = "coverage-times-Linux-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_LINUX || 'enterprise' }}-"
+    const prefix = 'coverage-times-Linux-ubuntu-24.04-'
     const stepsOf = (jobName: string): Record<string, unknown>[] => {
       const job = workflowJob(ci, jobName)
       if (!Array.isArray(job.steps)) throw new TypeError(`${jobName} must define steps`)
@@ -465,7 +444,7 @@ describe('CI workflow', () => {
 
   it('restores Windows coverage timings on the shards and saves the merged timings only from the report job', () => {
     const windows = loadWorkflow('.github/workflows/ci-windows.yml')
-    const prefix = "coverage-times-Windows-${{ runner.environment }}-${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS || 'enterprise' }}-"
+    const prefix = 'coverage-times-Windows-windows-2025-'
     const stepsOf = (jobName: string): Record<string, unknown>[] => {
       const job = workflowJob(windows, jobName)
       if (!Array.isArray(job.steps)) throw new TypeError(`${jobName} must define steps`)
@@ -589,7 +568,7 @@ describe('CI workflow', () => {
     }
   })
 
-  it('keeps split native Windows PR jobs with failover in their own workflow, plus a master-only standby', () => {
+  it('runs native Windows PR checks independently from the main branch checks', () => {
     const workflow = loadWorkflow('.github/workflows/ci.yml')
     const windowsWorkflow = loadWorkflow('.github/workflows/ci-windows.yml')
     const masterWorkflow = loadWorkflow('.github/workflows/ci-master.yml')
@@ -628,21 +607,8 @@ describe('CI workflow', () => {
       throw new TypeError('CI and CI Windows aggregates must define needs')
     }
     expect(Object.keys(workflow.jobs).filter(name => name.startsWith('windows'))).toEqual([])
-    // The split native jobs all resolve their pool through the Windows switch.
-    for (const [jobName, job, cores, hosted] of [
-      ['windows-build', windowsBuild, 16, 'orbit-windows-2025-16core'],
-      ['windows-coverage', windowsCoverage, 16, 'orbit-windows-2025-16core'],
-      ['windows-coverage-report', windowsCoverageReport, 8, 'orbit-windows-2025-8core'],
-      ['windows-native-tests', windowsNativeTests, 2, 'orbit-windows-2025-16core'],
-    ] as const) {
-      expect(typeof job['runs-on']).toBe('string')
-      expect(job['runs-on'], `${jobName} runs-on must use the Windows failover switch`).toContain('ORBIT_HARNESS_CI_FAILOVER_WINDOWS')
-      expect(job['runs-on'], `${jobName} runs-on must not use the Linux failover switch`).not.toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-      expect(job['runs-on']).toContain('self-hosted')
-      expect(job['runs-on']).toContain('orbit-win-ci')
-      expect(job['runs-on']).toContain(hosted)
-      expect(evaluateRunsOn(job['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_WINDOWS: 'blacksmith' } }))
-        .toBe(`blacksmith-${cores}vcpu-windows-2025`)
+    for (const job of [windowsBuild, windowsCoverage, windowsCoverageReport, windowsNativeTests]) {
+      expect(job['runs-on']).toBe('windows-2025')
       expect(job.if).toBe("github.event_name == 'pull_request'")
     }
 
@@ -654,40 +620,20 @@ describe('CI workflow', () => {
     ))
     expect(buildCommands.map(step => step.run)).toContain('pnpm run check:ci:windows-blocking')
 
-    // Native Windows installs branch on the workspace filesystem:
-    // clone (ReFS block clone) only on ReFS, plain install elsewhere. This
-    // keeps the TS6231 store-path leak (see the Windows ReFS store note) out
-    // of the self-hosted pool without forcing clone onto hosted NTFS, which
-    // rejects copy-on-write. The branch must stay, or a hosted fallback would
-    // fail installs with ERR_PNPM_LINKING_FAILED.
-    for (const [jobName, job] of [['windows-build', windowsBuild], ['windows-coverage', windowsCoverage], ['windows-coverage-report', windowsCoverageReport], ['windows-native-tests', windowsNativeTests]] as const) {
-      const steps = job.steps as unknown[]
-      const install = steps.find((step): step is Record<string, unknown> & { run: string } => (
-        isRecord(step) && step.name === 'Install (immutable)' && typeof step.run === 'string'
-      ))
-      expect(install, `${jobName} must define the filesystem-branched install`).toBeDefined()
-      expect(install!.run).toContain("$fs -eq 'ReFS'")
-      expect(install!.run).toContain('--package-import-method=clone')
-      expect(install!.run).toContain('corepack pnpm install')
-      // The else branch must keep the plain hosted install as a distinct line
-      // (not the corepack clone line, which contains the same substring);
-      // dropping it or making both branches clone would force clone onto
-      // NTFS, which rejects copy-on-write (ERR_PNPM_LINKING_FAILED). The
-      // YAML folded block keeps the first statement on line 1 and folds the
-      // rest with leading two-space indents.
-      const installLines = install!.run.split('\n').map(line => line.trim())
-      expect(installLines).toContain('} else {')
-      expect(installLines.some(line => line === 'pnpm install --frozen-lockfile'), `${jobName} else branch must keep the plain hosted install`).toBe(true)
-      // The ReFS branch must not use the interpolated empty-flag form, which
-      // passes a stray "" positional argument to pnpm.
-      expect(install!.run).not.toContain('$cloneFlag')
+    for (const job of [windowsBuild, windowsCoverage, windowsCoverageReport, windowsNativeTests]) {
+      if (!Array.isArray(job.steps)) throw new TypeError('Windows job must define steps')
+      const steps = job.steps.filter(isRecord)
+      const setup = steps.findIndex(step => String(step.uses).startsWith('pnpm/action-setup@'))
+      const install = steps.findIndex(step => step.name === 'Install (immutable)')
+      expect(setup).toBeGreaterThanOrEqual(0)
+      expect(install).toBeGreaterThan(setup)
+      expect(steps[install]).toMatchObject({ shell: 'pwsh', run: 'pnpm install --frozen-lockfile' })
     }
 
     expect(windowsCoverage.name).toBe('windows node 24 / coverage ${{ matrix.shard }}/2')
     expect(windowsCoverage.strategy).toEqual({ 'fail-fast': false, matrix: { shard: [1, 2] } })
     expect(windowsCoverage.env).toMatchObject({
       ORBIT_HARNESS_COVERAGE_SHARD: '${{ matrix.shard }}/2',
-      ORBIT_HARNESS_COVERAGE_PARTITIONS: "${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '4' || '' }}",
     })
     const coverageSteps = windowsCoverage.steps as unknown[]
     const coverageCommands = coverageSteps.filter((step): step is Record<string, unknown> & { run: string } => (
@@ -742,7 +688,6 @@ describe('CI workflow', () => {
       'timeout-minutes': 15,
       env: {
         ORBIT_HARNESS_GATE_FAIL_FAST: '',
-        ORBIT_HARNESS_PUBLINT_CONCURRENCY: "${{ vars.ORBIT_HARNESS_CI_FAILOVER_WINDOWS == 'selfhosted' && github.event.pull_request.user.login != 'dependabot[bot]' && '8' || '' }}",
       },
     })
     expect(observational?.if).toBeUndefined()
@@ -757,39 +702,18 @@ describe('CI workflow', () => {
     expect(report?.run).toContain('::warning::')
     expect(report?.run).toContain('Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append')
 
-    // serial-windows: master-only standby, self-hosted, non-blocking, lives in ci-master.
-    expect(serialWindows.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/master'")
-    expect(serialWindows['runs-on']).toEqual(['self-hosted', 'orbit-win-ci', 'windows'])
-    expect(serialWindows.name).toBe('serial / windows (self-hosted standby)')
-    // Its store must share the ReFS workspace volume for clone; the install
-    // must carry the same filesystem branch as the PR jobs.
-    const serialSteps = serialWindows.steps as unknown[]
-    const serialStore = serialSteps.find((step): step is Record<string, unknown> & { run: string } => (
-      isRecord(step) && step.name === 'Configure persistent pnpm store' && typeof step.run === 'string'
-    ))
-    expect(serialStore).toBeDefined()
-    expect(serialStore!.run).toContain('[IO.Path]::GetPathRoot($env:GITHUB_WORKSPACE)')
-    expect(serialStore!.run).toContain("'.pnpm-store'")
-    const serialInstall = serialSteps.find((step): step is Record<string, unknown> & { run: string } => (
-      isRecord(step) && step.name === 'Install (immutable)' && typeof step.run === 'string'
-    ))
-    expect(serialInstall).toBeDefined()
-    expect(serialInstall!.run).toContain("$fs -eq 'ReFS'")
-    expect(serialInstall!.run).toContain('--package-import-method=clone')
-    expect(serialInstall!.run).toContain('corepack pnpm install')
-    // Distinct else-branch line, as for the PR jobs: the corepack clone line
-    // contains the plain-install substring too.
-    expect(serialInstall!.run.split('\n').map(line => line.trim())).toContain('} else {')
-    expect(serialInstall!.run.split('\n').map(line => line.trim())).toContain('pnpm install --frozen-lockfile')
-    expect(serialInstall!.run).not.toContain('$cloneFlag')
-    // The unsharded reference runs the whole coverage inventory at the same
-    // per-test budget the PR coverage lane grants; the default 5000ms times
-    // out load-sensitive store scans (e.g. gen-third-party-notices).
-    const serialGate = serialSteps.find((step): step is Record<string, unknown> & { env?: Record<string, unknown> } => (
-      isRecord(step) && step.name === 'Run complete unsharded Windows gate inventory serially'
-    ))
-    expect(serialGate).toBeDefined()
-    expect(serialGate!.env).toMatchObject({ ORBIT_HARNESS_COVERAGE_TEST_TIMEOUT_MS: '90000' })
+    expect(serialWindows).toMatchObject({ name: 'serial / windows', 'runs-on': 'windows-latest' })
+    if (!Array.isArray(serialWindows.steps)) throw new TypeError('serial-windows must define steps')
+    const serialSteps = serialWindows.steps.filter(isRecord).filter(step => typeof step.run === 'string')
+    for (const step of serialSteps) expect(step.shell).toBe('pwsh')
+    expect(serialSteps).toMatchObject([
+      { run: expect.stringContaining('AllowDevelopmentWithoutDevLicense') },
+      { run: 'pnpm install --frozen-lockfile' },
+      {
+        run: 'pnpm run check:ci:windows-complete',
+        env: { ORBIT_HARNESS_COVERAGE_TEST_TIMEOUT_MS: '90000', ORBIT_HARNESS_GATE_CONCURRENCY: '1' },
+      },
+    ])
 
     expect(aggregate.needs).not.toContain('windows')
     expect(windowsAggregate.needs).toEqual(['windows-publisher', 'windows-build', 'windows-coverage', 'windows-coverage-report', 'windows-native-tests'])
@@ -813,7 +737,6 @@ describe('CI workflow', () => {
       if: "matrix.phase == 'last'",
       run: 'pnpm --filter @orbit/benchmarks exec playwright install --with-deps chromium',
     })
-    expect(JSON.stringify(node24Bench.steps)).not.toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
     expect(node24Bench.steps).toContainEqual({
       name: 'Run performance benchmarks',
       env: { ORBIT_HARNESS_GATE_VERBOSE: '1' },
@@ -821,52 +744,8 @@ describe('CI workflow', () => {
     })
     expect(windowsAggregate.needs).not.toContain('serial-windows')
 
-    // Linux failover is a separate switch: the three enterprise Linux workers
-    // and the verdict job resolve their pool through ORBIT_HARNESS_CI_FAILOVER_LINUX,
-    // never the Windows switch.
-    for (const [jobName, job] of [['node-24', node24], ['node-24-coverage', node24Coverage], ['node-24-consumers', node24Consumers]] as const) {
-      expect(typeof job['runs-on']).toBe('string')
-      expect(job['runs-on'], `${jobName} runs-on must use the Linux failover switch`).toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-      expect(job['runs-on'], `${jobName} runs-on must not use the Windows failover switch`).not.toContain('ORBIT_HARNESS_CI_FAILOVER_WINDOWS')
-      expect(job['runs-on']).toContain('vm-backup')
-      expect(evaluateRunsOn(job['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: 'blacksmith' } }))
-        .toBe(`blacksmith-${jobName === 'node-24' ? 8 : 16}vcpu-ubuntu-2404`)
-    }
-    expect(aggregate['runs-on']).toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-    expect(aggregate['runs-on']).not.toContain('ORBIT_HARNESS_CI_FAILOVER_WINDOWS')
-    expect(aggregate['runs-on']).toContain('vm-backup')
-    expect(aggregate['runs-on']).toContain('blacksmith-4vcpu-ubuntu-2404')
-
-    // Evaluating the full selector, not just substring containment, proves the
-    // blacksmith branch is standalone: it must not fall through to the
-    // self-hosted pool when the two values are mutually exclusive.
-    const selectors = {
-      linux: node24['runs-on'] as string,
-      linuxAggregate: aggregate['runs-on'] as string,
-      windows: windowsBuild['runs-on'] as string,
-      windowsCoverageReport: windowsCoverageReport['runs-on'] as string,
-    }
-    const evaluate = (expression: string, vars: Record<string, string>, login = 'maintainer'): unknown => {
-      return evaluateRunsOn(expression, {
-        vars,
-        fromJSON: JSON.parse,
-        github: { event: { pull_request: { user: { login } } } },
-      })
-    }
-    for (const [name, selector, variable, pool, hosted] of [
-      ['linux gates', selectors.linux, 'ORBIT_HARNESS_CI_FAILOVER_LINUX', ['self-hosted', 'linux', 'x64', 'vm-backup'], 'orbit-ubuntu-24-04-16core'],
-      ['linux aggregate', selectors.linuxAggregate, 'ORBIT_HARNESS_CI_FAILOVER_LINUX', ['self-hosted', 'linux', 'x64', 'vm-backup'], 'ubuntu-latest'],
-      ['windows lanes', selectors.windows, 'ORBIT_HARNESS_CI_FAILOVER_WINDOWS', ['self-hosted', 'orbit-win-ci', 'windows'], 'orbit-windows-2025-16core'],
-      ['windows coverage report', selectors.windowsCoverageReport, 'ORBIT_HARNESS_CI_FAILOVER_WINDOWS', ['self-hosted', 'orbit-win-ci', 'windows'], 'orbit-windows-2025-8core'],
-    ] as const) {
-      expect(evaluate(selector, { [variable]: 'blacksmith' }), `${name} blacksmith value`).toMatch(/^blacksmith-/)
-      expect(evaluate(selector, { [variable]: 'selfhosted' }), `${name} selfhosted value`).toEqual(pool)
-      // The blacksmith branch must not capture the selfhosted pool, and the
-      // dependabot exclusion applies to the pool, not to the blacksmith tier.
-      expect(evaluate(selector, { [variable]: 'selfhosted' }, 'dependabot[bot]'), `${name} dependabot on selfhosted`).toBe(hosted)
-      for (const mode of ['', 'hosted', 'unexpected']) {
-        expect(evaluate(selector, { [variable]: mode }), `${name} default on ${mode}`).toBe(hosted)
-      }
+    for (const job of [node24, node24Coverage, node24Consumers, aggregate, windowsAggregate]) {
+      expect(job['runs-on']).toBe('ubuntu-24.04')
     }
 
     // The run-gates aggregate lanes stop at the first blocking gate failure so
@@ -907,60 +786,26 @@ describe('CI workflow', () => {
     })
   })
 
-  it('gates standalone keyless blacksmith jobs and benchmark tiers on the failover variables', () => {
+  it('runs standalone checks on GitHub-hosted images', () => {
     const expectedFilenames = workflowJob(loadWorkflow('.github/workflows/expected-filenames.yml'), 'expected-filenames')
     const sandbox = workflowJob(loadWorkflow('.github/workflows/sandbox.yml'), 'sandbox-e2e')
-    expect(expectedFilenames['runs-on']).toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-    expect(expectedFilenames['runs-on']).toContain("== 'blacksmith'")
-    expect(expectedFilenames['runs-on']).toContain('blacksmith-4vcpu-ubuntu-2404')
-    expect(expectedFilenames['runs-on']).toContain("'ubuntu-latest'")
-    expect(sandbox['runs-on']).toContain("matrix.runner == 'bwrap'")
-    expect(sandbox['runs-on']).toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-    expect(sandbox['runs-on']).toContain('blacksmith-4vcpu-ubuntu-2404')
-    for (const name of ['larger-runner-benchmark', 'consolidated-runner-benchmark'] as const) {
-      const benchmark = workflowJob(loadWorkflow('.github/workflows/ci-master.yml'), name)
-      if (!isRecord(benchmark.strategy) || !isRecord(benchmark.strategy.matrix) || !Array.isArray(benchmark.strategy.matrix.include)) {
-        throw new TypeError(`${name} must define a matrix include list`)
-      }
-      expect(benchmark['runs-on']).toContain('matrix.blacksmith')
-      expect(benchmark['runs-on']).toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
-      expect(benchmark['runs-on']).toContain('ORBIT_HARNESS_CI_FAILOVER_WINDOWS')
-      for (const row of benchmark.strategy.matrix.include as Array<Record<string, string>>) {
-        expect(typeof row.blacksmith, `${name} ${row.cores}-core row must declare a blacksmith label`).toBe('string')
-        if (row.cores === '64' || row.cores === '96') {
-          expect(row.blacksmith, `${name} ${row.cores}-core row has no Blacksmith tier`).toBe('')
-        } else {
-          expect(row.blacksmith).toContain(`blacksmith-${row.cores}vcpu`)
-        }
-      }
-    }
+    expect(expectedFilenames['runs-on']).toBe('ubuntu-24.04')
+    expect(sandbox['runs-on']).toBe('${{ matrix.os }}')
   })
 
-  it('runs required benchmarks on a four-vCPU Blacksmith runner and falls back to hosted Linux', () => {
+  it('runs required benchmarks on GitHub-hosted Linux', () => {
     const workflow = loadWorkflow('.github/workflows/ci.yml')
     const benchmark = workflowJob(workflow, 'node-24-bench')
     const aggregate = workflowJob(workflow, 'all-checks-passed')
 
-    // The shared self-hosted pool is not an idle runner, so only the
-    // Blacksmith leg moves the benchmarks off hosted Linux.
-    expect(evaluateRunsOn(benchmark['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: 'blacksmith' } }))
-      .toBe('blacksmith-4vcpu-ubuntu-2404')
-    for (const mode of ['', 'selfhosted', 'unexpected']) {
-      expect(evaluateRunsOn(benchmark['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-24.04')
-    }
-    expect(JSON.stringify(benchmark.steps)).not.toContain('ORBIT_HARNESS_CI_FAILOVER_LINUX')
+    expect(benchmark['runs-on']).toBe('ubuntu-24.04')
     expect(benchmark.if).toBe("github.event_name == 'pull_request'")
     expect(benchmark.needs).toBe('node-24-build')
     expect(benchmark['continue-on-error']).toBeUndefined()
     expect(aggregate.needs).toContain('node-24-bench')
 
-    // The report job renders on a small hosted runner and installs nothing.
     const report = workflowJob(workflow, 'node-24-bench-report')
-    expect(evaluateRunsOn(report['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: 'blacksmith' } }))
-      .toBe('blacksmith-2vcpu-ubuntu-2404')
-    for (const mode of ['', 'selfhosted', 'unexpected']) {
-      expect(evaluateRunsOn(report['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-latest')
-    }
+    expect(report['runs-on']).toBe('ubuntu-24.04')
     expect(report.if).toBe("${{ !cancelled() && github.event_name == 'pull_request' }}")
     expect(JSON.stringify(report.steps)).not.toContain('pnpm install')
   })
@@ -1079,110 +924,50 @@ describe('CI workflow', () => {
     expect(selection).toBeLessThan(wineGates.indexOf('scripts/compile-referenced-projects.ts host'))
   })
 
-  it('runs only Wine for its manual suite and retains master-push scheduling', () => {
-    const master = loadWorkflow('.github/workflows/ci-master.yml')
-    if (!isRecord(master.on) || !isRecord(master.on.workflow_dispatch)
-      || !isRecord(master.on.workflow_dispatch.inputs) || !isRecord(master.on.workflow_dispatch.inputs.suite)
-      || !isRecord(master.jobs)) throw new TypeError('CI master must define manual suites and jobs')
-    expect(master.on.workflow_dispatch.inputs.suite.options).toEqual([
-      'larger-runner-benchmark', 'consolidated-runner-benchmark', 'ssh-helper', 'wine',
-    ])
-    const wine = workflowJob(master, 'windows')
-    if (typeof wine.if !== 'string') throw new TypeError('Wine must define a trigger condition')
-    for (const [event, ref, suite, expected] of [
-      ['push', 'refs/heads/master', '', true],
-      ['push', 'refs/heads/topic', '', false],
-      ['pull_request', 'refs/pull/42/merge', 'wine', false],
-      ['workflow_dispatch', 'refs/heads/topic', 'wine', true],
-      ['workflow_dispatch', 'refs/tags/orbit-v0.2.2-alpha.2', 'wine', true],
-      ['workflow_dispatch', 'refs/heads/topic', 'ssh-helper', false],
-      ['workflow_dispatch', 'refs/heads/topic', 'larger-runner-benchmark', false],
-      ['workflow_dispatch', 'refs/heads/topic', 'consolidated-runner-benchmark', false],
-    ] as const) {
-      expect(runInNewContext(wine.if, { github: { event_name: event, ref }, inputs: { suite } }, { timeout: 1000 })).toBe(expected)
+  it('runs each manual suite independently of main push checks', () => {
+    const workflow = loadWorkflow('.github/workflows/ci-master.yml')
+    if (!isRecord(workflow.on) || !isRecord(workflow.jobs)) throw new TypeError('CI master must define triggers and jobs')
+    const suites = { linux: 'serial-linux', windows: 'serial-windows', macos: 'serial-macos', 'ssh-helper': 'ssh-helper', wine: 'windows' }
+    expect(Object.keys(workflow.on).sort()).toEqual(['push', 'workflow_dispatch'])
+    expect(workflow.on).toMatchObject({
+      push: { branches: ['main'] },
+      workflow_dispatch: { inputs: { suite: { type: 'choice', required: true, default: 'linux', options: Object.keys(suites) } } },
+    })
+
+    const jobs = Object.entries(workflow.jobs)
+    function enabled(event: string, ref: string, suite = ''): string[] {
+      const context = { github: { event_name: event, ref }, inputs: { suite } }
+      return jobs.filter(([name, job]) => {
+        if (!isRecord(job) || typeof job.if !== 'string') throw new TypeError(`${name} must define a trigger condition`)
+        return runInNewContext(job.if, context, { timeout: 1000 }) === true
+      }).map(([name]) => name).sort()
     }
-    const enabled = Object.entries(master.jobs).filter(([, job]) => {
-      if (!isRecord(job)) throw new TypeError('CI master jobs must be objects')
-      if (typeof job.if === 'boolean') return job.if
-      if (typeof job.if !== 'string') throw new TypeError('CI master jobs must define trigger conditions')
-      return runInNewContext(job.if, { github: { event_name: 'workflow_dispatch', ref: 'refs/heads/topic' }, inputs: { suite: 'wine' } }, { timeout: 1000 }) === true
-    }).map(([name]) => name)
-    expect(enabled).toEqual(['windows'])
+
+    expect(enabled('push', 'refs/heads/main')).toEqual(['python-runtime', 'serial-linux', 'serial-windows', 'windows'])
+    expect(enabled('push', 'refs/heads/topic')).toEqual([])
+    expect(enabled('pull_request', 'refs/pull/42/merge', 'wine')).toEqual([])
+    for (const [suite, name] of Object.entries(suites)) {
+      expect(enabled('workflow_dispatch', 'refs/heads/topic', suite)).toEqual([name])
+    }
+    expect(enabled('workflow_dispatch', 'refs/tags/orbit-v0.2.2-alpha.2', 'wine')).toEqual(['windows'])
   })
 
-  it('cancels superseded master runs without changing the post-merge job inventory', () => {
+  it('cancels superseded runs separately for main pushes, manual suites, and pull requests', () => {
     const workflow = loadWorkflow('.github/workflows/ci-master.yml')
-    const prWorkflow = loadWorkflow('.github/workflows/ci.yml')
-    if (!isRecord(workflow.jobs) || !isRecord(workflow.concurrency)) {
-      throw new TypeError('ci-master workflow must define jobs and a workflow-level concurrency block')
-    }
-    if (!isRecord(prWorkflow.jobs)) {
-      throw new TypeError('ci workflow must define jobs')
-    }
-
     expect(workflow.concurrency).toEqual({
-      group: '${{ github.workflow }}-${{ github.ref }}',
+      group: "${{ github.workflow }}-${{ github.ref }}-${{ inputs.suite || 'push' }}",
       'cancel-in-progress': true,
     })
-    expect(prWorkflow.concurrency).toEqual(workflow.concurrency)
-
-    // The exact event sets are what keep master-only jobs out of the PR check
-    // panel: ci-master triggers only on push(master) + workflow_dispatch and
-    // never on pull_request; ci.yml is exactly pull_request-only. Assert the
-    // full sets so losing the wrong event, or gaining an extra one, fails.
-    if (!isRecord(workflow.on) || !isRecord(prWorkflow.on)) {
-      throw new TypeError('both CI workflows must define on')
-    }
-    expect(Object.keys(workflow.on).sort()).toEqual(['push', 'workflow_dispatch'])
-    expect(Object.keys(prWorkflow.on)).toEqual(['pull_request'])
-    const windowsWorkflow = loadWorkflow('.github/workflows/ci-windows.yml')
-    if (!isRecord(windowsWorkflow.on)) throw new TypeError('CI Windows workflow must define on')
-    expect(Object.keys(windowsWorkflow.on)).toEqual(['pull_request'])
-    expect(windowsWorkflow.concurrency).toEqual(workflow.concurrency)
-    // Duplicated env must not drift: a Node bump on one lane only would run
-    // Linux and Windows against different versions.
-    expect(windowsWorkflow.env).toEqual(prWorkflow.env)
-    const pythonWorkflow = loadWorkflow('.github/workflows/ci-python.yml')
-    if (!isRecord(pythonWorkflow.on)) throw new TypeError('CI Python workflow must define on')
-    expect(Object.keys(pythonWorkflow.on)).toEqual(['pull_request'])
-    expect(pythonWorkflow.concurrency).toEqual(workflow.concurrency)
-    expect(pythonWorkflow.env).toEqual(prWorkflow.env)
-
-    // Drills share the parent run’s supersession policy.
-    for (const name of ['serial-linux-selfhosted', 'serial-windows']) {
-      const job = workflow.jobs[name]
-      if (!isRecord(job)) throw new TypeError(`${name} must be defined`)
-      expect(job.concurrency).toBeUndefined()
-      // Standby drills remain post-merge work, but share run cancellation.
-      expect(job.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/master'")
+    for (const name of ['serial-linux', 'serial-macos', 'serial-windows']) {
+      expect(workflowJob(workflow, name).concurrency).toBeUndefined()
     }
 
-    // Pin the post-merge runtime, Wine, and standby inventory.
-    const NOT_PUSH_REACHABLE = new Set([
-      "github.event_name == 'workflow_dispatch' && inputs.suite == 'larger-runner-benchmark'",
-      "github.event_name == 'workflow_dispatch' && inputs.suite == 'consolidated-runner-benchmark'",
-      "github.event_name == 'workflow_dispatch' && inputs.suite == 'ssh-helper'",
-    ])
-    const pushReachable = Object.entries(workflow.jobs)
-      .filter(([, job]) => {
-        if (!isRecord(job)) return false
-        if (job.if === undefined) return true // unconditional: runs on every event
-        if (job.if === false) return false // `if: false` parses as a boolean
-        if (typeof job.if !== 'string') return true // unrecognized shape: surface it
-        return !NOT_PUSH_REACHABLE.has(job.if.trim())
-      })
-      .map(([name]) => name)
-      .sort()
-    expect(pushReachable).toEqual(['python-runtime', 'serial-linux-selfhosted', 'serial-windows', 'windows'])
-
-    // Manual benchmarks retain their bounded fan-out.
-    for (const name of ['larger-runner-benchmark', 'consolidated-runner-benchmark']) {
-      const job = workflow.jobs[name]
-      if (!isRecord(job) || !isRecord(job.strategy)) {
-        throw new TypeError(`${name} must define a matrix strategy`)
-      }
-      expect(job.strategy['max-parallel']).toBe(12)
-      expect(job['timeout-minutes']).toBe(15)
+    for (const file of ['ci.yml', 'ci-windows.yml', 'ci-python.yml']) {
+      const pr = loadWorkflow('.github/workflows/' + file)
+      if (!isRecord(pr.on)) throw new TypeError(`${file} must define triggers`)
+      expect(Object.keys(pr.on)).toEqual(['pull_request'])
+      expect(pr.concurrency).toEqual({ group: '${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': true })
+      expect(pr.env).toEqual(workflow.env)
     }
   })
 
@@ -1197,7 +982,7 @@ describe('CI workflow', () => {
       [prWorkflow, 'node-24-typecheck-cross-check'],
       [prWorkflow, 'node-24-consumers'],
       [prWorkflow, 'node-24-web-snapshot'],
-      [masterWorkflow, 'serial-linux-selfhosted'],
+      [masterWorkflow, 'serial-linux'],
     ] as const
     for (const [workflow, jobKey] of redirectLanes) {
       const job = workflowJob(workflow, jobKey)
@@ -1241,10 +1026,8 @@ describe('CI workflow', () => {
       name: 'python runtime / release-shaped matrix',
       uses: './.github/workflows/build-exe-for-python-sdk.yml',
       with: { targets: 'node24-linux-x64,node24-win-x64', ci: true },
-      secrets: {
-        HOSTED_API_KEY_EXTERNAL: '${{ secrets.HOSTED_API_KEY_EXTERNAL }}',
-      },
     })
+    expect(pythonRuntime.secrets).toBeUndefined()
     expect(aggregate.needs).toEqual(['python-sdk', 'python-runtime'])
     for (const file of ['ci.yml', 'ci-windows.yml']) {
       const other = loadWorkflow('.github/workflows/' + file)
@@ -1262,9 +1045,9 @@ describe('CI workflow', () => {
     if (typeof master.if !== 'string') throw new Error('SSH manual caller must define its trigger condition')
     for (const [event, suite, expected] of [
       ['push', 'ssh-helper', false], ['pull_request', 'ssh-helper', false],
-      ['workflow_dispatch', 'larger-runner-benchmark', false], ['workflow_dispatch', 'ssh-helper', true],
+      ['workflow_dispatch', 'linux', false], ['workflow_dispatch', 'ssh-helper', true],
     ] as const) {
-      expect(runInNewContext(master.if, { github: { event_name: event, ref: 'refs/heads/master' }, inputs: { suite } }, { timeout: 1000 })).toBe(expected)
+      expect(runInNewContext(master.if, { github: { event_name: event, ref: 'refs/heads/main' }, inputs: { suite } }, { timeout: 1000 })).toBe(expected)
     }
     expect(master.with).toEqual({ targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64' })
     const workflow = loadWorkflow('.github/workflows/build-exe-for-ssh-helper.yml')
@@ -1369,47 +1152,34 @@ describe('CI workflow', () => {
   })
 })
 
-describe('Runtime and LLM e2e Blacksmith routing', () => {
-  it('routes Hosted e2e only through the Linux Blacksmith switch', () => {
-    const job = workflowJob(loadWorkflow('.github/workflows/e2e.yml'), 'e2e')
-    for (const mode of ['', 'selfhosted', 'unexpected', 'blacksmith']) {
-      expect(evaluateRunsOn(job['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode, ORBIT_HARNESS_CI_FAILOVER_WINDOWS: 'blacksmith' } }))
-        .toBe(mode === 'blacksmith' ? 'blacksmith-4vcpu-ubuntu-2404' : 'ubuntu-latest')
+describe('GitHub-hosted CI', () => {
+  it.each([
+    'ci.yml', 'ci-windows.yml', 'ci-python.yml', 'ci-master.yml', 'build-exe-for-python-sdk.yml',
+    'build-exe-for-ssh-helper.yml', 'expected-filenames.yml', 'plugin-compat.yml', 'sandbox.yml', 'node-addon-system.yml',
+  ])('uses standard runner images in %s', (file) => {
+    const { jobs } = loadWorkflow('.github/workflows/' + file)
+    if (!isRecord(jobs)) throw new TypeError('Workflow must define jobs')
+    for (const [name, job] of Object.entries(jobs)) {
+      if (!isRecord(job)) throw new TypeError('Workflow job must be a mapping')
+      if (job.uses) continue
+      expect([
+        'ubuntu-24.04', 'ubuntu-latest', 'windows-2025', 'windows-latest', 'macos-latest',
+        "${{ matrix.os == 'macos' && 'macos-latest' || 'ubuntu-24.04' }}",
+        '${{ matrix.runner }}', '${{ matrix.os }}',
+      ], name).toContain(job['runs-on'])
     }
   })
 
-  it('keeps native release and dispatch builders hosted while routing x64 CI by platform', () => {
-    const workflow = loadWorkflow('.github/workflows/build-exe-for-python-sdk.yml')
-    const build = workflowJob(workflow, 'build')
-    for (const [target, runner, variable, blacksmith, releaseRunner] of [
-      ['node24-linux-x64', 'ubuntu-latest', 'ORBIT_HARNESS_CI_FAILOVER_LINUX', 'blacksmith-2vcpu-ubuntu-2404', 'ubuntu-latest'],
-      ['node24-win-x64', 'windows-2025', 'ORBIT_HARNESS_CI_FAILOVER_WINDOWS', 'blacksmith-2vcpu-windows-2025', 'windows-2025'],
-      ['node24-linux-arm64', 'ubuntu-24.04-arm', 'ORBIT_HARNESS_CI_FAILOVER_LINUX', 'ubuntu-24.04-arm', 'ubuntu-24.04-arm'],
-      ['node24-macos-arm64', 'macos-latest', 'ORBIT_HARNESS_CI_FAILOVER_LINUX', 'macos-latest', 'macos-15-xlarge'],
-      ['node24-macos-x64', 'macos-15-intel', 'ORBIT_HARNESS_CI_FAILOVER_LINUX', 'macos-15-intel', 'macos-15-large'],
-    ] as const) {
-      for (const ci of [false, true]) {
-        for (const release of [false, true]) {
-          for (const mode of ['', 'selfhosted', 'unexpected', 'blacksmith']) {
-            const vars = { ORBIT_HARNESS_CI_FAILOVER_LINUX: 'blacksmith', ORBIT_HARNESS_CI_FAILOVER_WINDOWS: 'blacksmith', [variable]: mode }
-            expect(evaluateRunsOn(build['runs-on'], { inputs: { ci, release }, vars, matrix: { target, runner } }), `${target} ci=${ci} release=${release} mode=${mode}`)
-              .toBe(release ? releaseRunner : ci && mode === 'blacksmith' ? blacksmith : runner)
-          }
-        }
-      }
+  it('uses the native image selected for each Python target', () => {
+    const builder = loadWorkflow('.github/workflows/build-exe-for-python-sdk.yml')
+    const plan = workflowStepsForTest(builder, 'plan').map(step => step.run).join('\n')
+    for (const [target, image] of [
+      ['linux-x64', 'ubuntu-latest'], ['win-x64', 'windows-2025'], ['linux-arm64', 'ubuntu-24.04-arm'],
+      ['macos-arm64', 'macos-latest'], ['macos-x64', 'macos-15-intel'],
+    ]) {
+      expect(plan.replace(/ +/g, ' ')).toContain('node24-' + target + ') runner=' + image + ' ;;')
     }
-  })
-
-  it.each(['plan', 'sdk-wheel'])('routes runtime %s only for non-release CI', (name) => {
-    const job = workflowJob(loadWorkflow('.github/workflows/build-exe-for-python-sdk.yml'), name)
-    for (const ci of [false, true]) {
-      for (const release of [false, true]) {
-        for (const mode of ['', 'selfhosted', 'unexpected', 'blacksmith']) {
-          expect(evaluateRunsOn(job['runs-on'], { inputs: { ci, release }, vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode } }))
-            .toBe(ci && !release && mode === 'blacksmith' ? 'blacksmith-4vcpu-ubuntu-2404' : 'ubuntu-latest')
-        }
-      }
-    }
+    expect(workflowJob(builder, 'build')['runs-on']).toBe('${{ matrix.runner }}')
   })
 })
 
@@ -1432,24 +1202,8 @@ describe('bubblewrap preparation script', () => {
     expect(script).toContain('acquire_verified_archive "$BUBBLEWRAP_URL" "$BUBBLEWRAP_SHA256" "$archive"')
   })
 
-  // Ephemeral runners share a `~` layout: GitHub-hosted runners and Blacksmith
-  // (whose runners register as self-hosted but keep /home/runner as HOME). The
-  // in-house `vm-backup` pool keeps `~/.cache` on a different, persistent
-  // layout, so lanes that can select it must not restore or save this cache.
-  // `ci-master.yml` prepares bubblewrap only on lanes that can select the
-  // persistent runners, and the manual benchmark matrix includes their 64/96-core
-  // rows, so neither carries cache steps.
-  const hostedOnly = "vars.ORBIT_HARNESS_CI_FAILOVER_LINUX != 'selfhosted' || github.event.pull_request.user.login == 'dependabot[bot]'"
-  const cachedJobs = new Map<string, string | undefined>([
-    ['ci.yml:node-24-coverage', hostedOnly],
-    ['ci.yml:node-24-consumers', hostedOnly],
-    ['ci.yml:node-24-web-snapshot', hostedOnly],
-    ['ci.yml:node-compat', hostedOnly],
-    ['e2e.yml:e2e', undefined],
-  ])
-
-  it.each(['ci.yml', 'ci-master.yml', 'e2e.yml'])(
-    '%s caches the verified archive only on the lanes that run on ephemeral runners',
+  it.each(['ci.yml', 'ci-master.yml'])(
+    '%s caches the verified archive for every bubblewrap installation',
     (name) => {
       const script = readFileSync(resolve(root, 'scripts/prepare-ci-bubblewrap.sh'), 'utf8')
       expect(script).toContain('readonly BUBBLEWRAP_CACHE_DIR="${HOME}/.cache/orbit-ci/bubblewrap"')
@@ -1469,25 +1223,16 @@ describe('bubblewrap preparation script', () => {
         if (preparation < 0) continue
         preparations += 1
         const key = `${name}:${jobName}`
-        if (!cachedJobs.has(key)) {
-          expect(
-            steps.filter(step => typeof step.uses === 'string' && step.uses.startsWith('actions/cache/')),
-            key,
-          ).toEqual([])
-          continue
-        }
-        const guard = cachedJobs.get(key)
         const cacheHit = "steps.bubblewrap-cache.outputs.cache-hit != 'true'"
-        expect(steps[preparation - 1]).toEqual({
+        expect(steps[preparation - 1], key).toEqual({
           name: 'Restore verified bubblewrap archive',
           id: 'bubblewrap-cache',
-          ...(guard === undefined ? {} : { if: guard }),
           uses: 'actions/cache/restore@v6.1.0',
           with: cache,
         })
-        expect(steps[preparation + 1]).toEqual({
+        expect(steps[preparation + 1], key).toEqual({
           name: 'Save verified bubblewrap archive',
-          if: guard === undefined ? cacheHit : `(${guard}) && ${cacheHit}`,
+          if: cacheHit,
           uses: 'actions/cache/save@v6.1.0',
           with: cache,
         })
@@ -1495,29 +1240,6 @@ describe('bubblewrap preparation script', () => {
       expect(preparations).toBeGreaterThan(0)
     },
   )
-})
-
-describe('Hosted e2e workflow', () => {
-  it('prepares bubblewrap from the pinned payload without a package transaction', () => {
-    const workflow = loadWorkflow('.github/workflows/e2e.yml')
-    const e2e = workflowJob(workflow, 'e2e')
-    if (!Array.isArray(e2e.steps)) throw new TypeError('Hosted e2e workflow must define steps')
-
-    const steps = e2e.steps.filter(isRecord)
-    expect(steps.find(step => step.name === 'Prepare bubblewrap (unrestrict userns)')).toMatchObject({
-      run: 'bash scripts/prepare-ci-bubblewrap.sh',
-    })
-    expect(JSON.stringify(steps)).not.toContain('apt-get')
-  })
-
-  it('bounds profile subprocess fan-out to the tested e2e default', () => {
-    const workflow = loadWorkflow('.github/workflows/e2e.yml')
-    const e2e = workflowJob(workflow, 'e2e')
-    if (!Array.isArray(e2e.steps)) throw new TypeError('Hosted e2e workflow must define steps')
-
-    const step = e2e.steps.filter(isRecord).find(candidate => candidate.name === 'E2E tests (real Hosted API)')
-    expect(step).toMatchObject({ env: { ORBIT_HARNESS_E2E_MAX_WORKERS: 6 } })
-  })
 })
 
 describe('Python release workflows', () => {
@@ -1610,7 +1332,7 @@ describe('Python release workflows', () => {
     const call = workflowEvent(workflow, 'workflow_call')
     const plan = workflowJob(workflow, 'plan')
     const build = workflowJob(workflow, 'build')
-    if (!isRecord(call.inputs) || !isRecord(call.secrets) || !Array.isArray(plan.steps) || !Array.isArray(build.steps)) {
+    if (!isRecord(call.inputs) || !Array.isArray(plan.steps) || !Array.isArray(build.steps)) {
       throw new TypeError('Python wheel builder must define workflow_call inputs and plan steps')
     }
 
@@ -1622,15 +1344,9 @@ describe('Python release workflows', () => {
     const cleanVenvWindows = buildSteps.find(step => isRecord(step) && step.name === 'Install local SDK and runtime wheels into a clean venv (Windows)')
     const installedKeylessPosix = buildSteps.find(step => isRecord(step) && step.name === 'Run installed-wheel keyless black-box tests (POSIX)')
     const installedKeylessWindows = buildSteps.find(step => isRecord(step) && step.name === 'Run installed-wheel keyless black-box tests (Windows)')
-    const realApiPreflightPosix = buildSteps.find(step => isRecord(step) && step.name === 'Preflight installed-wheel real API test (POSIX)')
-    const realApiPreflightWindows = buildSteps.find(step => isRecord(step) && step.name === 'Preflight installed-wheel real API test (Windows)')
-    const installedRealApiPosix = buildSteps.find(step => isRecord(step) && step.name === 'Run installed-wheel real API black-box test (POSIX)')
-    const installedRealApiWindows = buildSteps.find(step => isRecord(step) && step.name === 'Run installed-wheel real API black-box test (Windows)')
     if (!isRecord(macosCheck) || typeof macosCheck.run !== 'string'
       || !isRecord(cleanVenvPosix) || !isRecord(cleanVenvWindows)
-      || !isRecord(installedKeylessPosix) || !isRecord(installedKeylessWindows)
-      || !isRecord(realApiPreflightPosix) || !isRecord(realApiPreflightWindows)
-      || !isRecord(installedRealApiPosix) || !isRecord(installedRealApiWindows)) {
+      || !isRecord(installedKeylessPosix) || !isRecord(installedKeylessWindows)) {
       throw new TypeError('Python wheel builder must define native POSIX and Windows installed-wheel steps')
     }
     expect(call.inputs).toHaveProperty('targets')
@@ -1638,9 +1354,7 @@ describe('Python release workflows', () => {
       ci: { type: 'boolean', default: false },
       release: { type: 'boolean', default: false },
     })
-    expect(call.secrets).toMatchObject({
-      HOSTED_API_KEY_EXTERNAL: { required: false },
-    })
+    expect(call.secrets).toBeUndefined()
     expect(workflow.concurrency).toMatchObject({
       group: 'build-single-exe-${{ github.workflow }}-${{ github.ref }}',
     })
@@ -1682,25 +1396,6 @@ describe('Python release workflows', () => {
     expect(installedKeylessWindows).toMatchObject({ if: "runner.os == 'Windows'", shell: 'pwsh' })
     expect(cleanVenvWindows).toMatchObject({ if: "runner.os == 'Windows'", shell: 'pwsh' })
     expect(JSON.stringify(cleanVenvWindows)).toContain('Scripts\\\\python.exe')
-    expect(realApiPreflightPosix).toMatchObject({
-      env: { HOSTED_API_KEY: '${{ secrets.HOSTED_API_KEY_EXTERNAL }}' },
-    })
-    expect(String(realApiPreflightPosix.if)).toContain('inputs.ci')
-    expect(String(realApiPreflightPosix.if)).toContain('head.repo.fork')
-    expect(String(realApiPreflightPosix.if)).toContain('dependabot[bot]')
-    expect(realApiPreflightWindows).toMatchObject({ shell: 'pwsh' })
-    for (const step of [installedRealApiPosix, installedRealApiWindows]) {
-      expect(step).toMatchObject({
-        env: {
-          HOSTED_API_KEY: '${{ secrets.HOSTED_API_KEY_EXTERNAL }}',
-          HOSTED_BASE_URL: 'https://unconfigured.invalid/anthropic',
-        },
-      })
-    }
-    expect(JSON.stringify(installedRealApiPosix)).toContain('--scenario sdk-live')
-    expect(JSON.stringify(installedRealApiPosix)).toContain('-u ORBIT_HARNESS_RUNTIME_MODE')
-    expect(installedRealApiWindows).toMatchObject({ shell: 'pwsh' })
-    expect(JSON.stringify(installedRealApiWindows)).toContain('--scenario sdk-live --installed-wheel')
     expect(manylinuxSmoke).toMatchObject({ if: "runner.os == 'Linux'" })
     expect(JSON.stringify(manylinuxSmoke)).toContain('-e ORBIT_HARNESS_TELEMETRY_DISABLED')
   })
@@ -2397,25 +2092,24 @@ describe('Plugin compatibility workflows', () => {
     })
     expect(JSON.stringify(analysis)).not.toContain('secrets.')
 
+    const local = workflowJob(analysis, 'local')
+    expect(local['runs-on']).toBe('ubuntu-24.04')
+    const commands = workflowStepsForTest(analysis, 'local').map(step => step.run)
+    expect(commands).toContain('pnpm exec vitest run packages/boot/app-boot/tests/loader-shape.compat.spec.ts '
+      + 'packages/boot/app-boot/tests/compatibility-preflight.spec.ts packages/boot/app-boot/tests/profile-compatibility.spec.ts')
     const types = workflowJob(analysis, 'types')
     expect(types).toMatchObject({
       'name': 'declarations',
-      'if': "!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base.ref.from != null)",
+      'if': "vars.ORBIT_COMMUNITY_PLUGIN_CHECK == 'true' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base.ref.from != null)",
       'timeout-minutes': 30,
       'strategy': { 'fail-fast': false, 'matrix': { side: ['before', 'after'] } },
     })
-    // The typecheck runs on the 8-vCPU Blacksmith runner or the 16-core hosted runner; the self-hosted pool is never selected.
-    for (const [mode, runner] of [['blacksmith', 'blacksmith-8vcpu-ubuntu-2404'], ['selfhosted', 'orbit-ubuntu-24-04-16core'], ['', 'orbit-ubuntu-24-04-16core']] as const) {
-      expect(evaluateRunsOn(types['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode } }), `types runner for "${mode}"`).toBe(runner)
-    }
+    expect(types['runs-on']).toBe('ubuntu-24.04')
     expect(onlyStep(analysis, 'types')).toEqual({ uses: CHECK_ACTION, with: { 'command': 'declarations', 'side': '${{ matrix.side }}', 'node-version': NODE_VERSION } })
 
     const analyze = workflowJob(analysis, 'analyze')
     expect(analyze).toMatchObject({ 'needs': 'types', 'if': "${{ !cancelled() && needs.types.result != 'skipped' }}", 'timeout-minutes': 45 })
-    // Each analysis worker needs more heap than the 8 GB hosted runner's default allows.
-    for (const [mode, runner] of [['blacksmith', 'blacksmith-4vcpu-ubuntu-2404'], ['selfhosted', 'orbit-ubuntu-24-04-16core'], ['', 'orbit-ubuntu-24-04-16core']] as const) {
-      expect(evaluateRunsOn(analyze['runs-on'], { vars: { ORBIT_HARNESS_CI_FAILOVER_LINUX: mode } }), `analyze runner for "${mode}"`).toBe(runner)
-    }
+    expect(analyze['runs-on']).toBe('ubuntu-24.04')
     expect(onlyStep(analysis, 'analyze')).toEqual({ uses: CHECK_ACTION, with: { 'command': 'community', 'node-version': NODE_VERSION } })
   })
 

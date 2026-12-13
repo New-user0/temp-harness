@@ -1,37 +1,10 @@
-/** Shared model configuration and context assertions for real Office workflows. */
+/** Shared context and tool assertions for Office workflows. */
 import type { Context } from '@orbit/cordis'
 import { expect } from 'vitest'
 import { brandString } from '@orbit/brand'
 import type { ImageBlock } from '@orbit/llm'
 import { type SessionId, type SessionEvent } from '@orbit/session'
 import { createUnpublishedSession } from '@orbit/agent-loop-testkit'
-
-/** @returns Model provider patches for the configured development or official API. */
-export function officeModelPatches() {
-  const model = process.env.MODEL_NAME ?? 'hosted-flash'
-  const completions = process.env.ORBIT_HARNESS_OFFICE_TEST_API === 'openai-completions'
-  return [
-    ...completions ? [
-      { id: 'llm-hosted', disabled: true },
-      { id: 'llm-pi-ai', config: { providers: { 'office-test': {
-        api: 'openai-completions', apiKeyEnv: 'HOSTED_API_KEY', baseURL: process.env.HOSTED_BASE_URL,
-        compat: { thinkingFormat: 'hosted' },
-        models: [{ id: model, contextWindow: 128000, maxTokens: 8192, input: ['text', 'image'] }],
-      } } } },
-    ] : [{ id: 'llm-hosted', config: { thinking: 'enabled', reasoningEffort: 'high', maxTokens: 8192,
-      models: [{ id: model, contextWindow: 128000, maxTokens: 8192, inputModalities: ['text', 'image'] }],
-    } }],
-    { id: 'agent-default-model', config: { provider: completions ? 'office-test' : 'hosted-official', model } },
-  ]
-}
-
-/** @returns Patches mounting the Office kit and tools, which the headless profile does not compose. */
-export function officeToolPatches() {
-  return [{ insert: [
-    { id: 'office-kit', name: '@orbit/office-kit' },
-    { id: 'tool-document', name: '@orbit/tool-document' },
-  ] }]
-}
 
 /** One Office call from a native tool call or a PTC dispatch. */
 export interface OfficeCall {

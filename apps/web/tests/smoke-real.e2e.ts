@@ -1,10 +1,4 @@
-// Real-host smoke: spawn `orbit-harness web` with a real key, walk the full flow
-// list in a real chromium, screenshot every screen into .artifacts/ for the
-// figma comparison pass. Self-skips without HOSTED_API_KEY (repo e2e
-// convention); vitest.web.config.ts loads the repo-root .env before this file
-// runs (the CLI only auto-loads .env from its cwd — a temp dir here, so
-// sessions never land in the repo's .sessions).
-//
+// Real host and Chromium with a loopback Messages endpoint. Session data stays in a temporary home.
 // Selector convention: CSS Modules hash as [hash]_[local], so class-substring
 // selectors are unreliable — anchor on data-* attributes (data-variant /
 // data-sample) or visible text. The one [class*=] use below
@@ -35,14 +29,17 @@ const TITLE_PROMPT_MARKER = 'Generate the session title from this JSON array of 
 const authenticatedCookies = new Map<string, Promise<{ origin: string; cookie: string }>>()
 
 /** Frame a complete text turn or an open block before a transport failure. */
-function messagesResponse(text: string, complete = true): string {
+function messagesResponse(text: string | { command: string }, complete = true): string {
+  const block = typeof text === 'string'
+    ? { type: 'text', text }
+    : { type: 'tool_use', id: 'web-marker', name: 'bash', input: text }
   const events: object[] = [
     { type: 'message_start', message: { id: 'web-smoke-response', model: 'mock-model', usage: { input_tokens: 3, output_tokens: 0 } } },
-    { type: 'content_block_start', index: 0, content_block: { type: 'text', text } },
+    { type: 'content_block_start', index: 0, content_block: block },
   ]
   if (complete) events.push(
     { type: 'content_block_stop', index: 0 },
-    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1 } },
+    { type: 'message_delta', delta: { stop_reason: typeof text === 'string' ? 'end_turn' : 'tool_use' }, usage: { output_tokens: 1 } },
     { type: 'message_stop' },
   )
   return events.map(event => `data: ${JSON.stringify(event)}\n\n`).join('')
@@ -299,7 +296,7 @@ async function detailsTrack(page: Page): Promise<number> {
 // plugin's client bundle exists and exports apply, the loader fail-louds and
 // the frame never appears.
 const UI_PLUGIN_DIRS = [
-  'connection', 'ui-theme', 'locale', 'ui-layout', 'ui-renderer', 'ui-session', 'ui-sidebar',
+  'remote-connection', 'ui-theme', 'locale', 'ui-layout', 'ui-renderer', 'ui-session', 'ui-sidebar',
   'ui-settings', 'ui-settings-general', 'ui-settings-models', 'ui-conversation', 'ui-approval', 'ui-chat',
   'ui-model-selection', 'ui-user-questions', 'ui-trajectory', '../session-query/session-log-export',
 ]
@@ -699,7 +696,21 @@ describe('orbit-harness web keyless CLI smoke', () => {
   })
 })
 
-describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (real host, real key)', () => {
+describe.skipIf(notReady.length > 0)('web smoke (real host, local provider)', () => {
+  const provider = createServer((request, response) => {
+    let body = ''
+    request.setEncoding('utf8')
+    request.on('data', (chunk: string) => { body += chunk })
+    request.on('end', () => {
+      const parsed = JSON.parse(body) as { messages?: unknown[] }
+      const messages = JSON.stringify(parsed.messages ?? [])
+      response.writeHead(200, { 'content-type': 'text/event-stream' })
+      if (messages.includes(TITLE_PROMPT_MARKER)) response.end(messagesResponse('Event sourcing'))
+      else if (!messages.includes('echo w5marker')) response.end(messagesResponse(ROUND_DONE_MARKER))
+      else if (messages.includes('web-marker')) response.end(messagesResponse('The tool printed w5marker.'))
+      else response.end(messagesResponse({ command: 'echo w5marker' }))
+    })
+  })
   let child: ChildProcess
   let sessionsDir: string
   let baseUrl: string
@@ -711,7 +722,20 @@ describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (
 
   beforeAll(async () => {
     requireDist()
+    await new Promise<void>(resolve => provider.listen(0, '127.0.0.1', resolve))
+    const address = provider.address()
+    if (address === null || typeof address === 'string') throw new Error('mock provider did not bind a TCP port')
     sessionsDir = mkdtempSync(join(tmpdir(), 'orbit-web-w5-'))
+    const modelPatch = join(sessionsDir, 'model.patch.yml')
+    writeFileSync(modelPatch, JSON.stringify([
+      { insert: [
+        { id: 'hosted-auth', name: '@orbit/hosted-auth' },
+        { id: 'llm-hosted', name: '@orbit/llm-hosted-api-key', config: {
+          baseURL: `http://127.0.0.1:${address.port}`, apiKeyEnv: 'ORBIT_WEB_FIXTURE_KEY', models: [{ id: 'fixture-model' }],
+        } },
+      ] },
+      { id: 'agent-default-model', config: { provider: 'hosted-official', model: 'fixture-model' } },
+    ]))
     const port = await probeFreePort()
     // tsx boot mirrors the runtime half of the root orbit script. Isolate
     // the host-level Harness and shared-agent homes inside the temp world; tsx
@@ -725,6 +749,7 @@ describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (
         // starts the web app's own arguments.
         // Pin the in-browser picker: the shipped `-auto` row would resolve to
         // the native OS chooser on this bind, and no page can drive that.
+        '--patch', modelPatch,
         '--patch', fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
         '--no-open',
         '--port', String(port),
@@ -733,6 +758,8 @@ describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (
         cwd: sessionsDir,
         env: {
           ...process.env,
+          ORBIT_HARNESS_TELEMETRY_DISABLED: '1',
+          ORBIT_WEB_FIXTURE_KEY: 'keyless-web-flow',
           ORBIT_HARNESS_HOME: join(sessionsDir, '.orbit-harness'),
           ORBIT_HARNESS_AGENTS_HOME: join(sessionsDir, '.agents'),
           TSX_TSCONFIG_PATH: join(REPO_ROOT, 'tsconfig.json'),
@@ -758,6 +785,7 @@ describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (
       await Promise.race([gone, new Promise(r => setTimeout(r, 10_000).unref())])
       if (child.exitCode === null) child.kill('SIGKILL')
     }
+    await new Promise<void>(resolve => provider.close(() => { resolve() }))
     if (sessionsDir !== undefined) rmSync(sessionsDir, { recursive: true, force: true })
   })
 
@@ -771,18 +799,14 @@ describe.skipIf(!process.env.HOSTED_API_KEY || notReady.length > 0)('web smoke (
     await screen(page, '01-cold-start')
   })
 
-  it('empty-state first send completes a real model round', async () => {
+  it('empty-state first send persists the title and assistant response', async () => {
     onTestFailed(() => saveFailureShot(page, 'w5-first-round'))
-    // This scenario spawns its own server against a fresh $ORBIT_HARNESS_HOME with the
-    // Hosted credential inherited from the environment, so no onboarding
-    // step mounts and the page is immediately interactive.
-    // Fresh world: connect a Workspace so the composer starts live.
     await connectFreshWorkspace(page, sessionsDir)
     const input = page.locator('[data-composer-input]').first()
     await input.waitFor({ timeout: 10_000 })
     const productTitle = await page.title()
     await screen(page, '02-empty-state')
-    const prompt = `Please answer this request carefully: explain event sourcing in two sentences, ending with exactly ${ROUND_DONE_MARKER}.`
+    const prompt = 'Explain event sourcing in two sentences.'
     await input.fill(prompt)
     await input.press('Enter')
     // The first send must keep the session tree mounted; a near-empty body

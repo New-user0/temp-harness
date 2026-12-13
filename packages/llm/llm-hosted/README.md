@@ -214,7 +214,7 @@ These limits define where the adapter stops and future work begins. They are cur
 - **Messages in-history system updates require a retained user or tool-result turn** — if all user input after an update is omitted and the preceding wire turn is assistant, serialization fails with `UNSUPPORTED_CONTENT` before the next assistant or at the end of the request. Text or an empty tool result can retain that turn. Moving the update to an earlier turn is not supported; the [input-history reference](README.md) records the ordering constraint.
 - **Images are input-only durable attachments** — direct external URLs and assistant image output are not supported; a gateway that recovers during backoff receives new uploads only after the remaining eligible requests have been skipped.
 - The default catalog advertises `hosted-flash` and its text/image and in-history capabilities without probing gateway availability. Requests can fail with `INVALID_REQUEST` until the gateway enables the id.
-- Real API checks in [adapter.e2e.ts](tests/adapter.e2e.ts) and [runtime.e2e.ts](tests/runtime.e2e.ts) require `HOSTED_API_KEY`. Set `HOSTED_IN_HISTORY_MODEL` to a supported nonempty model id to run system-update checks: the adapter suite uses `high` effort, while the runtime suite compares cache reuse with thinking disabled and can be sensitive to instruction-following instability. The runtime image cases additionally require `HOSTED_FLASH_E2E=1` or `HOSTED_VISION_E2E=1`.
+- [Adapter tests](tests/adapter.spec.ts) exercise the wire format with controlled responses. [Account routing tests](tests/account-routing.spec.ts) cover credential and endpoint selection.
 
 <a id="dev-note"></a>
 ### Dev Note

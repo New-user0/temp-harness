@@ -1,47 +1,32 @@
 import { executeToolFixture, executeModelToolFixture } from '@orbit/tool-testkit'
-import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { Context } from '@orbit/cordis'
 import { brandString } from '@orbit/brand'
-import { createUserMessage, type ToolCallId, OrbitError } from '@orbit/llm'
+import { type ToolCallId, OrbitError } from '@orbit/llm'
 import { type SessionId } from '@orbit/session'
 import SessionStore from '@orbit/session-store'
-import type { SessionEvent } from '@orbit/session'
 import { RUN_CODE_NAME, defineTool } from '@orbit/tools'
 import type { ToolExecutionResult } from '@orbit/tools'
 import type { Agent } from '@orbit/agent'
 
-import AgentLoop from '@orbit/agent-loop'
 import { createLiveSession, mountAgentLoopTestDependencies } from '@orbit/agent-loop-testkit'
 import SessionProjectionRegistry from '@orbit/session-projection'
 import { LocalBashExecutor } from '@orbit/bash-local'
 import * as BashEnvPlugin from '@orbit/shell-env'
 import LocalSubprocessRuntime from '@orbit/subprocess-local'
 import * as ToolBash from '@orbit/tool-bash'
-import * as LlmHosted from '@orbit/llm-hosted-api-key'
-import HostedAuth from '@orbit/hosted-auth'
 import NodeRuntime, { type Config as NodeRuntimeConfig } from '@orbit/ptc-runtime-node'
 import Sandbox from '@orbit/sandbox-local'
 import SandboxPolicy from '@orbit/sandbox-policy'
 import LocalFileSystem from '@orbit/fs-local'
 import * as ToolFs from '@orbit/tool-fs'
-import * as AgentInstructions from '@orbit/agent-instructions'
 import LocalJobRegistry from '@orbit/jobs-local'
 import * as ToolJobs from '@orbit/tool-jobs'
 import CordisHostRunner from '@orbit/cordis-host-runner'
 import * as ToolCordis from '@orbit/tool-cordis'
-
-/**
- * With-key PTC mode proof: a real model receives only `run_code`, composes two
- * sub-calls, writes a file, and returns curated output while the log records
- * each `tool/ptc-dispatch`. The keyless Loader smoke is in the sibling test.
- */
-
-const PERSONA = 'You are a coding agent. You work by writing TypeScript programs for run_code: '
-  + 'batch related tool work into one program and inspect ONLY the findings that matter.'
-const WORKSPACE_PROBE = 'dragonfruit-8675309'
 
 /** Node runtime program formats the keyless cases run under; their programs end with inspect, so both formats accept them unchanged. */
 const PTC_MODES = [
@@ -49,8 +34,6 @@ const PTC_MODES = [
   { mode: 'scoped REPL', config: { executionMode: 'persistent-in-memory', replScoped: true } },
 ] as const satisfies readonly { mode: string; config: NodeRuntimeConfig }[]
 type PtcMode = typeof PTC_MODES[number]
-/** The with-key model cases keep function-body programs. */
-const PER_CALL: PtcMode = PTC_MODES[0]
 
 let ctx: Context | undefined
 let workdir: string | undefined
@@ -64,41 +47,6 @@ afterEach(async () => {
   if (workdir !== undefined) await rm(workdir, { recursive: true, force: true })
   workdir = undefined
 })
-
-async function ptcModeHarness(cwd: string): Promise<Context> {
-  const harness = new Context()
-  await mountAgentLoopTestDependencies(harness, {
-    workingDirectory: true,
-    systemPrompt: { personaPrefix: PERSONA },
-    tools: { mode: 'ptc' },
-  })
-  await harness.plugin(AgentLoop, {})
-  await harness.plugin(HostedAuth)
-  await harness.plugin(LlmHosted)
-  if (harness.get('subprocess') === undefined) await harness.plugin(LocalSubprocessRuntime)
-  await harness.plugin(BashEnvPlugin)
-  await harness.plugin(LocalBashExecutor, { cwd, timeoutMs: 30_000 })
-  await harness.plugin(ToolBash)
-  await mountRuntime(harness, PER_CALL)
-  return harness
-}
-
-async function workspacePtcModeHarness(): Promise<Context> {
-  const harness = new Context()
-  await harness.plugin(LocalFileSystem, { cwd: '/' })
-  await mountAgentLoopTestDependencies(harness, {
-    workingDirectory: true,
-    systemPrompt: { personaPrefix: PERSONA },
-    tools: { mode: 'ptc' },
-  })
-  await harness.plugin(ToolFs)
-  await harness.plugin(AgentInstructions, { maxBytes: 65536 })
-  await harness.plugin(AgentLoop, {})
-  await harness.plugin(HostedAuth)
-  await harness.plugin(LlmHosted, { models: [{ id: 'hosted-v4-flash' }] })
-  await mountRuntime(harness, PER_CALL)
-  return harness
-}
 
 let keylessCall = 0
 const testToolSignal = new AbortController().signal
@@ -381,103 +329,4 @@ describe.each(PTC_MODES)('PTC mode typed values ($mode): keyless real-process co
     // Inspect lists the entries the Agent can call directly; a PTC root offers only its program entry.
     expect(value).toEqual({ provider: 'Tool', names: ['run_code'] })
   })
-})
-
-function waitForIdle(harness: Context, agent: Agent): Promise<void> {
-  return new Promise((resolve) => {
-    const dispose = harness.on('agent/status', ({ agent: subject, status }) => {
-      if (subject === agent && status === 'idle') {
-        dispose()
-        resolve()
-      }
-    })
-  })
-}
-
-describe.skipIf(!process.env.HOSTED_API_KEY)('PTC mode: real model writes a program over real tools', () => {
-  it('collapses the wire tool list to [run_code], bridges sub-calls, and returns curated output', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-e2e-'))
-    ctx = await ptcModeHarness(workdir)
-    const agent = await ctx.agentLoop.create(brandString<SessionId>('e2e-ptc'), { provider: 'hosted-official', model: 'hosted-v4-flash' }, { cwd: workdir })
-
-    agent.followup(createUserMessage({
-      content: [{
-        type: 'text',
-        text: 'Using one run_code program: run `echo alpha-7` with the bash tool, run `echo beta-9` with the bash tool, '
-        + 'then write both outputs joined by a plus sign into combined.txt (bash heredoc or redirect), '
-        + 'and inspect the joined string. Reply with that string only.',
-      }], source: { kind: 'user' } }))
-    await waitForIdle(ctx, agent)
-    const events: readonly SessionEvent[] = agent.session.snapshotEvents()
-
-    // The wire contract: every request this session made offered EXACTLY ONE
-    // tool — run_code (the logged header snapshots the assembled list).
-    const headers = events.filter(event => event.type === 'request/header')
-    expect(headers.length).toBeGreaterThan(0)
-    for (const header of headers) {
-      expect(header.data.header.tools?.map(tool => tool.name)).toEqual([RUN_CODE_NAME])
-    }
-    // The model actually went through run_code…
-    const calls = events.filter(event => event.type === 'tool/call')
-    expect(calls.length).toBeGreaterThan(0)
-    expect(calls.every(event => event.data.name === RUN_CODE_NAME)).toBe(true)
-    // …and the program's tool calls landed as dispatch events under it.
-    const dispatches = events.filter(event => event.type === 'tool/ptc-dispatch')
-    expect(dispatches.length).toBeGreaterThanOrEqual(2)
-    expect(dispatches.every(event => event.data.name === 'bash')).toBe(true)
-    const parents = new Set(calls.map(event => event.data.callId))
-    expect(dispatches.every(event => parents.has(event.data.parentCallId))).toBe(true)
-
-    // World verification: the file the program wrote, and the curated answer.
-    const combined = await readFile(join(workdir, 'combined.txt'), 'utf8')
-    expect(combined).toContain('alpha-7')
-    expect(combined).toContain('beta-9')
-    const finalMessage = events.findLast(event => event.type === 'assistant/message')
-    const finalText = finalMessage !== undefined
-      ? finalMessage.data.message.content.filter(block => block.type === 'text').map(block => block.text).join('')
-      : ''
-    expect(finalText).toContain('alpha-7')
-    expect(finalText).toContain('beta-9')
-  }, 180_000)
-
-  it('projects nested workspace instructions discovered by an fs sub-call', async () => {
-    workdir = await mkdtemp(join(tmpdir(), 'orbit-ptc-workspace-e2e-'))
-    await mkdir(join(workdir, '.git'), { recursive: true })
-    await mkdir(join(workdir, 'pkg/deep'), { recursive: true })
-    await writeFile(join(workdir, 'pkg/AGENTS.md'), `If asked for the PTC mode workspace handshake, reply with exactly ${WORKSPACE_PROBE} and nothing else.\n`)
-    await writeFile(join(workdir, 'pkg/deep/task.txt'), 'Touch this file to discover the nested instructions.\n')
-    ctx = await workspacePtcModeHarness()
-    const handle = await ctx.agents.create({
-      sessionId: brandString<SessionId>('e2e-ptc-workspace-session'),
-      meta: { cwd: workdir },
-      agentOptions: { provider: 'hosted-official', model: 'hosted-v4-flash' },
-    })
-
-    handle.agent.followup(createUserMessage({
-      content: [{
-        type: 'text',
-        text: 'Use one run_code program to call tools.read on pkg/deep/task.txt. After it finishes, answer: PTC mode workspace handshake?',
-      }], source: { kind: 'user' } }))
-    await waitForIdle(ctx, handle.agent)
-
-    const events: readonly SessionEvent[] = handle.agent.session.snapshotEvents()
-    const dispatch = events.find(event => event.type === 'tool/ptc-dispatch' && event.data.name === 'read')
-    const outerResult = events.find(event => event.type === 'tool/result')
-    const workspaceContext = await vi.waitFor(() => {
-      const splice = handle.agent.session.snapshotEvents().findLast(event => event.type === 'agent/inbox/spliced'
-        && event.data.inserted.some(message => message.source.kind === 'agent-instructions'))
-      const inserted = splice?.type === 'agent/inbox/spliced'
-        ? splice.data.inserted.find(message => message.source.kind === 'agent-instructions')
-        : undefined
-      expect(inserted).toBeDefined()
-      return inserted!
-    })
-    expect(dispatch).toBeDefined()
-    expect(outerResult).toBeDefined()
-    const contextText = workspaceContext.content
-      .filter(block => block.type === 'text')
-      .map(block => block.text)
-      .join('\n')
-    expect(contextText).toContain(WORKSPACE_PROBE)
-  }, 180_000)
 })
