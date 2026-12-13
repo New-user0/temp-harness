@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/mcp/domain-mcp/README.md
+/:
+  en: 5eec091c6df98a3f
+  zh: 3997f513d37f402a
+/orbit-domain-mcp:
+  en: 31647eb21e3e6772
+  zh: 4cb7a6d632fe34b0
+/orbit-domain-mcp/summary:
+  en: 99d99ad5868c9667
+  zh: 0233d3e3bbb384f4
+/orbit-domain-mcp/access:
+  en: b6315ea261881260
+  zh: 5ce1950cb6cdf610
+/orbit-domain-mcp/evidence:
+  en: 6cfd2ed5b8c9084f
+  zh: 71e5ca11d4fac979
