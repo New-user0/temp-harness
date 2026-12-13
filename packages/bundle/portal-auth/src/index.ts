@@ -110,7 +110,7 @@ function connect(socket: WebSocket, config: Settings): Promise<void> {
       } else socket.send(JSON.stringify(frame))
     })
   }
-  socket.on('error', () =>{  socket.terminate(); })
+  socket.on('error', () => { socket.terminate() })
   socket.on('message', (raw, binary) => {
     if (binary || !Buffer.isBuffer(raw) || socket.readyState !== WebSocket.OPEN) {
       socket.close(1003)
