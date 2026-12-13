@@ -133,9 +133,8 @@ describe('main branch platform scheduling', () => {
     const job = workflow('ci-master.yml').jobs[`serial-${platform}`]!
     expect(job['runs-on']).toBe(runner)
     expect(job['continue-on-error']).toBeUndefined()
-    expect(job.steps).toContainEqual(expect.objectContaining({
-      uses: 'actions/checkout@v7.0.1', with: expect.objectContaining({ 'persist-credentials': false }),
-    }))
+    const checkout = job.steps?.find(step => step.uses === 'actions/checkout@v7.0.1')
+    expect(checkout?.with).toMatchObject({ 'persist-credentials': false })
     const steps = commands(job)
     expect(steps).toContain('pnpm install --frozen-lockfile')
     expect(steps.at(-1)).toBe(`pnpm run ${command}`)

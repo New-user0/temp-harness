@@ -26,11 +26,6 @@ def test_plan_example_reports_truncation_and_accepts_explicit_dismissal(
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     logs = tmp_path / "sessions"
-    patch = tmp_path / "persistence.yml"
-    patch.write_text(
-        "- id: session-persistence-jsonl\n  config:\n    root: " + json.dumps(str(logs))
-        + "\n    compression: none\n", encoding="utf-8",
-    )
     completion = (_Completion("PARTIAL_PLAN") if outcome == "max-tokens"
                   else _Completion("", tool_call=("exit_plan_mode", {"plan": _PLAN})))
     if outcome == "max-tokens":
@@ -44,14 +39,17 @@ def test_plan_example_reports_truncation_and_accepts_explicit_dismissal(
     terminal_input.write_text("d\n", encoding="utf-8")
     monkeypatch.setenv("ORBIT_HARNESS_TELEMETRY_DISABLED", "1")
     monkeypatch.setenv("ORBIT_HARNESS_TOOLS_MODE", "native")
+    monkeypatch.setenv("ORBIT_HARNESS_MODEL", runtime_helpers._MODEL)
     monkeypatch.setattr(sys, "argv", [str(_EXAMPLE), "--orbit-home", str(tmp_path / "home"),
                                      "--workspace", str(workspace), "Plan a small change."])
     with terminal_input.open(encoding="utf-8") as terminal, _ModelServer([completion]) as model:
         monkeypatch.setattr(sys, "stdin", terminal)
+        patch = model.write_patch(logs, runtime_helpers._MODEL)
+
         def configured_harness(**options: object) -> Orbit:
             return Orbit(
                 **options, orbit_bin=_orbit_bin(), patches=(str(patch),),
-                base_url=model.url, api_key="keyless-plan-example",
+                provider=runtime_helpers._PROVIDER, api_key="keyless-plan-example",
                 initialize_timeout_seconds=30, request_timeout_seconds=20, shutdown_timeout_seconds=20,
             )
 
@@ -62,7 +60,7 @@ def test_plan_example_reports_truncation_and_accepts_explicit_dismissal(
         else:
             example["main"]()
         assert len(model.captured()) == 1
-    [log] = logs.rglob("session*.jsonl")
+    [log] = logs.rglob("orbit-session*.jsonl")
     session_id = json.loads(log.read_text(encoding="utf-8").splitlines()[0])["id"]
     events = _read_events(logs, session_id=session_id)
     assert [event["data"]["reason"]["kind"] for event in _of_type(events, "turn/end")] == [

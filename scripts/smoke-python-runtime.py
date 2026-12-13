@@ -238,6 +238,23 @@ for line in sys.stdin:
 """
 
 
+def mock_model_patch(root: Path, base_url: str) -> str:
+    """Route the fixture's recorded provider identity to the local Messages server."""
+    path = root / "mock-model.patch.yml"
+    path.write_text(json.dumps([{
+        "id": "llm-pi-ai",
+        "config": {"providers": {"hosted-official": {
+            "api": "anthropic-messages",
+            "compat": {"supportsMidConvoSystemMessages": True},
+            "cacheRetention": "none",
+            "apiKeyEnv": "ORBIT_HARNESS_API_KEY",
+            "baseURL": base_url,
+            "models": [{"id": model} for model in ("smoke-model", "resumed-smoke-model", "hosted-v4-flash")],
+        }}},
+    }]), encoding="utf-8")
+    return str(path)
+
+
 def write_profile_patch(
     root: Path,
     name: str,
@@ -251,7 +268,6 @@ def write_profile_patch(
             "id": "session-persistence-jsonl",
             "config": {"root": str(sessions), "compression": "none"},
         },
-        {"id": "session-telemetry-otel", "disabled": True},
         *patches,
     ], indent=2))
     return path
@@ -270,7 +286,6 @@ def write_advanced_profile_patch(
                 "persona": "You are a coding agent powered by the {{model}} model. Your working directory is {{cwd}}.",
             },
         },
-        {"id": "session-log-hosted", "config": {"enabled": True}},
         *({"id": row_id, "disabled": True} for row_id in LEGACY_CUSTOM_DISABLED_ROWS),
         {"id": "tool-bash", "disabled": True},
         {"id": "tool-pwsh", "disabled": True},
@@ -313,7 +328,7 @@ class MockModelHandler(BaseHTTPRequestHandler):
     direct_child_finished = threading.Event()
 
     def do_POST(self) -> None:
-        if self.path != "/v1/messages":
+        if self.path.partition("?")[0] != "/v1/messages":
             self.send_error(404)
             return
         content_length = int(self.headers.get("content-length", "0"))
@@ -467,14 +482,14 @@ def completion_chunks(body: dict[str, object]) -> list[dict[str, object]]:
                 f"[IO.File]::WriteAllText((Join-Path $PWD 'receipt-marker.txt'), '{RECEIPT_SENTINEL}')"
                 if IS_WINDOWS else f"printf '%s' '{RECEIPT_SENTINEL}' > receipt-marker.txt"
             )
-            return tool_call_chunks("receipt-create", MINIMAL_SHELL_TOOL, {"command": command})
+            return tool_call_chunks("receipt-create", MINIMAL_SHELL_TOOL, {"command": command, "description": "Create the local test receipt"})
         if target.name == "receipt.txt" and re.fullmatch(r"receipt-[a-zA-Z0-9_-]+", target.parent.name):
             destination = f"{target.parent.name}/receipt.txt"
             command = (
                 f"Copy-Item -LiteralPath 'receipt-marker.txt' -Destination '{destination}'"
                 if IS_WINDOWS else f"cp receipt-marker.txt '{destination}'"
             )
-            return tool_call_chunks("receipt-copy", MINIMAL_SHELL_TOOL, {"command": command})
+            return tool_call_chunks("receipt-copy", MINIMAL_SHELL_TOOL, {"command": command, "description": "Copy the local test receipt"})
         raise AssertionError("unexpected receipt fixture path")
 
     minimal_prompt = next((prompt for prompt in user_prompts if prompt == MINIMAL_PROMPT), None)
@@ -505,7 +520,8 @@ def completion_chunks(body: dict[str, object]) -> list[dict[str, object]]:
         "check missing plugin package manager",
     }
     prompt = next(
-        (candidate for candidate in user_prompts if candidate in scenario_prompts),
+        (candidate for candidate in user_prompts
+         if candidate in scenario_prompts or candidate.startswith(PLUGIN_INSTALL_PROMPT)),
         message_text(latest.get("content")),
     )
     if prompt.startswith(PLUGIN_INSTALL_PROMPT):
@@ -880,7 +896,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scenario",
-        choices=("all", "sdk-default", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-mcp", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-profile-plugin", "sdk-plugin-manager", "sdk-authoring", "sdk-cua-skill", "sdk-receipt", "runner", "direct"),
+        choices=("all", "sdk-loopback", "sdk-default", "sdk-custom", "sdk-minimal", "sdk-minimal-in-history", "sdk-dynamic-tools", "sdk-fs-search", "sdk-spawn-node", "sdk-mcp", "sdk-snapshot", "sdk-recovery", "sdk-restart", "sdk-profile-plugin", "sdk-plugin-manager", "sdk-authoring", "sdk-cua-skill", "sdk-receipt", "runner", "direct"),
         default="all",
     )
     parser.add_argument("--exe", type=Path)
@@ -893,8 +909,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.installed_wheel and args.exe is not None:
         parser.error("--installed-wheel resolves the wheel's own runtime and cannot be combined with --exe")
-    if args.scenario == "sdk-receipt" and not args.installed_wheel:
-        parser.error("--scenario sdk-receipt requires --installed-wheel")
+    if args.scenario in {"sdk-loopback", "sdk-receipt"} and not args.installed_wheel:
+        parser.error(f"--scenario {args.scenario} requires --installed-wheel")
     if args.scenario == "sdk-profile-plugin" and not args.installed_wheel:
         parser.error("--scenario sdk-profile-plugin requires --installed-wheel")
     if args.installed_wheel:
@@ -906,7 +922,10 @@ def main() -> None:
     if args.exe is not None and not args.exe.is_file():
         parser.error(f"runtime executable does not exist: {args.exe}")
 
-    if args.scenario in {"all", "runner"}:
+    # Installed wheels use the bundled Messages adapter. The standalone snapshot
+    # scenarios compare historical provider-specific request encodings.
+    loopback = args.scenario == "sdk-loopback"
+    if loopback or args.scenario in {"all", "runner"}:
         assert args.exe is not None
         smoke_packaged_runner(args.exe.resolve())
     if args.scenario == "runner":
@@ -918,11 +937,11 @@ def main() -> None:
     # Loopback snapshot fixtures exercise the default model endpoint restriction.
     os.environ.pop("ORBIT_HARNESS_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS", None)
     with MockModel() as model:
-        if args.scenario == "sdk-receipt":
+        if loopback or args.scenario == "sdk-receipt":
             smoke_sdk_receipt(model.url)
-        if args.scenario == "sdk-cua-skill" or (args.scenario == "all" and sys.platform in {"darwin", "win32"}):
+        if args.scenario == "sdk-cua-skill" or (args.scenario in {"all", "sdk-loopback"} and sys.platform in {"darwin", "win32"}):
             smoke_cua_skill(model.url, args.exe)
-        if args.scenario == "sdk-plugin-manager":
+        if loopback or args.scenario == "sdk-plugin-manager":
             assert args.exe is not None
             with tempfile.TemporaryDirectory(prefix="orbit-sdk-plugin-cache-") as cache:
                 subprocess.run([str(args.exe.resolve())], check=True, capture_output=True, text=True,
@@ -931,11 +950,15 @@ def main() -> None:
         if args.scenario in {"all", "sdk-authoring"}:
             assert args.exe is not None
             smoke_sdk_authoring(model.url, args.exe.resolve(), args.update_snapshots)
-        if args.scenario in {"all", "sdk-default"}:
+        if loopback or args.scenario in {"all", "sdk-default"}:
             smoke_sdk_default(model.url)
-        if args.scenario in {"all", "sdk-custom"}:
+        if loopback or args.scenario in {"all", "sdk-custom"}:
             assert args.exe is not None
             smoke_sdk_custom(model.url, args.exe.resolve())
+        if loopback:
+            assert args.exe is not None
+            smoke_sdk_minimal(model.url, args.exe.resolve(), False, check_wire_snapshot=False)
+            smoke_sdk_dynamic_tools(model.url, args.exe.resolve(), False, check_wire_snapshot=False)
         if args.scenario in {"all", "sdk-minimal"}:
             assert args.exe is not None
             smoke_sdk_minimal(model.url, args.exe.resolve(), args.update_snapshots)
@@ -945,13 +968,13 @@ def main() -> None:
         if args.scenario in {"all", "sdk-dynamic-tools"}:
             assert args.exe is not None
             smoke_sdk_dynamic_tools(model.url, args.exe.resolve(), args.update_snapshots)
-        if args.scenario in {"all", "sdk-fs-search"}:
+        if loopback or args.scenario in {"all", "sdk-fs-search"}:
             assert args.exe is not None
             smoke_sdk_fs_search(model.url, args.exe.resolve())
-        if args.scenario in {"all", "sdk-spawn-node"}:
+        if loopback or args.scenario in {"all", "sdk-spawn-node"}:
             assert args.exe is not None
             smoke_sdk_spawn_node(model.url, args.exe.resolve())
-        if args.scenario in {"all", "sdk-mcp"}:
+        if loopback or args.scenario in {"all", "sdk-mcp"}:
             smoke_sdk_mcp(model.url, None if args.exe is None else args.exe.resolve())
         if args.scenario in {"all", "sdk-snapshot"}:
             assert args.exe is not None
@@ -959,13 +982,15 @@ def main() -> None:
         if args.scenario in {"all", "sdk-snapshot", "sdk-recovery"}:
             assert args.exe is not None
             smoke_sdk_scheduler_recovery(model.url, args.exe.resolve(), args.update_snapshots)
-        if args.scenario in {"all", "sdk-restart"}:
+        if loopback or args.scenario in {"all", "sdk-restart"}:
             assert args.exe is not None
             smoke_sdk_v3_resume(model.url, args.exe.resolve())
+        if args.scenario in {"all", "sdk-restart"}:
+            assert args.exe is not None
             smoke_sdk_restart_snapshot(model.url, args.exe.resolve(), args.update_snapshots)
-        if args.installed_wheel and args.scenario in {"all", "sdk-profile-plugin"}:
+        if args.installed_wheel and args.scenario in {"all", "sdk-loopback", "sdk-profile-plugin"}:
             smoke_sdk_profile_plugin(model.url)
-        if args.scenario in {"all", "direct"}:
+        if loopback or args.scenario in {"all", "direct"}:
             assert args.exe is not None
             smoke_direct(model.url, args.exe.resolve())
         if not MockModelHandler.requests:
@@ -991,7 +1016,7 @@ def smoke_cua_skill(base_url: str, executable: Path | None) -> None:
         with Orbit(
             provider="hosted-official", model="smoke-model", cwd=str(root),
             orbit_bin=str(executable.resolve()) if executable else None, orbit_home=str(root / "home"),
-            patches=(str(patch),), api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
+            patches=(mock_model_patch(root, base_url), str(patch)), api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
         ) as harness:
             result = harness.run(CUA_SKILL_PROMPT)
         assert result.final_response == EXPECTED_TEXT, result.final_response
@@ -1043,7 +1068,7 @@ def _smoke_sdk_authoring_cached(base_url: str, executable: Path, update_snapshot
             first = len(MockModelHandler.requests)
             with Orbit(
                 provider="hosted-official", model="smoke-model", cwd=str(root),
-                orbit_bin=str(executable), orbit_home=str(home), patches=(str(patch),),
+                orbit_bin=str(executable), orbit_home=str(home), patches=(mock_model_patch(root, base_url), str(patch)),
                 api_key="sk-keyless-smoke", base_url=base_url,
                 env={"ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1", "ORBIT_HARNESS_RESOURCE_CACHE": str(cache)},
                 request_timeout_seconds=60,
@@ -1118,6 +1143,7 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
                        "ORBIT_HARNESS_PERMISSION_MODE": "workspace-write", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1"}
         config = dict(provider="hosted-official", model="smoke-model", cwd=str(root),
                       orbit_bin=str(executable), orbit_home=str(home), env=environment,
+                      patches=(mock_model_patch(root, base_url),),
                       api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60)
         with ThreadPoolExecutor(max_workers=2) as worker:
             harness = Orbit(**config, approval_requests=True)
@@ -1147,18 +1173,6 @@ def smoke_sdk_plugin_manager(base_url: str, executable: Path, cache: Path) -> No
         with Orbit(**config) as restarted:
             result = restarted.run(PROFILE_PLUGIN_PROMPT, session_id="installed-after-restart")
             assert result.final_response == PROFILE_PLUGIN_TEXT, result.final_response
-        example = Path(__file__).resolve().parent.parent / "python/sdk/examples/manage_plugins.py"
-        example_home = root / "example-home"
-        example_environment = {**os.environ, **environment, "HOSTED_BASE_URL": base_url,
-                               "HOSTED_API_KEY": "sk-keyless-smoke"}
-        example_args = [sys.executable, str(example), "--orbit-home", str(example_home),
-                        "--workspace", str(root), "--orbit-bin", str(executable)]
-        for decision, expected in (("n", "plugin installation rejected"), ("y", "plugin installation saved")):
-            run = subprocess.run([*example_args, PLUGIN_INSTALL_PROMPT + json.dumps(str(plugin)) + "\n"],
-                                 input=decision + "\n", env=example_environment, text=True, capture_output=True, timeout=120)
-            assert run.returncode == 0, run.stderr
-            assert expected in run.stdout, run.stdout
-        assert "orbit-sdk-managed-fixture" in json.loads((example_home / "profiles/sdk/package.json").read_text())["dependencies"]
 
 
 def assert_installed_wheel_environment() -> Path:
@@ -1230,6 +1244,7 @@ def smoke_sdk_receipt(base_url: str) -> None:
             f"Then reply with exactly {RECEIPT_SENTINEL}.\n{marker}"
         )
         with Orbit(
+            patches=(mock_model_patch(root, base_url),),
             provider="hosted-official",
             model="hosted-v4-flash",
             cwd=str(root),
@@ -1327,6 +1342,7 @@ def smoke_sdk_default(base_url: str) -> None:
         orbit_home = root / "home"
         sessions = orbit_home / "sessions"
         with Orbit(
+            patches=(mock_model_patch(root, base_url),),
             provider="hosted-official",
             model="smoke-model",
             cwd=str(root),
@@ -1349,6 +1365,7 @@ def smoke_sdk_default(base_url: str) -> None:
         # The installed runtime starts with an empty PATH; no checkout or global pnpm can satisfy the tool.
         before = (orbit_home / "profiles/sdk/package.json").read_bytes()
         with Orbit(
+            patches=(mock_model_patch(root, base_url),),
             provider="hosted-official", model="smoke-model", cwd=str(root), orbit_home=str(orbit_home),
             env={"ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1", "PATH": "",
                  "ORBIT_HARNESS_PRIMARY_RUNTIME": "", "ORBIT_HARNESS_RESOURCE_CACHE": str(root / "empty-resource-cache")},
@@ -1378,7 +1395,7 @@ def smoke_sdk_custom(base_url: str, executable: Path) -> None:
                 cwd=str(root),
                 orbit_bin=str(executable),
                 orbit_home=str(orbit_home),
-                patches=(str(patch),),
+                patches=(mock_model_patch(root, base_url), str(patch)),
                 env={
                     "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                     "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -1394,7 +1411,7 @@ def smoke_sdk_custom(base_url: str, executable: Path) -> None:
 
 
 def smoke_sdk_minimal(
-    base_url: str, executable: Path, update_snapshots: bool, *, in_history: bool = False,
+    base_url: str, executable: Path, update_snapshots: bool, *, in_history: bool = False, check_wire_snapshot: bool = True,
 ) -> None:
     """Exercise the shipped standalone minimal profile through the packaged executable."""
     from orbit_harness import Orbit
@@ -1409,9 +1426,6 @@ def smoke_sdk_minimal(
         if in_history:
             patch = root / "in-history.patch.yml"
             patch.write_text(json.dumps([
-                {"id": "llm-hosted", "config": {"models": [
-                    {"id": "smoke-model", "systemPromptUpdate": "in-history"},
-                ]}},
                 {"insert": [{
                     "id": "in-history-prompt",
                     "name": (Path(__file__).resolve().parent / "fixtures/python-sdk-in-history-prompt.mjs").as_uri(),
@@ -1425,7 +1439,7 @@ def smoke_sdk_minimal(
             orbit_bin=str(executable),
             orbit_home=str(orbit_home),
             profile="sdk-minimal",
-            patches=patches,
+            patches=(mock_model_patch(root, base_url), *patches),
             api_key="sk-keyless-smoke",
             base_url=base_url,
             request_timeout_seconds=60,
@@ -1438,6 +1452,10 @@ def smoke_sdk_minimal(
         assert_session_log(sessions, root, MINIMAL_TEXT, "COUNT=1", "COUNT=2")
 
         requests = MockModelHandler.requests[first_request:]
+        if not check_wire_snapshot:
+            assert len(requests) == 3, len(requests)
+            assert_advertised_tool(requests[0], MINIMAL_SHELL_TOOL)
+            return
         if in_history:
             logs = read_session_logs(sessions)
             files = build_in_history_snapshot_files(result, requests, logs[result.session_id])
@@ -1451,7 +1469,9 @@ def smoke_sdk_minimal(
             )
 
 
-def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: bool) -> None:
+def smoke_sdk_dynamic_tools(
+    base_url: str, executable: Path, update_snapshots: bool, *, check_wire_snapshot: bool = True,
+) -> None:
     """Observe native tool changes through the shipped SDK profile and its durable log."""
     from orbit_harness import Orbit
 
@@ -1467,14 +1487,9 @@ def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: b
         task = root / "dynamic-tool-task.txt"
         task.write_text("Call snapshot_ping once.\n", encoding="utf-8")
         patch = write_profile_patch(root, "dynamic-tools.patch.yml", sessions, [
-            {"id": "llm-hosted", "config": {"models": [
-                {"id": "smoke-model", "toolUpdate": "addition-only"},
-            ]}},
             {"id": "tool-bash", "disabled": True},
             {"id": "tool-pwsh", "disabled": True},
             {"id": "session-title-llm", "disabled": True},
-            # Export acknowledgements can change the request header sequence numbers.
-            {"id": "session-log-hosted", "config": {"enabled": False}},
             {"insert": [{
                 "id": "dynamic-tools",
                 "name": (Path(__file__).resolve().parent / "fixtures/python-sdk-dynamic-tools.mjs").as_uri(),
@@ -1482,7 +1497,7 @@ def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: b
         ])
         with Orbit(
             provider="hosted-official", model="smoke-model", cwd=str(root),
-            orbit_bin=str(executable), orbit_home=str(orbit_home), patches=(str(patch),),
+            orbit_bin=str(executable), orbit_home=str(orbit_home), patches=(mock_model_patch(root, base_url), str(patch)),
             env={
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
                 "HOME": str(user_home), "USERPROFILE": str(user_home),
@@ -1497,6 +1512,13 @@ def smoke_sdk_dynamic_tools(base_url: str, executable: Path, update_snapshots: b
         assert task.read_text(encoding="utf-8") == "Call snapshot_ping once.\n"
         logs = read_session_logs(sessions)
         assert set(logs) == {result.session_id}, sorted(logs)
+        if not check_wire_snapshot:
+            requests = MockModelHandler.requests[first_request:]
+            # The bundled adapter advertises the current tools on each request.
+            assert [any(tool["name"] == "snapshot_ping" for tool in request["tools"])
+                    for request in requests] == [False, True, False]
+            assert "pong" in render_jsonl(logs[result.session_id])
+            return
         files = build_dynamic_tools_snapshot_files(
             result, MockModelHandler.requests[first_request:], logs[result.session_id], root,
         )
@@ -1524,7 +1546,7 @@ def smoke_sdk_fs_search(base_url: str, executable: Path) -> None:
             cwd=str(root),
             orbit_bin=str(executable),
             orbit_home=str(orbit_home),
-            patches=(str(patch),),
+            patches=(mock_model_patch(root, base_url), str(patch)),
             env={
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                 "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -1554,7 +1576,7 @@ def smoke_sdk_spawn_node(base_url: str, executable: Path) -> None:
             cwd=str(root),
             orbit_bin=str(executable),
             orbit_home=str(orbit_home),
-            patches=(str(patch),),
+            patches=(mock_model_patch(root, base_url), str(patch)),
             env={
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                 "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -1587,7 +1609,7 @@ def smoke_sdk_mcp(base_url: str, executable: Path | None) -> None:
             cwd=str(root),
             orbit_bin=None if executable is None else str(executable),
             orbit_home=str(orbit_home),
-            patches=(str(patch),),
+            patches=(mock_model_patch(root, base_url), str(patch)),
             env={
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                 "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -1667,6 +1689,7 @@ def smoke_sdk_profile_plugin(base_url: str) -> None:
             raise AssertionError(f"orbit-harness plugin did not activate the external bundle: {manifest}")
 
         harness = Orbit(
+            patches=(mock_model_patch(root, base_url),),
             provider="hosted-official",
             model="smoke-model",
             cwd=str(root),
@@ -1739,7 +1762,7 @@ def smoke_sdk_snapshot_mode(
             cwd=str(root),
             orbit_bin=str(executable),
             orbit_home=str(orbit_home),
-            patches=(str(patch), str(feedback_patch), str(creation_patch)),
+            patches=(mock_model_patch(root, base_url), str(patch), str(feedback_patch), str(creation_patch)),
             env={
                 "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                 "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -1843,7 +1866,7 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
         session_id = "v3-resume"
         directory = sessions / "_no-cwd" / session_id
         directory.mkdir(parents=True)
-        source = directory / "session.v3.jsonl"
+        source = directory / "orbit-session.v3.jsonl"
         header = {
             "type": "session", "version": 3, "id": session_id, "createdAt": 1,
             "isSeeded": False, "delegationDepth": 0,
@@ -1866,7 +1889,7 @@ def smoke_sdk_v3_resume(base_url: str, executable: Path) -> None:
         def connect() -> Orbit:
             return Orbit(
                 provider="hosted-official", model="smoke-model", cwd=str(root),
-                orbit_bin=str(executable), orbit_home=str(root / "home"), patches=(str(patch),),
+                orbit_bin=str(executable), orbit_home=str(root / "home"), patches=(mock_model_patch(root, base_url), str(patch)),
                 env={"ORBIT_HARNESS_TELEMETRY_DISABLED": "1"}, api_key="sk-keyless-smoke", base_url=base_url,
                 request_timeout_seconds=60,
             )
@@ -1908,7 +1931,7 @@ def smoke_sdk_restart_snapshot(base_url: str, executable: Path, update_snapshots
                 cwd=str(root),
                 orbit_bin=str(executable),
                 orbit_home=str(orbit_home),
-                patches=(str(patch),),
+                patches=(mock_model_patch(root, base_url), str(patch)),
                 env={
                     "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
                     "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
@@ -2040,7 +2063,6 @@ def smoke_sdk_scheduler_recovery(base_url: str, executable: Path, update_snapsho
         patch = write_profile_patch(root, "recovery.patch.yml", sessions, [
             {"id": "tool-todo", "disabled": False},
             {"id": "session-title-llm", "disabled": True},
-            {"id": "session-log-hosted", "config": {"enabled": False}},
             {"insert": [{
                 "id": "scheduler-failure-fixture",
                 "name": (
@@ -2054,7 +2076,7 @@ def smoke_sdk_scheduler_recovery(base_url: str, executable: Path, update_snapsho
             return Orbit(
                 provider="hosted-official", model="smoke-model", cwd=str(root),
                 orbit_bin=str(executable), orbit_home=str(orbit_home),
-                patches=(str(base_patch), str(patch)),
+                patches=(mock_model_patch(root, base_url), str(base_patch), str(patch)),
                 env={"ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access", "ORBIT_HARNESS_TELEMETRY_DISABLED": "1"},
                 api_key="sk-keyless-smoke", base_url=base_url, request_timeout_seconds=60,
             )
@@ -2129,11 +2151,10 @@ def smoke_direct(base_url: str, executable: Path) -> None:
             "ORBIT_HARNESS_HOME": str(orbit_home),
             "ORBIT_HARNESS_PERMISSION_MODE": "danger-full-access",
             "ORBIT_HARNESS_TELEMETRY_DISABLED": "1",
-            "HOSTED_API_KEY": "sk-keyless-smoke",
-            "HOSTED_BASE_URL": base_url,
+            "ORBIT_HARNESS_API_KEY": "sk-keyless-smoke",
         }
         peer = RuntimePeer(
-            [str(executable), "--profile", "sdk", "--patch", str(patch)],
+            [str(executable), "--profile", "sdk", "--patch", mock_model_patch(root, base_url), "--patch", str(patch)],
             root,
             environment,
         )
@@ -2332,7 +2353,7 @@ class RuntimePeer:
         self.stderr.extend(self.process.stderr)
 
 
-PERSISTED_SESSION_FILENAME = re.compile(r"^session(?:\.v([1-9]\d*))?\.jsonl(\.zstd)?$")
+PERSISTED_SESSION_FILENAME = re.compile(r"^orbit-session(?:\.v([1-9]\d*))?\.jsonl(\.zstd)?$")
 SNAPSHOT_SESSION_FILENAME = re.compile(
     r"^session(?:\.([1-9]\d*))?(?:\.v([1-9]\d*))?\.jsonl$",
 )

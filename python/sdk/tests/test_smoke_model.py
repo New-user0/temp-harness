@@ -4,7 +4,7 @@ import json
 import runpy
 import subprocess
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import SimpleNamespace
 
 import pytest
@@ -268,13 +268,48 @@ def test_mcp_smoke_accepts_the_external_server_result() -> None:
     )
 
 
-def test_mock_model_serves_native_messages_events() -> None:
+def test_model_requests_local_bundle_installation_before_trailing_reminders(tmp_path: Path) -> None:
+    target = str(tmp_path / "plugin")
+    prompt = SMOKE["PLUGIN_INSTALL_PROMPT"] + json.dumps(target) + "\n"
+    response = SMOKE["completion_chunks"]({
+        "tools": [{"name": "plugin_manager"}],
+        "messages": [
+            {"role": "user", "content": [{"type": "text", "text": prompt}]},
+            {"role": "user", "content": [{"type": "text", "text": "<system-reminder>Current time</system-reminder>"}]},
+        ],
+    })
+    assert response[1]["content_block"]["name"] == "plugin_manager"
+    assert json.loads(response[2]["delta"]["partial_json"]) == {"action": "install_bundle", "target": target}
+
+
+def test_loopback_patch_configures_the_bundled_adapter(tmp_path: Path) -> None:
+    endpoint = "http://127.0.0.1:12345"
+    patch = Path(SMOKE["mock_model_patch"](tmp_path, endpoint))
+    entry, = json.loads(patch.read_text(encoding="utf-8"))
+    assert entry["id"] == "llm-pi-ai"
+    route = entry["config"]["providers"]["hosted-official"]
+    assert route["baseURL"] == endpoint
+    assert route["api"] == "anthropic-messages"
+    assert route["apiKeyEnv"] == "ORBIT_HARNESS_API_KEY"
+    assert {item["id"] for item in route["models"]} == {"smoke-model", "resumed-smoke-model", "hosted-v4-flash"}
+
+
+def test_wheel_fixture_selects_the_latest_runtime_log_without_matching_snapshots(tmp_path: Path) -> None:
+    for name in ("orbit-session.v3.jsonl", "orbit-session.v4.jsonl", "session.v9.jsonl", "orbit-session.v5.jsonl.zstd"):
+        (tmp_path / name).touch()
+    paths = SMOKE["latest_persisted_session_paths"]
+    assert paths(tmp_path) == [tmp_path / "orbit-session.v4.jsonl"]
+    assert paths(tmp_path, compressed=True) == [tmp_path / "orbit-session.v5.jsonl.zstd"]
+
+
+@pytest.mark.parametrize("query", ["", "?beta=true"])
+def test_mock_model_serves_native_messages_events(query: str) -> None:
     with SMOKE["MockModel"]() as model:
         body = {"model": "smoke-model", "stream": True, "messages": [{
             "role": "user", "content": [{"type": "text", "text": "hello"}],
         }]}
         request = urllib.request.Request(
-            model.url + "/v1/messages", data=json.dumps(body).encode(),
+            model.url + "/v1/messages" + query, data=json.dumps(body).encode(),
             headers={"content-type": "application/json"},
         )
         with urllib.request.urlopen(request) as response:
@@ -295,7 +330,7 @@ def test_minimal_snapshot_pins_quoted_working_directory(directory: str) -> None:
         "system": [],
         "tools": [],
         "messages": [{"role": "user", "content": [{"type": "text", "text": context + "\n" + other}]}],
-    }], Path(directory))
+    }], PureWindowsPath(directory) if "\\" in directory else PurePosixPath(directory))
     message = json.loads(files["model-visible.json"])[0]["messages"][0]
     assert message == {
         "role": "user",
@@ -783,7 +818,7 @@ def test_snapshot_comparison_rejects_noncurrent_writer(
 @pytest.mark.parametrize("version", [SESSION_FORMAT_VERSION - 1, SESSION_FORMAT_VERSION, SESSION_FORMAT_VERSION + 1])
 def test_persisted_session_requires_current_writer(version: int) -> None:
     content = json.dumps({"type": "session", "version": version}) + "\n"
-    path = Path(f"session.v{version}.jsonl")
+    path = Path(f"orbit-session.v{version}.jsonl")
     if version == SESSION_FORMAT_VERSION:
         assert SMOKE["assert_persisted_session_version"](path, content) == version
     else:

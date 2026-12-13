@@ -706,8 +706,8 @@ describe('CI workflow', () => {
     if (!Array.isArray(serialWindows.steps)) throw new TypeError('serial-windows must define steps')
     const serialSteps = serialWindows.steps.filter(isRecord).filter(step => typeof step.run === 'string')
     for (const step of serialSteps) expect(step.shell).toBe('pwsh')
-    expect(serialSteps).toMatchObject([
-      { run: expect.stringContaining('AllowDevelopmentWithoutDevLicense') },
+    expect(serialSteps[0]?.run).toContain('AllowDevelopmentWithoutDevLicense')
+    expect(serialSteps.slice(1)).toMatchObject([
       { run: 'pnpm install --frozen-lockfile' },
       {
         run: 'pnpm run check:ci:windows-complete',
@@ -1176,7 +1176,7 @@ describe('GitHub-hosted CI', () => {
     for (const [target, image] of [
       ['linux-x64', 'ubuntu-latest'], ['win-x64', 'windows-2025'], ['linux-arm64', 'ubuntu-24.04-arm'],
       ['macos-arm64', 'macos-latest'], ['macos-x64', 'macos-15-intel'],
-    ]) {
+    ] as const) {
       expect(plan.replace(/ +/g, ' ')).toContain('node24-' + target + ') runner=' + image + ' ;;')
     }
     expect(workflowJob(builder, 'build')['runs-on']).toBe('${{ matrix.runner }}')
@@ -1390,9 +1390,9 @@ describe('Python release workflows', () => {
     expect(macosCheck.run).toContain('lipo "$payload" -verify_arch')
     expect(macosCheck.run).toContain('$EXE-rg')
     expect(macosCheck.run).toContain('$EXE-spawn-helper')
-    expect(JSON.stringify(installedKeylessPosix)).toContain('--scenario all')
+    expect(JSON.stringify(installedKeylessPosix)).toContain('--scenario sdk-loopback')
     expect(JSON.stringify(installedKeylessPosix)).toContain('env -u PYTHONPATH')
-    expect(JSON.stringify(installedKeylessWindows)).toContain('--scenario all --installed-wheel')
+    expect(JSON.stringify(installedKeylessWindows)).toContain('--scenario sdk-loopback --installed-wheel')
     expect(installedKeylessWindows).toMatchObject({ if: "runner.os == 'Windows'", shell: 'pwsh' })
     expect(cleanVenvWindows).toMatchObject({ if: "runner.os == 'Windows'", shell: 'pwsh' })
     expect(JSON.stringify(cleanVenvWindows)).toContain('Scripts\\\\python.exe')

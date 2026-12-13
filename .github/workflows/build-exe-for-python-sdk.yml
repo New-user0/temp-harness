@@ -350,7 +350,7 @@ jobs:
           env -u PYTHONPATH -u ORBIT_HARNESS_RUNTIME_MODE \
             "${{ steps.smoke-venv-posix.outputs.python }}" \
             "$GITHUB_WORKSPACE/scripts/smoke-python-runtime.py" \
-            --scenario all \
+            --scenario sdk-loopback \
             --installed-wheel
 
       - name: Run installed-wheel keyless black-box tests (Windows)
@@ -362,7 +362,7 @@ jobs:
           Remove-Item Env:ORBIT_HARNESS_RUNTIME_MODE -ErrorAction SilentlyContinue
           Push-Location $blackboxRoot
           try {
-            & "${{ steps.smoke-venv-windows.outputs.python }}" "$env:GITHUB_WORKSPACE\scripts\smoke-python-runtime.py" --scenario all --installed-wheel
+            & "${{ steps.smoke-venv-windows.outputs.python }}" "$env:GITHUB_WORKSPACE\scripts\smoke-python-runtime.py" --scenario sdk-loopback --installed-wheel
             if ($LASTEXITCODE -ne 0) { throw "Installed-wheel black-box failed with exit code $LASTEXITCODE" }
           } finally {
             Pop-Location
