@@ -15,6 +15,9 @@ export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
     bundles: ['@orbit/base', '@orbit/web-app'],
   },
   enterprise: {
+    bundles: ['@orbit/portal-auth'],
+  },
+  'enterprise-session': {
     bundles: ['@orbit/enterprise-app'],
   },
   headless: {

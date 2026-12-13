@@ -656,6 +656,7 @@
       "@orbit/plugin-market": ["./packages/boot/plugin-market/src"],
       "@orbit/plugin-market-index": ["./packages/util/plugin-market-index/src"],
       "@orbit/plugin-package-inventory-hosted": ["./packages/llm/plugin-package-inventory-hosted/src"],
+      "@orbit/portal-auth": ["./packages/bundle/portal-auth/src"],
       "@orbit/ptc-runtime": ["./packages/ptc-runtime/ptc-runtime/src"],
       "@orbit/ptc-runtime-node": ["./packages/ptc-runtime/ptc-runtime-node/src"],
       "@orbit/pwsh-sandbox": ["./packages/shell/pwsh-sandbox/src"],

@@ -45,7 +45,8 @@ describe('Shipped profile templates', () => {
     expect(PROFILE_TEMPLATES).toEqual({
       acp: { bundles: ['@orbit/base', '@orbit/acp-app'] },
       web: { bundles: ['@orbit/base', '@orbit/web-app'] },
-      enterprise: { bundles: ['@orbit/enterprise-app'] },
+      enterprise: { bundles: ['@orbit/portal-auth'] },
+      'enterprise-session': { bundles: ['@orbit/enterprise-app'] },
       headless: { bundles: ['@orbit/base', '@orbit/headless'] },
       sdk: { bundles: ['@orbit/base', '@orbit/sdk-app'] },
       'sdk-preset': { bundles: ['@orbit/base', '@orbit/sdk-app', '@orbit/sdk-preset'] },

@@ -1,15 +1,7 @@
 # Standalone assistant. Every model-facing capability is selected explicitly.
 - insert:
-    - id: headless-startup
-      name: '@orbit/headless/startup'
-
-    - id: headless-runner
-      name: '@orbit/headless'
-      inject: [headlessStartup]
-      config:
-        task: !!js ctx.headlessStartup.task
-        sessionId: !!js ctx.headlessStartup.sessionId
-        json: !!js ctx.headlessStartup.json
+    - id: portal-worker
+      name: '@orbit/enterprise-app'
 
     - id: timer
       name: '@orbit/cordis-plugin-timer'

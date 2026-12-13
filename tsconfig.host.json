@@ -669,6 +669,7 @@
     { "path": "./packages/bundle/acp-app" },
     { "path": "./packages/bundle/base" },
     { "path": "./packages/llm/llm-tachyon" },
+    { "path": "./packages/bundle/portal-auth" },
     { "path": "./packages/bundle/enterprise-app" },
     { "path": "./packages/bundle/headless" },
     { "path": "./packages/bundle/sdk-app" },
