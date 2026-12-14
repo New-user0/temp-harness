@@ -6,7 +6,7 @@ Orbit is a plugin-based coding agent for the browser, desktop, and command line.
 
 ## Run
 
-Use Node.js `^24.22.3 || >=26.13.1` and pnpm `11.28.5` from the root of this checkout. Review the [safety notice](SAFETY.md) before giving an agent access to your workspace.
+Use Node.js `^24.22.3 || >=26.13.1` and pnpm `11.28.4` from the root of this checkout. Review the [safety notice](SAFETY.md) before giving an agent access to your workspace.
 
 ```sh
 pnpm install
