@@ -60,6 +60,9 @@ const ENTRY_OWNED: ReadonlySet<string> = new Set([
   COMPILER_ENTRY,
   'scripts/typescript-compiler.spec.ts',
   'scripts/verify-typescript-compiler.spec.ts',
+  // These are the upstream compiler's own executable resolver and lint entry.
+  'enterprise/packages/tsrs/lib/getExePath.js',
+  'enterprise/packages/tsrs/lib/tsrs-lint.js',
 ])
 
 /**

@@ -1,0 +1,35 @@
+{
+  "name": "@orbit/enterprise-build",
+  "version": "0.3.0-rc.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.4",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "scripts": {
+    "build": "node workspace/native/system/scripts/build.ts --host-addon-only && node build.mjs && tsdown --config-loader native",
+    "start": "node workspace/apps/cli/lib/bin.js",
+    "test": "node --test test.mjs"
+  },
+  "devDependencies": {
+    "@lexical/headless": "workspace:@orbit/lexical-headless@*",
+    "@lexical/history": "workspace:@orbit/lexical-history@*",
+    "@lexical/plain-text": "workspace:@orbit/lexical-plain-text@*",
+    "@lexical/text": "workspace:@orbit/lexical-text@*",
+    "@lexical/utils": "workspace:@orbit/lexical-utils@*",
+    "@panzoom/panzoom": "workspace:@orbit/panzoom@*",
+    "@types/node": "^22.20.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "~19.3.0",
+    "@yao-pkg/pkg": "workspace:@orbit/yao-pkg@*",
+    "lefthook": "workspace:@orbit/lefthook@*",
+    "lexical": "workspace:@orbit/lexical@*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsdown": "0.22.1",
+    "tsrs": "workspace:@orbit/tsrs@*",
+    "typescript": "6.0.3",
+    "ws": "8.21.3"
+  }
+}

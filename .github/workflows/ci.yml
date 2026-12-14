@@ -23,6 +23,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  enterprise:
+    name: Enterprise install and portal smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.PRIMARY_NODE_VERSION }}
+      - uses: pnpm/action-setup@v5.0.0
+        with:
+          package_json_file: enterprise/package.json
+          dest: ${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: node enterprise/prepare.mjs
+      - name: Build and test without the full development install
+        working-directory: enterprise
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+          pnpm test
+
   publisher-isolated:
     strategy:
       # Both platform smokes start immediately.
