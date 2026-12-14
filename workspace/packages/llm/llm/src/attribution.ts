@@ -1,9 +1,6 @@
 /**
- * Centralize the non-secret product identity every provider request sends as `User-Agent`, keeping
- * adapters from drifting. See
- * `docs/subsystems/llm-streaming.md#appidentity--app-attribution`.
- *
- * App-attribution vocabulary for provider requests.
+ * Shared User-Agent for provider requests. Only send the product, version
+ * and optional launch profile.
  * @module @orbit/llm/attribution
  */
 
@@ -27,9 +24,7 @@ export interface AppIdentity {
   product: string
   /** Product version; sourced from package metadata, never hand-copied. */
   version: string
-  /** Repository home URL of the app, used as the `User-Agent` comment. */
-  url: string
-  /** RFC 9110 product token appended after the comment, such as `orbit-profile/web`. */
+  /** Optional RFC 9110 product token such as `orbit-profile/enterprise`. */
   suffix?: string | undefined
 }
 
@@ -60,19 +55,16 @@ function launchSuffix(): string | undefined {
 export const APP_IDENTITY: AppIdentity = {
   product: 'orbit-harness',
   version,
-  url: 'https://github.com/New-user0/temp-harness',
   get suffix() { return launchSuffix() },
 }
 
 /**
- * The standard `User-Agent` value: `product/version (+url)`, then ` suffix` when present. The
- * parenthesized `+url` comment is the conventional self-identification form
- * (RFC 9110 §10.1.5 product + comment syntax).
+ * Format the product token and optional profile without a repository URL.
  * @param identity - the identity to render; defaults to {@link APP_IDENTITY}.
  * @returns the ready-to-send header value.
  */
 export function userAgent(identity: AppIdentity = APP_IDENTITY): string {
-  const base = `${identity.product}/${identity.version} (+${identity.url})`
+  const base = `${identity.product}/${identity.version}`
   return identity.suffix === undefined ? base : `${base} ${identity.suffix}`
 }
 

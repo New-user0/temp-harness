@@ -1,35 +1,29 @@
 # Orbit Enterprise
 
-Run the multi-user assistant behind an existing SSO portal. This branch contains the portal server, the React route, isolated session workers, Tachyon routing, MongoDB persistence, conversation compaction and read-only MCP tools. Everything builds from this directory. There is no workspace preparation or archive extraction step.
+Run the multi-user assistant behind an existing SSO portal. The ZIP contains the portal server, the React route, isolated session workers, Tachyon routing, MongoDB persistence, conversation compaction and read-only MCP tools. You can install and run it from an extracted ZIP without Git.
 
-## Install
+## Install from the ZIP
 
-Use Git, **Node.js 24.22.3** and **pnpm 11.28.4**. Linux and macOS builds need a C compiler and Node development headers beside the Node installation. Linux with musl needs `musl-gcc`. Windows skips this POSIX addon.
+1. Extract the entire ZIP to a short, writable path. On Windows, use **Extract All** and rename the folder containing `package.json` to `D:\Orbit`, or choose another location. Keep the hidden files, especially `.env.example`. Leave `workspace` and `packages` together with the root lockfile.
+2. Install **Node.js 24.22.3** including npm. Linux and macOS builds need a C compiler and Node development headers alongside the Node installation. Linux with musl needs `musl-gcc`. Windows skips the POSIX addon.
+3. If you use Artifactory, configure the npm registry and authentication in your user settings. Confirm that `npm config get registry` points to your approved registry. Keep credentials outside the extracted project.
+4. Open PowerShell in the extracted project folder. The example below assumes `D:\Orbit`. Skip the global install if you already have **pnpm 11.28.4**.
 
-If your organization uses Artifactory, configure its npm registry and authentication in your user configuration before running npm or pnpm. Keep tokens out of this repository. Skip the first command if you already have the pinned pnpm version.
-
-```sh
+```powershell
+Set-Location D:\Orbit
+node --version
 npm install --global pnpm@11.28.4
-git clone --depth 1 --single-branch --branch enterprise-only https://github.com/New-user0/temp-harness.git orbit-enterprise
-cd orbit-enterprise
+pnpm --version
 pnpm install --frozen-lockfile
 ```
 
+On Linux or macOS, change into the extracted project directory with `cd` and run the same Node, npm and pnpm commands.
+
 The root lockfile covers the enterprise workspace. Keep the build dependencies installed. The local packages under [packages](packages) include Panzoom, Lexical, Lefthook, yao-pkg, tsrs and their supporting libraries. Platform warnings for other operating systems can appear during installation. An error for a required package still needs investigation.
-
-## Try the portal locally
-
-```sh
-pnpm demo
-```
-
-The first launch builds the server automatically. Open [http://127.0.0.1:8080](http://127.0.0.1:8080) and send a message. Switch between `demo-one` and `demo-two` to try separate histories. Use `pnpm demo --port 8090` if 8080 is busy. Stop with Ctrl+C.
-
-This uses the real React route, simulated identities, fixed model replies and local files in `.runtime/demo`. It ignores the enterprise settings, binds only to 127.0.0.1 and does not call SSO, MongoDB, Tachyon or MCP servers. Use test data only.
 
 ## Run with enterprise services
 
-1. Copy [.env.example](.env.example) to `.env` at this repository root. In PowerShell run `Copy-Item .env.example .env`. On Linux or macOS run `cp .env.example .env`.
+1. Copy [.env.example](.env.example) to `.env` in the same folder as the root `package.json`. In PowerShell run `Copy-Item .env.example .env`. On Linux or macOS run `cp .env.example .env`.
 2. Replace the sample endpoints, credentials, model IDs and limits using the table below. Keep the JSON values on single lines. Quote values containing spaces or a `#`. For shared environments, inject these settings directly into the server process. Environment variables take precedence over the file.
 3. Run the commands below. The MongoDB probe is optional. Keep the default loopback address for local testing.
 
@@ -102,9 +96,19 @@ The [worker configuration](workspace/packages/bundle/enterprise-app/cordis.patch
 
 The tool must advertise `readOnlyHint: true`, accept `{ query, limit }` and return `structuredContent.items`. Each item needs a title, an HTTPS URL without credentials, query or fragment, and an excerpt. Include an ISO timestamp with time zone in `updatedAt` when available.
 
+## Optional local demo
+
+```sh
+pnpm demo
+```
+
+The first launch builds the server automatically. Open [http://127.0.0.1:8080](http://127.0.0.1:8080) and send a message. Switch between `demo-one` and `demo-two` to try separate histories. Use `pnpm demo --port 8090` if 8080 is busy. Stop with Ctrl+C.
+
+This uses the real React route, simulated identities, fixed model replies and local files in `.runtime/demo`. It ignores the enterprise settings, binds only to 127.0.0.1 and does not call SSO, MongoDB, Tachyon or MCP servers. Use test data only.
+
 ## Rebuild and test
 
-Run `pnpm install --frozen-lockfile` after pulling dependency changes. Run `pnpm build` after source updates and restart the process. First launch builds only if the server entry is absent. For an explicit build and local test run use the following commands.
+For an updated ZIP, extract into a fresh folder, review the new `.env.example`, transfer your local settings securely and run `pnpm install --frozen-lockfile` again. Run `pnpm build` after source updates and restart the process. First launch builds only if the server entry is absent. For an explicit build and local test run use the following commands.
 
 ```sh
 pnpm build

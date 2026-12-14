@@ -13,6 +13,17 @@ import { $getRoot, $createParagraphNode, $createTextNode } from 'lexical'
 
 const manifest = async dir => JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
 
+test('provider headers contain only the product, version and optional profile', async () => {
+  const { attributionHeaders, userAgent } = await import('./workspace/packages/llm/llm/lib/index.js')
+  const { version } = await manifest('workspace/packages/llm/llm')
+  const product = 'orbit-harness/' + version
+  const suffix = process.env.ORBIT_HARNESS_USER_AGENT_SUFFIX
+  assert.equal(attributionHeaders()['user-agent'], suffix ? product + ' ' + suffix : product)
+  assert.equal(userAgent({ product: 'orbit', version }), 'orbit/' + version)
+  assert.equal(userAgent({ product: 'orbit', version, suffix: 'orbit-profile/enterprise' }),
+    'orbit/' + version + ' orbit-profile/enterprise')
+})
+
 test('retained dependencies resolve to the private Orbit packages', async () => {
   const lock = await readFile('pnpm-lock.yaml', 'utf8')
   assert.doesNotMatch(lock, /\.tgz\b|file:archives|@mtcute\/|@fuman\//)
