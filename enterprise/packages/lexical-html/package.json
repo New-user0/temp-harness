@@ -54,9 +54,7 @@
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
     "!src/**/*.bench.ts",
-    "!src/**/*.bench.tsx",
-    "README.md",
-    "LICENSE"
+    "!src/**/*.bench.tsx"
   ],
   "typesVersions": {
     "*": {

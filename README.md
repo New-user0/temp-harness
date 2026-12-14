@@ -29,7 +29,7 @@ pnpm test
 
 Run `pnpm start` in that directory with the portal environment configured. On Linux and macOS the native build needs a C compiler and Node headers. Rerun preparation from the repository root after changing Orbit source. The generated workspace selects the portal gateway, session worker, React route and their dependencies. The other profiles remain in the main source tree.
 
-The private packages in `enterprise/packages` use Orbit names and workspace aliases for upstream imports. Each manifest records the original package, version and npm integrity value under `orbitUpstream`. The original licenses remain with the libraries. The local Lexical and executable packager include Orbit's existing patches. The native loader uses the upstream product identity and resolves platform bindings from the package that declares them.
+The private packages in `enterprise/packages` use Orbit names and workspace aliases for upstream imports. Each manifest records the original package, version and npm integrity value under `orbitUpstream`. The local Lexical and executable packager include Orbit's existing patches. The native loader uses the upstream product identity and resolves platform bindings from the package that declares them.
 
 Panzoom and Lexical are available to frontend builds. Lefthook, the executable packager and tsrs are available through `pnpm exec`. Installing the enterprise service leaves Git hooks unchanged.
 
