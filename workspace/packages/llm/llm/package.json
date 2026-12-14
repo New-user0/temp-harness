@@ -1,0 +1,56 @@
+{
+  "name": "@orbit/llm",
+  "description": "Provider-neutral LLM service interface for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./message": {
+      "types": "./lib/types/message.d.ts",
+      "default": "./lib/types/message.js"
+    },
+    "./assistant-stream": {
+      "types": "./lib/types/assistant-stream.d.ts",
+      "default": "./lib/types/assistant-stream.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/util-crypto": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6",
+    "@orbit/timeout": "workspace:*",
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

@@ -1,3 +1,0 @@
-- insert:
-    - id: client-ui-connectors
-      name: '@orbit/client-ui-connectors'

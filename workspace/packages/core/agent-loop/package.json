@@ -1,0 +1,48 @@
+{
+  "name": "@orbit/agent-loop",
+  "description": "The concrete agent loop plugin for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tools": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/tools": "workspace:*"
+  },
+  "private": true
+}

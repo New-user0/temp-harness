@@ -1,0 +1,31 @@
+{
+  "name": "@orbit/storage-domain",
+  "description": "Domain data form (ctx.storage.domain): schema-validated, event-emitting KV domains over storage backends for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/storage": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/storage": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

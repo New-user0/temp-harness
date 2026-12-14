@@ -1,1 +1,0 @@
-- text: "orbit-{{worktree}} Worktree · From release #7 Add the pull request panel Action required · Checks failed"

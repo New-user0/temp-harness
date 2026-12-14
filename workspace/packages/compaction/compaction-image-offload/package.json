@@ -1,0 +1,39 @@
+{
+  "name": "@orbit/compaction-image-offload",
+  "description": "Durable image offload for image-capable routes: replace over-budget request images with placeholders and retry",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./projection": {
+      "types": "./lib/types/projection.d.ts",
+      "default": "./lib/types/projection.js"
+    },
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/util-values": "workspace:*"
+  },
+  "private": true
+}

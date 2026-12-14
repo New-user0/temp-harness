@@ -1,0 +1,31 @@
+{
+  "name": "@orbit/fs",
+  "description": "Abstract filesystem capability seam (ctx.fs) for the Orbit — vocabulary types, the FileSystem service (text IO + optional version-guarded atomic mutations), and the fs/* policy event vocabulary",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/error": "workspace:*",
+    "@orbit/sandbox": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/fs-patch": "workspace:*"
+  },
+  "private": true
+}

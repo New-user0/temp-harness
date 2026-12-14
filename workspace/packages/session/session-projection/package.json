@@ -1,0 +1,36 @@
+{
+  "name": "@orbit/session-projection",
+  "description": "Session-projection seam: the merge-extensible projection type table, the provider contract, and the ctx.sessionProjections registry serving whole current values of log-derived per-session state",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

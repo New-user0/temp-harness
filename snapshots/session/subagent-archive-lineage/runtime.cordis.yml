@@ -1,5 +1,0 @@
-- insert:
-    - id: workspace
-      name: '@orbit/workspace'
-    - id: subagent-archive-lineage-fixture
-      name: './fixture.mjs'

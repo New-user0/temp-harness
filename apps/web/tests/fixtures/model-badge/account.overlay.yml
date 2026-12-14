@@ -1,7 +1,0 @@
-# The replay catalog supplies the account route without account authentication or network I/O.
-- id: llm-hosted-account
-  disabled: true
-- id: agent-default-model
-  config:
-    provider: hosted-official
-    model: hosted-flash

@@ -1,7 +1,0 @@
-- group "Model and reasoning effort":
-  - searchbox "Search models…": ACMLG
-  - button "Clear search"
-  - menu "Models":
-    - group "Acme Gateway":
-      - text: Acme Gateway
-      - menuitemradio "Acme Large"

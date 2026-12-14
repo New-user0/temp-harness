@@ -1,0 +1,52 @@
+{
+  "name": "@orbit/compaction-basic",
+  "description": "Token-meter-driven compaction policy and LLM summarization backend for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/compaction-tool-result-pruner": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/token-meter": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/compaction-tool-result-pruner": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/agent": "workspace:*",
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/compaction-tool-result-pruner": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/token-meter": "workspace:*"
+  },
+  "private": true
+}

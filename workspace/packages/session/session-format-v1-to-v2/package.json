@@ -1,0 +1,42 @@
+{
+  "name": "@orbit/session-format-v1-to-v2",
+  "description": "Frozen released-v1 Session codec and assistant-stream migration to v2",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "orbit": {
+    "sessionFormatMigration": {
+      "from": 1,
+      "to": 2,
+      "export": ".",
+      "migration": "sessionFormatV1ToV2",
+      "sourceCodec": "releasedV1SessionFormatCodec",
+      "targetCodec": "releasedV2SessionFormatCodec",
+      "targetHeaderValidator": "assertReleasedV2Header",
+      "targetRestorer": "restoreReleasedV2Artifact"
+    }
+  },
+  "dependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/session-format": "workspace:*",
+    "@orbit/session-format-v0-to-v1": "workspace:*",
+    "@orbit/util-values": "workspace:*"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

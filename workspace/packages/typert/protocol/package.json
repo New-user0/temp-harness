@@ -1,0 +1,39 @@
+{
+  "name": "@orbit/typert-protocol",
+  "description": "Compiler-independent Remote metadata and Typert provider protocols",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./remote-info": {
+      "types": "./lib/types/remote-info.d.ts",
+      "default": "./lib/types/remote-info.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*"
+  },
+  "private": true
+}

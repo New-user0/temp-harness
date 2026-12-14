@@ -1,0 +1,453 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "sourceMap": true,
+    "declarationMap": true,
+    "composite": true,
+    "incremental": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@orbit/attachment-local/storage": [
+        "./packages/attachment/attachment-local/src/storage.ts"
+      ],
+      "@orbit/domain-orchestrator/sources": [
+        "./packages/preset/domain-orchestrator/src/sources.ts"
+      ],
+      "@orbit/client-portal": [
+        "./packages/client/portal/src/index.ts"
+      ],
+      "@orbit/session-data-persisted/src/*": [
+        "./packages/session/session-data-persisted/src/*"
+      ],
+      "@orbit/cli/profile-boot": [
+        "./apps/cli/src/profile-boot.ts"
+      ],
+      "@orbit/cli/lib/bin.js": [
+        "./apps/cli/src/bin.ts"
+      ],
+      "@orbit/cordis": [
+        "./vendor/cordis/src"
+      ],
+      "@orbit/cosmokit": [
+        "./vendor/cosmokit/src"
+      ],
+      "@orbit/schemastery": [
+        "./vendor/schemastery/src"
+      ],
+      "@orbit/cordis-plugin-loader": [
+        "./vendor/loader/src"
+      ],
+      "@orbit/cordis-plugin-include": [
+        "./vendor/include/src"
+      ],
+      "@orbit/cordis-plugin-group": [
+        "./vendor/group/src"
+      ],
+      "@orbit/cordis-plugin-timer": [
+        "./vendor/timer/src"
+      ],
+      "@orbit/hmr": [
+        "./packages/boot/hmr/src"
+      ],
+      "@orbit/node-addon-system/landlock-run": [
+        "./native/system/packages/entry/src/index.ts"
+      ],
+      "@orbit/node-addon-system/flock": [
+        "./native/system/packages/entry/src/flock.ts"
+      ],
+      "@orbit/spill-policy/notice": [
+        "./packages/spill/spill-policy/src/notice.ts"
+      ],
+      "@orbit/subprocess/control": [
+        "./packages/subprocess/subprocess/src/control.ts"
+      ],
+      "@orbit/typert-protocol": [
+        "./packages/typert/protocol/src/index.ts"
+      ],
+      "@orbit/typert-protocol/types": [
+        "./packages/typert/protocol/src/types.ts"
+      ],
+      "@orbit/typert-protocol/remote-info": [
+        "./packages/typert/protocol/src/remote-info.ts"
+      ],
+      "@orbit/attachment/types": [
+        "./packages/attachment/attachment/src/types.ts"
+      ],
+      "@orbit/session/types": [
+        "./packages/core/session/src/types.ts"
+      ],
+      "@orbit/session-query/types": [
+        "./packages/session-query/session-query/src/types.ts"
+      ],
+      "@orbit/session-projection/types": [
+        "./packages/session/session-projection/src/types.ts"
+      ],
+      "@orbit/tool-todo/types": [
+        "./packages/todo/tool-todo/src/types.ts"
+      ],
+      "@orbit/tool-todo/client": [
+        "./packages/todo/tool-todo/src/client.ts"
+      ],
+      "@orbit/session-title/types": [
+        "./packages/session/session-title/src/types.ts"
+      ],
+      "@orbit/session-title/client": [
+        "./packages/session/session-title/src/client.ts"
+      ],
+      "@orbit/subagent/client": [
+        "./packages/subagent/subagent/src/client.ts"
+      ],
+      "@orbit/subagent/src/*": [
+        "./packages/subagent/subagent/src/*"
+      ],
+      "@orbit/workspace/types": [
+        "./packages/workspace/workspace/src/types.ts"
+      ],
+      "@orbit/token-meter/client": [
+        "./packages/llm/token-meter/src/client.ts"
+      ],
+      "@orbit/token-meter/estimate": [
+        "./packages/llm/token-meter/src/estimate.ts"
+      ],
+      "@orbit/agent-preset-registry/types": [
+        "./packages/preset/agent-preset-registry/src/types.ts"
+      ],
+      "@orbit/agent-preset-registry/display": [
+        "./packages/preset/agent-preset-registry/src/display.ts"
+      ],
+      "@orbit/llm/types": [
+        "./packages/llm/llm/src/types.ts"
+      ],
+      "@orbit/llm/assistant-stream": [
+        "./packages/llm/llm/src/assistant-stream.ts"
+      ],
+      "@orbit/llm-retry/types": [
+        "./packages/llm/llm-retry/src/types.ts"
+      ],
+      "@orbit/llm/message": [
+        "./packages/llm/llm/src/message.ts"
+      ],
+      "@orbit/commands/builtin": [
+        "./packages/interaction/commands/src/builtin.ts"
+      ],
+      "@orbit/commands/types": [
+        "./packages/interaction/commands/src/types.ts"
+      ],
+      "@orbit/jobs/types": [
+        "./packages/jobs/jobs/src/types.ts"
+      ],
+      "@orbit/jobs/view": [
+        "./packages/jobs/jobs/src/view.ts"
+      ],
+      "@orbit/settings/types": [
+        "./packages/settings/settings/src/types.ts"
+      ],
+      "@orbit/compaction/checkpoint": [
+        "./packages/compaction/compaction/src/checkpoint.ts"
+      ],
+      "@orbit/compaction/types": [
+        "./packages/compaction/compaction/src/types.ts"
+      ],
+      "@orbit/tools/pipeline": [
+        "./packages/core/tools/src/pipeline.ts"
+      ],
+      "@orbit/user-approval/types": [
+        "./packages/interaction/user-approval/src/types.ts"
+      ],
+      "@orbit/agent/types": [
+        "./packages/core/agent/src/types.ts"
+      ],
+      "@orbit/util-crypto": [
+        "./packages/util/crypto/src"
+      ],
+      "@orbit/util-values": [
+        "./packages/util/values/src"
+      ],
+      "@orbit/util-time": [
+        "./packages/util/time/src"
+      ],
+      "@orbit/util-file-operations": [
+        "./packages/util/file-operations/src"
+      ],
+      "@orbit/compaction-image-offload/projection": [
+        "./packages/compaction/compaction-image-offload/src/projection.ts"
+      ],
+      "@orbit/session-format-catalog/message-projections": [
+        "./packages/session/session-format-catalog/src/message-projections.ts"
+      ],
+      "@orbit/native-command/types": [
+        "./packages/util/native-command/src/types.ts"
+      ],
+      "@orbit/agent": [
+        "./packages/core/agent/src"
+      ],
+      "@orbit/agent-default-model": [
+        "./packages/core/agent-default-model/src"
+      ],
+      "@orbit/agent-loop": [
+        "./packages/core/agent-loop/src"
+      ],
+      "@orbit/agent-preset-registry": [
+        "./packages/preset/agent-preset-registry/src"
+      ],
+      "@orbit/app-boot": [
+        "./packages/boot/app-boot/src"
+      ],
+      "@orbit/atomic-write": [
+        "./packages/util/atomic-write/src"
+      ],
+      "@orbit/attachment": [
+        "./packages/attachment/attachment/src"
+      ],
+      "@orbit/attachment-local": [
+        "./packages/attachment/attachment-local/src"
+      ],
+      "@orbit/blob-mongo": [
+        "./packages/attachment/blob-mongo/src"
+      ],
+      "@orbit/brand": [
+        "./packages/util/brand/src"
+      ],
+      "@orbit/chunked-list": [
+        "./packages/util/chunked-list/src"
+      ],
+      "@orbit/cmdline": [
+        "./packages/boot/cmdline/src"
+      ],
+      "@orbit/command-compact": [
+        "./packages/compaction/command-compact/src"
+      ],
+      "@orbit/commands": [
+        "./packages/interaction/commands/src"
+      ],
+      "@orbit/compaction": [
+        "./packages/compaction/compaction/src"
+      ],
+      "@orbit/compaction-basic": [
+        "./packages/compaction/compaction-basic/src"
+      ],
+      "@orbit/compaction-image-offload": [
+        "./packages/compaction/compaction-image-offload/src"
+      ],
+      "@orbit/compaction-tool-result-pruner": [
+        "./packages/compaction/compaction-tool-result-pruner/src"
+      ],
+      "@orbit/config-editor": [
+        "./packages/boot/config-editor/src"
+      ],
+      "@orbit/domain-mcp": [
+        "./packages/mcp/domain-mcp/src"
+      ],
+      "@orbit/domain-orchestrator": [
+        "./packages/preset/domain-orchestrator/src"
+      ],
+      "@orbit/enterprise-app": [
+        "./packages/bundle/enterprise-app/src"
+      ],
+      "@orbit/error": [
+        "./packages/util/error/src"
+      ],
+      "@orbit/fs": [
+        "./packages/fs/fs/src"
+      ],
+      "@orbit/fs-local": [
+        "./packages/fs/fs-local/src"
+      ],
+      "@orbit/fs-patch": [
+        "./packages/fs/fs-patch/src"
+      ],
+      "@orbit/home-paths": [
+        "./packages/util/home-paths/src"
+      ],
+      "@orbit/http-proxy": [
+        "./packages/util/http-proxy/src"
+      ],
+      "@orbit/jobs": [
+        "./packages/jobs/jobs/src"
+      ],
+      "@orbit/jobs-local": [
+        "./packages/jobs/jobs-local/src"
+      ],
+      "@orbit/launch-environment": [
+        "./packages/util/launch-environment/src"
+      ],
+      "@orbit/lazy-require": [
+        "./packages/util/lazy-require/src"
+      ],
+      "@orbit/llm": [
+        "./packages/llm/llm/src"
+      ],
+      "@orbit/llm-mock": [
+        "./packages/llm/llm-mock/src"
+      ],
+      "@orbit/llm-retry": [
+        "./packages/llm/llm-retry/src"
+      ],
+      "@orbit/llm-tachyon": [
+        "./packages/llm/llm-tachyon/src"
+      ],
+      "@orbit/native-command": [
+        "./packages/util/native-command/src"
+      ],
+      "@orbit/output-retention": [
+        "./packages/util/output-retention/src"
+      ],
+      "@orbit/package-manifest": [
+        "./packages/util/package-manifest/src"
+      ],
+      "@orbit/permission-presets": [
+        "./packages/interaction/permission-presets/src"
+      ],
+      "@orbit/persona": [
+        "./packages/preset/persona/src"
+      ],
+      "@orbit/portal-auth": [
+        "./packages/bundle/portal-auth/src"
+      ],
+      "@orbit/sandbox": [
+        "./packages/sandbox/sandbox/src"
+      ],
+      "@orbit/sandbox-policy": [
+        "./packages/sandbox/sandbox-policy/src"
+      ],
+      "@orbit/scope": [
+        "./packages/core/scope/src"
+      ],
+      "@orbit/session": [
+        "./packages/core/session/src"
+      ],
+      "@orbit/session-checkpoint-policy": [
+        "./packages/session/session-checkpoint-policy/src"
+      ],
+      "@orbit/session-data": [
+        "./packages/core/session-data/src"
+      ],
+      "@orbit/session-data-persisted": [
+        "./packages/session/session-data-persisted/src"
+      ],
+      "@orbit/session-format": [
+        "./packages/session/session-format/src"
+      ],
+      "@orbit/session-format-catalog": [
+        "./packages/session/session-format-catalog/src"
+      ],
+      "@orbit/session-format-v0-to-v1": [
+        "./packages/session/session-format-v0-to-v1/src"
+      ],
+      "@orbit/session-format-v1-to-v2": [
+        "./packages/session/session-format-v1-to-v2/src"
+      ],
+      "@orbit/session-format-v2-to-v3": [
+        "./packages/session/session-format-v2-to-v3/src"
+      ],
+      "@orbit/session-format-v3-to-v4": [
+        "./packages/session/session-format-v3-to-v4/src"
+      ],
+      "@orbit/session-persistence": [
+        "./packages/session/session-persistence/src"
+      ],
+      "@orbit/session-persistence-jsonl": [
+        "./packages/session/session-persistence-jsonl/src"
+      ],
+      "@orbit/session-persistence-mongo": [
+        "./packages/session/session-persistence-mongo/src"
+      ],
+      "@orbit/session-projection": [
+        "./packages/session/session-projection/src"
+      ],
+      "@orbit/session-projection-cache": [
+        "./packages/session/session-projection-cache/src"
+      ],
+      "@orbit/session-query": [
+        "./packages/session-query/session-query/src"
+      ],
+      "@orbit/session-store": [
+        "./packages/core/session-store/src"
+      ],
+      "@orbit/session-title": [
+        "./packages/session/session-title/src"
+      ],
+      "@orbit/settings": [
+        "./packages/settings/settings/src"
+      ],
+      "@orbit/shell": [
+        "./packages/shell/shell/src"
+      ],
+      "@orbit/spill": [
+        "./packages/spill/spill/src"
+      ],
+      "@orbit/spill-policy": [
+        "./packages/spill/spill-policy/src"
+      ],
+      "@orbit/storage": [
+        "./packages/storage/storage/src"
+      ],
+      "@orbit/storage-domain": [
+        "./packages/storage/storage-domain/src"
+      ],
+      "@orbit/storage-mongo": [
+        "./packages/storage/storage-mongo/src"
+      ],
+      "@orbit/subagent": [
+        "./packages/subagent/subagent/src"
+      ],
+      "@orbit/subagent-spawn-in-process": [
+        "./packages/subagent/subagent-spawn-in-process/src"
+      ],
+      "@orbit/subprocess": [
+        "./packages/subprocess/subprocess/src"
+      ],
+      "@orbit/system-prompt": [
+        "./packages/core/system-prompt/src"
+      ],
+      "@orbit/timeout": [
+        "./packages/util/timeout/src"
+      ],
+      "@orbit/token-meter": [
+        "./packages/llm/token-meter/src"
+      ],
+      "@orbit/tool-registry-native": [
+        "./packages/core/tool-registry-native/src"
+      ],
+      "@orbit/tool-todo": [
+        "./packages/todo/tool-todo/src"
+      ],
+      "@orbit/tools": [
+        "./packages/core/tools/src"
+      ],
+      "@orbit/user-approval": [
+        "./packages/interaction/user-approval/src"
+      ],
+      "@orbit/working-directory": [
+        "./packages/session/working-directory/src"
+      ],
+      "@orbit/workspace": [
+        "./packages/workspace/workspace/src"
+      ]
+    },
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "apps/*/src",
+    "packages/*/*/src",
+    "vendor/*/src",
+    "native/system/packages/entry/src"
+  ]
+}

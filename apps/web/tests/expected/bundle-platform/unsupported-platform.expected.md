@@ -1,1 +1,0 @@
-- status: This plugin only supports freebsd.

@@ -1,8 +1,0 @@
-- group "Default":
-  - menuitem "origin/main Default"
-- group "Local branches":
-  - text: Local branches
-  - menuitem "topic"
-  - menuitem "main"
-  - menuitem "release"
-- text: Compared with the merge base of HEAD and the selected branch, including uncommitted changes

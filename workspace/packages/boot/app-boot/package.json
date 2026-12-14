@@ -1,0 +1,49 @@
+{
+  "name": "@orbit/app-boot",
+  "description": "Shared boot glue for the app bins: .env loading, fail-loud Loader guards, snapshot-aware config resolution, and the Loader boot sequence",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./worker/profile-resolution-bootstrap": {
+      "types": "./lib/types/profile-resolution/worker-bootstrap.d.ts",
+      "default": "./lib/worker/profile-resolution-bootstrap.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/atomic-write": "workspace:*",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/package-manifest": "workspace:*",
+    "@eslint-community/regexpp": "^4.12.2",
+    "ajv": "^8.20.0",
+    "node-addon-require-builtin": "^0.1.10",
+    "resolve.exports": "^2.0.3",
+    "semver": "^7.8.5",
+    "@orbit/native-command": "workspace:*"
+  },
+  "peerDependencies": {
+    "@orbit/cordis-plugin-group": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/launch-environment": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/cordis-plugin-group": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/launch-environment": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

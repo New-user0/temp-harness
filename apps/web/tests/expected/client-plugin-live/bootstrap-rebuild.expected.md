@@ -1,4 +1,0 @@
-- alert: Some plugins could not sync on this page. Host enablement is unchanged.
-- button "Retry this page"
-- list:
-  - listitem: "@orbit/client-modules client-modules: replacing bootstrap module @orbit/client-modules requires a page reload"

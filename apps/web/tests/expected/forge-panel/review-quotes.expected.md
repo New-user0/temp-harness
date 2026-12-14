@@ -1,6 +1,0 @@
-- textbox "Message or run a task, / commands, @ files or sessions":
-  - paragraph:
-    - button "Remove quote"
-    - text: src/extra.ts R1 Please check this change
-    - button "Remove quote"
-    - text: src/app.ts R1 Please explain this line

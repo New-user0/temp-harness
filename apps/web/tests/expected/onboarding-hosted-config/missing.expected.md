@@ -1,9 +1,0 @@
-- dialog "Add an API key to get started":
-  - heading "Add an API key to get started" [level=2]
-  - paragraph: Configure the official Hosted provider to start building.
-  - text: API key
-  - button "Authentication details": "?"
-  - textbox "API key":
-    - /placeholder: Enter your API key
-  - button "Configure later"
-  - button "Save and continue" [disabled]

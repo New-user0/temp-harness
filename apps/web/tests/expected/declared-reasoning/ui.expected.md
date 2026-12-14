@@ -1,4 +1,0 @@
-- menu "Model and reasoning effort":
-  - menuitemradio "Off" [checked]
-  - menuitemradio "High"
-  - menuitemradio "Max"

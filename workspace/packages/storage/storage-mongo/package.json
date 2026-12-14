@@ -1,0 +1,32 @@
+{
+  "name": "@orbit/storage-mongo",
+  "description": "MongoDB key-value storage for Orbit domains",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-persistence-mongo": "workspace:*",
+    "@orbit/storage": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/session-persistence-mongo": "workspace:*",
+    "@orbit/storage": "workspace:*"
+  },
+  "dependencies": {
+    "mongodb": "7.10.0"
+  },
+  "private": true
+}

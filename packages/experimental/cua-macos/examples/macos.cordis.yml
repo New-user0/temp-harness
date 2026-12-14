@@ -1,9 +1,0 @@
-- insert:
-    - id: cua-provider-registry
-      name: '../../../computer-use/computer-use/src/index.ts'
-    - id: cua-macos
-      name: '../src/index.ts'
-      config:
-        agentPreset: false
-        # ORBIT_HARNESS_CUA_HELPER must name ORBIT_HARNESS Computer Use.app/Contents/MacOS/orbit-cua-native.
-        helperPath: !!js process.env.ORBIT_HARNESS_CUA_HELPER

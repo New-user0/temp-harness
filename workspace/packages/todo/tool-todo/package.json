@@ -1,0 +1,43 @@
+{
+  "name": "@orbit/tool-todo",
+  "description": "Model-facing todo_write tool over the Orbit event-sourced session log",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client.d.ts",
+      "default": "./lib/types/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

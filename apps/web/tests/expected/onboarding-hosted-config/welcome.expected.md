@@ -1,4 +1,0 @@
-- dialog "Welcome to Orbit":
-  - heading "Welcome to Orbit" [level=2]
-  - paragraph: Open Settings → Models and choose Add model provider. Select a provider or enter a custom API endpoint, then save your settings and choose a model to start chatting.
-  - button "Continue"

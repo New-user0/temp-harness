@@ -1,8 +1,0 @@
-- insert:
-    - id: exec-host
-      name: '@orbit/exec-host'
-    - id: tool-exec-host
-      name: '@orbit/tool-exec-host'
-      config:
-        style: switch
-        allowHostSwitch: true

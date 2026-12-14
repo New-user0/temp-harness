@@ -1,0 +1,45 @@
+{
+  "name": "@orbit/jobs",
+  "description": "Background job registry (ctx.jobs) for the Orbit — shared ids, owner isolation, polling, cancellation, and completion listeners for long-running tool work",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./view": {
+      "types": "./lib/types/view.d.ts",
+      "default": "./lib/types/view.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/workspace": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@orbit/agent": "workspace:*",
+    "@orbit/error": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

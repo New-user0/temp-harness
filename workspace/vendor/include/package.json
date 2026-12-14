@@ -1,0 +1,31 @@
+{
+  "name": "@orbit/cordis-plugin-include",
+  "description": "Include files in cordis configurations",
+  "version": "1.2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/cosmokit": "workspace:~",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@orbit/schemastery",
+  "description": "Type driven schema validator",
+  "version": "3.20.0",
+  "type": "module",
+  "main": "lib/index.cjs",
+  "module": "lib/index.mjs",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "import": "./lib/index.mjs",
+      "require": "./lib/index.cjs"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@standard-schema/spec": "^1.1.0",
+    "@orbit/cosmokit": "workspace:~"
+  },
+  "devDependencies": {},
+  "private": true
+}

@@ -1,3 +1,0 @@
-- button "Think" [expanded]
-- button "View original"
-- paragraph: The user asked for one word. I will comply.

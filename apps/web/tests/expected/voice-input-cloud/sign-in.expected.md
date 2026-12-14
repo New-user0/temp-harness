@@ -1,6 +1,0 @@
-- dialog "Cloud recognition requires a Hosted account or API key":
-  - heading "Cloud recognition requires a Hosted account or API key" [level=2]
-  - button "Cancel"
-  - paragraph: Hosted cloud recognition is selected. Sign in to Hosted, or configure an API key in model settings, to use it without downloading models.
-  - button "Later"
-  - button "Sign in to Hosted"

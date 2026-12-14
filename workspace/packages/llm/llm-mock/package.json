@@ -1,0 +1,29 @@
+{
+  "name": "@orbit/llm-mock",
+  "description": "Keyless mock model route that answers every call with fixed text",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

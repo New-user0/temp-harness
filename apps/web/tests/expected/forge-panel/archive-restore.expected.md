@@ -1,5 +1,0 @@
-- region "The worktree is unavailable":
-  - text: The worktree is unavailable orbit-{{worktree}}
-  - paragraph: The worktree of branch orbit-{{worktree}} can be restored at its original location. Uncommitted changes from before the removal cannot be recovered
-  - button "Restore worktree"
-  - button "Continue in the project"

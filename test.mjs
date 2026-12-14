@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import { WebSocket } from 'ws'
+import { createHeadlessEditor } from '@lexical/headless'
+import { $getRoot, $createParagraphNode, $createTextNode } from 'lexical'
+
+const manifest = async dir => JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+
+test('retained dependencies resolve to the private Orbit packages', async () => {
+  const lock = await readFile('pnpm-lock.yaml', 'utf8')
+  assert.doesNotMatch(lock, /\.tgz\b|file:archives|@mtcute\/|@fuman\//)
+  for (const dir of ['.', ...await readdir('packages').then(names => names.map(name => join('packages', name)))]) {
+    const pkg = await manifest(dir)
+    if (dir !== '.') {
+      assert.equal(pkg.name, '@orbit/' + dir.slice('packages/'.length))
+      assert.equal(pkg.private, true)
+      assert.equal(pkg.orbitUpstream.version, pkg.version)
+      assert.match(pkg.orbitUpstream.integrity, /^sha512-/)
+    }
+    for (const [alias, spec] of Object.entries({ ...pkg.devDependencies, ...pkg.dependencies })) {
+      if (!spec.startsWith('workspace:@orbit/')) continue
+      const target = await realpath(join(dir, 'node_modules', alias))
+      const local = await manifest(target)
+      assert.equal(local.orbitUpstream.name, alias)
+      assert.equal(spec, 'workspace:' + local.name + '@*')
+    }
+  }
+  const panzoom = await import('./packages/panzoom/dist/panzoom.es.js')
+  assert.equal(typeof panzoom.default, 'function')
+})
+
+test('the local editor packages use one Lexical instance', () => {
+  const editor = createHeadlessEditor()
+  editor.update(() => {
+    $getRoot().append($createParagraphNode().append($createTextNode('Orbit')))
+  }, { discrete: true })
+  assert.equal(editor.getEditorState().read(() => $getRoot().getTextContent()), 'Orbit')
+})
+
+async function connect(origin, token, signal) {
+  const socket = new WebSocket(origin.replace('http:', 'ws:') + '/socket', { origin })
+  const reader = new ReadableStream({
+    start(controller) {
+      socket.on('message', data => controller.enqueue(JSON.parse(data.toString())))
+      socket.once('close', code => controller.error(new Error('Socket closed with ' + code)))
+      socket.on('error', error => controller.error(error))
+    },
+  }).getReader()
+  signal.addEventListener('abort', () => socket.terminate(), { once: true })
+  await once(socket, 'open', { signal })
+  const send = frame => socket.send(JSON.stringify(frame))
+  const next = async () => (await reader.read()).value
+  send({ type: 'auth', token })
+  assert.equal((await next()).type, 'ready')
+  return { send, next }
+}
+
+async function unusedPort() {
+  const probe = createServer().listen(0, '127.0.0.1')
+  await once(probe, 'listening')
+  const { port } = probe.address()
+  probe.close()
+  await once(probe, 'close')
+  return port
+}
+
+async function ready(app, origin, signal) {
+  while (app.exitCode === null) {
+    const response = await fetch(origin + '/healthz', { signal }).catch(() => undefined)
+    if (response?.ok) break
+    await delay(100, undefined, { signal })
+  }
+  assert.equal(app.exitCode, null)
+}
+
+test('enterprise startup checks .env, respects the listener and keeps demo assets private', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'orbit-env-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_)/i.test(key)))
+  env.ORBIT_HARNESS_HOME = join(cwd, 'home')
+  const entry = resolve('start.mjs')
+  const options = { cwd, env, encoding: 'utf8', timeout: 10_000 }
+  try {
+    const missing = spawnSync(process.execPath, [entry], options)
+    assert.equal(missing.status, 1)
+    assert.match(missing.stderr, /ORBIT_MONGO_URI/)
+    const example = await readFile('.env.example', 'utf8')
+    await writeFile(join(cwd, '.env'), example)
+    const sample = spawnSync(process.execPath, [entry], options)
+    assert.equal(sample.status, 1)
+    assert.match(sample.stderr, /Replace sample IDs/)
+    const port = await unusedPort()
+    const settings = example.replaceAll('.example.invalid', '.example.test')
+      .replaceAll('approved-', 'test-model-')
+      .replace('ORBIT_PORT=8080', 'ORBIT_PORT=' + port)
+      .replace('ORBIT_MONGO_URI=', 'ORBIT_MONGO_URI=mongodb://127.0.0.1:27017/orbit_test')
+      .replace(/^(TACHYON_[A-Z_]+)=$/gm, '$1=placeholder-only')
+    await writeFile(join(cwd, '.env'), settings)
+    const valid = spawnSync(process.execPath, [resolve('check-env.mjs')], options)
+    assert.equal(valid.status, 0, valid.stderr)
+    const app = spawn(process.execPath, [entry], { cwd, env, stdio: 'inherit' })
+    const closed = once(app, 'close')
+    try {
+      const origin = 'http://127.0.0.1:' + port
+      const signal = AbortSignal.timeout(30_000)
+      await ready(app, origin, signal)
+      for (const path of ['/', '/portal.js', '/.env']) {
+        assert.equal((await fetch(origin + path, { signal })).status, 404)
+      }
+    } finally {
+      app.kill()
+      await closed
+    }
+  } finally {
+    await rm(cwd, { recursive: true, force: true, maxRetries: 5 })
+  }
+})
+
+test('compiled portal launches a worker, streams a reply and isolates accounts', async () => {
+  const port = await unusedPort()
+  const origin = 'http://127.0.0.1:' + port
+  const home = await mkdtemp(join(tmpdir(), 'orbit-enterprise-'))
+  const app = spawn(process.execPath, ['start.mjs', '--demo', '--port', String(port)], {
+    env: { ...process.env, ORBIT_DEMO_HOME: home, ORBIT_PORTAL_ORIGIN: 'https://unrelated.example.invalid' },
+    stdio: 'inherit',
+  })
+  const closed = once(app, 'close')
+  const lifetime = new AbortController()
+  const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(60_000)])
+  try {
+    await ready(app, origin, signal)
+    const page = await fetch(origin, { signal })
+    assert.equal(page.status, 200)
+    assert.match(await page.text(), /Simulated replies/)
+    for (const asset of ['portal.js', 'style.css', 'theme.css']) {
+      const response = await fetch(origin + '/' + asset, { signal })
+      assert.equal(response.status, 200)
+      assert.ok((await response.text()).length > 0)
+    }
+    assert.equal((await fetch(origin + '/.env', { signal })).status, 404)
+    const user = await connect(origin, 'demo-one', signal)
+    user.send({ type: 'send', text: 'Hello Orbit' })
+    const { type, id } = await user.next()
+    assert.equal(type, 'start')
+    let text = ''
+    let frame = await user.next()
+    while (frame.type === 'delta') {
+      text += frame.text
+      frame = await user.next()
+    }
+    assert.equal(frame.type, 'done')
+    assert.equal(text, 'This is a mock model reply.')
+    user.send({ type: 'open', id })
+    assert.equal((await user.next()).messages.at(-1).text, text)
+    const other = await connect(origin, 'demo-two', signal)
+    other.send({ type: 'open', id })
+    assert.deepEqual(await other.next(), { type: 'error', code: 'NOT_FOUND' })
+  } finally {
+    lifetime.abort()
+    app.kill()
+    await closed
+    await rm(home, { recursive: true, force: true, maxRetries: 5 })
+  }
+})

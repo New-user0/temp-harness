@@ -1,1 +1,0 @@
-- alert: Node.js was not found on SSH build machine. Install a supported Node.js version or point the host’s node option at an executable.

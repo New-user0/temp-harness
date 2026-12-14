@@ -1,3 +1,0 @@
-- insert:
-    - id: messages-deferred-tools-snapshot
-      name: '../../../packages/llm/llm-hosted/tests/fixtures/deferred-tools.ts'

@@ -1,0 +1,48 @@
+{
+  "name": "@orbit/spill-policy",
+  "description": "Token-budgeted tool-result retention with recoverable text and image paths",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./notice": {
+      "types": "./lib/types/notice.d.ts",
+      "default": "./lib/types/notice.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/output-retention": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/spill": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/token-meter": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/schemastery": "workspace:~"
+  },
+  "devDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/output-retention": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/spill": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/attachment": "workspace:*",
+    "@orbit/fs": "workspace:*",
+    "@orbit/token-meter": "workspace:*"
+  },
+  "private": true
+}

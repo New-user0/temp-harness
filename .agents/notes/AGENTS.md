@@ -1,7 +1,0 @@
-# AGENTS.md — Agent Notes
-
-Agent Notes are effectively RFCs written by agents: durable proposals and decision records that preserve rationale, alternatives, consequences, and required verification. Follow the [documentation standard](../../docs/AGENTS.md) and the [Agent Note rules](README.md).
-
-**Every new Agent Note triggers a supersession check.** Search the active tree for older notes covering the same decision or mechanism, classify any full or partial supersession with [`orbit-archive-agent-notes`](../skills/orbit-archive-agent-notes/SKILL.md), and archive every qualifying implemented note in the same PR. Keep partial supersessions active and cross-linked.
-
-Files under `archived/` are frozen historical snapshots: never edit them or treat them as current authority.

@@ -1,9 +1,0 @@
-version: 1
-scenario: orbit-doc-load
-profile: headless
-composition: default
-recording: authored
-header:
-  class: skill
-workspace:
-  setup: orbit-doc-resources

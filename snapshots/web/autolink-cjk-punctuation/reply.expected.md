@@ -1,5 +1,0 @@
-- paragraph:
-  - text: For a live team demo, the workspace is still at
-  - link "http://127.0.0.1:8790/":
-    - /url: http://127.0.0.1:8790/
-  - text: . Rehearse the timeline first. If it takes more than 18 minutes, drop the optional parts of steps 6 and 8 and keep section 11.

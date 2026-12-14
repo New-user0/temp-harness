@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Orbit | Local demo</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; font: 16px system-ui, sans-serif; }
+    header { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: .65rem 1.3rem; background: #113e3c; color: white; font-size: .875rem; }
+    select { margin-left: .4rem; font: inherit; border: 0; border-radius: 4px; padding: .3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <span>Orbit local demo &middot; Simulated replies</span>
+    <label>Account <select id="account"><option>demo-one</option><option>demo-two</option></select></label>
+  </header>
+  <main id="portal"></main>
+  <script type="module" src="/portal.js"></script>
+</body>
+</html>

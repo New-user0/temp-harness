@@ -1,7 +1,0 @@
-- dialog "Prepare speech recognition":
-  - heading "Prepare speech recognition" [level=2]
-  - button "Cancel"
-  - paragraph: Sign in to Hosted or configure an API key to use cloud recognition without downloading models. You can also download a local model so recordings stay on the machine running ORBIT_HARNESS.
-  - button "Later"
-  - button "Download local model"
-  - button "Sign in to Hosted"

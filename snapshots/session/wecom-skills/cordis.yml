@@ -1,6 +1,0 @@
-- insert:
-    - id: wecom
-      name: '@orbit/wecom'
-      config:
-        binDir: !!js process.cwd() + '/wecom-bin'
-        skillsDir: !!js process.cwd() + '/wecom-skills'

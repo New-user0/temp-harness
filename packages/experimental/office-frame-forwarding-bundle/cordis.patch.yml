@@ -1,5 +1,0 @@
-- insert:
-    - id: frame-forwarding
-      name: '@orbit/frame-forwarding'
-    - id: office-preview
-      name: '@orbit/client-ui-office-frame-forwarding'

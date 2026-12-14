@@ -1,0 +1,17 @@
+{
+  "name": "@orbit/node-addon-system-linux-x64",
+  "version": "0.1.2",
+  "description": "Native file locking for linux x64",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "BSD-3-Clause",
+  "devDependencies": {},
+  "private": true
+}

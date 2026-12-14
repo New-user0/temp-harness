@@ -1,0 +1,32 @@
+{
+  "name": "@orbit/command-compact",
+  "description": "Human-facing slash command for explicit session compaction",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*"
+  },
+  "devDependencies": {
+    "@orbit/commands": "workspace:*",
+    "@orbit/compaction": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

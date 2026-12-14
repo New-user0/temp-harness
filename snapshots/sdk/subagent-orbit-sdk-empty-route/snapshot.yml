@@ -1,9 +1,0 @@
-version: 1
-scenario: subagent-orbit-sdk-empty-route
-profile: sdk
-composition: sdk-orbit-sdk-dynamic-route
-recording: authored
-header:
-  class: sdk-orbit-sdk-dynamic-route
-  childSystemPrompts: [1]
-  childToolSchemas: [1]

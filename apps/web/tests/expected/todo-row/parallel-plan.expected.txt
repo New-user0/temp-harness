@@ -1,9 +1,0 @@
-row=todo_write
-title=Update to-do list
-summary=1/4 completed · Implement the sample fixture
-suffix=+1
-panel=1 completed · 2 in progress · 1 pending
-item=completed Review requirements
-item=in_progress Implement the sample fixture
-item=in_progress Run a background build
-item=pending Verify in the browser

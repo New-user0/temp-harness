@@ -1,6 +1,0 @@
-- group "Model and reasoning effort":
-  - menu "Models":
-    - group "Hosted API":
-      - text: Hosted API
-      - menuitemradio "Messages Flash" [checked]
-      - menuitemradio "Hosted-V4-Pro"

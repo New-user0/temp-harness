@@ -1,6 +1,0 @@
-- dialog "Set up computer use before use":
-  - heading "Set up computer use before use" [level=2]
-  - button "Close"
-  - paragraph: Computer use is enabled, but system permissions could not be checked. Open the plugin details to view the error and try again.
-  - button "Later"
-  - button "Open settings"

@@ -1,5 +1,0 @@
-- insert:
-    - id: feishu
-      name: '@orbit/feishu'
-      config:
-        binDir: !!js process.cwd() + '/feishu-bin'

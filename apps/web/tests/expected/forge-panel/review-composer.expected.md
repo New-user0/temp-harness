@@ -1,7 +1,0 @@
-- region "Comment on R2–4":
-  - text: Comment on R2–4
-  - textbox "Leave a comment…": Please check the edge cases
-  - button "Cancel"
-  - button "Add to input"
-  - button "Start review"
-  - button "GitHub comment options"

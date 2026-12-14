@@ -1,0 +1,56 @@
+{
+  "name": "@orbit/agent",
+  "description": "Agent interface, registry, initiator scope, and event vocabulary for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/workspace": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@orbit/llm": "workspace:*",
+    "@orbit/scope": "workspace:*",
+    "@orbit/session": "workspace:*",
+    "@orbit/session-data": "workspace:*",
+    "@orbit/session-projection": "workspace:*",
+    "@orbit/system-prompt": "workspace:*",
+    "@orbit/typert-protocol": "workspace:*",
+    "@orbit/util-values": "workspace:*",
+    "@orbit/workspace": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "private": true
+}

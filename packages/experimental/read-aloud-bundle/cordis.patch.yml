@@ -1,9 +1,0 @@
-- insert:
-    - id: text-to-speech
-      name: '@orbit/text-to-speech'
-      config:
-        defaultProvider: !!js process.env.ORBIT_HARNESS_TTS_PROVIDER ?? 'unconfigured'
-    - id: read-aloud
-      name: '@orbit/read-aloud'
-    - id: ui-read-aloud
-      name: '@orbit/client-ui-read-aloud'

@@ -1,0 +1,42 @@
+{
+  "name": "@orbit/session-persistence-jsonl",
+  "description": "JSONL durable session persistence backend for the Orbit",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@orbit/brand": "workspace:*",
+    "@orbit/llm": "workspace:*",
+    "@orbit/session-format": "workspace:*",
+    "@orbit/session-format-catalog": "workspace:*",
+    "@orbit/session-format-v3-to-v4": "workspace:*",
+    "@orbit/node-addon-system": "workspace:~",
+    "@orbit/schemastery": "workspace:~",
+    "koffi": "3.1.1",
+    "p-limit": "7.3.3"
+  },
+  "devDependencies": {
+    "@orbit/session": "workspace:*",
+    "@orbit/session-store": "workspace:*",
+    "@orbit/session-persistence": "workspace:*",
+    "@orbit/cordis": "workspace:~"
+  },
+  "private": true
+}

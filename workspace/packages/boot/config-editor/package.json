@@ -1,0 +1,42 @@
+{
+  "name": "@orbit/config-editor",
+  "description": "Persist plugin configuration through profile patches and Loader reconciliation",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/app-boot": "workspace:*"
+  },
+  "dependencies": {
+    "@orbit/atomic-write": "workspace:*",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@orbit/cordis": "workspace:~",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/hmr": "workspace:*",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/app-boot": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@orbit/hmr": {
+      "optional": true
+    }
+  },
+  "private": true
+}

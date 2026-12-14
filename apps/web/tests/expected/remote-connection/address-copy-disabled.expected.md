@@ -1,4 +1,0 @@
-- region "Access address":
-  - heading "Access address" [level=3]
-  - code: {{current-origin}}
-  - button "Copy link" [disabled]

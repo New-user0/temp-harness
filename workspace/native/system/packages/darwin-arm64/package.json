@@ -1,0 +1,17 @@
+{
+  "name": "@orbit/node-addon-system-darwin-arm64",
+  "version": "0.1.2",
+  "description": "Native file locking for darwin arm64",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "BSD-3-Clause",
+  "devDependencies": {},
+  "private": true
+}

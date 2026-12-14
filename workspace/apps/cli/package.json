@@ -1,0 +1,21 @@
+{
+  "name": "@orbit/cli",
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@orbit/portal-auth": "workspace:*",
+    "@orbit/enterprise-app": "workspace:*",
+    "@orbit/app-boot": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/official-bundles": "workspace:*",
+    "@orbit/home-paths": "workspace:*",
+    "@orbit/http-proxy": "workspace:*",
+    "@orbit/launch-environment": "workspace:*",
+    "@orbit/cmdline": "workspace:*",
+    "@orbit/cordis-plugin-loader": "workspace:~",
+    "@orbit/cordis-plugin-include": "workspace:~",
+    "@orbit/cordis-plugin-timer": "workspace:~",
+    "node-addon-require-builtin": "^0.1.10"
+  }
+}

@@ -1,8 +1,0 @@
-- region "R2–4":
-  - text: R2–4 · on aaaaaaa lin 1mo ago
-  - button "Actions for the comment by lin"
-  - paragraph: Please check the edge cases
-  - button "Reply…"
-  - button "Add to input"
-  - button "View on GitHub"
-  - button "Resolve thread"
