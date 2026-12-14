@@ -1,0 +1,40 @@
+{
+  "name": "@orbit/yao-pkg-fetch",
+  "version": "3.6.4",
+  "description": "Compiles and stores base binaries for pkg",
+  "main": "lib-es5/index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yao-pkg/pkg-fetch.git"
+  },
+  "bin": {
+    "pkg-fetch": "lib-es5/bin.js"
+  },
+  "files": [
+    "lib-es5/*.js",
+    "lib-es5/*.ts",
+    "lib-es5/*.json",
+    "patches/*"
+  ],
+  "dependencies": {
+    "picocolors": "^1.1.0",
+    "progress": "^2.0.3",
+    "semver": "^7.3.5",
+    "tar-fs": "^3.1.1",
+    "undici": "^7.28.0",
+    "yargs": "^16.2.0"
+  },
+  "prettier": {
+    "singleQuote": true
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "private": true,
+  "orbitUpstream": {
+    "name": "@yao-pkg/pkg-fetch",
+    "version": "3.6.4",
+    "integrity": "sha512-2JXvS9HbMudLlzEjSaJ7bLNnF/WlTv7iaTAJp2Tk8pBsgwCyL9p4rIN8cztHlyZF7qVzr1EaBjd7DQooFk0azQ=="
+  }
+}

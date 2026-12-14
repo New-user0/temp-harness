@@ -1,0 +1,6 @@
+/workspace/
+/packages.json
+/archives/
+*.tgz
+!packages/**/lib/
+!packages/**/lib/**

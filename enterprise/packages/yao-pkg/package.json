@@ -1,0 +1,57 @@
+{
+  "name": "@orbit/yao-pkg",
+  "version": "6.21.0",
+  "description": "Package your Node.js project into an executable",
+  "main": "lib-es5/index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yao-pkg/pkg.git"
+  },
+  "types": "lib-es5/index.d.ts",
+  "bin": {
+    "pkg": "lib-es5/bin.js"
+  },
+  "files": [
+    "lib-es5/*.js",
+    "lib-es5/*.d.ts",
+    "dictionary/*.js",
+    "prelude/*.js"
+  ],
+  "prettier": {
+    "singleQuote": true
+  },
+  "dependencies": {
+    "@babel/generator": "^7.23.0",
+    "@babel/parser": "^7.23.0",
+    "@babel/traverse": "^7.23.0",
+    "@babel/types": "^7.23.0",
+    "@roberts_lando/vfs": "^0.3.3",
+    "@yao-pkg/pkg-fetch": "workspace:@orbit/yao-pkg-fetch@*",
+    "esbuild": "^0.28.1",
+    "into-stream": "^9.1.0",
+    "multistream": "^4.1.0",
+    "picocolors": "^1.1.0",
+    "picomatch": "^4.0.2",
+    "postject": "^1.0.0-alpha.6",
+    "prebuild-install": "^7.1.1",
+    "resolve": "^1.22.10",
+    "resolve.exports": "^2.0.3",
+    "stream-meter": "^1.0.4",
+    "tar": "^7.5.7",
+    "tinyglobby": "^0.2.11",
+    "unzipper": "^0.12.3"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "private": true,
+  "orbitUpstream": {
+    "name": "@yao-pkg/pkg",
+    "version": "6.21.0",
+    "integrity": "sha512-dZl2C7rdwwEI4tv7WW+Cvnl+2K8OqHKUXfNQRq3mZCTC4degoFx1jA4d5wOn9d8lHrUy58xuEt1eJD0pTddW5w=="
+  }
+}

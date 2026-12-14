@@ -1,0 +1,100 @@
+{
+  "name": "@orbit/panzoom",
+  "version": "4.6.2",
+  "description": "Pan and zoom elements anywhere using native transformations",
+  "main": "dist/panzoom.js",
+  "module": "dist/panzoom.es.js",
+  "source": "src/panzoom",
+  "types": "dist/src/panzoom.d.ts",
+  "type": "module",
+  "files": [
+    "MIT-License.txt",
+    "src",
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "panzoom",
+    "pan",
+    "zoom",
+    "draggable",
+    "dragging",
+    "drag"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timmywil/panzoom.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Timmy Willison",
+    "email": "timmywil@users.noreply.github.com"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true,
+    "arrowParens": "always",
+    "trailingComma": "none"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "header-max-length": [
+        2,
+        "always",
+        80
+      ]
+    }
+  },
+  "release-it": {
+    "hooks": {
+      "before:init": "npm test",
+      "after:bump": "npm run build && npm run docs && git add README.md && git add dist/panzoom.* dist/src/ -f",
+      "after:git:release": "git rm -r --cached dist/ && git commit -m \"chore(release): remove dist after release\" -n && git push"
+    },
+    "git": {
+      "commitMessage": "chore: release ${version}",
+      "tagName": "${version}"
+    },
+    "npm": {
+      "publish": true
+    },
+    "github": {
+      "release": true,
+      "tokenRef": "PANZOOM_GITHUB_TOKEN"
+    },
+    "plugins": {
+      "@release-it/bumper": {
+        "out": "README.md"
+      },
+      "@release-it/conventional-changelog": {
+        "preset": {
+          "name": "conventionalcommits",
+          "types": [
+            {
+              "type": "feat",
+              "section": "Features"
+            },
+            {
+              "type": "fix",
+              "section": "Bug Fixes"
+            },
+            {
+              "type": "perf",
+              "section": "Performance Improvements"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "private": true,
+  "orbitUpstream": {
+    "name": "@panzoom/panzoom",
+    "version": "4.6.2",
+    "integrity": "sha512-Zn3B5/hwa6eYIPRSKX0xf2clv8nviTX8AnAU5kU/EugiTDhG41ya2wlBqYrZJYCWQROr/5XkWObZhIkepi89qw=="
+  }
+}

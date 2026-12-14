@@ -1,0 +1,34 @@
+{
+  "name": "@orbit/node-addon-require-builtin-linux-arm64-musl",
+  "version": "0.1.10",
+  "description": "Prebuilt linux-arm64-musl native addon package for node-addon-require-builtin.",
+  "main": "./index.js",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "prebuilds.json",
+    "prebuilt/"
+  ],
+  "dependencies": {
+    "node-addon-native-custom-loader": "workspace:@orbit/node-addon-native-custom-loader@*"
+  },
+  "license": "MIT",
+  "libc": [
+    "musl"
+  ],
+  "private": true,
+  "orbitUpstream": {
+    "name": "node-addon-require-builtin-linux-arm64-musl",
+    "version": "0.1.10",
+    "integrity": "sha512-wGNyRGhIptURcL51eMtwdm3c5qHkahD/gLiPd9iJzcR5BP0krmZz19ayNqKjSAWz0pqvtURItV1fGytsxLiIhg=="
+  }
+}
