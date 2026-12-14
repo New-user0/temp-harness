@@ -8,7 +8,7 @@ const packages = JSON.parse(readFileSync(new URL('./packages.json', import.meta.
 const native = 'workspace/native/system/packages/entry'
 const roots = [...packages, native].map(dir => dir + '/src')
 const files = globSync(roots.map(dir => dir + '/**/*.ts'))
-const config = ts.readConfigFile('../tsconfig.base.json', ts.sys.readFile)
+const config = ts.readConfigFile('workspace/tsconfig.json', ts.sys.readFile)
 const options = {
   paths: config.config.compilerOptions.paths,
   pathsBasePath: join(process.cwd(), 'workspace'),

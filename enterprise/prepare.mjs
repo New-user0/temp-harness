@@ -65,6 +65,9 @@ for (const name of selected) {
   if (!dir.startsWith('native/') && name !== '@orbit/client-portal') host.push('workspace/' + dir)
 }
 copy('native/system', 'scripts/build.ts')
+// Resolve bundled workspace imports against this install, including the
+// dependencies of the YAML plugin and the JSONL session worker.
+cpSync(join(repo, 'tsconfig.base.json'), join(workspace, 'tsconfig.json'))
 const bin = join(workspace, 'apps/cli')
 mkdirSync(join(bin, 'src'), { recursive: true })
 write(join(bin, 'package.json'), launcher)
