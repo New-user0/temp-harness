@@ -1,0 +1,56 @@
+{
+  "name": "@orbit/panzoom",
+  "version": "4.6.2",
+  "description": "Pan and zoom elements anywhere using native transformations",
+  "main": "dist/panzoom.js",
+  "module": "dist/panzoom.es.js",
+  "source": "src/panzoom",
+  "types": "dist/src/panzoom.d.ts",
+  "type": "module",
+  "files": [
+    "src",
+    "dist"
+  ],
+  "keywords": [
+    "panzoom",
+    "pan",
+    "zoom",
+    "draggable",
+    "dragging",
+    "drag"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timmywil/panzoom.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Timmy Willison",
+    "email": "timmywil@users.noreply.github.com"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true,
+    "arrowParens": "always",
+    "trailingComma": "none"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "rules": {
+      "header-max-length": [
+        2,
+        "always",
+        80
+      ]
+    }
+  },
+  "private": true,
+  "orbitUpstream": {
+    "name": "@panzoom/panzoom",
+    "version": "4.6.2",
+    "integrity": "sha512-Zn3B5/hwa6eYIPRSKX0xf2clv8nviTX8AnAU5kU/EugiTDhG41ya2wlBqYrZJYCWQROr/5XkWObZhIkepi89qw=="
+  }
+}

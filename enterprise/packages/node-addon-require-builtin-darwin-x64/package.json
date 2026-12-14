@@ -1,0 +1,35 @@
+{
+  "name": "@orbit/node-addon-require-builtin-darwin-x64",
+  "version": "0.1.10",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/dsh-node-addon-require-builtin.git",
+    "directory": "packages/require-builtin/darwin-x64"
+  },
+  "description": "Prebuilt darwin-x64 native addon package for node-addon-require-builtin.",
+  "main": "./index.js",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "prebuilds.json",
+    "prebuilt/"
+  ],
+  "dependencies": {
+    "node-addon-native-custom-loader": "workspace:@orbit/node-addon-native-custom-loader@*"
+  },
+  "license": "MIT",
+  "private": true,
+  "orbitUpstream": {
+    "name": "node-addon-require-builtin-darwin-x64",
+    "version": "0.1.10",
+    "integrity": "sha512-0NmFhGQW4ooqZ5PUwufFAeAI8wCs+P5DVwdQS5m7nWdwvxzh5kQlAbxN3i3JEh1rOCAgmIhayoAJS4tHnNKVbA=="
+  }
+}

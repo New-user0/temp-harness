@@ -1,0 +1,28 @@
+{
+  "name": "@orbit/lefthook-darwin-x64",
+  "version": "2.1.12",
+  "description": "The macOS 64-bit binary for lefthook, git hooks manager.",
+  "preferUnplugged": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evilmartians/lefthook.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/evilmartians/lefthook/issues",
+    "email": "lefthook@evilmartians.com"
+  },
+  "homepage": "https://github.com/evilmartians/lefthook#readme",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "private": true,
+  "orbitUpstream": {
+    "name": "lefthook-darwin-x64",
+    "version": "2.1.12",
+    "integrity": "sha512-qAUHSSw/7Afi5wxkoLkxORxSicCeTBXyVLnRgD6YZra6udviozpK3Aok9Z6FIWeKc5FBijRMSNDxGPTREhsjcQ=="
+  }
+}

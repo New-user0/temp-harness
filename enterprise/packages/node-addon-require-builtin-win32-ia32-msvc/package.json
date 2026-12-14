@@ -1,0 +1,35 @@
+{
+  "name": "@orbit/node-addon-require-builtin-win32-ia32-msvc",
+  "version": "0.1.10",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/dsh-node-addon-require-builtin.git",
+    "directory": "packages/require-builtin/win32-ia32-msvc"
+  },
+  "description": "Prebuilt win32-ia32-msvc native addon package for node-addon-require-builtin.",
+  "main": "./index.js",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "ia32"
+  ],
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "files": [
+    "index.js",
+    "prebuilds.json",
+    "prebuilt/"
+  ],
+  "dependencies": {
+    "node-addon-native-custom-loader": "workspace:@orbit/node-addon-native-custom-loader@*"
+  },
+  "license": "MIT",
+  "private": true,
+  "orbitUpstream": {
+    "name": "node-addon-require-builtin-win32-ia32-msvc",
+    "version": "0.1.10",
+    "integrity": "sha512-ChwIG0HLO7HHmr9NwTYvP9j8qlOpC+kpHmH+qguxdBu+0OMK1DUeneJMIZbBFvSebt1Jk3udkaC2RNzVEt4RVg=="
+  }
+}

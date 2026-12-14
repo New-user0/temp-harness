@@ -1,0 +1,28 @@
+{
+  "name": "@orbit/lefthook-freebsd-x64",
+  "version": "2.1.12",
+  "description": "The FreeBSD 64-bit binary for lefthook, git hooks manager.",
+  "preferUnplugged": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evilmartians/lefthook.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/evilmartians/lefthook/issues",
+    "email": "lefthook@evilmartians.com"
+  },
+  "homepage": "https://github.com/evilmartians/lefthook#readme",
+  "os": [
+    "freebsd"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "private": true,
+  "orbitUpstream": {
+    "name": "lefthook-freebsd-x64",
+    "version": "2.1.12",
+    "integrity": "sha512-HYQZPGy2DDEx7dbuotusJpujY5q9igOLgx36qeeQcNQuvvdGHPj2ZGSIsGKhoJ0dw5Qa4knKJoPAHEZQWdV/og=="
+  }
+}

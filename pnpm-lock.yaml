@@ -310,8 +310,8 @@ importers:
         specifier: 5.5.3
         version: 5.5.3
       pnpm:
-        specifier: 11.28.5
-        version: 11.28.5
+        specifier: 11.28.4
+        version: 11.28.4
       protobufjs:
         specifier: ^8.0.0
         version: 8.8.1
@@ -975,8 +975,8 @@ importers:
         specifier: 1.9.0
         version: 1.9.0
       pnpm:
-        specifier: 11.28.5
-        version: 11.28.5
+        specifier: 11.28.4
+        version: 11.28.4
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3347,9 +3347,6 @@ importers:
       '@orbit/cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
-      '@orbit/error':
-        specifier: workspace:*
-        version: link:../../util/error
       '@orbit/command-compact':
         specifier: workspace:*
         version: link:../../compaction/command-compact
@@ -3374,6 +3371,9 @@ importers:
       '@orbit/domain-orchestrator':
         specifier: workspace:*
         version: link:../../preset/domain-orchestrator
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
       '@orbit/fs-local':
         specifier: workspace:*
         version: link:../../fs/fs-local
@@ -32498,8 +32498,8 @@ packages:
     resolution: {integrity: sha512-uysumyrvkUX0rX/dEVqt8gC3sTBzd4zoWfLeS29nb53imdaXVvLINYXTI2GNqzaMuvacNx4uJQ8+b3zXR0pkgQ==}
     engines: {node: '>=10.4.0'}
 
-  pnpm@11.28.5:
-    resolution: {integrity: sha512-SEVj0wtMKtJ8tIqpT/KzAtvOvI/2vyiBbCWJiG4UbOf3bzVPO8GkOOb16XaMMCqgpvet2CMpA81M+BQmy8FNng==}
+  pnpm@11.28.4:
+    resolution: {integrity: sha512-+QWmFWP4m0mikmNNPYfQJM/eqdzPXGayzMJhZ1+nsndDIKlZ20cubKp/n/cxRwnNUNBsj9ZK3bYGRzd6eNJQ/w==}
     engines: {node: '>=22.13'}
     hasBin: true
 
@@ -41009,7 +41009,7 @@ snapshots:
       base64-js: 1.5.1
       xmlbuilder: 15.1.1
 
-  pnpm@11.28.5: {}
+  pnpm@11.28.4: {}
 
   points-on-curve@0.2.0: {}
 

@@ -1,0 +1,78 @@
+{
+  "name": "@orbit/lexical-selection",
+  "description": "This package contains utilities and helpers for handling Lexical selection.",
+  "keywords": [
+    "lexical",
+    "editor",
+    "rich-text",
+    "list",
+    "selection"
+  ],
+  "license": "MIT",
+  "version": "0.49.0",
+  "main": "./dist/LexicalSelection.js",
+  "types": "./dist/typescript-too-old.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/facebook/lexical.git",
+    "directory": "packages/lexical-selection"
+  },
+  "module": "./dist/LexicalSelection.mjs",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "import": {
+        "types@<5.2": "./dist/typescript-too-old.d.ts",
+        "types": "./dist/index.d.ts",
+        "development": "./dist/LexicalSelection.dev.mjs",
+        "production": "./dist/LexicalSelection.prod.mjs",
+        "node": "./dist/LexicalSelection.node.mjs",
+        "default": "./dist/LexicalSelection.mjs"
+      },
+      "require": {
+        "types@<5.2": "./dist/typescript-too-old.d.ts",
+        "types": "./dist/index.d.ts",
+        "development": "./dist/LexicalSelection.dev.js",
+        "production": "./dist/LexicalSelection.prod.js",
+        "default": "./dist/LexicalSelection.js"
+      }
+    }
+  },
+  "dependencies": {
+    "lexical": "workspace:@orbit/lexical@*",
+    "@lexical/internal": "workspace:@orbit/lexical-internal@*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/__tests__",
+    "!src/__bench__",
+    "!src/__mocks__",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.bench.ts",
+    "!src/**/*.bench.tsx"
+  ],
+  "typesVersions": {
+    "*": {
+      "*": [
+        "./dist/typescript-too-old.d.ts"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "typescript": ">=5.2"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "private": true,
+  "orbitUpstream": {
+    "name": "@lexical/selection",
+    "version": "0.49.0",
+    "integrity": "sha512-08Vd1+VoC6YnztWOFWVsqF/Hxw5EP8qeL1c7t3+rVCV8revLzXxdQw+vbPX3tgM4fmjOBDUXk6Ws1+rTtsqjcQ=="
+  }
+}

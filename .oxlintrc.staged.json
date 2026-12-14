@@ -13,6 +13,7 @@
     "**/.node-next-types-*/**",
     "website/.generated/**",
     "vendor/**",
+    "enterprise/packages/**",
     "native/**",
     "**/*.js",
     "**/*.mjs",
