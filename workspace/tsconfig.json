@@ -440,6 +440,15 @@
       ],
       "@orbit/workspace": [
         "./packages/workspace/workspace/src"
+      ],
+      "@orbit/credentials": [
+        "./packages/credentials/credentials/src"
+      ],
+      "@orbit/mcp-client": [
+        "./packages/mcp/mcp-client/src"
+      ],
+      "@orbit/mcp-manager": [
+        "./packages/mcp/mcp-manager/src"
       ]
     },
     "jsx": "react-jsx"

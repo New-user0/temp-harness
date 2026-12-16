@@ -1,6 +1,6 @@
 # Orbit Enterprise
 
-Run the multi-user assistant behind an existing SSO portal. The ZIP contains the portal server, the React route, isolated session workers, Tachyon routing, MongoDB persistence, conversation compaction and read-only MCP tools. You can install and run it from an extracted ZIP without Git.
+Run real chat locally with Tachyon or serve multiple users behind an existing SSO portal. The ZIP contains the portal server, the React route, isolated session workers, Tachyon routing, MongoDB persistence, conversation compaction and read-only MCP tools. You can install and run it from an extracted ZIP without Git.
 
 ## Install from the ZIP
 
@@ -20,6 +20,30 @@ pnpm install --frozen-lockfile
 On Linux or macOS, change into the extracted project directory with `cd` and run the same Node, npm and pnpm commands.
 
 The root lockfile covers the enterprise workspace. Keep the build dependencies installed. The local packages under [packages](packages) include Panzoom, Lexical, Lefthook, yao-pkg, tsrs and their supporting libraries. Platform warnings for other operating systems can appear during installation. An error for a required package still needs investigation.
+
+## Run real chat on your own machine
+
+Use `pnpm local` on a trusted single-user machine. It serves the React chat page on loopback, calls Tachyon and saves conversations under `.runtime/local`. It skips portal sign-in and the MongoDB conversation store. Anyone able to access this local listener can use the configured services. Keep it on loopback and do not forward the port.
+
+After installing, copy the templates once. Skip a copy if you already have a working file.
+
+```powershell
+Copy-Item .env.local.example .env.local
+Copy-Item config/models.example.json config/models.json
+```
+
+1. In `.env.local`, fill in the two Tachyon URLs, consumer key, consumer secret, API key and use case ID. Set the token authentication method and CA file if required. The variable table below covers both modes.
+2. In `config/models.json`, replace the sample models and limits with your approved values. For one model, keep just one entry and remove the `routes` property or update every route. Use a tool-capable primary model. Set `streaming` to match the gateway.
+3. Run the following commands. The settings check does not call any services. First start builds the server when needed.
+
+```powershell
+pnpm check:local
+pnpm local
+```
+
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) using that exact host. Send a general question, reopen the chat and check the history. Use `pnpm local --port 8090` to change the port. Stop with Ctrl+C. Use `ORBIT_LOCAL_HOME` for a private writable directory outside the extracted folder to keep history across upgrades. Local history can contain retrieved data. Protect the directory and exclude it from shared archives.
+
+Local mode reads `.env.local`. Enterprise mode reads `.env`. Process variables take precedence. Both modes support `config/models.json` and optional `config/mcp.json` and `config/knowledge.json`. Set `ORBIT_CONFIG_DIR` to choose another directory. Explicit `ORBIT_TACHYON_MODELS` and `ORBIT_TACHYON_ROUTES` override their corresponding JSON fields. Remove those two variables when moving model configuration entirely to JSON. Restart after changes.
 
 ## Run with enterprise services
 
@@ -87,14 +111,53 @@ Replace the example WebSocket URL. Forward WebSocket upgrades to the Orbit liste
 
 ## Enable read-only domain agents
 
-The [worker configuration](workspace/packages/bundle/enterprise-app/cordis.patch.yml) loads the orchestrator and specialists. General chat works with all MCP blocks commented out. Neo4j supplies read-only internal knowledge. MongoDB DDA is a separate read-only source from Orbit's conversation database.
+General chat runs with zero MCP servers. Start one existing Streamable HTTP server at a time. Store its upstream credentials on that server. Orbit uses one bearer credential reference per configured domain when needed. All agents share the same connection policy. Keep actual tokens out of JSON and prompts.
 
-1. Start with one block in `.env.example`. Supported names are `NEO4J`, `CONFLUENCE`, `GITHUB`, `AUTOSYS`, `JIRA`, `ERWIN`, `GCP` and `MONGODB_DDA`.
-2. For each source set `ORBIT_MCP_<NAME>_URL` to the HTTPS Streamable HTTP endpoint, `_TOOL` to the exact read tool, and `_TOKEN` to a raw bearer token with read-only permissions. Expose only content authorized for all accounts in that block.
-3. Run `pnpm user-key` with the configured identity endpoint. Enter the verified case-sensitive `cssamaccountname`. Put the resulting keys in `ORBIT_MCP_<NAME>_USERS` as a comma-separated list. Changing the identity endpoint or account spelling changes the key.
-4. Run `pnpm check:env` and restart. Test one authorized account and one account without access.
+```powershell
+Copy-Item config/mcp.example.json config/mcp.json
+```
 
-The tool must advertise `readOnlyHint: true`, accept `{ query, limit }` and return `structuredContent.items`. Each item needs a title, an HTTPS URL without credentials, query or fragment, and an excerpt. Include an ISO timestamp with time zone in `updatedAt` when available.
+The [example](config/mcp.example.json) has six disabled entries with illustrative ports. Set the actual endpoint, review the allowed tools and enable only your chosen entries. The server name selects the adapter. For an unauthenticated local loopback server, remove the entire `headers` field from that entry. For example, a local graph entry could be
+
+```json
+{
+  "mcpServers": {
+    "neo4j": {
+      "type": "http",
+      "url": "http://127.0.0.1:8001/mcp",
+      "allowTools": ["search", "get_schema", "get_neighbors"],
+      "searchTool": "search"
+    }
+  }
+}
+```
+
+For a protected endpoint add `"headers": {"Authorization": "Bearer ${credential:NEO4J_MCP_TOKEN}"}` inside the Neo4j entry and supply the raw token in the server environment or your private environment file. Each domain uses its own uppercase name with hyphens replaced by underscores followed by `_MCP_TOKEN`. No literal tokens, query strings, redirects or caller-supplied hosts are accepted. HTTP is limited to local loopback. For other hosts use HTTPS and a token.
+
+| Source | Default investigation | Settings and permissions |
+| --- | --- | --- |
+| `neo4j` | Search graph knowledge by term | Use a read-only database role and enable the server's `NEO4J_MCP_READ_ONLY` setting. Enable schema and neighbor lookups only where permitted. |
+| `confluence` | Search and fetch pages | Restrict page visibility on the server. |
+| `github` | Search code | Restrict the server to approved repositories. The repository search tool is optional. |
+| `jira` | Search within a project | Replace `projectKey`. Orbit builds the search and checks issue prefixes. |
+| `erwin` | Find systems | Provide an accepted bearer token when the server requires one. Enable additional lineage tools only as needed. |
+| `mongodb` | Exact match on one field | Replace `collection` and `matchField`. Use a read-only database identity and enable `MDB_MCP_READ_ONLY` on the server. This source is separate from `mongodb-dda` and Orbit history. |
+
+For local diagnostics run `pnpm build` once, then `pnpm check:mcp`. The probe uses local settings and lists approved tools without invoking them or calling Tachyon. Remove unavailable tools from `allowTools` or correct the server configuration. `searchTool` must be allowed. Omit it for lookup-only access. Run `pnpm check:local` and restart `pnpm local`. Ask about a known record and check the evidence against the original source.
+
+The orchestrator can investigate multiple sources in parallel. Specialists may discover and call approved reads on their own source. Native access requires both a built-in allowed name and local approval, even when the server omits read-only annotations. Explicit destructive declarations are rejected. Arbitrary Cypher, writes, direct MongoDB filters and direct Jira search queries are excluded. Enforce data visibility and read permissions at each server.
+
+### Enterprise permissions and existing endpoints
+
+For `pnpm start`, each enabled server needs HTTPS, a bearer reference and a `users` array of authorized account keys. Run `pnpm user-key` with the configured identity endpoint and enter the verified case-sensitive account name. Test both an authorized and an unauthorized user. Local mode rejects entries with portal user restrictions. Use separate configuration directories if you test both modes. A shared server credential can expose the same records to every allowed user. Keep a source disabled when it needs user-specific permissions until delegated access is configured.
+
+Existing enterprise `ORBIT_MCP_<NAME>_URL`, `_TOOL`, `_TOKEN` and `_USERS` groups remain supported when that source has no JSON entry. A disabled JSON entry also takes precedence. For equivalent JSON use `"adapter": "evidence"`, one approved `searchTool` and its name in `allowTools`. This also covers AutoSys, GCP and MongoDB DDA evidence endpoints. The tool must advertise `readOnlyHint: true`, accept `{query, limit}` and return `items` containing title, HTTPS URL, excerpt and optional ISO `updatedAt`.
+
+### Optional terminology and graph context
+
+Copy [knowledge.example.json](config/knowledge.example.json) to `config/knowledge.json` only when you have reviewed business vocabulary. Use short text entries for terms and aliases, entity identifiers, directed relationships and which source can confirm a claim. Limit each entry to 512 characters and the compact JSON to 8,000 characters. This guidance is shared with the model and all users of this configuration. Exclude credentials, restricted records and unverified assumptions.
+
+Neo4j is optional read-only knowledge. Missing results do not prove absence. Orbit can compare other sources and retain older evidence without a freshness cutoff. For records without a usable HTTPS link, the UI shows the source and title. No graph writes, schema import or freshness file is needed.
 
 ## Optional local demo
 
@@ -115,4 +178,4 @@ pnpm build
 pnpm test
 ```
 
-The tests cover local package resolution, the editor, startup checks, separation of production and demo routes, streamed replies and cross-account session isolation. They use no live enterprise credentials.
+The tests cover local package resolution, the editor, startup checks, separation of production and demo routes, streamed replies cross-account session isolation, MCP permissions and an end-to-end chat with test Tachyon and graph services. They use no live enterprise credentials.

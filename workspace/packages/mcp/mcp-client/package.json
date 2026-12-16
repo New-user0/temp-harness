@@ -1,0 +1,19 @@
+{
+  "name": "@orbit/mcp-client",
+  "version": "0.3.0-rc.1",
+  "description": "Constrained Streamable HTTP client for approved MCP tools",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@orbit/credentials": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "@orbit/error": "workspace:*",
+    "@modelcontextprotocol/client": "2.2.0"
+  }
+}

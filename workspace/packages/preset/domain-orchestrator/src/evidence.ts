@@ -4,10 +4,13 @@ import { z } from 'zod'
 import type { Evidence, Source } from './sources.ts'
 
 /** Stable citation identifiers exclude transport credentials and temporary query parameters. */
-export const link = z.url({ protocol: /^https$/, normalize: true }).max(2048).refine((value) => {
+const webLink = z.url({ protocol: /^https$/, normalize: true }).max(2048).refine((value) => {
   const url = new URL(value)
   return !url.username && !url.password && !url.search && !url.hash
 })
+
+// Internal records never become clickable links in the portal.
+export const link = z.union([webLink, z.string().regex(/^urn:orbit:[a-z0-9-]{1,32}:[0-9a-f]{64}$/)])
 
 /** Time comparisons require an explicit UTC offset. */
 export const timestamp = z.iso.datetime({ offset: true }).refine(value => Number.isFinite(Date.parse(value)))

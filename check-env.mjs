@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
 
 import { parseEnv } from 'node:util'
+import { loadServers, knowledgeContext, readConfig } from './workspace/packages/mcp/mcp-manager/src/settings.ts'
 
 // Validate before starting any workers. Never print credential values.
 const local = process.argv[2] === '--local'
@@ -14,7 +15,7 @@ const file = local ? process.env.ORBIT_LOCAL_ENV_FILE || '.env.local' : '.env'
 export const settings = { ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}), ...process.env }
 const e = settings
 const issues = []
-const sources = ['NEO4J', 'CONFLUENCE', 'GITHUB', 'AUTOSYS', 'JIRA', 'ERWIN', 'GCP', 'MONGODB_DDA']
+e.ORBIT_CONFIG_DIR = resolve(e.ORBIT_CONFIG_DIR || 'config')
 const active = []
 function required(key) {
   if (!e[key]?.trim()) issues.push('Supply ' + key)
@@ -59,6 +60,17 @@ function check() {
   const threshold = Number(e.ORBIT_COMPACT_THRESHOLD || 0.8)
   const retain = Number(e.ORBIT_COMPACT_RETAIN || 0.16)
   if (!(retain >= 0 && retain < threshold && threshold <= 1)) issues.push('Check compaction ratios. Use 0.8 and 0.16 to start.')
+  try {
+    const config = readConfig(e.ORBIT_CONFIG_DIR, 'models.json')
+    if (config !== undefined) {
+      if (!config || !Array.isArray(config.models) || Object.keys(config).some(k => !['models','routes'].includes(k)))
+        throw new Error('Check models.json. Supply models and optional routes.')
+      e.ORBIT_TACHYON_MODELS ??= JSON.stringify(config.models)
+      if (config.routes !== undefined) e.ORBIT_TACHYON_ROUTES ??= JSON.stringify(config.routes)
+    }
+    e.ORBIT_KNOWLEDGE_CONTEXT = knowledgeContext(e.ORBIT_CONFIG_DIR)
+    active.push(...loadServers(e.ORBIT_CONFIG_DIR, local, e).map(server => server.name))
+  } catch (error) { issues.push(error.message) }
   const models = json('ORBIT_TACHYON_MODELS', [])
   const routes = json('ORBIT_TACHYON_ROUTES', {})
   const ids = new Map()
@@ -86,16 +98,7 @@ function check() {
       if (chain('summary').some(m => m.maxTokens < n) || n + Math.min(...all.map(m => m.maxTokens)) >= Math.min(...all.map(m => m.contextWindow))) issues.push('Summary budget exceeds model capacity')
     }
   }
-  for (const name of sources) {
-    const p = 'ORBIT_MCP_' + name + '_'
-    if (!['URL','TOOL','TOKEN','USERS'].some(k => e[p+k])) continue
-    active.push(name)
-    url(p+'URL')
-    if (!/^[A-Za-z0-9_.-]{1,128}$/.test(required(p+'TOOL'))) issues.push('Check tool name for ' + name)
-    if (!/^[A-Za-z0-9._~+/-]+=*$/.test(required(p+'TOKEN'))) issues.push('Check raw bearer credential for ' + name)
-    if (!required(p+'USERS').split(',').every(k => /^[a-f0-9]{64}$/.test(k.trim()))) issues.push('Check user keys for ' + name)
-  }
-  if (!issues.length) console.log('Local settings passed. Models ' + ids.size + '. Configured sources ' + (active.join(', ') || 'none') + '.')
+  if (!issues.length) console.log((local ? 'Local' : 'Enterprise') + ' settings passed. Models ' + ids.size + '. Configured sources ' + (active.join(', ') || 'none') + '.')
 }
 async function checkMongo() {
   const require = createRequire(resolve('workspace/packages/session/session-persistence-mongo/package.json'))

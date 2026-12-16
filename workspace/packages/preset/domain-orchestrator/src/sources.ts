@@ -12,7 +12,7 @@ declare module '@orbit/cordis' {
 }
 
 /** The only targets that a model can select for investigation. */
-export const sources = ['neo4j', 'confluence', 'github', 'autosys', 'jira', 'erwin', 'gcp', 'mongodb-dda'] as const
+export const sources = ['neo4j', 'confluence', 'github', 'autosys', 'jira', 'erwin', 'gcp', 'mongodb', 'mongodb-dda'] as const
 
 /** A host-controlled source identifier. */
 export type Source = typeof sources[number]
@@ -42,6 +42,8 @@ export type Search = (request: SourceRequest) => Promise<readonly Passage[]>
 /** A connector registration belongs to its supplying plugin. */
 export class DomainSources {
   private readonly connectors = new Map<Source, { search: Search; controller: AbortController }>()
+
+  available(): Source[] { return [...this.connectors.keys()] }
 
   /**
    * Bind a read-only connector to a single known source.

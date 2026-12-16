@@ -21,6 +21,9 @@ if (!process.send) {
   } else if (!args.includes('--help') && !args.includes('-h')) {
     const { settings } = await import('./check-env.mjs')
     if (process.exitCode) process.exit(process.exitCode)
+    for (const key of ['ORBIT_CONFIG_DIR', 'ORBIT_KNOWLEDGE_CONTEXT', 'ORBIT_TACHYON_MODELS', 'ORBIT_TACHYON_ROUTES']) {
+      if (settings[key] !== undefined) process.env[key] = settings[key]
+    }
     if (local) {
       process.argv.splice(2, 1)
       // Only import application settings. The standalone process does not use

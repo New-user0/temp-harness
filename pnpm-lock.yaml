@@ -1356,6 +1356,18 @@ importers:
         specifier: workspace:*
         version: link:../../interaction/user-approval
 
+  workspace/packages/credentials/credentials:
+    dependencies:
+      '@orbit/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/launch-environment':
+        specifier: workspace:*
+        version: link:../../util/launch-environment
+
   workspace/packages/fs/fs:
     dependencies:
       '@orbit/fs-patch':
@@ -1696,25 +1708,55 @@ importers:
 
   workspace/packages/mcp/domain-mcp:
     dependencies:
-      '@modelcontextprotocol/client':
-        specifier: 2.2.0
-        version: 2.2.0
-      '@orbit/schemastery':
-        specifier: workspace:~
-        version: link:../../../vendor/schemastery
+      '@orbit/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
+      '@orbit/mcp-manager':
+        specifier: workspace:*
+        version: link:../mcp-manager
+      '@orbit/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
       zod:
         specifier: 4.6.6
         version: 4.6.6
     devDependencies:
+      '@orbit/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
       '@orbit/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
       '@orbit/domain-orchestrator':
         specifier: workspace:*
         version: link:../../preset/domain-orchestrator
-      '@orbit/llm':
+
+  workspace/packages/mcp/mcp-client:
+    dependencies:
+      '@modelcontextprotocol/client':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/credentials':
         specifier: workspace:*
-        version: link:../../llm/llm
+        version: link:../../credentials/credentials
+      '@orbit/error':
+        specifier: workspace:*
+        version: link:../../util/error
+
+  workspace/packages/mcp/mcp-manager:
+    dependencies:
+      '@orbit/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@orbit/mcp-client':
+        specifier: workspace:*
+        version: link:../mcp-client
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
 
   workspace/packages/preset/agent-preset-registry:
     dependencies:

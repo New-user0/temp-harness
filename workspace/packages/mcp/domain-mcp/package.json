@@ -1,6 +1,6 @@
 {
   "name": "@orbit/domain-mcp",
-  "description": "Read-only domain evidence from an approved HTTPS MCP tool",
+  "description": "Read-only search adapters and scoped native tools for Orbit investigations",
   "version": "0.3.0-rc.1",
   "private": true,
   "type": "module",
@@ -18,17 +18,17 @@
   "license": "MIT",
   "peerDependencies": {
     "@orbit/cordis": "workspace:~",
-    "@orbit/domain-orchestrator": "workspace:*",
-    "@orbit/llm": "workspace:*"
+    "@orbit/domain-orchestrator": "workspace:*"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.2.0",
-    "@orbit/schemastery": "workspace:~",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "@orbit/mcp-manager": "workspace:*",
+    "@orbit/tools": "workspace:*",
+    "@orbit/agent-preset-registry": "workspace:*"
   },
   "devDependencies": {
     "@orbit/cordis": "workspace:~",
     "@orbit/domain-orchestrator": "workspace:*",
-    "@orbit/llm": "workspace:*"
+    "@orbit/agent": "workspace:*"
   }
 }

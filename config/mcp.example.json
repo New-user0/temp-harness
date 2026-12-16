@@ -1,0 +1,95 @@
+{
+  "mcpServers": {
+    "neo4j": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8001/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:NEO4J_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "search",
+        "get_schema",
+        "get_neighbors",
+        "match_nodes",
+        "list_labels",
+        "list_relationship_types",
+        "get_relationship_patterns"
+      ],
+      "searchTool": "search"
+    },
+    "confluence": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8002/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:CONFLUENCE_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "search_and_fetch_confluence",
+        "cql_search"
+      ],
+      "searchTool": "search_and_fetch_confluence"
+    },
+    "github": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8003/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:GITHUB_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "search_code",
+        "search_repositories"
+      ],
+      "searchTool": "search_code"
+    },
+    "jira": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8004/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:JIRA_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "search_issues",
+        "get_issue",
+        "list_fields"
+      ],
+      "searchTool": "search_issues",
+      "projectKey": "REPLACE"
+    },
+    "erwin": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8005/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:ERWIN_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "explore_systems",
+        "explore_environments",
+        "explore_tables",
+        "explore_columns",
+        "get_lineage"
+      ],
+      "searchTool": "explore_systems"
+    },
+    "mongodb": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8006/mcp",
+      "headers": {
+        "Authorization": "Bearer ${credential:MONGODB_MCP_TOKEN}"
+      },
+      "allowTools": [
+        "find",
+        "collection_schema",
+        "collection_indexes"
+      ],
+      "searchTool": "find",
+      "collection": "replace_collection",
+      "matchField": "replace_field"
+    }
+  }
+}

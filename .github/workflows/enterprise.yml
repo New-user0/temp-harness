@@ -1,9 +1,9 @@
 name: Orbit Enterprise
 on:
   push:
-    branches: [enterprise-only]
+    branches: [enterprise-only, enterprise-only1]
   pull_request:
-    branches: [enterprise-only]
+    branches: [enterprise-only, enterprise-only1]
   workflow_dispatch:
 
 permissions:

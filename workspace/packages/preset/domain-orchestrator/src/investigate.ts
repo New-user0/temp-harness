@@ -15,6 +15,7 @@ export const remit = {
   jira: 'tickets, incidents and delivery status',
   erwin: 'data catalog, schema and lineage',
   gcp: 'cloud resources and operations',
+  mongodb: 'MongoDB collections, schema and permitted records',
   'mongodb-dda': 'database administration and MongoDB records',
 } satisfies Record<Source, string>
 

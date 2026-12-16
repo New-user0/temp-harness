@@ -1,0 +1,18 @@
+{
+  "name": "@orbit/mcp-manager",
+  "version": "0.3.0-rc.1",
+  "description": "JSON server configuration and worker-scoped tool permissions",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@orbit/mcp-client": "workspace:*",
+    "@orbit/cordis": "workspace:~",
+    "zod": "4.6.6"
+  }
+}
