@@ -179,3 +179,47 @@ test('compiled portal launches a worker, streams a reply and isolates accounts',
     await rm(home, { recursive: true, force: true, maxRetries: 5 })
   }
 })
+
+test('local mode uses the Tachyon adapter and filesystem without SSO or MongoDB', async () => {
+  const port = await unusedPort()
+  const origin = 'http://127.0.0.1:' + port
+  const home = await mkdtemp(join(tmpdir(), 'orbit-local-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_)/i.test(key)))
+  env.ORBIT_LOCAL_HOME = home
+  env.ORBIT_LOCAL_ENV_FILE = join(home, '.env.local')
+  env.NODE_OPTIONS = '--import=' + new URL('./tests/tachyon-fixture.mjs', import.meta.url).href
+  const model = { id: 'fixture-model', maxTokens: 4096, contextWindow: 32000, streaming: false, tools: true }
+  await writeFile(env.ORBIT_LOCAL_ENV_FILE, [
+    'TACHYON_APIGEE_URL=https://gateway.example.test/token',
+    'TACHYON_CHAT_COMPLETION_BASE_URL=https://gateway.example.test/v1',
+    'TACHYON_CONSUMER_KEY=fixture-key', 'TACHYON_CONSUMER_SECRET=fixture-secret',
+    'TACHYON_API_KEY=fixture-key', 'TACHYON_USECASE_ID=fixture-case',
+    'ORBIT_TACHYON_MODELS=' + JSON.stringify([model]),
+  ].join('\n'))
+  const app = spawn(process.execPath, ['start.mjs', '--local', '--port', String(port)], { env, stdio: 'inherit' })
+  const closed = once(app, 'close')
+  const lifetime = new AbortController()
+  const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(45_000)])
+  try {
+    await ready(app, origin, signal)
+    const html = await (await fetch(origin, { signal })).text()
+    assert.doesNotMatch(html, /demo-one|fixture-key|fixture-secret/)
+    const token = html.match(/name="orbit-session" content="([a-f0-9]{64})"/)?.[1]
+    assert.ok(token)
+    await assert.rejects(connect(origin, 'demo-one', signal), /4401/)
+    const user = await connect(origin, token, signal)
+    user.send({ type: 'send', text: 'Hello' })
+    const start = await user.next()
+    assert.equal(start.type, 'start', JSON.stringify(start))
+    let frame = await user.next()
+    while (frame.type === 'delta') frame = await user.next()
+    assert.equal(frame.type, 'done', JSON.stringify(frame))
+    user.send({ type: 'open', id: start.id })
+    assert.equal((await user.next()).messages.at(-1).text, 'Tachyon fixture reply')
+  } finally {
+    lifetime.abort()
+    app.kill()
+    await closed
+    await rm(home, { recursive: true, force: true, maxRetries: 5 })
+  }
+})

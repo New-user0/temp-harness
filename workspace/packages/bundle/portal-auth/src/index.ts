@@ -1,6 +1,7 @@
 /** Portal entry point. The identity token stays in this process. */
 import { OrbitError } from '@orbit/error'
 import { readFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
 import { fork } from 'node:child_process'
 import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
@@ -33,16 +34,19 @@ function count(value: string | undefined, fallback: number): number {
 function settings(host: string, port: number): Settings {
   const env = process.env
   const demo = env.ORBIT_ENTERPRISE_DEMO === '1'
-  if (demo && host !== '127.0.0.1') throw new OrbitError('Demo requires a loopback listener', 'PORTAL_CONFIG')
-  const origin = env.ORBIT_PORTAL_ORIGIN ?? (demo ? 'http://127.0.0.1:' + String(port) : '')
+  const local = env.ORBIT_LOCAL_MODE === '1'
+  const standalone = local || demo
+  if (standalone && (host !== '127.0.0.1' || port > 65535)) {
+    throw new OrbitError('Standalone mode requires 127.0.0.1 and a valid port', 'PORTAL_CONFIG')
+  }
+  const origin = standalone ? 'http://127.0.0.1:' + String(port) : env.ORBIT_PORTAL_ORIGIN ?? ''
   const userinfoURL = env.ORBIT_PING_USERINFO_URL ?? ''
   const url = new URL(origin)
-  if (url.origin !== origin || (!demo && (url.protocol !== 'https:' || new URL(userinfoURL).protocol !== 'https:'))) {
+  if (url.origin !== origin || (!standalone && (url.protocol !== 'https:' || new URL(userinfoURL).protocol !== 'https:'))) {
     throw new OrbitError('Configure an exact HTTPS portal origin and HTTPS identity endpoint', 'PORTAL_CONFIG')
   }
-  if (demo && !['127.0.0.1', 'localhost'].includes(url.hostname)) throw new OrbitError('Demo requires a loopback portal', 'PORTAL_CONFIG')
   return {
-    origin, demo, userinfoURL, scope: env.ORBIT_PING_SCOPE ?? 'openid',
+    origin, demo, localToken: local ? randomBytes(32).toString('hex') : undefined, userinfoURL, scope: env.ORBIT_PING_SCOPE ?? 'openid',
     limit: count(env.ORBIT_MAX_CONNECTIONS, 16),
     timeoutMs: count(env.ORBIT_AUTH_TIMEOUT_MS, 10000),
     refreshMs: count(env.ORBIT_AUTH_REFRESH_MS, 60000),
@@ -158,10 +162,9 @@ async function listen(ctx: Context, host: string, port: number): Promise<void> {
   const config = settings(host, port)
   const active = new Set<Promise<void>>()
   const sockets = new WebSocketServer({ noServer: true, maxPayload: config.maxFrameBytes, perMessageDeflate: false })
-  // Only the explicit loopback demo serves UI assets. The enterprise route
-  // lives in the existing portal and never exposes files from this checkout.
-  const assets = config.demo ? new Map([
-    ['/', ['text/html', 'demo/index.html']],
+  const standalone = Boolean(config.localToken || config.demo)
+  const assets = standalone ? new Map([
+    ['/', ['text/html', config.localToken ? 'demo/local.html' : 'demo/index.html']],
     ['/portal.js', ['text/javascript', '.runtime/browser/portal.js']],
     ['/style.css', ['text/css', 'workspace/packages/client/portal/src/style.css']],
     ['/theme.css', ['text/css', 'workspace/packages/client/portal/src/theme.css']],
@@ -170,7 +173,11 @@ async function listen(ctx: Context, host: string, port: number): Promise<void> {
     const asset = req.method === 'GET' && req.headers.host === '127.0.0.1:' + port && assets?.get(req.url ?? '')
     if (asset) {
       try {
-        const data = readFileSync(asset[1]!)
+        const body = readFileSync(asset[1]!)
+        const data = req.url === '/' && config.localToken
+          ? body.toString().replace('__SESSION__', config.localToken) : body
+        res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:" + port + "; frame-ancestors 'none'; base-uri 'none'")
+        res.setHeader('Referrer-Policy', 'no-referrer')
         res.writeHead(200, { 'Content-Type': asset[0]! + '; charset=utf-8', 'Cache-Control': 'no-store' })
         res.end(data)
       } catch {
@@ -183,7 +190,7 @@ async function listen(ctx: Context, host: string, port: number): Promise<void> {
     res.end(healthy ? 'ok' : '')
   })
   server.on('upgrade', (req, stream, head) => {
-    if (req.url !== '/socket' || req.headers.origin !== config.origin || active.size >= config.limit) {
+    if ((standalone && req.headers.host !== '127.0.0.1:' + port) || req.url !== '/socket' || req.headers.origin !== config.origin || active.size >= config.limit) {
       stream.destroy()
       return
     }
@@ -201,7 +208,7 @@ async function listen(ctx: Context, host: string, port: number): Promise<void> {
   })
   server.listen(port, host)
   await once(server, 'listening')
-  if (config.demo) console.log('Open ' + config.origin + '/ in your browser.')
+  if (standalone) console.log('Open ' + config.origin + '/ in your browser.')
   console.log('Orbit listening on ' + host + ':' + String(port) + ' (GET /healthz, WebSocket /socket)')
 }
 

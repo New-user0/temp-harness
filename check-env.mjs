@@ -9,7 +9,10 @@ import { stdin, stdout } from 'node:process'
 import { parseEnv } from 'node:util'
 
 // Validate before starting any workers. Never print credential values.
-const e = { ...(existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {}), ...process.env }
+const local = process.argv[2] === '--local'
+const file = local ? process.env.ORBIT_LOCAL_ENV_FILE || '.env.local' : '.env'
+export const settings = { ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}), ...process.env }
+const e = settings
 const issues = []
 const sources = ['NEO4J', 'CONFLUENCE', 'GITHUB', 'AUTOSYS', 'JIRA', 'ERWIN', 'GCP', 'MONGODB_DDA']
 const active = []
@@ -37,10 +40,12 @@ function check() {
   if (e.ORBIT_PORT !== undefined && (!whole(Number(e.ORBIT_PORT)) || +e.ORBIT_PORT > 65535))
     issues.push('Set ORBIT_PORT to a port between 1 and 65535')
   if (e.ORBIT_HOST !== undefined && !e.ORBIT_HOST.trim()) issues.push('Supply ORBIT_HOST or omit it for loopback')
-  url('ORBIT_PORTAL_ORIGIN', true)
-  url('ORBIT_PING_USERINFO_URL', false, true)
-  const uri = required('ORBIT_MONGO_URI')
-  if (uri && !/^mongodb(?:\+srv)?:\/\/[^ ]+$/u.test(uri)) issues.push('Invalid MongoDB URI prefix or spaces')
+  if (!local) {
+    url('ORBIT_PORTAL_ORIGIN', true)
+    url('ORBIT_PING_USERINFO_URL', false, true)
+    const uri = required('ORBIT_MONGO_URI')
+    if (uri && !/^mongodb(?:\+srv)?:\/\/[^ ]+$/u.test(uri)) issues.push('Invalid MongoDB URI prefix or spaces')
+  }
   url('TACHYON_APIGEE_URL')
   url('TACHYON_CHAT_COMPLETION_BASE_URL')
   if (/\/chat\/completions\/?$/i.test(e.TACHYON_CHAT_COMPLETION_BASE_URL)) issues.push('Remove /chat/completions from the base URL')
@@ -122,6 +127,6 @@ if (import.meta.main && process.argv[2] === '--user-key') {
 }
 if (issues.length) {
   for (const message of new Set(issues)) console.error('- ' + message)
-  console.error('See .env.example and README.md for setup. Use pnpm demo for a local mock session.')
+  console.error('See the setup instructions in README.md. Use .env.local.example for pnpm local and .env.example for pnpm start.')
   process.exitCode = 1
 }

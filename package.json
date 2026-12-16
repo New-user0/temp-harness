@@ -12,6 +12,8 @@
     "start": "node start.mjs",
     "test": "node --test test.mjs",
     "demo": "node start.mjs --demo",
+    "local": "node start.mjs --local",
+    "check:local": "node check-env.mjs --local",
     "check:env": "node check-env.mjs",
     "check:mongo": "node check-env.mjs --mongo",
     "user-key": "node check-env.mjs --user-key"

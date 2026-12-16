@@ -14,6 +14,7 @@ export interface IdentityConfig {
   scope: string
   timeoutMs: number
   demo: boolean
+  localToken?: string | undefined
 }
 
 /**
@@ -28,6 +29,10 @@ export async function authenticate(
   config: IdentityConfig, token: string, signal: AbortSignal, request = fetch,
 ): Promise<Identity> {
   if (!token || token.length > 16384 || /\s/u.test(token)) throw new OrbitError('invalid credential', 'PORTAL_AUTH_INVALID')
+  if (config.localToken) {
+    if (token !== config.localToken) throw new OrbitError('invalid local session', 'PORTAL_AUTH_INVALID')
+    return { display: 'Local user', key: createHash('sha256').update('orbit-local-user').digest('hex') }
+  }
   let claims: unknown
   if (config.demo) {
     if (!['demo-one', 'demo-two'].includes(token)) throw new OrbitError('invalid demo credential', 'PORTAL_AUTH_INVALID')

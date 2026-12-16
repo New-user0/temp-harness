@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="orbit-session" content="__SESSION__">
+  <link rel="icon" href="data:,">
+  <title>Orbit | Local</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); font: 16px system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 1rem; padding: .7rem 1.25rem; color: white; background: #123e3d; }
+    header small { opacity: .86; }
+    header span { margin-left: auto; font-size: .8rem; }
+    main { min-width: 0; }
+  </style>
+</head>
+<body>
+  <header><strong>Orbit</strong><small>Tachyon</small><span>Local history</span></header>
+  <main id="portal"></main>
+  <script type="module" src="/portal.js"></script>
+</body>
+</html>
