@@ -31,7 +31,7 @@ function setup() {
   if (resolve(selected) !== resolve(configDir) || process.env.ORBIT_LOCAL_ENV_FILE) {
     console.warn('An existing environment selects other settings. Use ORBIT_CONFIG_DIR=config/local in the active local environment to select this profile.')
   }
-  console.log('Supply the Tachyon settings in .env.local and approved models in config/local/models.json.')
+  console.log('Supply Tachyon settings in .env.local. Review the preconfigured model routes in config/local/models.json.')
   console.log('Run pnpm check:knowledge and pnpm check:local before pnpm local.')
 }
 

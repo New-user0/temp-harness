@@ -9,6 +9,8 @@ import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import './tests/mcp.test.mjs'
 import './tests/setup-local.test.mjs'
+import './tests/tachyon-settings.test.mjs'
+import { installFixture } from './tests/sdk-fixture.mjs'
 import { graphFixture } from './tests/mcp-fixture.mjs'
 import { WebSocket } from 'ws'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -96,7 +98,7 @@ async function ready(app, origin, signal) {
 
 test('enterprise startup checks .env, respects the listener and keeps demo assets private', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'orbit-env-'))
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_)/i.test(key)))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_|DDA_TACHYON__|DDA_LLM__)/i.test(key)))
   env.ORBIT_HARNESS_HOME = join(cwd, 'home')
   const entry = resolve('start.mjs')
   const options = { cwd, env, encoding: 'utf8', timeout: 10_000 }
@@ -108,14 +110,17 @@ test('enterprise startup checks .env, respects the listener and keeps demo asset
     await writeFile(join(cwd, '.env'), example)
     const sample = spawnSync(process.execPath, [entry], options)
     assert.equal(sample.status, 1)
-    assert.match(sample.stderr, /Replace sample IDs/)
+    assert.match(sample.stderr, /TACHYON_CERT_PATH/)
     const port = await unusedPort()
     const settings = example.replaceAll('.example.invalid', '.example.test')
-      .replaceAll('approved-', 'test-model-')
+      .replace('TACHYON_TRANSPORT=sdk', 'TACHYON_TRANSPORT=http')
+      .replace('TACHYON_CERT_PATH=', '# TACHYON_CERT_PATH=')
       .replace('ORBIT_PORT=8080', 'ORBIT_PORT=' + port)
       .replace('ORBIT_MONGO_URI=', 'ORBIT_MONGO_URI=mongodb://127.0.0.1:27017/orbit_test')
       .replace(/^(TACHYON_[A-Z_]+)=$/gm, '$1=placeholder-only')
-    await writeFile(join(cwd, '.env'), settings)
+    const template = await readFile('config/models.example.json', 'utf8')
+    await writeFile(join(cwd, 'models.json'), template)
+    await writeFile(join(cwd, '.env'), settings + '\nORBIT_CONFIG_DIR=.\n')
     const valid = spawnSync(process.execPath, [resolve('check-env.mjs')], options)
     assert.equal(valid.status, 0, valid.stderr)
     const app = spawn(process.execPath, [entry], { cwd, env, stdio: 'inherit' })
@@ -183,27 +188,31 @@ test('compiled portal launches a worker, streams a reply and isolates accounts',
   }
 })
 
-test('local mode uses the Tachyon adapter and filesystem without SSO or MongoDB', async t => {
+for (const transport of ['http', 'sdk']) test('local mode uses Tachyon ' + transport + ' and filesystem without SSO or MongoDB', async t => {
   const port = await unusedPort()
   const origin = 'http://127.0.0.1:' + port
   const home = await mkdtemp(join(tmpdir(), 'orbit-local-'))
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_)/i.test(key)))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(ORBIT_|TACHYON_|DDA_TACHYON__|DDA_LLM__)/i.test(key)))
   env.ORBIT_CONFIG_DIR = home
   delete env.NEO4J_MCP_TOKEN
   const { calls, config } = await graphFixture(t)
   await writeFile(join(home, 'mcp.json'), JSON.stringify(config))
   env.ORBIT_LOCAL_HOME = home
   env.ORBIT_LOCAL_ENV_FILE = join(home, '.env.local')
-  env.NODE_OPTIONS = '--import=' + new URL('./tests/tachyon-fixture.mjs', import.meta.url).href
-  const model = { id: 'fixture-model', maxTokens: 4096, contextWindow: 32000, streaming: false, tools: true }
-  await writeFile(join(home, 'models.json'), JSON.stringify({ models: [model], routes: { primary: [model.id] } }))
-  await writeFile(env.ORBIT_LOCAL_ENV_FILE, [
-    'TACHYON_APIGEE_URL=https://gateway.example.test/token',
-    'TACHYON_CHAT_COMPLETION_BASE_URL=https://gateway.example.test/v1',
-    'TACHYON_CONSUMER_KEY=fixture-key', 'TACHYON_CONSUMER_SECRET=fixture-secret',
-    'TACHYON_API_KEY=fixture-key', 'TACHYON_USECASE_ID=fixture-case',
-    'NEO4J_MCP_TOKEN=fixture-graph',
-  ].join('\n'))
+  t.after(() => rm(home, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 }))
+  if (transport === 'sdk') await installFixture(home, env)
+  else {
+    env.NODE_OPTIONS = '--import=' + new URL('./tests/tachyon-fixture.mjs', import.meta.url).href
+    const model = { id: 'fixture-model', maxTokens: 4096, contextWindow: 32000, streaming: false, tools: true }
+    await writeFile(join(home, 'models.json'), JSON.stringify({ models: [model], routes: { primary: [model.id] } }))
+    await writeFile(env.ORBIT_LOCAL_ENV_FILE, [
+      'TACHYON_APIGEE_URL=https://gateway.example.test/token',
+      'TACHYON_CHAT_COMPLETION_BASE_URL=https://gateway.example.test/v1',
+      'TACHYON_CONSUMER_KEY=fixture-key', 'TACHYON_CONSUMER_SECRET=fixture-secret',
+      'TACHYON_API_KEY=fixture-key', 'TACHYON_USECASE_ID=fixture-case',
+      'NEO4J_MCP_TOKEN=fixture-graph',
+    ].join('\n'))
+  }
   const app = spawn(process.execPath, ['start.mjs', '--local', '--port', String(port)], { env, stdio: 'inherit' })
   const closed = once(app, 'close')
   const lifetime = new AbortController()
@@ -243,6 +252,5 @@ test('local mode uses the Tachyon adapter and filesystem without SSO or MongoDB'
     lifetime.abort()
     app.kill()
     await closed
-    await rm(home, { recursive: true, force: true, maxRetries: 5 })
   }
 })

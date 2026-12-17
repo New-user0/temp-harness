@@ -68,6 +68,12 @@
       name: '@orbit/llm-tachyon'
       disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
       config:
+        transport: !!js process.env.TACHYON_TRANSPORT || 'http'
+        maxAttempts: !!js Number(process.env.ORBIT_TACHYON_ATTEMPTS || 2)
+        timeoutMs: !!js Number(process.env.ORBIT_TACHYON_PRIMARY_TIMEOUT_S || 120) * 1000
+        fastTimeoutMs: !!js Number(process.env.ORBIT_TACHYON_FAST_TIMEOUT_S || 30) * 1000
+        temperature: !!js Number(process.env.ORBIT_TACHYON_TEMPERATURE || 0.3)
+        maxConcurrent: !!js Number(process.env.ORBIT_TACHYON_CONCURRENCY || 4)
         usecaseId: !!js process.env.TACHYON_USECASE_ID
         certPath: !!js process.env.TACHYON_CERT_PATH
         summaryTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)

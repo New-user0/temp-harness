@@ -1,0 +1,222 @@
+{
+  "claude-opus-4-7": {
+    "contextWindow": 1000000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-opus-4-6": {
+    "contextWindow": 1000000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-sonnet-4-6@default": {
+    "contextWindow": 1000000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-opus-4-5@20251101": {
+    "contextWindow": 200000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-haiku-4-5@20251001": {
+    "contextWindow": 200000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-opus-4-1@20250805": {
+    "contextWindow": 200000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-sonnet-4@20250514": {
+    "contextWindow": 200000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-3-7-sonnet@20250219": {
+    "contextWindow": 200000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_tokens"
+  },
+  "claude-4-5-sonnet@20250929": {
+    "contextWindow": 200000,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-3.5-flash": {
+    "contextWindow": 1048576,
+    "maxTokens": 64000,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-3-pro-preview": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-3-flash-preview": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-3.1-flash-lite": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-2.5-pro": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-2.5-flash": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-2.5-flash-lite": {
+    "contextWindow": 1048576,
+    "maxTokens": 65536,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-2.0-flash-001": {
+    "contextWindow": 1048576,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-2.0-flash-lite-001": {
+    "contextWindow": 1048576,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-1.5-flash-002": {
+    "contextWindow": 1048576,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-1.5-pro-001": {
+    "contextWindow": 2097152,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemini-1.5-pro-002": {
+    "contextWindow": 2097152,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemma-4-26b": {
+    "contextWindow": 256000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_tokens"
+  },
+  "gemma-3-12b-it": {
+    "contextWindow": 128000,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gemma-3-4b-it": {
+    "contextWindow": 128000,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "google/gemma-3n-E2B": {
+    "contextWindow": 128000,
+    "maxTokens": 4096,
+    "maxTokensField": "max_tokens"
+  },
+  "meta-llama-3.1-8b-instruct": {
+    "contextWindow": 128000,
+    "maxTokens": 16400,
+    "maxTokensField": "max_tokens"
+  },
+  "llama-2-0-7b-chat-hf": {
+    "contextWindow": 2048,
+    "maxTokens": 512,
+    "maxTokensField": "max_tokens"
+  },
+  "Llama-4-Maverick-17B-128E-Instruct": {
+    "contextWindow": 524288,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "Llama-4-Scout-17B-16E-Instruct": {
+    "contextWindow": 1310720,
+    "maxTokens": 8192,
+    "maxTokensField": "max_tokens"
+  },
+  "gpt-5.6-sol": {
+    "contextWindow": 1050000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.6-luna": {
+    "contextWindow": 1050000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.6-terra": {
+    "contextWindow": 1050000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.5": {
+    "contextWindow": 1050000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.4": {
+    "contextWindow": 1050000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.4-mini": {
+    "contextWindow": 400000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt-5.4-nano": {
+    "contextWindow": 400000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt5.2": {
+    "contextWindow": 400000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt5.1": {
+    "contextWindow": 400000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_completion_tokens"
+  },
+  "gpt4.1": {
+    "contextWindow": 1047576,
+    "maxTokens": 32768,
+    "maxTokensField": "max_tokens"
+  },
+  "gpt4o": {
+    "contextWindow": 128000,
+    "maxTokens": 16384,
+    "maxTokensField": "max_tokens"
+  },
+  "gpt4o-mini": {
+    "contextWindow": 128000,
+    "maxTokens": 16384,
+    "maxTokensField": "max_tokens"
+  },
+  "gpt-oss-20b": {
+    "contextWindow": 128000,
+    "maxTokens": 32000,
+    "maxTokensField": "max_tokens"
+  },
+  "microsoft/Phi-4-reasoning": {
+    "contextWindow": 128000,
+    "maxTokens": 32768,
+    "maxTokensField": "max_tokens"
+  },
+  "grok-4.3": {
+    "contextWindow": 1000000,
+    "maxTokens": 128000,
+    "maxTokensField": "max_tokens"
+  }
+}

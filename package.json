@@ -16,6 +16,7 @@
     "setup:local": "node setup-local.mjs",
     "check:knowledge": "node check-mcp.mjs --offline",
     "check:mcp": "node check-mcp.mjs",
+    "check:tachyon": "node check-tachyon.mjs --local",
     "check:local": "node check-env.mjs --local",
     "check:env": "node check-env.mjs",
     "check:mongo": "node check-env.mjs --mongo",

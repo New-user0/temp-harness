@@ -18,3 +18,7 @@ node_modules/
 *.pfx
 /workspace/**/lib/
 /workspace/native/system/packages/*/bin/
+
+.venv/
+__pycache__/
+*.pyc

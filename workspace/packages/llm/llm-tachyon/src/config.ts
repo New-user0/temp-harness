@@ -13,6 +13,7 @@ const optionalEndpoint = (): z<string | undefined> => z.string()
 
 /** Gateway inputs. Credentials are names of process environment variables. */
 export const Config = z.object({
+  transport: z.union(['http', 'sdk'] as const).default('http'),
   tokenURL: optionalEndpoint(),
   baseURL: optionalEndpoint(),
   usecaseId: z.string().required(),
@@ -24,15 +25,17 @@ export const Config = z.object({
   tokenAuth: z.union(['basic', 'body'] as const).default('basic'),
   certPath: z.string().default(''),
   timeoutMs: positive().default(120_000),
+  fastTimeoutMs: positive().default(30_000),
+  temperature: z.number().min(0).max(2).default(0.3),
   tokenTimeoutMs: positive().default(10_000),
   refreshMarginMs: positive().default(30_000),
   maxEventChars: positive().default(4_194_304),
   summaryTokens: z.natural().default(0),
-  maxAttempts: positive().default(3),
+  maxAttempts: positive().default(2),
   cooldownMs: positive().default(30_000),
-  maxConcurrent: positive().default(8),
-  longMaxConcurrent: positive().default(1),
-  longTimeoutMs: positive().default(600_000),
+  maxConcurrent: positive().default(4),
+  longMaxConcurrent: positive().default(2),
+  longTimeoutMs: positive().default(900_000),
   routes: z.dict(z.array(z.string())).default({}),
   models: z.array(z.object({
     id: z.string().required(),

@@ -66,7 +66,11 @@ test('a complete bundled profile takes precedence and an incomplete one fails be
 test('the shipped profile includes the setup, mappings and review cases and passes offline checks', async t => {
   const { cwd, run, read } = await download(t)
   await cp('profiles/local', join(cwd, 'profiles/local'), { recursive: true })
-  for (const name of ['Setup.md', 'Review.md', 'Acceptance.md']) {
+  const guide = await readFile('SETUP.md', 'utf8')
+  for (const cmd of ['setup:local', 'check:knowledge', 'check:local', 'build', 'test', 'check:tachyon', 'check:mcp', 'local']) {
+    assert.ok(guide.includes('pnpm ' + cmd), 'Include ' + cmd + ' in the single setup guide')
+  }
+  for (const name of ['Review.md', 'Acceptance.md']) {
     assert.ok((await read('profiles/local/' + name)).trim().length > 0)
   }
   const result = run()

@@ -4,6 +4,7 @@ import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@orbit/
 import type { Response } from 'undici'
 import type { Model, ResolvedConfig } from './config.ts'
 import type { Gateway } from './gateway.ts'
+import type { SdkGateway } from './sdk.ts'
 import { Routes } from './routing.ts'
 import { decode, payload } from './wire.ts'
 
@@ -30,9 +31,9 @@ async function refusal(response: Response): Promise<LlmError> {
 export class TachyonAdapter extends LlmAdapter {
   private readonly config: ResolvedConfig
   private readonly routes: Routes
-  private readonly gateway: Gateway
+  private readonly gateway: Gateway | SdkGateway
 
-  constructor(config: ResolvedConfig, gateway: Gateway) {
+  constructor(config: ResolvedConfig, gateway: Gateway | SdkGateway) {
     super()
     this.routes = new Routes(config)
     this.config = config
@@ -82,10 +83,13 @@ export class TachyonAdapter extends LlmAdapter {
   }
 
   private async *attempt(options: GenerateOptions, model: Model, tier: string): AsyncGenerator<StreamChunk> {
-    const timeout = AbortSignal.timeout(tier === 'long' ? this.config.longTimeoutMs : this.config.timeoutMs)
+    const timeoutMs = tier === 'long' ? this.config.longTimeoutMs
+      : tier === 'fast' || tier === 'summary' ? this.config.fastTimeoutMs : this.config.timeoutMs
+    const timeout = AbortSignal.timeout(timeoutMs)
     const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout
     try {
-      const response = await this.gateway.request(payload(options, model), signal)
+      const body = payload({ ...options, temperature: options.temperature ?? this.config.temperature }, model)
+      const response = await this.gateway.request(body, signal, tier, timeoutMs)
       if (!response.ok) throw await refusal(response)
       yield* decode(response, this.config.maxEventChars)
     } catch (error) {

@@ -7,12 +7,14 @@ import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
 
 import { parseEnv } from 'node:util'
+import { configureModels, tachyonSettings } from './tachyon-settings.mjs'
+import { checkSdk } from './workspace/packages/llm/llm-tachyon/src/sdk-process.ts'
 import { loadServers, knowledgeContext, readConfig } from './workspace/packages/mcp/mcp-manager/src/settings.ts'
 
 // Validate before starting any workers. Never print credential values.
 const local = process.argv[2] === '--local'
 const file = local ? process.env.ORBIT_LOCAL_ENV_FILE || '.env.local' : '.env'
-export const settings = { ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}), ...process.env }
+export const settings = tachyonSettings(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}, process.env)
 const e = settings
 const issues = []
 e.ORBIT_CONFIG_DIR = resolve(e.ORBIT_CONFIG_DIR || 'config')
@@ -51,8 +53,28 @@ function check() {
   url('TACHYON_CHAT_COMPLETION_BASE_URL')
   if (/\/chat\/completions\/?$/i.test(e.TACHYON_CHAT_COMPLETION_BASE_URL)) issues.push('Remove /chat/completions from the base URL')
   for (const key of ['TACHYON_CONSUMER_KEY','TACHYON_CONSUMER_SECRET','TACHYON_API_KEY','TACHYON_USECASE_ID']) required(key)
-  if (!['basic','body'].includes(e.TACHYON_TOKEN_AUTH || 'basic')) issues.push('TACHYON_TOKEN_AUTH must be basic or body')
-  for (const key of ['NODE_EXTRA_CA_CERTS','TACHYON_CERT_PATH']) if (e[key] && !existsSync(e[key])) issues.push('Missing file for ' + key)
+  if (!['sdk','http'].includes(e.TACHYON_TRANSPORT)) issues.push('Choose sdk or http for TACHYON_TRANSPORT')
+  if (e.TACHYON_USE_API_GATEWAY.toLowerCase() !== 'true') issues.push('Real Tachyon requires TACHYON_USE_API_GATEWAY=true')
+  if (e.TACHYON_TRANSPORT === 'sdk') {
+    if (!e.TACHYON_CERT_B64) required('TACHYON_CERT_PATH')
+    if (e.TACHYON_SUBMISSION_BASE_URL) {
+      url('TACHYON_SUBMISSION_BASE_URL')
+      if (!e.TACHYON_SUBMISSION_BASE_URL.endsWith('/')) issues.push('End TACHYON_SUBMISSION_BASE_URL with a slash')
+    }
+  } else {
+    if (!['basic','body'].includes(e.TACHYON_TOKEN_AUTH || 'basic')) issues.push('TACHYON_TOKEN_AUTH must be basic or body')
+    if (e.TACHYON_CERT_B64) issues.push('Use TACHYON_CERT_PATH for direct HTTP mode')
+  }
+  if (e.NODE_EXTRA_CA_CERTS && !existsSync(e.NODE_EXTRA_CA_CERTS)) issues.push('Missing file for NODE_EXTRA_CA_CERTS')
+  if (!e.TACHYON_CERT_B64 && e.TACHYON_CERT_PATH && !existsSync(e.TACHYON_CERT_PATH)) issues.push('Missing file for TACHYON_CERT_PATH')
+  for (const key of ['ORBIT_TACHYON_PRIMARY_TIMEOUT_S','ORBIT_TACHYON_FAST_TIMEOUT_S']) {
+    if (!whole(Number(e[key]) * 1000)) issues.push('Check timeout in seconds for ' + key)
+  }
+  for (const key of ['ORBIT_TACHYON_ATTEMPTS','ORBIT_TACHYON_CONCURRENCY']) {
+    if (!whole(Number(e[key]))) issues.push('Use a positive integer for ' + key)
+  }
+  if (!(+e.ORBIT_TACHYON_TEMPERATURE >= 0 && +e.ORBIT_TACHYON_TEMPERATURE <= 2))
+    issues.push('Tachyon temperature must be between 0 and 2')
   for (const key of ['ORBIT_DOMAIN_PARALLELISM','ORBIT_SUMMARY_TOKENS','ORBIT_MAX_CONNECTIONS','ORBIT_AUTH_TIMEOUT_MS','ORBIT_AUTH_REFRESH_MS','ORBIT_IDLE_MS','ORBIT_MAX_FRAME_BYTES']) {
     if (e[key] !== undefined && !whole(Number(e[key]))) issues.push('Use a positive integer for ' + key)
   }
@@ -61,13 +83,7 @@ function check() {
   const retain = Number(e.ORBIT_COMPACT_RETAIN || 0.16)
   if (!(retain >= 0 && retain < threshold && threshold <= 1)) issues.push('Check compaction ratios. Use 0.8 and 0.16 to start.')
   try {
-    const config = readConfig(e.ORBIT_CONFIG_DIR, 'models.json')
-    if (config !== undefined) {
-      if (!config || !Array.isArray(config.models) || Object.keys(config).some(k => !['models','routes'].includes(k)))
-        throw new Error('Check models.json. Supply models and optional routes.')
-      e.ORBIT_TACHYON_MODELS ??= JSON.stringify(config.models)
-      if (config.routes !== undefined) e.ORBIT_TACHYON_ROUTES ??= JSON.stringify(config.routes)
-    }
+    configureModels(e, readConfig(e.ORBIT_CONFIG_DIR, 'models.json'))
     e.ORBIT_KNOWLEDGE_CONTEXT = knowledgeContext(e.ORBIT_CONFIG_DIR)
     active.push(...loadServers(e.ORBIT_CONFIG_DIR, local, e).map(server => server.name))
   } catch (error) { issues.push(error.message) }
@@ -97,6 +113,10 @@ function check() {
       const all = [...chain('primary'), ...chain('summary'), ...chain('fast')]
       if (chain('summary').some(m => m.maxTokens < n) || n + Math.min(...all.map(m => m.maxTokens)) >= Math.min(...all.map(m => m.contextWindow))) issues.push('Summary budget exceeds model capacity')
     }
+  }
+  if (e.TACHYON_TRANSPORT === 'sdk' && !issues.length) {
+    const problem = checkSdk(e)
+    if (problem) issues.push(problem)
   }
   if (!issues.length) console.log((local ? 'Local' : 'Enterprise') + ' settings passed. Models ' + ids.size + '. Configured sources ' + (active.join(', ') || 'none') + '.')
 }
@@ -130,6 +150,6 @@ if (import.meta.main && process.argv[2] === '--user-key') {
 }
 if (issues.length) {
   for (const message of new Set(issues)) console.error('- ' + message)
-  console.error('See the setup instructions in README.md. Use .env.local.example for pnpm local and .env.example for pnpm start.')
+  console.error('See SETUP.md. Use .env.local.example for pnpm local and .env.example for pnpm start.')
   process.exitCode = 1
 }

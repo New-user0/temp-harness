@@ -24,6 +24,9 @@ if (!process.send) {
     for (const key of ['ORBIT_CONFIG_DIR', 'ORBIT_KNOWLEDGE_CONTEXT', 'ORBIT_TACHYON_MODELS', 'ORBIT_TACHYON_ROUTES']) {
       if (settings[key] !== undefined) process.env[key] = settings[key]
     }
+    for (const [key, value] of Object.entries(settings)) {
+      if (/^(TACHYON_|ORBIT_TACHYON_)/.test(key)) process.env[key] = value
+    }
     if (local) {
       process.argv.splice(2, 1)
       // Only import application settings. The standalone process does not use

@@ -1,40 +1,73 @@
 {
   "models": [
     {
-      "id": "approved-a",
-      "contextWindow": 64000,
-      "maxTokens": 4096,
+      "id": "claude-opus-4-5@20251101",
+      "contextWindow": 200000,
+      "maxTokens": 64000,
+      "maxTokensField": "max_tokens",
       "tools": true,
-      "streaming": true,
-      "maxTokensField": "max_completion_tokens"
+      "streaming": false
     },
     {
-      "id": "approved-b",
-      "contextWindow": 32000,
-      "maxTokens": 4096,
+      "id": "claude-4-5-sonnet@20250929",
+      "contextWindow": 200000,
+      "maxTokens": 64000,
+      "maxTokensField": "max_tokens",
       "tools": true,
-      "streaming": false,
-      "maxTokensField": "max_tokens"
+      "streaming": false
+    },
+    {
+      "id": "grok-4.3",
+      "contextWindow": 1000000,
+      "maxTokens": 128000,
+      "maxTokensField": "max_tokens",
+      "tools": true,
+      "streaming": false
+    },
+    {
+      "id": "claude-haiku-4-5@20251001",
+      "contextWindow": 200000,
+      "maxTokens": 64000,
+      "maxTokensField": "max_tokens",
+      "tools": true,
+      "streaming": false
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "maxTokensField": "max_tokens",
+      "tools": true,
+      "streaming": false
     }
   ],
   "routes": {
     "primary": [
-      "approved-a",
-      "approved-b"
-    ],
-    "summary": [
-      "approved-b",
-      "approved-a"
+      "claude-opus-4-5@20251101",
+      "claude-4-5-sonnet@20250929",
+      "grok-4.3"
     ],
     "fast": [
-      "approved-b",
-      "approved-a"
+      "claude-haiku-4-5@20251001",
+      "claude-4-5-sonnet@20250929",
+      "gemini-2.5-flash"
     ],
     "review": [
-      "approved-a"
+      "claude-opus-4-5@20251101",
+      "claude-4-5-sonnet@20250929",
+      "grok-4.3"
+    ],
+    "summary": [
+      "claude-haiku-4-5@20251001",
+      "claude-4-5-sonnet@20250929",
+      "gemini-2.5-flash"
     ],
     "long": [
-      "approved-a"
+      "grok-4.3",
+      "gemini-2.5-flash",
+      "claude-opus-4-5@20251101",
+      "claude-4-5-sonnet@20250929",
+      "claude-haiku-4-5@20251001"
     ]
   }
 }
