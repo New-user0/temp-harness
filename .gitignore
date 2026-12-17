@@ -4,6 +4,7 @@ node_modules/
 .env.*
 !.env.example
 !.env.local.example
+/config/local/
 /config/mcp.json
 /config/models.json
 /config/knowledge.json

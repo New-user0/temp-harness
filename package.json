@@ -13,6 +13,7 @@
     "test": "node --test test.mjs",
     "demo": "node start.mjs --demo",
     "local": "node start.mjs --local",
+    "setup:local": "node setup-local.mjs",
     "check:knowledge": "node check-mcp.mjs --offline",
     "check:mcp": "node check-mcp.mjs",
     "check:local": "node check-env.mjs --local",

@@ -2,9 +2,11 @@
 
 Run real chat locally with Tachyon or serve multiple users behind an existing SSO portal. The ZIP contains the portal server, the React route, isolated session workers, Tachyon routing, MongoDB persistence, conversation compaction and read-only MCP tools. You can install and run it from an extracted ZIP without Git.
 
-## Install from the ZIP
+## Install from GitHub
 
-1. Extract the entire ZIP to a short, writable path. On Windows, use **Extract All** and rename the folder containing `package.json` to `D:\Orbit`, or choose another location. Keep the hidden files, especially `.env.example`. Leave `workspace` and `packages` together with the root lockfile.
+Select the `enterprise-only1` branch, then **Code** and **Download ZIP**. Use the files from that branch together.
+
+1. Extract the entire ZIP to a short, writable path. On Windows, use **Extract All** and rename the folder containing `package.json` to `D:\Orbit`, or choose another location. Keep the hidden files, especially `.env.example` and `.env.local.example`. Leave `workspace` and `packages` together with the root lockfile.
 2. Install **Node.js 24.22.3** including npm. Linux and macOS builds need a C compiler and Node development headers alongside the Node installation. Linux with musl needs `musl-gcc`. Windows skips the POSIX addon.
 3. If you use Artifactory, configure the npm registry and authentication in your user settings. Confirm that `npm config get registry` points to your approved registry. Keep credentials outside the extracted project.
 4. Open PowerShell in the extracted project folder. The example below assumes `D:\Orbit`. Skip the global install if you already have **pnpm 11.28.4**.
@@ -25,25 +27,30 @@ The root lockfile covers the enterprise workspace. Keep the build dependencies i
 
 Use `pnpm local` on a trusted single-user machine. It serves the React chat page on loopback, calls Tachyon and saves conversations under `.runtime/local`. It skips portal sign-in and the MongoDB conversation store. Anyone able to access this local listener can use the configured services. Keep it on loopback and do not forward the port.
 
-After installing, copy the templates once. Skip a copy if you already have a working file.
+After installing, initialize your working settings from the extracted directory.
 
 ```powershell
-Copy-Item .env.local.example .env.local
-Copy-Item config/models.example.json config/models.json
+pnpm setup:local
 ```
 
+This creates `.env.local` and three editable files under `config/local/`. It uses the bundled profile in `profiles/local/config/` when present. A download without that directory uses examples with all MCPs disabled. The command preserves existing files. When bringing forward older settings, check the active `ORBIT_CONFIG_DIR` and port.
+
 1. In `.env.local`, fill in the two Tachyon URLs, consumer key, consumer secret, API key and use case ID. Set the token authentication method and CA file if required. The variable table below covers both modes.
-2. In `config/models.json`, replace the sample models and limits with your approved values. For one model, keep just one entry and remove the `routes` property or update every route. Use a tool-capable primary model. Set `streaming` to match the gateway.
-3. Run the following commands. The settings check does not call any services. First start builds the server when needed.
+2. In `config/local/models.json`, replace the sample models and limits with your approved values. For one model, keep just one entry and remove the `routes` property or update every route. Use a tool-capable primary model. Set `streaming` to match the gateway.
+3. Review `config/local/mcp.json` and `config/local/knowledge.json`. Start only the approved servers you need. Set `enabled` to `false` for any unused connection.
+4. Run the checks and start the app. The first two checks are offline. Skip `pnpm check:mcp` for chat without connected sources.
 
 ```powershell
+pnpm check:knowledge
 pnpm check:local
+pnpm build
+pnpm check:mcp
 pnpm local
 ```
 
-Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) using that exact host. Send a general question, reopen the chat and check the history. Use `pnpm local --port 8090` to change the port. Stop with Ctrl+C. Use `ORBIT_LOCAL_HOME` for a private writable directory outside the extracted folder to keep history across upgrades. Local history can contain retrieved data. Protect the directory and exclude it from shared archives.
+Open [http://127.0.0.1:8090/](http://127.0.0.1:8090/) using that exact host. Send a general question, reopen the chat and check the history. Use `pnpm local --port 8091` to change the port. Stop with Ctrl+C. Use `ORBIT_LOCAL_HOME` for a private writable directory outside the extracted folder to keep history across upgrades. Local history can contain retrieved data. Protect the directory and exclude it from shared archives.
 
-Local mode reads `.env.local`. Enterprise mode reads `.env`. Process variables take precedence. Both modes support `config/models.json` and optional `config/mcp.json` and `config/knowledge.json`. Set `ORBIT_CONFIG_DIR` to choose another directory. Explicit `ORBIT_TACHYON_MODELS` and `ORBIT_TACHYON_ROUTES` override their corresponding JSON fields. Remove those two variables when moving model configuration entirely to JSON. Restart after changes.
+Local mode reads `.env.local`. Enterprise mode reads `.env`. Process variables take precedence. Both modes support `models.json`, `mcp.json` and `knowledge.json` inside `ORBIT_CONFIG_DIR`. The generated local environment selects `config/local`. Enterprise mode defaults to `config`. Explicit `ORBIT_TACHYON_MODELS` and `ORBIT_TACHYON_ROUTES` override their corresponding JSON fields. Remove those two variables when moving model configuration entirely to JSON. Restart after changes.
 
 ## Run with enterprise services
 
@@ -113,9 +120,7 @@ Replace the example WebSocket URL. Forward WebSocket upgrades to the Orbit liste
 
 General chat runs with zero MCP servers. Start one existing Streamable HTTP server at a time. Store its upstream credentials on that server. Orbit uses one bearer credential reference per configured domain when needed. All agents share the same connection policy. Keep actual tokens out of JSON and prompts.
 
-```powershell
-Copy-Item config/mcp.example.json config/mcp.json
-```
+For local mode, edit `config/local/mcp.json` after `pnpm setup:local`. For portal mode, copy `config/mcp.example.json` to `config/mcp.json` and configure the permissions below.
 
 The [example](config/mcp.example.json) has six disabled entries with illustrative ports. Set the actual endpoint, review the allowed tools and enable only your chosen entries. The server name selects the adapter. For an unauthenticated local loopback server, remove the entire `headers` field from that entry. For example, a local graph entry could be
 
@@ -155,7 +160,7 @@ Existing enterprise `ORBIT_MCP_<NAME>_URL`, `_TOOL`, `_TOKEN` and `_USERS` group
 
 ### Optional terminology and graph context
 
-Copy [knowledge.example.json](config/knowledge.example.json) to `config/knowledge.json` only when you have reviewed business vocabulary. Use short text entries for terms and aliases, entity identifiers, directed relationships and which source can confirm a claim. Limit each entry to 512 characters and the compact JSON to 8,000 characters. This guidance is shared with the model and all users of this configuration. Exclude credentials, restricted records and unverified assumptions.
+Review `config/local/knowledge.json` for local mode. For portal mode start with [knowledge.example.json](config/knowledge.example.json) in `config/knowledge.json`. Use short text entries for terms and aliases, entity identifiers, directed relationships and which source can confirm a claim. Limit each entry to 512 characters and the compact JSON to 8,000 characters. This guidance is shared with the model and all users of this configuration. Exclude credentials, restricted records and unverified assumptions.
 
 Neo4j is optional read-only knowledge. Missing results do not prove absence. Orbit can compare other sources and retain older evidence without a freshness cutoff. For records without a usable HTTPS link, the UI shows the source and title. No graph writes, schema import or freshness file is needed.
 
@@ -202,4 +207,4 @@ pnpm build
 pnpm test
 ```
 
-The tests cover local package resolution, the editor, startup checks, separation of production and demo routes, streamed replies cross-account session isolation, MCP permissions and an end-to-end chat with test Tachyon and graph services. They use no live enterprise credentials.
+The tests cover local package resolution, the editor, startup checks, separation of production and demo routes, streamed replies, cross-account session isolation, MCP permissions and an end-to-end chat with test Tachyon and graph services. They use no live enterprise credentials.
