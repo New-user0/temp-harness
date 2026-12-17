@@ -1,0 +1,35 @@
+{
+  "glossary": [
+    "Scope: DIVA Data Concierge, CT/CAMP metadata discovery. SIT schema snapshot 2026-12-17. Use this as vocabulary and traversal guidance only. Structural observations do not prove a particular record, event or impact.",
+    "Application = deployed system. Platform = shared hosting capability. ADS = Authoritative Data Source, approved for a domain. SOR = Source of Record, the original source for a data element. Neither an application nor its target platform is automatically an ADS or SOR.",
+    "DQ = data quality. A rule definition, a recorded violation, an impacted downstream asset and verified business loss are different claims. A what-if question asks about possible exposure. State assumptions.",
+    "Match by stable business ID plus label and environment, then corroborate domain, table and database. Similar names alone are insufficient. Keep DQRule vs DataQualityRule, ETLJobGroup vs EtlJobGroup, EntitlementsGroup vs EntitlementGroup distinct. Never use test or backup records."
+  ],
+  "entities": [
+    "For internal questions use short focused lookups. Resolve one entity at a time. Call investigate for evidence and mcp_search then mcp_call for approved follow-ups. For Neo4j use search(search_term, optional label), then get_neighbors(element_id = returned elementId). Follow one edge at a time. A missing or truncated path is inconclusive. Never expose a cursor as a business ID.",
+    "Application: id, name, managed_by_group, supported_by_group, application_lifecycle_status, business_criticality. Give only the requested team or role, and distinguish manager from support. No personal identities, emails, user sessions, protected terms, row values or secrets. Do not add platform detail to an ownership-only answer.",
+    "Control or policy impact: search the exact identifier or name under DataQualityRule and DQRule separately. DataQualityRule uses 'Policy ID', 'Policy name', 'Enabled (Y/N)', 'Archived (Y/N)' and 'Rule Archived (Y/N)'. DQRule uses policy_id, policy_name, enabled, archived and rule_archived. Verify exact field matches. Never assume both labels identify the same record.",
+    "Policy, Control, Runbook, SanitizedTable and SORObject were absent as labels in this SIT capture. PolicyTag is different. FAQ exists, but this profile excludes free text. Obtain an authorized FAQ or lifecycle document before naming a replacement or date.",
+    "AutoSysJob.group_name is present. grp_name, sla_time and sla_status are absent on AutoSysJob in this snapshot. Use a verified run or scheduling source for those facts. A box contains jobs and may contain boxes. A schedule or report_refresh_sla is not a successful refresh.",
+    "Use source, label, safe business ID and title as evidence where available. last_updated_ts, codi_ingestion_ts and codi_business_date are not confirmed effective or refresh dates. Older records can be valid. Do not infer retirement from age, an absent edge or a newer ingestion timestamp."
+  ],
+  "relationships": [
+    "Read paths as source -TYPE-> target. For outgoing edges the current node is the source. For incoming edges it is the target. Treat all unverified business meanings as candidates.",
+    "Application -DEPENDS_ON-> Application. The start app depends on the end app. Outgoing finds upstream dependencies, incoming finds downstream consumers. Verify specific links. Exclude ambiguous application-to-application product and BAM edges.",
+    "AutoSysJob or AutoSysBox -HAS_DEPENDENT_JOB-> AutoSysJob or AutoSysBox. Start depends on end. Direction was checked for job-to-job edges using job conditions. Confirm box combinations separately. Never reverse this based on the name.",
+    "Application -HAS_JOBS-> ETLJobGroup -USES_AUTOSYS_BOX-> AutoSysBox -CONTAINS_JOB-> AutoSysJob -PRODUCES_TABLE-> Table. Reverse from Table to find producers. ETLJobGroup and DAG may also produce tables. Application -HAS_DAG-> DAG. Structure alone cannot confirm a run.",
+    "Application -MAPPED_TO-> ADS <-HAS_ADS- SubDomain. ADS -HAS_TARGET_PLATFORM-> Platform is a target. Application -CURRENTLY_RUNS_ON-> Platform is a hosting claim. Do not assign every application table to an ADS by association.",
+    "Application -OWNS_DATABASE-> DatabaseCatalog -CONTAINS_TABLE-> Table -HAS_COLUMN-> Column. Table or Column -CURATED_TO-> same label. Table -MIGRATED_TO-> Table. Distinguish transformation, migration and current consumption.",
+    "DQ impact path A: from DQRule follow incoming HAS_DQ_RULE to Column, incoming HAS_COLUMN to Table, then outgoing GENERATES_REPORT to Report. Check the catalog and application separately. Use actual returned links. The captured Report metadata does not establish Tier-1 classification.",
+    "DQ impact path B: DataQualityRule <-CONTAINS_DATA_QUALITY_RULE- DataQualityRuleGroup <-HAS_DATA_QUALITY_RULE_GROUP- Application. Application -HAS_REPORT-> Report shows association only. Never infer table, column, failure, affected report or severity solely from this path.",
+    "Application -HAS_SERVICE_NOW_TICKETS-> ServiceNowTickets -HAS_INCIDENTS-> Incident or -HAS_CHANGE_REQUESTS-> ChangeRequest. Application -HAS_JIRA_BOARD_GROUP-> JIRABoardGroup -CONTAINS_JIRA_BOARD-> JIRABoard. Board membership does not establish a ticket. No direct HAS_JIRA_TICKETS edge observed.",
+    "Application -MANAGED_BY_AU-> AU concerns accounting, not personal ownership. ProductLineL4 -BELONGS_TO_PRODUCT-> ProductL3 -BELONGS_TO_PRODUCT_AREA-> ProductAreaL2 -BELONGS_TO_L1_TEAM-> TeamL1 -BELONGS_TO_APP-> Application. Do not substitute application owners for table or domain owners."
+  ],
+  "authority": [
+    "Use only connected, approved tools. Named authorities below may have no live connector. Distinguish unavailable, denied, no match, restricted fields and conflicting evidence. State gaps clearly. Never write, trigger jobs, export data or automate remediation.",
+    "Acceldata is the stated business DQ authority. There is no direct connector in this profile. Report possible exposure separately from confirmed violations. For a control question give the match, impacted path, Tier-1 verification, responsible group and evidence gaps. If no match, request a policy ID or scoped name.",
+    "Use Erwin DI for lineage and its glossary for definitions when accessible. Graph paths and Confluence provide supporting evidence. Verify transformations, join keys and partitioning with technical metadata. Never invent a join or mark inferred lineage as verified.",
+    "Use live AutoSys or Airflow for execution and refresh, ServiceNow for incident status, Jira for ticket facts, GitHub for repository changes, deployment records for release confirmation. Historical graph or Mongo copies cannot establish current execution or incident state.",
+    "Neo4j is optional read-only knowledge. For ownership and dependencies use actual graph evidence, then authorized source metadata. CAMP MongoDB stages graph data and is not independent corroboration. DDA is separate. Check access before any lookup. No source results means insufficient evidence, never proof of absence."
+  ]
+}

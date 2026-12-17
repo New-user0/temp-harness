@@ -23,6 +23,10 @@ On Linux or macOS, change into the extracted project directory with `cd` and run
 
 The root lockfile covers the enterprise workspace. Keep the build dependencies installed. The local packages under [packages](packages) include Panzoom, Lexical, Lefthook, yao-pkg, tsrs and their supporting libraries. Platform warnings for other operating systems can appear during installation. An error for a required package still needs investigation.
 
+## Bundled discovery profile
+
+[Setup](profiles/local/Setup.md) covers the included source connections and local configuration. [Review](profiles/local/Review.md) documents evidence and remaining assumptions. [Acceptance](profiles/local/Acceptance.md) contains the test questions. Treat the profile and extracted working settings as internal material. Use `pnpm setup:local` to create editable copies of the bundled JSON files.
+
 ## Run real chat on your own machine
 
 Use `pnpm local` on a trusted single-user machine. It serves the React chat page on loopback, calls Tachyon and saves conversations under `.runtime/local`. It skips portal sign-in and the MongoDB conversation store. Anyone able to access this local listener can use the configured services. Keep it on loopback and do not forward the port.
@@ -33,7 +37,7 @@ After installing, initialize your working settings from the extracted directory.
 pnpm setup:local
 ```
 
-This creates `.env.local` and three editable files under `config/local/`. It uses the bundled profile in `profiles/local/config/` when present. A download without that directory uses examples with all MCPs disabled. The command preserves existing files. When bringing forward older settings, check the active `ORBIT_CONFIG_DIR` and port.
+This creates `.env.local` and three editable files under `config/local/`. It copies the profile from `profiles/local/config/`. Review the local settings before use. The command preserves existing files. When bringing forward older settings, check the active `ORBIT_CONFIG_DIR` and port.
 
 1. In `.env.local`, fill in the two Tachyon URLs, consumer key, consumer secret, API key and use case ID. Set the token authentication method and CA file if required. The variable table below covers both modes.
 2. In `config/local/models.json`, replace the sample models and limits with your approved values. For one model, keep just one entry and remove the `routes` property or update every route. Use a tool-capable primary model. Set `streaming` to match the gateway.

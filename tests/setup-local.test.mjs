@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
@@ -61,4 +61,24 @@ test('a complete bundled profile takes precedence and an incomplete one fails be
   assert.match(check.stdout, /Enabled sources neo4j/)
   assert.match(check.stdout, /Labels 1. Directed paths 0/)
   assert.doesNotMatch(check.stdout, /controlled term/)
+})
+
+test('the shipped profile includes the setup, mappings and review cases and passes offline checks', async t => {
+  const { cwd, run, read } = await download(t)
+  await cp('profiles/local', join(cwd, 'profiles/local'), { recursive: true })
+  for (const name of ['Setup.md', 'Review.md', 'Acceptance.md']) {
+    assert.ok((await read('profiles/local/' + name)).trim().length > 0)
+  }
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Using the bundled local profile/)
+  for (const name of ['knowledge.json', 'mcp.json']) {
+    const generated = JSON.parse(await read('config/local/' + name))
+    const shipped = JSON.parse(await read('profiles/local/config/' + name))
+    assert.deepEqual(generated, shipped)
+  }
+  const check = run('check-mcp.mjs', '--offline')
+  assert.equal(check.status, 0, check.stderr)
+  assert.match(check.stdout, /Context characters [1-9][0-9]*\. Enabled sources neo4j\./)
+  assert.match(check.stdout, /Graph projection enabled\. Labels [1-9][0-9]*\. Directed paths [1-9][0-9]*\./)
 })

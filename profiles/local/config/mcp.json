@@ -1,0 +1,591 @@
+{
+  "mcpServers": {
+    "neo4j": {
+      "enabled": true,
+      "type": "http",
+      "url": "http://127.0.0.1:8101/mcp",
+      "allowTools": [
+        "search",
+        "get_neighbors"
+      ],
+      "searchTool": "search",
+      "graph": {
+        "fields": {
+          "Application": [
+            "id",
+            "name",
+            "managed_by_group",
+            "supported_by_group",
+            "application_lifecycle_status",
+            "business_criticality",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Table": [
+            "id",
+            "name",
+            "domain",
+            "sub_domain",
+            "status",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DatabaseCatalog": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Column": [
+            "datatype",
+            "primary_key_flag",
+            "information_classification",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Report": [
+            "id",
+            "name",
+            "report_refresh_sla",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ReportCollection": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DataAsset": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ADS": [
+            "id",
+            "name",
+            "status",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "SubDomain": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Domain": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Platform": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DataQualityRule": [
+            "id",
+            "name",
+            "Policy name",
+            "Policy ID",
+            "table",
+            "Enabled (Y/N)",
+            "Rule Archived (Y/N)",
+            "Archived (Y/N)",
+            "Check Type",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DQRule": [
+            "id",
+            "name",
+            "policy_name",
+            "policy_id",
+            "table",
+            "enabled",
+            "archived",
+            "rule_archived",
+            "check_type",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DataQualityRuleGroup": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ETLJobGroup": [
+            "id",
+            "name",
+            "sor_app",
+            "sor_name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "AutoSysJob": [
+            "id",
+            "name",
+            "group_name",
+            "box_name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "AutoSysBox": [
+            "id",
+            "name",
+            "group_name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "DAG": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Usecase": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "TeamL1": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ProductLineL4": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ProductAreaL2": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ProductL3": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "AU": [
+            "id",
+            "last_updated_ts"
+          ],
+          "JIRABoard": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "JIRABoardGroup": [
+            "id",
+            "name",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "ServiceNowTickets": [
+            "id",
+            "last_updated_ts"
+          ],
+          "ChangeRequest": [
+            "id",
+            "status",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Incident": [
+            "id",
+            "status",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "FAQ": [
+            "id",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "FAQCollection": [
+            "id",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "EntitlementsGroup": [
+            "id",
+            "source_system",
+            "last_updated_ts"
+          ],
+          "Entitlement": [
+            "id",
+            "source_system",
+            "last_updated_ts"
+          ]
+        },
+        "paths": [
+          [
+            "ADS",
+            "HAS_TARGET_PLATFORM",
+            "Platform"
+          ],
+          [
+            "Application",
+            "CONTAINS_ENTITLEMENT",
+            "Entitlement"
+          ],
+          [
+            "Application",
+            "CURRENTLY_RUNS_ON",
+            "Platform"
+          ],
+          [
+            "Application",
+            "DEPENDS_ON",
+            "Application"
+          ],
+          [
+            "Application",
+            "HAS_DAG",
+            "DAG"
+          ],
+          [
+            "Application",
+            "HAS_DATA_QUALITY_RULE_GROUP",
+            "DataQualityRuleGroup"
+          ],
+          [
+            "Application",
+            "HAS_ENTITLEMENTS",
+            "EntitlementsGroup"
+          ],
+          [
+            "Application",
+            "HAS_ENTITLEMENT_COLLECTION",
+            "EntitlementsGroup"
+          ],
+          [
+            "Application",
+            "HAS_FAQ",
+            "FAQ"
+          ],
+          [
+            "Application",
+            "HAS_FAQ_COLLECTION",
+            "FAQCollection"
+          ],
+          [
+            "Application",
+            "HAS_JIRA_BOARD_GROUP",
+            "JIRABoardGroup"
+          ],
+          [
+            "Application",
+            "HAS_JOBS",
+            "ETLJobGroup"
+          ],
+          [
+            "Application",
+            "HAS_REPORT",
+            "Report"
+          ],
+          [
+            "Application",
+            "HAS_REPORT_COLLECTION",
+            "ReportCollection"
+          ],
+          [
+            "Application",
+            "HAS_SERVICE_NOW_TICKETS",
+            "ServiceNowTickets"
+          ],
+          [
+            "Application",
+            "HAS_USECASES",
+            "Usecase"
+          ],
+          [
+            "Application",
+            "MANAGED_BY_AU",
+            "AU"
+          ],
+          [
+            "Application",
+            "MAPPED_TO",
+            "ADS"
+          ],
+          [
+            "Application",
+            "OWNS_DATABASE",
+            "DatabaseCatalog"
+          ],
+          [
+            "AutoSysBox",
+            "CONTAINS_JOB",
+            "AutoSysBox"
+          ],
+          [
+            "AutoSysBox",
+            "CONTAINS_JOB",
+            "AutoSysJob"
+          ],
+          [
+            "AutoSysBox",
+            "HAS_DEPENDENT_JOB",
+            "AutoSysBox"
+          ],
+          [
+            "AutoSysBox",
+            "HAS_DEPENDENT_JOB",
+            "AutoSysJob"
+          ],
+          [
+            "AutoSysJob",
+            "HAS_ASSOCIATED_DAG",
+            "DAG"
+          ],
+          [
+            "AutoSysJob",
+            "HAS_DEPENDENT_JOB",
+            "AutoSysBox"
+          ],
+          [
+            "AutoSysJob",
+            "HAS_DEPENDENT_JOB",
+            "AutoSysJob"
+          ],
+          [
+            "AutoSysJob",
+            "PRODUCES_TABLE",
+            "Table"
+          ],
+          [
+            "Column",
+            "CURATED_TO",
+            "Column"
+          ],
+          [
+            "Column",
+            "HAS_DQ_RULE",
+            "DQRule"
+          ],
+          [
+            "DAG",
+            "PRODUCES_TABLE",
+            "Table"
+          ],
+          [
+            "DataAsset",
+            "HAS_COLUMN",
+            "Column"
+          ],
+          [
+            "DataAsset",
+            "HOSTED_ON_PLATFORM",
+            "Platform"
+          ],
+          [
+            "DataAsset",
+            "MIGRATED_TO",
+            "DataAsset"
+          ],
+          [
+            "DataQualityRuleGroup",
+            "CONTAINS_DATA_QUALITY_RULE",
+            "DataQualityRule"
+          ],
+          [
+            "DatabaseCatalog",
+            "CONTAINS_TABLE",
+            "Table"
+          ],
+          [
+            "DatabaseCatalog",
+            "CONTAINS_VIEW",
+            "DataAsset"
+          ],
+          [
+            "DatabaseCatalog",
+            "HOSTED_ON_PLATFORM",
+            "Platform"
+          ],
+          [
+            "Domain",
+            "HAS_SUBDOMAIN",
+            "SubDomain"
+          ],
+          [
+            "ETLJobGroup",
+            "CONTAINS_DAG",
+            "DAG"
+          ],
+          [
+            "ETLJobGroup",
+            "PRODUCES_TABLE",
+            "Table"
+          ],
+          [
+            "ETLJobGroup",
+            "USES_AUTOSYS_BOX",
+            "AutoSysBox"
+          ],
+          [
+            "EntitlementsGroup",
+            "CONTAINS_ENTITLEMENT",
+            "Entitlement"
+          ],
+          [
+            "FAQCollection",
+            "HAS_FAQ",
+            "FAQ"
+          ],
+          [
+            "JIRABoardGroup",
+            "CONTAINS_JIRA_BOARD",
+            "JIRABoard"
+          ],
+          [
+            "ProductAreaL2",
+            "BELONGS_TO_L1_TEAM",
+            "TeamL1"
+          ],
+          [
+            "ProductL3",
+            "BELONGS_TO_PRODUCT_AREA",
+            "ProductAreaL2"
+          ],
+          [
+            "ProductLineL4",
+            "BELONGS_TO_PRODUCT",
+            "ProductL3"
+          ],
+          [
+            "ReportCollection",
+            "CONTAINS_REPORT",
+            "Report"
+          ],
+          [
+            "ServiceNowTickets",
+            "HAS_CHANGE_REQUESTS",
+            "ChangeRequest"
+          ],
+          [
+            "ServiceNowTickets",
+            "HAS_INCIDENTS",
+            "Incident"
+          ],
+          [
+            "SubDomain",
+            "HAS_ADS",
+            "ADS"
+          ],
+          [
+            "Table",
+            "CREATES_VIEW",
+            "DataAsset"
+          ],
+          [
+            "Table",
+            "CURATED_TO",
+            "Table"
+          ],
+          [
+            "Table",
+            "GENERATES_REPORT",
+            "Report"
+          ],
+          [
+            "Table",
+            "HAS_COLUMN",
+            "Column"
+          ],
+          [
+            "Table",
+            "MIGRATED_TO",
+            "Table"
+          ],
+          [
+            "TeamL1",
+            "BELONGS_TO_APP",
+            "Application"
+          ],
+          [
+            "Usecase",
+            "CONTAINS_REPORT",
+            "Report"
+          ],
+          [
+            "Usecase",
+            "HAS_AUTOSYS_JOB",
+            "AutoSysBox"
+          ],
+          [
+            "Usecase",
+            "USES_TABLE",
+            "Table"
+          ],
+          [
+            "Usecase",
+            "USES_VIEW",
+            "DataAsset"
+          ]
+        ]
+      }
+    },
+    "confluence": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8102/mcp",
+      "allowTools": [
+        "search_and_fetch_confluence"
+      ],
+      "searchTool": "search_and_fetch_confluence"
+    },
+    "jira": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8103/mcp",
+      "allowTools": [
+        "search_issues",
+        "get_issue",
+        "list_fields"
+      ],
+      "searchTool": "search_issues",
+      "projectKey": "REPLACE"
+    },
+    "github": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8104/mcp",
+      "allowTools": [
+        "search_code",
+        "search_repositories"
+      ],
+      "searchTool": "search_code"
+    },
+    "erwin": {
+      "enabled": false,
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "allowTools": [
+        "explore_systems",
+        "explore_environments",
+        "explore_tables",
+        "explore_columns",
+        "get_lineage"
+      ],
+      "searchTool": "explore_systems",
+      "headers": {
+        "Authorization": "Bearer ${credential:ERWIN_MCP_TOKEN}"
+      }
+    }
+  }
+}
