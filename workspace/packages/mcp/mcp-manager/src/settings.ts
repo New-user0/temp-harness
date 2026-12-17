@@ -22,7 +22,18 @@ const searchTools: Record<string, string[]> = {
 }
 const name = z.string().regex(/^[a-zA-Z0-9_.-]{1,128}$/)
 const key = z.string().regex(/^[a-f0-9]{64}$/)
+const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,95}$/)
+const property = z.string().trim().min(1).max(96)
+  .refine(v => !/^(?:__proto__|constructor|prototype)$/i.test(v))
+const graphPolicy = z.strictObject({
+  fields: z.record(identifier, z.array(property).min(1).max(48)),
+  paths: z.array(z.tuple([identifier, identifier, identifier])).max(512),
+}).refine(({ fields, paths }) => Object.keys(fields).length > 0 &&
+  paths.every(([from, , to]) => Object.hasOwn(fields, from) && Object.hasOwn(fields, to)))
+export type GraphPolicy = z.infer<typeof graphPolicy>
+
 const entry = z.strictObject({
+  graph: graphPolicy.optional(),
   enabled: z.boolean().default(true),
   type: z.enum(['http', 'streamable-http']).default('http'),
   url: z.string().max(2048),
@@ -90,6 +101,10 @@ export function loadServers(dir: string, local: boolean, env: NodeJS.ProcessEnv)
       if (!/^[A-Za-z0-9._~+/-]+=*$/.test(env[ref!] ?? '')) problem('supply ' + ref)
     }
     if (row.searchTool && !row.allowTools.includes(row.searchTool)) problem('searchTool must be in allowTools')
+    if (row.graph && (id !== 'neo4j' || row.adapter !== 'native' || !row.allowTools.includes('search')
+      || row.allowTools.some(tool => !['search', 'get_neighbors'].includes(tool)))) {
+      problem('graph filtering supports native search and optional get_neighbors only')
+    }
     if (row.adapter === 'native') {
       if (row.allowTools.some(tool => !catalog[id]!.includes(tool))) problem('unsupported or unsafe tool')
       if (row.searchTool && !searchTools[id]?.includes(row.searchTool)) problem('unsupported search tool')

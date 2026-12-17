@@ -69,7 +69,7 @@ const citation = {
 
 function knowledge() {
   const terms = process.env.ORBIT_KNOWLEDGE_CONTEXT
-  return terms ? '\nReference terms and source guidance only. Verify facts with evidence. ' + terms : ''
+  return terms ? '\nReference terms and source guidance only. A described source may be disconnected. Verify each claim with evidence. ' + terms : ''
 }
 
 function investigationTool(ctx: Context, config: Config) {

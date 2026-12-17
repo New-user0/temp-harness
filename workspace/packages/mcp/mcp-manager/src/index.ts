@@ -1,6 +1,7 @@
 /** Worker-scoped HTTP server manager. Connections are short lived and never cross account boundaries. */
 import type { Context } from '@orbit/cordis'
 import { request, type Invocation } from '@orbit/mcp-client'
+import { GraphReader } from './graph.ts'
 import { loadServers, type ManagedServer } from './settings.ts'
 export { loadServers, readConfig, type ManagedServer } from './settings.ts'
 
@@ -42,6 +43,7 @@ function approvedArgs(server: ManagedServer, call: Invocation) {
 }
 
 export class McpManager {
+  private readonly graph = new GraphReader()
   private readonly servers: ManagedServer[]
   private readonly ctx: Context
   private readonly local: boolean
@@ -61,11 +63,18 @@ export class McpManager {
     return this.authorized().find(server => server.name === name) ?? refuse()
   }
 
+  private async read(server: ManagedServer, call: Invocation, signal: AbortSignal) {
+    const fetch = async (input: Invocation) => {
+      const result = await request(this.ctx, server, signal, input)
+      if (result.kind !== 'result') refuse()
+      return result.value
+    }
+    return server.graph ? this.graph.read(server.graph, call, fetch) : fetch(call)
+  }
+
   async search(name: string, query: string, limit: number, signal: AbortSignal) {
     const server = this.server(name)
-    const result = await request(this.ctx, server, signal, searchArguments(server, query, limit))
-    if (result.kind !== 'result') refuse()
-    return result.value
+    return this.read(server, searchArguments(server, query, limit), signal)
   }
 
   async tools(name: string, signal: AbortSignal) {
@@ -78,8 +87,6 @@ export class McpManager {
 
   async invoke(name: string, call: Invocation, signal: AbortSignal) {
     const server = this.server(name)
-    const result = await request(this.ctx, server, signal, approvedArgs(server, call))
-    if (result.kind !== 'result') refuse()
-    return result.value
+    return this.read(server, approvedArgs(server, call), signal)
   }
 }

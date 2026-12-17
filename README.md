@@ -159,6 +159,30 @@ Copy [knowledge.example.json](config/knowledge.example.json) to `config/knowledg
 
 Neo4j is optional read-only knowledge. Missing results do not prove absence. Orbit can compare other sources and retain older evidence without a freshness cutoff. For records without a usable HTTPS link, the UI shows the source and title. No graph writes, schema import or freshness file is needed.
 
+### Limit graph responses to reviewed metadata
+
+A native Neo4j entry can set `graph` to keep only selected scalar fields and directed paths. For example, include these fields inside the server entry along with its URL and authentication settings.
+
+```json
+{
+  "allowTools": ["search", "get_neighbors"],
+  "searchTool": "search",
+  "graph": {
+    "fields": {
+      "Product": ["id", "name"],
+      "Store": ["id"]
+    },
+    "paths": [["Product", "USES", "Store"]]
+  }
+}
+```
+
+For each path, list the source label, edge type and destination label in stored order. Orbit checks both outgoing and incoming reads against that direction. The filter accepts single-label nodes, exact property names and scalar values. Records with missing or multiple labels and unlisted relationships are omitted. The two supported graph tools are `search` and `get_neighbors`. A neighbor call must use a temporary handle issued from a filtered result in this worker. Repeat the search after reconnecting. A limited search or filtered result can hide relevant records. Treat missing results as inconclusive.
+
+Use a dedicated read-only account and enforce label, field and search permissions on the server. Orbit filters responses after retrieval. Search could still match hidden fields on the server. Do not approve identifiers or text fields containing protected values.
+
+Use `pnpm check:knowledge` after installing to validate the local configuration offline, without starting a model or contacting an MCP. It reports only counts and enabled server names. Review the source mappings separately against a current schema. Keep privately populated JSON files outside the distribution or in the ignored configuration paths.
+
 ## Optional local demo
 
 ```sh

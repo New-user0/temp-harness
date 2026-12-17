@@ -23,14 +23,17 @@ export function passages(source: string, tool: string, value: unknown, limit: nu
   return results.slice(0, limit).flatMap((item: unknown) => {
     if (item == null) return []
     const row = record(item)
-    const props = record(row.properties)
+    const props = record(row.properties ?? row.props)
     const fields = record(row.fields)
-    const title = [row.title, row.name, row.full_name, row.summary, fields.summary, props.name, props.title, row.key]
+    const title = [row.title, row.name, row.full_name, row.summary, fields.summary, props.name, props.title, row.key, props.id]
       .find((v): v is string => typeof v === 'string' && v.trim().length > 0)
     const address = [row.html_url, row.url, row.page_url, row.webUrl, props.url].find((v): v is string =>
       typeof v === 'string' && v.startsWith('https://') && passageSchema.shape.url.safeParse(v).success)
     // A non-clickable internal reference lets the UI retain non-web evidence.
-    const id = row.elementId ?? row.element_id ?? row._id ?? row.id ?? row.key ?? props.id ?? item
+    // A graph cursor is valid only in one worker. Prefer the business identifier for rechecks.
+    const id = source === 'neo4j' && Array.isArray(row.labels)
+      ? [row.labels, props.id ?? row.elementId ?? props]
+      : row.id ?? row.key ?? props.id ?? row.elementId ?? row.element_id ?? row._id ?? item
     const ref = createHash('sha256').update(JSON.stringify([source, tool, id])).digest('hex')
     const updatedAt = [row.updatedAt, row.updated_at, row.updated, row.lastModified, fields.updated, props.updatedAt]
       .find((v): v is string => typeof v === 'string' && passageSchema.shape.updatedAt.safeParse(v).success)

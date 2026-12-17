@@ -25,11 +25,29 @@ export async function graphFixture(t) {
             search_term: { type: 'string' }, limit: { type: 'integer' },
           }, required: ['search_term'], additionalProperties: false } },
           { name: 'get_schema', inputSchema: blank },
+          { name: 'get_neighbors', inputSchema: { type: 'object', properties: {
+            element_id: { type: 'string' }, limit: { type: 'integer' },
+          }, required: ['element_id'], additionalProperties: false } },
         ] }
         : { tools: [{ name: 'delete_node', inputSchema: blank }], nextCursor: 'next' }
     } else if (method === 'tools/call') {
       calls.push(params)
       const rows = params.name === 'get_schema' ? { labels: ['Inventory'] }
+        : params.name === 'get_neighbors' ? [
+          { direction: 'outgoing', rel_type: 'USES', neighbor_labels: ['Store'], neighbor_id: 's1',
+            neighbor_props: { id: 'store-a', note: 'excluded' } },
+          { direction: 'incoming', rel_type: 'USES', neighbor_labels: ['Store'], neighbor_id: 's2',
+            neighbor_props: { id: 'excluded' } },
+          { direction: 'outgoing', rel_type: 'WRITES', neighbor_labels: ['Store'], neighbor_id: 's3',
+            neighbor_props: { id: 'excluded' } },
+        ]
+        : params.arguments.search_term === 'catalog' ? [
+          { labels: ['Product'], elementId: 'p1', props: { id: 'item-a', note: 'excluded', name: 'a@example.test' } },
+          { labels: ['Product', 'Archive'], elementId: 'p2', props: { id: 'excluded' } },
+          { labels: ['Product'], elementId: 'p3', properties: { id: 'excluded', note: 'catalog' }, matched_properties: ['note'] },
+          { labels: ['Archive'], elementId: 'p4', properties: { id: 'excluded' } },
+          { labels: ['Product'], elementId: 'p5', properties: { id: 'item-b', name: { nested: 'excluded' } } },
+        ]
         : params.arguments.search_term === 'empty' ? []
         : [{ elementId: 'sample', properties: { name: 'FixtureData', updatedAt: '2019-06-01T00:00:00Z' } }]
       result = { content: [{ type: 'text', text: JSON.stringify(rows) }] }
