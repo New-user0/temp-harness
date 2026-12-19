@@ -4,7 +4,7 @@ import { launchEnvironmentOf } from '@orbit/launch-environment'
 import { TachyonAdapter } from './adapter.ts'
 import { resolveConfig, type Config } from './config.ts'
 import { Gateway } from './gateway.ts'
-import { SdkGateway } from './sdk.ts'
+export { probeTachyon } from './probe.ts'
 
 export { Config } from './config.ts'
 export const name = 'llm-tachyon'
@@ -17,7 +17,7 @@ export const inject = ['llm']
  */
 export function apply(ctx: Context, config: Config): void {
   const resolved = resolveConfig(config, launchEnvironmentOf(ctx))
-  const gateway = resolved.transport === 'sdk' ? new SdkGateway(resolved) : new Gateway(resolved)
+  const gateway = new Gateway(resolved)
   ctx.effect(() => () => gateway.close(), 'Tachyon network pool')
   ctx.effect(() => ctx.llm.registerAdapter(['tachyon'], new TachyonAdapter(resolved, gateway)), 'Tachyon model route')
 }

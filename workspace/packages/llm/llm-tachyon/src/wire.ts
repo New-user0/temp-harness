@@ -6,10 +6,17 @@ import { LlmError, ToolCallId } from '@orbit/llm'
 import type { GenerateOptions, RequestMessage, StreamChunk } from '@orbit/llm'
 import type { Model } from './config.ts'
 
-function message(row: RequestMessage): object {
+const replay = z.object({
+  response: z.object({ model: z.string() }),
+  blocks: z.array(z.object({ id: z.string(), extra: z.record(z.string(), z.unknown()) }).nullable()),
+})
+
+function message(row: RequestMessage, model: string): object {
+  const state = row.role === 'assistant' ? replay.safeParse(row.source.replayState).data : undefined
+  const metadata = state?.response.model === model ? state.blocks : undefined
   const calls = []
   const text = []
-  for (const block of row.content) {
+  for (const [position, block] of row.content.entries()) {
     switch (block.type) {
       case 'text': text.push(block.text); break
       case 'reasoning':
@@ -17,9 +24,14 @@ function message(row: RequestMessage): object {
       case 'tool-removal':
         // Tools are always sent in full. Private reasoning never crosses model routes.
         break
-      case 'tool-call':
-        calls.push({ id: block.id, type: 'function', function: { name: block.name, arguments: block.arguments } })
+      case 'tool-call': {
+        const entry = metadata?.[position]
+        calls.push({
+          id: block.id, type: 'function', function: { name: block.name, arguments: block.arguments },
+          ...(entry?.id === block.id ? { extra_content: entry.extra } : {}),
+        })
         break
+      }
       default:
         throw new LlmError('Tachyon requires a text or tool projection for this content.', 'UNSUPPORTED_CONTENT')
     }
@@ -30,6 +42,14 @@ function message(row: RequestMessage): object {
   return { role: row.role, content }
 }
 
+// These Claude families reject sampling parameters, including an explicit zero.
+function acceptsTemperature(id: string): boolean {
+  const version = /(opus|sonnet)[.-]?(\d{1,2})(?!\d)(?:[.-](\d{1,2})(?!\d))?/i.exec(id.slice(id.lastIndexOf('/') + 1))
+  if (!version) return true
+  const major = Number(version[2])
+  return major < 5 && !(version[1]?.toLowerCase() === 'opus' && major === 4 && Number(version[3]) >= 7)
+}
+
 /**
  * Serialize a single attempt using the native output cap for its destination.
  * @param request - Orbit message history and current tools.
@@ -37,7 +57,7 @@ function message(row: RequestMessage): object {
  * @returns Chat completions request payload.
  */
 export function payload(request: GenerateOptions, model: Model): object {
-  const messages = request.messages.map(message)
+  const messages = request.messages.map(row => message(row, model.id))
   if (request.system) messages.unshift({ role: 'system', content: request.system })
   const tools = request.tools?.map(({ name, description, parameters }) => ({
     type: 'function', function: { name, description, parameters },
@@ -46,18 +66,22 @@ export function payload(request: GenerateOptions, model: Model): object {
     model: model.id, messages, stream: model.streaming,
     stream_options: model.streaming ? { include_usage: true } : undefined,
     [model.maxTokensField]: request.maxTokens ?? model.maxTokens,
-    tools: tools?.length ? tools : undefined, temperature: request.temperature, stop: request.stop,
+    tools: tools?.length ? tools : undefined, temperature: acceptsTemperature(model.id) ? request.temperature : undefined, stop: request.stop,
   }
 }
 
 const natural = z.number().int().nonnegative()
+const contentPart = z.union([z.string(), z.object({ type: z.string(), text: z.string().nullish() })])
 const part = z.object({
-  content: z.string().nullish(),
+  content: z.union([z.string(), z.array(contentPart).transform(items => items.map(item =>
+    typeof item === 'string' ? item : item.type === 'text' ? item.text ?? '' : ''
+  ).join(''))]).nullish(),
   refusal: z.string().nullish(),
   tool_calls: z.array(z.object({
     index: natural.optional(),
     id: z.string().min(1).optional(),
-    function: z.object({ name: z.string().optional(), arguments: z.string().optional() }),
+    extra_content: z.record(z.string(), z.unknown()).nullish(),
+    function: z.object({ name: z.string().optional(), arguments: z.string().optional() }).optional(),
   })).nullish(),
 })
 const frame = z.object({
@@ -109,7 +133,7 @@ export async function* decode(response: Response, limit: number): AsyncGenerator
   let text = ''
   let finish: string | undefined
   let usage: z.infer<typeof frame>['usage']
-  const tools = new Map<number, { id: string; name: string; args: string }>()
+  const tools = new Map<number, { id: string; name: string; args: string; extra?: Record<string, unknown> }>()
   for await (const raw of frames(response, limit)) {
     const result = frame.safeParse(raw)
     if (!result.success) throw invalid()
@@ -131,21 +155,25 @@ export async function* decode(response: Response, limit: number): AsyncGenerator
       const item = tools.get(index) ?? { id: '', name: '', args: '' }
       if (item.id && call.id && item.id !== call.id) throw invalid()
       item.id = call.id ?? item.id
-      item.name += call.function.name ?? ''
-      item.args += call.function.arguments ?? ''
+      item.name += call.function?.name ?? ''
+      item.args += call.function?.arguments ?? ''
+      if (call.extra_content) item.extra = { ...item.extra, ...call.extra_content }
       tools.set(index, item)
     }
     finish = choice.finish_reason ?? undefined
   }
   if (!finish || !['length', 'stop', 'tool_calls'].includes(finish)) throw invalid()
+  if (finish === 'stop' && tools.size) finish = 'tool_calls'
   if ((finish === 'tool_calls') !== (tools.size > 0)) throw invalid()
   if (!text && !tools.size) throw new LlmError('Tachyon returned no content.', 'EMPTY_RESPONSE')
   if (text) yield { type: 'block-end', index: 0, block: { type: 'text', text } }
   let index = text ? 1 : 0
+  const blocks: unknown[] = text ? [null] : []
   const seen = new Set<string>()
   for (const call of tools.values()) {
     if (!call.name || !call.id || seen.has(call.id)) throw invalid()
     seen.add(call.id)
+    blocks.push(call.extra ? { id: call.id, extra: call.extra } : null)
     let parsed: unknown
     try {
       parsed = JSON.parse(call.args)
@@ -168,5 +196,8 @@ export async function* decode(response: Response, limit: number): AsyncGenerator
     } }
   }
   if (finish === 'length') yield { type: 'finish', reason: { kind: 'max-tokens' } }
-  else yield { type: 'finish', reason: { kind: tools.size ? 'tool-calls' : 'stop' } }
+  else yield {
+    type: 'finish', reason: { kind: tools.size ? 'tool-calls' : 'stop' },
+    ...(blocks.some(Boolean) ? { replayState: { response: null, blocks } } : {}),
+  }
 }

@@ -1,27 +1,42 @@
 // Preloaded by the local integration test in its isolated child process only.
 import { createRequire } from 'node:module'
 
-if (process.send) {
+if (process.send || process.argv[1]?.endsWith('check-tachyon.mjs')) {
   const require = createRequire(new URL('../workspace/packages/llm/llm-tachyon/package.json', import.meta.url))
-  const { MockAgent, setGlobalDispatcher } = require('undici')
+  const undici = require('undici')
+  const { MockAgent, setGlobalDispatcher, fetch } = undici
   const mock = new MockAgent()
   mock.disableNetConnect()
   mock.enableNetConnect(/^127\.0\.0\.1:/)
   setGlobalDispatcher(mock)
+  // The native client uses a private CA dispatcher. Redirect only the test gateway to the mock.
+  undici.fetch = (url, init) => fetch(url, String(url).startsWith('https://gateway.example.test/')
+    ? { ...init, dispatcher: mock } : init)
   const gateway = mock.get('https://gateway.example.test')
-  gateway.intercept({ path: '/token', method: 'POST' })
-    .reply(200, { access_token: 'fixture-access', expires_in: 1800 }).persist()
+  let primaryFailed = false
+  gateway.intercept({ path: '/token', method: 'POST' }).reply(({ headers, body }) => {
+    if (headers.authorization !== 'Basic ' + Buffer.from('fixture-key:fixture-secret').toString('base64') ||
+        body !== 'grant_type=client_credentials') return { statusCode: 401, data: 'fixture-secret' }
+    return { statusCode: 200, data: { access_token: 'fixture-access', expires_in: '1800' } }
+  }).persist()
+  if (process.send) {
+    gateway.intercept({
+      path: '/v1/chat/completions', method: 'POST',
+      body: body => JSON.parse(body).model === 'claude-opus-4-5@20251101',
+    }).reply(400, () => { primaryFailed = true; return '{"error":{"code":"TAC006"}}' }).persist()
+  }
   gateway.intercept({
     path: '/v1/chat/completions', method: 'POST',
-    headers: { authorization: 'Bearer fixture-access', 'x-api-key': 'fixture-key' },
+    headers: { authorization: 'Bearer fixture-access', 'x-wf-api-key': 'fixture-key', 'x-wf-usecase-id': 'fixture-case' },
   }).reply(200, ({ body }) => {
     const data = JSON.parse(body)
-    if (data.model !== 'fixture-model') throw new Error('Wrong routed model')
+    if (!data.max_tokens || data.max_completion_tokens) throw new Error('Wrong token field')
+    if (process.send && data.model === 'claude-4-5-sonnet@20250929' && !primaryFailed) throw new Error('Wrong fallback order')
     if (body.includes('fixture-graph')) throw new Error('Exposed MCP token')
     const turn = data.messages.findLastIndex(m => m.role === 'user')
     const input = JSON.stringify(data.messages[turn])
     const results = data.messages.slice(turn + 1).filter(m => m.role === 'tool')
-    let content = 'Tachyon fixture reply'
+    let content = process.send && !primaryFailed ? 'Expected a primary failure' : 'Tachyon fixture reply'
     if (input.includes('GraphTest')) {
       const steps = [
         ['investigate', { query: 'Inventory', sources: ['neo4j', 'jira'] }],

@@ -8,7 +8,7 @@ import { stdin, stdout } from 'node:process'
 
 import { parseEnv } from 'node:util'
 import { configureModels, tachyonSettings } from './tachyon-settings.mjs'
-import { checkSdk } from './workspace/packages/llm/llm-tachyon/src/sdk-process.ts'
+import { readGatewayCA } from './workspace/packages/llm/llm-tachyon/src/certificate.ts'
 import { loadServers, knowledgeContext, readConfig } from './workspace/packages/mcp/mcp-manager/src/settings.ts'
 
 // Validate before starting any workers. Never print credential values.
@@ -53,20 +53,25 @@ function check() {
   url('TACHYON_CHAT_COMPLETION_BASE_URL')
   if (/\/chat\/completions\/?$/i.test(e.TACHYON_CHAT_COMPLETION_BASE_URL)) issues.push('Remove /chat/completions from the base URL')
   for (const key of ['TACHYON_CONSUMER_KEY','TACHYON_CONSUMER_SECRET','TACHYON_API_KEY','TACHYON_USECASE_ID']) required(key)
-  if (!['sdk','http'].includes(e.TACHYON_TRANSPORT)) issues.push('Choose sdk or http for TACHYON_TRANSPORT')
   if (e.TACHYON_USE_API_GATEWAY.toLowerCase() !== 'true') issues.push('Real Tachyon requires TACHYON_USE_API_GATEWAY=true')
-  if (e.TACHYON_TRANSPORT === 'sdk') {
-    if (!e.TACHYON_CERT_B64) required('TACHYON_CERT_PATH')
-    if (e.TACHYON_SUBMISSION_BASE_URL) {
-      url('TACHYON_SUBMISSION_BASE_URL')
-      if (!e.TACHYON_SUBMISSION_BASE_URL.endsWith('/')) issues.push('End TACHYON_SUBMISSION_BASE_URL with a slash')
-    }
+  if (e.TACHYON_TOKEN_AUTH && e.TACHYON_TOKEN_AUTH !== 'basic') issues.push('Remove TACHYON_TOKEN_AUTH. Apigee uses Basic client authentication.')
+  if (!e.TACHYON_CERT_B64 && !e.TACHYON_CERT_PATH) {
+    if (e.TACHYON_TRANSPORT !== 'http') required('TACHYON_CERT_PATH')
   } else {
-    if (!['basic','body'].includes(e.TACHYON_TOKEN_AUTH || 'basic')) issues.push('TACHYON_TOKEN_AUTH must be basic or body')
-    if (e.TACHYON_CERT_B64) issues.push('Use TACHYON_CERT_PATH for direct HTTP mode')
+    try { readGatewayCA(e.TACHYON_CERT_PATH, e.TACHYON_CERT_B64) }
+    catch (error) { issues.push(error.message) }
   }
+  if (e.TACHYON_SUBMISSION_BASE_URL) {
+    url('TACHYON_SUBMISSION_BASE_URL')
+    if (!e.TACHYON_SUBMISSION_BASE_URL.endsWith('/')) issues.push('End TACHYON_SUBMISSION_BASE_URL with a slash')
+  }
+  for (const key of ['TACHYON_APIGEE_TIMEOUT', 'TACHYON_APIGEE_REFRESH_AHEAD']) {
+    if (e[key] !== undefined && !(key.endsWith('_AHEAD') && e[key] === '0') && !whole(Number(e[key]) * 1000))
+      issues.push('Check seconds for ' + key)
+  }
+  if (/[^\x20-\x7e]/.test((e.TACHYON_CLIENT_ID || '') + (e.TACHYON_USECASE_ID || '')))
+    issues.push('Check the Tachyon use case and client ID')
   if (e.NODE_EXTRA_CA_CERTS && !existsSync(e.NODE_EXTRA_CA_CERTS)) issues.push('Missing file for NODE_EXTRA_CA_CERTS')
-  if (!e.TACHYON_CERT_B64 && e.TACHYON_CERT_PATH && !existsSync(e.TACHYON_CERT_PATH)) issues.push('Missing file for TACHYON_CERT_PATH')
   for (const key of ['ORBIT_TACHYON_PRIMARY_TIMEOUT_S','ORBIT_TACHYON_FAST_TIMEOUT_S']) {
     if (!whole(Number(e[key]) * 1000)) issues.push('Check timeout in seconds for ' + key)
   }
@@ -113,10 +118,6 @@ function check() {
       const all = [...chain('primary'), ...chain('summary'), ...chain('fast')]
       if (chain('summary').some(m => m.maxTokens < n) || n + Math.min(...all.map(m => m.maxTokens)) >= Math.min(...all.map(m => m.contextWindow))) issues.push('Summary budget exceeds model capacity')
     }
-  }
-  if (e.TACHYON_TRANSPORT === 'sdk' && !issues.length) {
-    const problem = checkSdk(e)
-    if (problem) issues.push(problem)
   }
   if (!issues.length) console.log((local ? 'Local' : 'Enterprise') + ' settings passed. Models ' + ids.size + '. Configured sources ' + (active.join(', ') || 'none') + '.')
 }

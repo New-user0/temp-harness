@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 
 // Only map the fields used by this integration. Do not import the other app's environment.
 const fields = ['APIGEE_URL', 'CHAT_COMPLETION_BASE_URL', 'USECASE_ID', 'API_KEY',
-  'CONSUMER_KEY', 'CONSUMER_SECRET', 'CERT_PATH', 'CERT_B64', 'USE_API_GATEWAY', 'SUBMISSION_BASE_URL']
+  'CONSUMER_KEY', 'CONSUMER_SECRET', 'CERT_PATH', 'CERT_B64', 'USE_API_GATEWAY', 'SUBMISSION_BASE_URL',
+  'CLIENT_ID', 'APIGEE_TIMEOUT', 'APIGEE_REFRESH_AHEAD']
 
 export function tachyonSettings(file, env) {
   const values = { ...file, ...env }
@@ -12,8 +13,6 @@ export function tachyonSettings(file, env) {
     const value = env[name] || env[alias] || file[name] || file[alias]
     if (value !== undefined) values[name] = value
   }
-  // Existing direct HTTP installations remain compatible. New templates select the SDK explicitly.
-  values.TACHYON_TRANSPORT ||= fields.some(s => values['DDA_TACHYON__' + s]) ? 'sdk' : 'http'
   values.TACHYON_USE_API_GATEWAY ||= 'true'
   values.ORBIT_TACHYON_ATTEMPTS ||= values.DDA_LLM__MAX_MODELS_PER_CALL || '2'
   values.ORBIT_TACHYON_PRIMARY_TIMEOUT_S ||= values.DDA_LLM__PRIMARY_TIMEOUT_S || '120'

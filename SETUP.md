@@ -21,32 +21,15 @@ pnpm install --frozen-lockfile
 
 Keep build dependencies installed. The ZIP includes local packages under `packages/`. If Artifactory returns a required package error, record the package name and exact version and check the registry with your administrator. Keep the lockfile intact.
 
-## 2. Select a Python environment for Tachyon
+On Linux or macOS use a C compiler and the Node development headers for the native build. Linux with musl also needs `musl-gcc`.
 
-Orbit uses the same Python client as the Excel project, `TachyonLangchainClient` from `tachyon-sdk[langchain-client]==3.0.601`. Install Python **3.12 or newer**. The examples and automated tests use 3.13. Choose **one** option.
+## 2. Prepare access for the native Tachyon plugin
 
-**A. Reuse the working Excel environment** if the same computer already has that SDK installed. Replace the example path with the actual interpreter.
+Orbit includes `@orbit/llm-tachyon` in the Node workspace. The application loads it automatically for local and portal chat. No Python installation, external Tachyon library, separate service or extra package download is required for this plugin.
 
-```powershell
-$env:ORBIT_TACHYON_PYTHON = 'D:\Tools\excel-venv\Scripts\python.exe'
-```
+Before editing settings, have the two approved HTTPS endpoints, application consumer key and secret, gateway API key, use case ID and CA bundle ready. Confirm the account's model permissions. Section 4 lists the exact variable names. You can use the same approved values as the Excel project without running Excel.
 
-**B. Create an Orbit environment** on a fresh machine. Configure pip for your approved internal Python package index first. The SDK is distributed separately from Orbit's npm packages.
-
-```powershell
-py -3.13 -m venv .venv
-$env:ORBIT_TACHYON_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $env:ORBIT_TACHYON_PYTHON -m pip install "tachyon-sdk[langchain-client]==3.0.601"
-```
-
-Verify the interpreter and package in the same PowerShell window.
-
-```powershell
-& $env:ORBIT_TACHYON_PYTHON --version
-& $env:ORBIT_TACHYON_PYTHON -m pip show tachyon-sdk
-```
-
-Run the interpreter selection line again in each new terminal. For normal startup you can also put the absolute `ORBIT_TACHYON_PYTHON` path in your private `.env.local`. The test suite reads the interpreter from the terminal. On Linux or macOS use a C compiler and Node development headers for the native build, `python3.13 -m venv .venv` and `export ORBIT_TACHYON_PYTHON="$PWD/.venv/bin/python"`. Use that interpreter for the same pip commands. Linux with musl also needs `musl-gcc`.
+**Upgrading an existing download** — use a fresh directory, keep your working credentials private and remove the old `TACHYON_TRANSPORT`, `TACHYON_TOKEN_AUTH` and `ORBIT_TACHYON_PYTHON` settings. Existing model and MCP JSON files still work. Review the profile and model limits if you bring over an older file.
 
 ## 3. Create the working settings
 
@@ -68,7 +51,7 @@ For an older download, start in a fresh directory and selectively transfer your 
 
 ## 4. Supply the same approved Tachyon inputs as Excel
 
-Keep `TACHYON_TRANSPORT=sdk` and `TACHYON_USE_API_GATEWAY=true`. The SDK obtains the gateway token. You do not need to pick Basic versus form authentication, paste an access token or start the Excel app.
+Keep `TACHYON_USE_API_GATEWAY=true`. Orbit sends the consumer pair to Apigee using HTTP Basic authentication and a `grant_type=client_credentials` form. It keeps the resulting access token in the worker's memory and sends a bearer token, API key and use case ID to the model endpoint. You do not need to supply an access token.
 
 Use the values already approved for your use case. Enter each value once in `.env.local` or inject it through the process environment. The Excel names in the second column also work. Use one naming convention per setting. Quote values containing spaces or a `#`.
 
@@ -82,15 +65,23 @@ Use the values already approved for your use case. Enter each value once in `.en
 | `TACHYON_USECASE_ID` | `DDA_TACHYON__USECASE_ID` | Registered use case ID |
 | `TACHYON_CERT_PATH` | `DDA_TACHYON__CERT_PATH` | Absolute path to the readable PEM CA bundle, for example `D:/certs/gateway-ca.pem` |
 
-Alternatively supply the CA bundle as `TACHYON_CERT_B64` or `DDA_TACHYON__CERT_B64` and leave the path empty. This value takes precedence. For long jobs only, `TACHYON_SUBMISSION_BASE_URL` (or `DDA_TACHYON__SUBMISSION_BASE_URL`) enables the SDK submission route. Use the approved HTTPS URL with its trailing slash. Leave it unset for ordinary chat.
+Alternatively supply the CA bundle as `TACHYON_CERT_B64` or `DDA_TACHYON__CERT_B64` and leave the path empty. This value takes precedence. For long jobs only, `TACHYON_SUBMISSION_BASE_URL` (or `DDA_TACHYON__SUBMISSION_BASE_URL`) enables queued submissions and status polling. Use the approved HTTPS URL with its trailing slash. Leave it unset for ordinary chat.
 
-Existing installations using direct HTTP can keep `TACHYON_TRANSPORT=http` and their verified `TACHYON_TOKEN_AUTH` method. The SDK check and `pnpm check:tachyon` apply to the SDK setup described here.
+Optional settings have defaults for ordinary chat.
+
+| Variable | When to change it |
+| --- | --- |
+| `TACHYON_CLIENT_ID` | Use the approved Orbit client ID if the gateway requires a registered identifier. The default is `orbit-<usecase-id>_node`. The plugin reports its own client type and version. |
+| `TACHYON_APIGEE_TIMEOUT` | Token request timeout in seconds, default 60. |
+| `TACHYON_APIGEE_REFRESH_AHEAD` | Refresh window in seconds, default 300. Shorter grants use a smaller window. A missing or invalid lifetime defaults to 2700 seconds. |
+
+When the optional submission URL is set, long jobs poll every five seconds for up to 800 seconds within the long request deadline. If the job state becomes unknown, check its status before submitting the work again.
 
 Copy only the necessary values. Keep upstream source credentials on the MCP servers. Do not copy the whole Excel environment into Orbit.
 
 ## 5. Check model access and fallback order
 
-The supplied `models.json` uses the Excel project's default primary and fast selections. Keep the defaults only if your use case permits them. Orbit receives complete messages from the SDK. The local file sets `streaming` to `false`.
+The supplied `models.json` uses the Excel project's default primary and fast selections. Keep the defaults only if your use case permits them. The supplied file requests complete messages. Set `streaming` to `true` only for models that support server-sent events. Queued jobs always use complete messages.
 
 | Model ID | Context limit | Output limit | Order in Orbit |
 | --- | ---: | ---: | --- |
@@ -118,7 +109,7 @@ pnpm build
 pnpm test
 ```
 
-Expect the local settings check to pass with five models and `neo4j` for the unchanged configuration. It validates the CA bundle and imports the SDK. The tests use a temporary simulated SDK and graph service. A passing test suite cannot confirm live gateway access.
+Expect the local settings check to pass with five models and `neo4j` for the unchanged configuration. It validates the CA bundle, endpoints, model limits and routes. The tests use a simulated HTTP gateway and graph service. A passing test suite cannot confirm live gateway access.
 
 **Live model check** sends a short synthetic prompt to the first primary model. It uses your application credentials and can consume quota. It sends no graph data or tools.
 
@@ -155,9 +146,9 @@ The [review notes](profiles/local/Review.md) and [additional test cases](profile
 
 | Symptom | Next check |
 | --- | --- |
-| SDK import or Python failure | Check the selected interpreter and package version from section 2. A working Excel virtual environment can be reused directly. |
+| Plugin missing | Run `pnpm install --frozen-lockfile` and `pnpm build` from the extracted root. |
 | Certificate failure | Supply the approved CA bundle. Check for an old inline certificate overriding the path. |
-| `AUTH` | Verify the consumer pair, API key, use case ID, URLs and model access together. Do not paste credentials or gateway responses into logs. |
+| `AUTH` | Verify the consumer pair, API key, use case ID, URLs, client registration and model access together. Do not paste credentials or gateway responses into logs. |
 | `TIMEOUT` or `TRANSPORT` | Check internal network access, proxy settings and the model endpoint. |
 | Missing MCP tools | Check the listener, exact path, local token and server permissions. Disable unavailable entries until they are ready. |
 | Old models or settings | Check environment overrides and files kept by setup. Restart Orbit after changes. |
@@ -188,7 +179,7 @@ Copy-Item .env.example .env
 Copy-Item config/models.example.json config/models.json
 ```
 
-Use section 4 for the SDK inputs, replacing example URLs in `.env`, and section 5 for model access in `config/models.json`. Keep `ORBIT_CONFIG_DIR` set to `config` or unset. Inject managed settings into the server process when available. Supply the portal and MongoDB values below. The MongoDB probe is optional.
+Use section 4 for the native plugin settings, replacing example URLs in `.env`, and section 5 for model access in `config/models.json`. Keep `ORBIT_CONFIG_DIR` set to `config` or unset. Inject managed settings into the server process when available. Supply the portal and MongoDB values below. The MongoDB probe is optional.
 
 ```powershell
 pnpm build
@@ -208,7 +199,7 @@ Check [http://127.0.0.1:8080/healthz](http://127.0.0.1:8080/healthz) for `ok`. T
 | `ORBIT_PORTAL_ORIGIN` | The exact HTTPS browser origin, including a non-default port if needed. Omit paths and the trailing slash. |
 | `ORBIT_PING_USERINFO_URL`, `ORBIT_PING_SCOPE` | The existing identity service's HTTPS userinfo endpoint and scope (default `openid`). It must accept a POST with a bearer token and a form field named `scope`. The response needs a stable `cssamaccountname` and can include `csdisplayname`. |
 | `ORBIT_MONGO_URI`, `ORBIT_MONGO_DATABASE` | A replica set or sharded MongoDB cluster supporting transactions. Use a dedicated database with read, write and index creation permissions. The example uses `orbit_dev`. The default without a database setting is `orbit`. This stores Orbit conversations and associated data. |
-| Tachyon SDK and routes | Use the settings in sections 4 and 5. Supply the Python interpreter in the service environment. |
+| Tachyon plugin and routes | Use the settings in sections 4 and 5. Keep the gateway credentials in the service environment. |
 
 The assistant selects Tachyon automatically. End users sign in through the portal and do not enter model credentials. Eligible failures can move a request to another model before a reply has streamed.
 

@@ -7,28 +7,27 @@ import z from '@orbit/schemastery'
 export const tiers = ['primary', 'fast', 'review', 'long', 'summary'] as const
 
 const positive = () => z.number().step(1).min(1).max(2_147_483_647)
-const header = () => z.string().pattern(/^[a-zA-Z][a-zA-Z0-9-]*$/)
 const env = () => z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/)
 const optionalEndpoint = (): z<string | undefined> => z.string()
 
 /** Gateway inputs. Credentials are names of process environment variables. */
 export const Config = z.object({
-  transport: z.union(['http', 'sdk'] as const).default('http'),
   tokenURL: optionalEndpoint(),
   baseURL: optionalEndpoint(),
   usecaseId: z.string().required(),
-  apiKeyHeader: header().default('x-api-key'),
-  usecaseHeader: header().default('x-usecase-id'),
+  clientId: z.string().default(''),
+  submissionURL: optionalEndpoint(),
+  pollIntervalMs: positive().default(5000),
+  pollTimeoutMs: positive().default(800_000),
   apiKeyEnv: env().default('TACHYON_API_KEY'),
   consumerKeyEnv: env().default('TACHYON_CONSUMER_KEY'),
   consumerSecretEnv: env().default('TACHYON_CONSUMER_SECRET'),
-  tokenAuth: z.union(['basic', 'body'] as const).default('basic'),
   certPath: z.string().default(''),
   timeoutMs: positive().default(120_000),
   fastTimeoutMs: positive().default(30_000),
   temperature: z.number().min(0).max(2).default(0.3),
-  tokenTimeoutMs: positive().default(10_000),
-  refreshMarginMs: positive().default(30_000),
+  tokenTimeoutMs: positive().default(60_000),
+  refreshMarginMs: z.natural().default(300_000),
   maxEventChars: positive().default(4_194_304),
   summaryTokens: z.natural().default(0),
   maxAttempts: positive().default(2),
@@ -73,10 +72,11 @@ export function resolveConfig(config: Config, environment: LaunchEnvironmentSnap
   const trusted = ['process', 'user-env'] as const
   const baseURL = endpoint(config.baseURL ?? environment.getFrom('TACHYON_CHAT_COMPLETION_BASE_URL', trusted)?.value, 'baseURL')
   const tokenURL = endpoint(config.tokenURL ?? environment.getFrom('TACHYON_APIGEE_URL', trusted)?.value, 'tokenURL')
-  const keys = [config.apiKeyHeader.toLowerCase(), config.usecaseHeader.toLowerCase()]
-  const reserved = ['host', 'cookie', 'authorization', 'content-type', 'user-agent', 'content-length', 'transfer-encoding', 'connection']
-  if (keys[0] === keys[1] || keys.some(key => reserved.includes(key)) || !config.usecaseId.trim()) {
-    throw new LlmError('Configure a use case and distinct, non-reserved Tachyon headers.', 'INVALID_CONFIG')
+  if (config.submissionURL && !endpoint(config.submissionURL, 'submission URL').endsWith('/')) {
+    throw new LlmError('End the Tachyon submission base URL with a slash.', 'INVALID_CONFIG')
+  }
+  if (!config.usecaseId.trim() || /[^\x20-\x7e]/.test(config.usecaseId + config.clientId)) {
+    throw new LlmError('Check the Tachyon use case and client ID.', 'INVALID_CONFIG')
   }
   const ids = new Set<string>()
   if (!config.models.length) throw new LlmError('Configure at least one Tachyon model.', 'INVALID_CONFIG')

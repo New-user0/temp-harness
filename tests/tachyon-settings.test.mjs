@@ -5,8 +5,8 @@ import { configureModels, tachyonSettings } from '../tachyon-settings.mjs'
 
 const config = JSON.parse(readFileSync('config/models.example.json', 'utf8'))
 
-test('the default SDK configuration preserves the reference model chains and budgets', () => {
-  const e = tachyonSettings({ TACHYON_TRANSPORT: 'sdk' }, {})
+test('the native plugin configuration preserves the reference model chains and budgets', () => {
+  const e = tachyonSettings({}, {})
   configureModels(e, config)
   assert.equal(e.ORBIT_TACHYON_ATTEMPTS, '2')
   assert.equal(e.ORBIT_TACHYON_PRIMARY_TIMEOUT_S, '120')
@@ -29,7 +29,7 @@ test('reference overrides map approved fields, preserve limits and reject invali
     DDA_LLM__MAX_MODELS_PER_CALL: '3',
   })
   configureModels(e, config)
-  assert.equal(e.TACHYON_TRANSPORT, 'sdk')
+  assert.equal(e.TACHYON_USE_API_GATEWAY, 'true')
   assert.equal(e.TACHYON_CONSUMER_KEY, 'from-env')
   assert.equal(e.ORBIT_TACHYON_ATTEMPTS, '3')
   assert.deepEqual(JSON.parse(e.ORBIT_TACHYON_ROUTES).primary, ['gpt-5.4-mini', 'grok-4.3'])

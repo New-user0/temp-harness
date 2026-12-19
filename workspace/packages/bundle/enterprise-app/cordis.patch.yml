@@ -68,7 +68,10 @@
       name: '@orbit/llm-tachyon'
       disabled: !!js process.env.ORBIT_ENTERPRISE_DEMO === '1'
       config:
-        transport: !!js process.env.TACHYON_TRANSPORT || 'http'
+        clientId: !!js process.env.TACHYON_CLIENT_ID || ''
+        submissionURL: !!js process.env.TACHYON_SUBMISSION_BASE_URL || undefined
+        tokenTimeoutMs: !!js Number(process.env.TACHYON_APIGEE_TIMEOUT || 60) * 1000
+        refreshMarginMs: !!js Number(process.env.TACHYON_APIGEE_REFRESH_AHEAD || 300) * 1000
         maxAttempts: !!js Number(process.env.ORBIT_TACHYON_ATTEMPTS || 2)
         timeoutMs: !!js Number(process.env.ORBIT_TACHYON_PRIMARY_TIMEOUT_S || 120) * 1000
         fastTimeoutMs: !!js Number(process.env.ORBIT_TACHYON_FAST_TIMEOUT_S || 30) * 1000
@@ -77,7 +80,6 @@
         usecaseId: !!js process.env.TACHYON_USECASE_ID
         certPath: !!js process.env.TACHYON_CERT_PATH
         summaryTokens: !!js Number(process.env.ORBIT_SUMMARY_TOKENS || 2048)
-        tokenAuth: !!js process.env.TACHYON_TOKEN_AUTH || 'basic'
         routes: !!js JSON.parse(process.env.ORBIT_TACHYON_ROUTES || '{}')
         models: !!js JSON.parse(process.env.ORBIT_TACHYON_MODELS || '[]')
 
