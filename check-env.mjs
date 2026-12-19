@@ -8,7 +8,7 @@ import { stdin, stdout } from 'node:process'
 
 import { parseEnv } from 'node:util'
 import { configureModels, tachyonSettings } from './tachyon-settings.mjs'
-import { readGatewayCA } from './workspace/packages/llm/llm-tachyon/src/certificate.ts'
+import { prepareGatewayCA } from './workspace/packages/llm/llm-tachyon/src/certificate.ts'
 import { loadServers, knowledgeContext, readConfig } from './workspace/packages/mcp/mcp-manager/src/settings.ts'
 
 // Validate before starting any workers. Never print credential values.
@@ -55,11 +55,15 @@ function check() {
   for (const key of ['TACHYON_CONSUMER_KEY','TACHYON_CONSUMER_SECRET','TACHYON_API_KEY','TACHYON_USECASE_ID']) required(key)
   if (e.TACHYON_USE_API_GATEWAY.toLowerCase() !== 'true') issues.push('Real Tachyon requires TACHYON_USE_API_GATEWAY=true')
   if (e.TACHYON_TOKEN_AUTH && e.TACHYON_TOKEN_AUTH !== 'basic') issues.push('Remove TACHYON_TOKEN_AUTH. Apigee uses Basic client authentication.')
-  if (!e.TACHYON_CERT_B64 && !e.TACHYON_CERT_PATH) {
-    if (e.TACHYON_TRANSPORT !== 'http') required('TACHYON_CERT_PATH')
+  if (!e.TACHYON_CERT_PATH?.trim() && !e.TACHYON_CERT_B64?.trim() && e.TACHYON_TRANSPORT !== 'http') {
+    required('TACHYON_CERT_PATH')
   } else {
-    try { readGatewayCA(e.TACHYON_CERT_PATH, e.TACHYON_CERT_B64) }
-    catch (error) { issues.push(error.message) }
+    try {
+      if (e.TACHYON_CERT_PATH?.trim()) e.TACHYON_CERT_PATH = resolve(e.TACHYON_CERT_PATH)
+      prepareGatewayCA(e.TACHYON_CERT_PATH, e.TACHYON_CERT_B64)
+      delete e.TACHYON_CERT_B64
+      delete e.DDA_TACHYON__CERT_B64
+    } catch (error) { issues.push(error.message) }
   }
   if (e.TACHYON_SUBMISSION_BASE_URL) {
     url('TACHYON_SUBMISSION_BASE_URL')

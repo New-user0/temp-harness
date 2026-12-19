@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Agent, fetch, Response } from 'undici'
 import { APP_IDENTITY, attributionHeaders, LlmError } from '@orbit/llm'
 import { z } from 'zod'
-import { readGatewayCA } from './certificate.ts'
+import { prepareGatewayCA } from './certificate.ts'
 import type { ResolvedConfig } from './config.ts'
 
 const grant = z.object({
@@ -49,7 +49,7 @@ export class Gateway {
   constructor(config: ResolvedConfig, transport: typeof fetch = fetch, env: NodeJS.ProcessEnv = process.env) {
     this.config = config
     this.env = env
-    const ca = readGatewayCA(config.certPath, env.TACHYON_CERT_B64)
+    const ca = prepareGatewayCA(config.certPath, env.TACHYON_CERT_B64)
     if (ca) {
       // Only this gateway trusts the configured private CA, including for poll requests.
       const client = new Agent({ connect: { ca } })

@@ -27,7 +27,7 @@ On Linux or macOS use a C compiler and the Node development headers for the nati
 
 Orbit includes `@orbit/llm-tachyon` in the Node workspace. The application loads it automatically for local and portal chat. No Python installation, external Tachyon library, separate service or extra package download is required for this plugin.
 
-Before editing settings, have the two approved HTTPS endpoints, application consumer key and secret, gateway API key, use case ID and CA bundle ready. Confirm the account's model permissions. Section 4 lists the exact variable names. You can use the same approved values as the Excel project without running Excel.
+Before editing settings, have the two approved HTTPS endpoints, application consumer key and secret, gateway API key, use case ID and CA bundle (Base64 or a PEM file) ready. Confirm the account's model permissions. Section 4 lists the exact variable names. You can use the same approved values as the Excel project without running Excel.
 
 **Upgrading an existing download** — use a fresh directory, keep your working credentials private and remove the old `TACHYON_TRANSPORT`, `TACHYON_TOKEN_AUTH` and `ORBIT_TACHYON_PYTHON` settings. Existing model and MCP JSON files still work. Review the profile and model limits if you bring over an older file.
 
@@ -63,11 +63,27 @@ Use the values already approved for your use case. Enter each value once in `.en
 | `TACHYON_CONSUMER_SECRET` | `DDA_TACHYON__CONSUMER_SECRET` | Matching consumer secret |
 | `TACHYON_API_KEY` | `DDA_TACHYON__API_KEY` | Gateway API key |
 | `TACHYON_USECASE_ID` | `DDA_TACHYON__USECASE_ID` | Registered use case ID |
-| `TACHYON_CERT_PATH` | `DDA_TACHYON__CERT_PATH` | Absolute path to the readable PEM CA bundle, for example `D:/certs/gateway-ca.pem` |
+| `TACHYON_CERT_PATH` | `DDA_TACHYON__CERT_PATH` | Path to the mounted CA bundle or the destination PEM file Orbit should create |
+| `TACHYON_CERT_B64` | `DDA_TACHYON__CERT_B64` | Optional Base64 of the PEM CA bundle. Supply the path above when using this value. |
 
-Alternatively supply the CA bundle as `TACHYON_CERT_B64` or `DDA_TACHYON__CERT_B64` and leave the path empty. This value takes precedence. For long jobs only, `TACHYON_SUBMISSION_BASE_URL` (or `DDA_TACHYON__SUBMISSION_BASE_URL`) enables queued submissions and status polling. Use the approved HTTPS URL with its trailing slash. Leave it unset for ordinary chat.
+### Certificate setup
 
-Optional settings have defaults for ordinary chat.
+**If you receive Base64**, set both values in your private environment. Replace the placeholder with the Base64 of the complete PEM file, including its certificate markers. Do not include a private key.
+
+```dotenv
+TACHYON_CERT_PATH=.runtime/certs/tachyon-ca.pem
+TACHYON_CERT_B64=<your-base64-encoded-CA-bundle>
+```
+
+The equivalent Excel variables are `DDA_TACHYON__CERT_PATH` and `DDA_TACHYON__CERT_B64`. A raw PEM bundle also works in the inline field. Use a dedicated writable destination. Relative paths resolve from the directory you run Orbit in. For portal deployments use an absolute writable path.
+
+`pnpm check:local`, `pnpm check:env` and startup validate the bundle, create missing directories and write the PEM file before opening a gateway connection. An unchanged file keeps its timestamp. A changed CA replaces the old bundle after validation. Restart Orbit to load a rotated CA.
+
+**If you already have a mounted PEM file**, set only `TACHYON_CERT_PATH` to that file and leave the Base64 field unset. Orbit reads the existing file without writing to it.
+
+### Optional gateway settings
+
+For long jobs only, `TACHYON_SUBMISSION_BASE_URL` (or `DDA_TACHYON__SUBMISSION_BASE_URL`) enables queued submissions and status polling. Use the approved HTTPS URL with its trailing slash. Leave it unset for ordinary chat.
 
 | Variable | When to change it |
 | --- | --- |
@@ -147,7 +163,7 @@ The [review notes](profiles/local/Review.md) and [additional test cases](profile
 | Symptom | Next check |
 | --- | --- |
 | Plugin missing | Run `pnpm install --frozen-lockfile` and `pnpm build` from the extracted root. |
-| Certificate failure | Supply the approved CA bundle. Check for an old inline certificate overriding the path. |
+| Certificate failure | When using Base64, check both variables and write access to the destination. For a read-only mount, unset both Base64 aliases and verify that the path points to the readable bundle. |
 | `AUTH` | Verify the consumer pair, API key, use case ID, URLs, client registration and model access together. Do not paste credentials or gateway responses into logs. |
 | `TIMEOUT` or `TRANSPORT` | Check internal network access, proxy settings and the model endpoint. |
 | Missing MCP tools | Check the listener, exact path, local token and server permissions. Disable unavailable entries until they are ready. |

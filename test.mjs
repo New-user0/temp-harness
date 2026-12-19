@@ -12,6 +12,7 @@ import './tests/setup-local.test.mjs'
 import './tests/tachyon-settings.test.mjs'
 import { rootCertificates } from 'node:tls'
 import './tests/tachyon-native.test.mjs'
+import './tests/tachyon-certificate.test.mjs'
 import { graphFixture } from './tests/mcp-fixture.mjs'
 import { WebSocket } from 'ws'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -114,7 +115,7 @@ test('enterprise startup checks .env, respects the listener and keeps demo asset
     assert.match(sample.stderr, /TACHYON_CERT_PATH/)
     const port = await unusedPort()
     const settings = example.replaceAll('.example.invalid', '.example.test')
-      .replace('TACHYON_CERT_PATH=', 'TACHYON_CERT_B64=' + Buffer.from(rootCertificates[0]).toString('base64'))
+      .replace('TACHYON_CERT_PATH=', 'TACHYON_CERT_PATH=certs/ca.pem\nTACHYON_CERT_B64=' + Buffer.from(rootCertificates[0]).toString('base64'))
       .replace('ORBIT_PORT=8080', 'ORBIT_PORT=' + port)
       .replace('ORBIT_MONGO_URI=', 'ORBIT_MONGO_URI=mongodb://127.0.0.1:27017/orbit_test')
       .replace(/^(TACHYON_[A-Z_]+)=$/gm, '$1=placeholder-only')
@@ -123,12 +124,16 @@ test('enterprise startup checks .env, respects the listener and keeps demo asset
     await writeFile(join(cwd, '.env'), settings + '\nORBIT_CONFIG_DIR=.\n')
     const valid = spawnSync(process.execPath, [resolve('check-env.mjs')], options)
     assert.equal(valid.status, 0, valid.stderr)
+    const certPath = join(cwd, 'certs', 'ca.pem')
+    assert.equal(await readFile(certPath, 'utf8'), rootCertificates[0])
+    await rm(certPath)
     const app = spawn(process.execPath, [entry], { cwd, env, stdio: 'inherit' })
     const closed = once(app, 'close')
     try {
       const origin = 'http://127.0.0.1:' + port
       const signal = AbortSignal.timeout(30_000)
       await ready(app, origin, signal)
+      assert.equal(await readFile(certPath, 'utf8'), rootCertificates[0])
       for (const path of ['/', '/portal.js', '/.env']) {
         assert.equal((await fetch(origin + path, { signal })).status, 404)
       }
@@ -202,14 +207,14 @@ test('native Tachyon handles failed primary, tool calls and local history withou
   t.after(() => rm(home, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 }))
   env.NODE_OPTIONS = '--import=' + new URL('./tests/tachyon-fixture.mjs', import.meta.url).href
   await writeFile(join(home, 'models.json'), await readFile('config/models.example.json'))
-  const path = join(home, 'test ca.pem')
-  await writeFile(path, rootCertificates[0])
+  const path = join(home, 'certs', 'test ca.pem')
+  const cert = Buffer.from(rootCertificates[0]).toString('base64')
   await writeFile(env.ORBIT_LOCAL_ENV_FILE, [
     'DDA_TACHYON__APIGEE_URL=https://gateway.example.test/token',
     'DDA_TACHYON__CHAT_COMPLETION_BASE_URL=https://gateway.example.test/v1',
     'DDA_TACHYON__CONSUMER_KEY=fixture-key', 'DDA_TACHYON__CONSUMER_SECRET=fixture-secret',
     'DDA_TACHYON__API_KEY=fixture-key', 'DDA_TACHYON__USECASE_ID=fixture-case',
-    'DDA_TACHYON__CERT_PATH=' + path, 'NEO4J_MCP_TOKEN=fixture-graph',
+    'DDA_TACHYON__CERT_PATH=' + path, 'DDA_TACHYON__CERT_B64=' + cert, 'NEO4J_MCP_TOKEN=fixture-graph',
   ].join('\n'))
   const check = (extra, ...args) => spawnSync(process.execPath, args, {
     env: { ...env, ...extra }, encoding: 'utf8', timeout: 15_000,
@@ -217,6 +222,12 @@ test('native Tachyon handles failed primary, tool calls and local history withou
   const badCert = check({ TACHYON_CERT_B64: 'invalid!' }, 'check-env.mjs', '--local')
   assert.equal(badCert.status, 1)
   assert.match(badCert.stderr, /CA bundle/)
+  assert.doesNotMatch(badCert.stderr, /invalid!/)
+  await assert.rejects(readFile(path), { code: 'ENOENT' })
+  const valid = check({}, 'check-env.mjs', '--local')
+  assert.equal(valid.status, 0, valid.stderr)
+  assert.ok(!(valid.stdout + valid.stderr).includes(cert))
+  assert.equal(await readFile(path, 'utf8'), rootCertificates[0])
   const noGateway = check({ TACHYON_USE_API_GATEWAY: 'false' }, 'check-env.mjs', '--local')
   assert.equal(noGateway.status, 1)
   assert.match(noGateway.stderr, /TACHYON_USE_API_GATEWAY=true/)
@@ -227,12 +238,14 @@ test('native Tachyon handles failed primary, tool calls and local history withou
   assert.equal(denied.status, 1)
   assert.equal(denied.stderr.match(/failed \(AUTH\)/g)?.length, 1, denied.stderr)
   assert.doesNotMatch(probe.stdout + probe.stderr + denied.stdout + denied.stderr, /fixture-secret|fixture-graph|fixture-access/)
+  await rm(path)
   const app = spawn(process.execPath, ['start.mjs', '--local', '--port', String(port)], { env, stdio: 'inherit' })
   const closed = once(app, 'close')
   const lifetime = new AbortController()
   const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(45_000)])
   try {
     await ready(app, origin, signal)
+    assert.equal(await readFile(path, 'utf8'), rootCertificates[0])
     const html = await (await fetch(origin, { signal })).text()
     assert.doesNotMatch(html, /demo-one|fixture-key|fixture-secret/)
     const token = html.match(/name="orbit-session" content="([a-f0-9]{64})"/)?.[1]

@@ -21,6 +21,9 @@ if (!process.send) {
   } else if (!args.includes('--help') && !args.includes('-h')) {
     const { settings } = await import('./check-env.mjs')
     if (process.exitCode) process.exit(process.exitCode)
+    // Preflight has installed the CA. Workers only need the absolute path.
+    delete process.env.TACHYON_CERT_B64
+    delete process.env.DDA_TACHYON__CERT_B64
     for (const key of ['ORBIT_CONFIG_DIR', 'ORBIT_KNOWLEDGE_CONTEXT', 'ORBIT_TACHYON_MODELS', 'ORBIT_TACHYON_ROUTES']) {
       if (settings[key] !== undefined) process.env[key] = settings[key]
     }

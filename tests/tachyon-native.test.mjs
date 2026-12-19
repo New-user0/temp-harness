@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { rootCertificates } from 'node:tls'
 import { Config } from '../workspace/packages/llm/llm-tachyon/src/config.ts'
 import { Gateway } from '../workspace/packages/llm/llm-tachyon/src/gateway.ts'
@@ -14,7 +17,10 @@ const answer = { choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }
 const success = () => Response.json(answer)
 
 function setup(t, send, overrides = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'orbit-native-ca-'))
+  t.after(() => rmSync(home, { recursive: true, force: true, maxRetries: 3 }))
   const config = Config({
+    certPath: join(home, 'ca.pem'),
     tokenURL: 'https://auth.example.test/grant', baseURL: 'https://chat.example.test/v1/',
     usecaseId: 'test-case', pollIntervalMs: 1, pollTimeoutMs: 1000,
     models: ['claude-opus-4-7', 'model-2', 'model-3'].map(id => ({
@@ -24,6 +30,7 @@ function setup(t, send, overrides = {}) {
   })
   const gateway = new Gateway(config, send, env)
   t.after(() => gateway.close())
+  assert.equal(readFileSync(config.certPath, 'utf8'), rootCertificates[0])
   return { gateway, adapter: new TachyonAdapter(config, gateway) }
 }
 
